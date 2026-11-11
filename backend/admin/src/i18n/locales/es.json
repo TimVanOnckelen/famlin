@@ -55,7 +55,10 @@
     "backups": "Copias de seguridad",
     "webhooks": "Webhooks",
     "themes": "Temas",
-    "navLinks": "Enlaces de navegación"
+    "navLinks": "Enlaces de navegación",
+    "menu": "Menú",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
   },
   "devices": {
     "title": "Dispositivos móviles",

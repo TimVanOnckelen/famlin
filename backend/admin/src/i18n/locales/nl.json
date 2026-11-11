@@ -55,7 +55,10 @@
     "backups": "Back-ups",
     "webhooks": "Webhooks",
     "themes": "Thema's",
-    "navLinks": "Navigatielinks"
+    "navLinks": "Navigatielinks",
+    "menu": "Menu",
+    "openMenu": "Menu openen",
+    "closeMenu": "Menu sluiten"
   },
   "devices": {
     "title": "Mobiele apparaten",

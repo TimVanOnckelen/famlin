@@ -55,7 +55,10 @@
     "backups": "备份",
     "webhooks": "Webhook",
     "themes": "主题",
-    "navLinks": "导航链接"
+    "navLinks": "导航链接",
+    "menu": "菜单",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单"
   },
   "devices": {
     "title": "移动设备",

@@ -19,6 +19,8 @@
     @apply bg-background text-foreground;
     margin: 0;
     line-height: 1.55;
+    /* Drawer overlay is absolutely positioned on iOS Safari (Base UI). */
+    position: relative;
   }
 
   button,
@@ -361,13 +363,51 @@
     white-space: nowrap;
   }
 
+  /* The sidebar markup inside the phone drawer (Layout.tsx): fills the sheet
+     instead of being pinned to the viewport. */
+  .sidebar.sidebar-drawer {
+    position: static;
+    width: 100%;
+    height: 100%;
+    border-right: 0;
+    padding: 1.25rem;
+  }
+
+  .sidebar-drawer .sidebar-brand {
+    margin-bottom: 1rem;
+    /* Leave room for the sheet's close button in the corner. */
+    padding-right: 2.5rem;
+  }
+
+  .sidebar-drawer nav a {
+    min-height: 44px;
+  }
+
+  .admin-mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem 0.4rem 0.5rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-mobile-header-title {
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--primary);
+  }
+
   .main {
     margin-left: var(--sidebar-width);
     flex: 1;
     padding: 2rem;
     max-width: calc(100% - var(--sidebar-width));
   }
-
   .page-header {
     display: flex;
     align-items: center;
@@ -732,6 +772,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  @media (width < 45.0625rem) {
+    /* Fit the whole second line (group · date) instead of ellipsizing it. */
+    .member-card-sub {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   /* Groups detail: at-a-glance feature chips under the group header. */
@@ -2020,32 +2068,11 @@
     min-height: 44px;
   }
 }
-@media (max-width: 767px) {
+@media (width < 45.0625rem) {
+  /* The desktop sidebar is hidden (max-md:hidden in Layout.tsx); the compact
+     header and the drawer take over. */
   .app-layout {
     flex-direction: column;
-  }
-  .sidebar {
-    position: static;
-    width: 100%;
-    padding: 1rem;
-  }
-  .sidebar-brand {
-    margin-bottom: 1rem;
-  }
-  .sidebar nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow-y: visible;
-  }
-  .sidebar-nav-section {
-    display: contents;
-  }
-  .sidebar-nav-heading {
-    grid-column: 1 / -1;
-    margin-top: 0.5rem;
-  }
-  .sidebar-user {
-    margin-top: 1rem;
   }
   .main {
     margin-left: 0;
@@ -2095,7 +2122,7 @@
     width: 100%;
   }
 }
-@media (max-width: 767px) {
+@media (width < 45.0625rem) {
   .md-detail-header {
     flex-wrap: wrap;
   }
