@@ -152,7 +152,12 @@
     "backupKitNotSaved": "Confirme que guardou o kit de emergência fora deste servidor antes de ativar a encriptação",
     "backupKeyMissing": "Gere primeiro uma chave de encriptação das cópias de segurança",
     "mediaMirrorAlbumLinkedElsewhere": "Este álbum está ligado a outra família. Espelhar para ele mostraria lá as fotos desta família — escolha ou crie outro álbum.",
-    "mediaAlbumMirroredElsewhere": "Outra família espelha os seus envios para este álbum. Ligá-lo aqui mostraria as fotos dessa família — escolha outro álbum."
+    "mediaAlbumMirroredElsewhere": "Outra família espelha os seus envios para este álbum. Ligá-lo aqui mostraria as fotos dessa família — escolha outro álbum.",
+    "webhookNotFound": "Webhook não encontrado",
+    "webhookUrlInvalid": "O URL do webhook tem de ser um endereço http:// ou https:// válido",
+    "webhookUrlBlocked": "Este endereço de webhook não é permitido (loopback, link-local e o próprio servidor estão bloqueados)",
+    "unknownWebhookEvent": "Evento de webhook desconhecido",
+    "webhookDisabled": "Este webhook está desativado"
   },
   "notifications": {
     "newPost": "{{author}} publicou em {{group}}: \"{{excerpt}}\"",
@@ -232,7 +237,8 @@
     "backup_failed": "A última cópia de segurança agendada falhou.",
     "backup_stale": "Nenhuma cópia de segurança bem-sucedida há {{days}} dias.",
     "disk_low_uploads": "O volume de carregamentos está quase cheio ({{free}} GiB livres).",
-    "disk_low_backups": "O volume de cópias de segurança está quase cheio ({{free}} GiB livres)."
+    "disk_low_backups": "O volume de cópias de segurança está quase cheio ({{free}} GiB livres).",
+    "webhook_disabled": "{{count}} webhook(s) foram desativados após falhas de entrega repetidas."
   },
   "backupKit": {
     "title": "Kit de emergência das cópias de segurança do Famlin",

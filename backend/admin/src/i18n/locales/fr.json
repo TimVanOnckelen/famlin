@@ -727,7 +727,8 @@
         "systemAlerts": "Vérification des alertes",
         "updateCheck": "Recherche de mises à jour",
         "pruneDiagnosticReports": "Nettoyage des rapports de diagnostic",
-        "mediaMirror": "Copie des envois vers Immich"
+        "mediaMirror": "Copie des envois vers Immich",
+        "pruneWebhookDeliveries": "Purger les livraisons de webhooks"
       }
     },
     "migrations": {
@@ -1131,7 +1132,8 @@
         "dns_failed": "Nom d'hôte introuvable",
         "redirect": "Les redirections ne sont pas suivies",
         "http_status": "Le récepteur a renvoyé un statut d'erreur",
-        "connection_failed": "Connexion impossible"
+        "connection_failed": "Connexion impossible",
+        "webhook_disabled": "Le webhook a été désactivé avant l’envoi"
       }
     }
   }

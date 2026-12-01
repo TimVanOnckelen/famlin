@@ -63,6 +63,7 @@ model User {
   storyReplies      StoryReply[]
   createdWikiPages  WikiPage[]        @relation("WikiPageCreatedBy")
   updatedWikiPages  WikiPage[]        @relation("WikiPageUpdatedBy")
+  createdWebhooks   Webhook[]         @relation("WebhookCreatedBy")
 }
 
 // A personal access token a member creates to call the API from their own
@@ -145,6 +146,7 @@ model Group {
   stories          Story[]
   wikiPages        WikiPage[]
   mediaMirrorTarget MediaMirrorTarget?
+  webhooks          Webhook[]
 }
 
 model GroupMember {
@@ -970,4 +972,58 @@ model WikiPage {
 
   @@index([groupId, updatedAt])
   @@index([circleId])
+}
+
+// An outbound webhook (issue #500): one admin-managed URL bound to a single
+// family, receiving ID-only JSON for the subscribed `events`. `url` and
+// `secret` are credentials — never returned by the admin API after creation
+// (the UI only sees the host), never exported. The secret is stored as
+// plaintext because signing needs it. Neither this table nor WebhookDelivery
+// is part of any export: they are credentials and operational state, like
+// PushToken/PushDeliveryLog. See services/webhooks/.
+model Webhook {
+  id                  String            @id @default(cuid())
+  groupId             String
+  group               Group             @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  url                 String
+  secret              String
+  events              String[]
+  enabled             Boolean           @default(true)
+  consecutiveFailures Int               @default(0)
+  // 'auto' once the failure threshold disabled it; null otherwise.
+  disabledReason      String?
+  createdById         String?
+  createdBy           User?             @relation("WebhookCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  deliveries          WebhookDelivery[]
+
+  @@index([groupId])
+}
+
+// One delivery ATTEMPT (retries share `deliveryId`, the id sent in the
+// payload). `pending` rows are the queue: the worker claims those whose
+// `nextAttemptAt` is due. A failed attempt stays as `failed` and the next
+// attempt is inserted as a new `pending` row.
+model WebhookDelivery {
+  id            String    @id @default(cuid())
+  webhookId     String
+  webhook       Webhook   @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  deliveryId    String
+  event         String
+  payload       Json
+  attempt       Int       @default(1)
+  // 'pending' | 'sending' | 'success' | 'failed'
+  status        String    @default("pending")
+  httpStatus    Int?
+  durationMs    Int?
+  errorCode     String?
+  nextAttemptAt DateTime?
+  // When the attempt finished (null while pending/sending).
+  attemptedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([webhookId, createdAt])
+  @@index([createdAt])
 }

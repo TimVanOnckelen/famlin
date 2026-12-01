@@ -727,7 +727,8 @@
         "systemAlerts": "Alert check",
         "updateCheck": "Update check",
         "pruneDiagnosticReports": "Prune diagnostic reports",
-        "mediaMirror": "Immich upload mirror"
+        "mediaMirror": "Immich upload mirror",
+        "pruneWebhookDeliveries": "Prune webhook deliveries"
       }
     },
     "migrations": {
@@ -1131,7 +1132,8 @@
         "dns_failed": "Hostname could not be resolved",
         "redirect": "Redirects are not followed",
         "http_status": "Receiver returned an error status",
-        "connection_failed": "Could not connect"
+        "connection_failed": "Could not connect",
+        "webhook_disabled": "Webhook was disabled before sending"
       }
     }
   }

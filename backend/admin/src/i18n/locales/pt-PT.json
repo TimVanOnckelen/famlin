@@ -727,7 +727,8 @@
         "systemAlerts": "Verificação de alertas",
         "updateCheck": "Verificação de atualizações",
         "pruneDiagnosticReports": "Limpar relatórios de diagnóstico",
-        "mediaMirror": "Espelho de envios para o Immich"
+        "mediaMirror": "Espelho de envios para o Immich",
+        "pruneWebhookDeliveries": "Limpar entregas de webhooks"
       }
     },
     "migrations": {
@@ -1131,7 +1132,8 @@
         "dns_failed": "Não foi possível resolver o nome do anfitrião",
         "redirect": "Os redirecionamentos não são seguidos",
         "http_status": "O recetor devolveu um estado de erro",
-        "connection_failed": "Não foi possível ligar"
+        "connection_failed": "Não foi possível ligar",
+        "webhook_disabled": "O webhook foi desativado antes do envio"
       }
     }
   }

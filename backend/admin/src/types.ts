@@ -120,6 +120,7 @@ export type JobId =
   | 'systemAlerts'
   | 'updateCheck'
   | 'pruneDiagnosticReports'
+  | 'pruneWebhookDeliveries'
   | 'mediaMirror'
 
 export interface JobStatus {

@@ -727,7 +727,8 @@
         "systemAlerts": "Waarschuwingscontrole",
         "updateCheck": "Updatecontrole",
         "pruneDiagnosticReports": "Diagnoserapporten opruimen",
-        "mediaMirror": "Immich-uploadspiegel"
+        "mediaMirror": "Immich-uploadspiegel",
+        "pruneWebhookDeliveries": "Webhook-leveringen opschonen"
       }
     },
     "migrations": {
@@ -1131,7 +1132,8 @@
         "dns_failed": "Hostnaam kon niet worden opgezocht",
         "redirect": "Omleidingen worden niet gevolgd",
         "http_status": "Ontvanger gaf een foutstatus terug",
-        "connection_failed": "Kon geen verbinding maken"
+        "connection_failed": "Kon geen verbinding maken",
+        "webhook_disabled": "Webhook was uitgeschakeld vóór verzending"
       }
     }
   }

@@ -727,7 +727,8 @@
         "systemAlerts": "告警检查",
         "updateCheck": "更新检查",
         "pruneDiagnosticReports": "清理诊断报告",
-        "mediaMirror": "Immich 上传同步"
+        "mediaMirror": "Immich 上传同步",
+        "pruneWebhookDeliveries": "清理 Webhook 投递记录"
       }
     },
     "migrations": {
@@ -1131,7 +1132,8 @@
         "dns_failed": "无法解析主机名",
         "redirect": "不会跟随重定向",
         "http_status": "接收端返回错误状态",
-        "connection_failed": "无法连接"
+        "connection_failed": "无法连接",
+        "webhook_disabled": "发送前 Webhook 已被停用"
       }
     }
   }

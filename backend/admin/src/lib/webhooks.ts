@@ -18,6 +18,7 @@ export const KNOWN_ERROR_CODES = [
   'redirect',
   'http_status',
   'connection_failed',
+  'webhook_disabled',
 ] as const
 
 export function isKnownErrorCode(code: string): boolean {
