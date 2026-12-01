@@ -153,6 +153,8 @@
     "backupKeyMissing": "Générez d'abord une clé de chiffrement des sauvegardes",
     "mediaMirrorAlbumLinkedElsewhere": "Cet album est lié à une autre famille. Y copier les envois y montrerait les photos de cette famille — choisissez ou créez un autre album.",
     "mediaAlbumMirroredElsewhere": "Une autre famille copie ses envois dans cet album. Le lier ici montrerait les photos de cette famille — choisissez un autre album.",
+    "familyAdminRequired": "Réservé aux administrateurs de la famille",
+    "cannotRemoveAdmin": "Les administrateurs ne peuvent pas être retirés. Retirez d'abord leur rôle d'administrateur.",
     "webhookNotFound": "Webhook introuvable",
     "webhookUrlInvalid": "L'URL du webhook doit être une adresse http:// ou https:// valide",
     "webhookUrlBlocked": "Cette adresse de webhook n'est pas autorisée (loopback, lien local et le serveur lui-même sont bloqués)",

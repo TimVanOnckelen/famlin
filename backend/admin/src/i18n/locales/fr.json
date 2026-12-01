@@ -318,7 +318,8 @@
       "anyEmail": "Toute personne ayant le lien",
       "expiresOn": "Expire le {{date}}",
       "neverExpires": "N'expire jamais",
-      "createdOn": "Créée le {{date}}"
+      "createdOn": "Créée le {{date}}",
+      "createdBy": "par {{name}}"
     },
     "mediaAlbums": {
       "title": "Albums liés",
@@ -365,7 +366,13 @@
     },
     "photos": {
       "moved": "Les albums liés et la copie des envois vers Immich de cette famille se gèrent dans Intégrations :"
-    }
+    },
+    "familyAdmin": "Administrateur de la famille",
+    "makeFamilyAdmin": "Nommer {{name}} administrateur de la famille",
+    "removeFamilyAdmin": "Retirer le rôle d'administrateur de la famille à {{name}}",
+    "roleError": "Impossible de modifier le rôle : {{error}}",
+    "appointAdmin": "Nommer admin",
+    "demoteAdmin": "Rétrograder"
   },
   "content": {
     "title": "Modération du contenu",

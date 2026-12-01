@@ -124,13 +124,24 @@ export function GroupsPage() {
       setMembers((current) =>
         current.some((member) => member.id === userId)
           ? current
-          : [...current, { ...user, joinedAt: new Date().toISOString() }]
+          : [...current, { ...user, joinedAt: new Date().toISOString(), role: 'MEMBER' as const }]
       )
     setGroups((current) =>
       current.map((group) =>
         group.id === selectedGroup.id ? { ...group, memberCount: (group.memberCount ?? members.length) + 1 } : group
       )
     )
+  }
+
+  const handleToggleRole = async (member: GroupMember) => {
+    if (!selectedGroup) return
+    try {
+      await api.setGroupMemberRole(selectedGroup.id, member.id, member.role === 'ADMIN' ? 'MEMBER' : 'ADMIN')
+      loadMembers(selectedGroup.id)
+    } catch (err) {
+      const message = err instanceof ApiError ? err.message : t('common.error')
+      await dialogs.showMessage(t('groups.roleError', { error: message }))
+    }
   }
 
   const handleRemoveMember = async (member: GroupMember) => {
@@ -308,7 +319,7 @@ export function GroupsPage() {
                         {t('groups.noMembers')}
                       </StateMessage>
                     ) : (
-                      <MemberCards members={members} onRemove={handleRemoveMember} />
+                      <MemberCards members={members} onRemove={handleRemoveMember} onToggleRole={handleToggleRole} />
                     )}
                   </TabsContent>
 
@@ -379,6 +390,8 @@ export function GroupsPage() {
                                   {t('groups.invites.createdOn', {
                                     date: new Date(invite.createdAt).toLocaleDateString(i18n.language),
                                   })}
+                                  {invite.createdBy &&
+                                    ` ${t('groups.invites.createdBy', { name: invite.createdBy.name })}`}
                                 </span>
                               </span>
                               <Button

@@ -574,7 +574,21 @@
     "circlesFailed": "Não foi possível carregar os teus círculos nesta família.",
     "circleMembersFailed": "Não foi possível carregar os membros deste círculo.",
     "count_one": "{{count}} membro",
-    "count_other": "{{count}} membros"
+    "count_other": "{{count}} membros",
+    "familyAdminBadge": "Admin da família",
+    "appoint": "Nomear {{name}} admin da família",
+    "appointShort": "Tornar admin",
+    "demote": "Remover {{name}} de admin da família",
+    "demoteShort": "Remover admin",
+    "remove": "Remover {{name}} desta família",
+    "removeShort": "Remover",
+    "removeConfirm": "Remover {{name}} de {{family}}? Também sai de todos os círculos desta família.",
+    "lastAdminConfirm": "É o último admin da família. Se sair, só um admin do servidor poderá gerir esta família. Continuar?",
+    "manage": {
+      "invites": "Convites",
+      "settings": "Definições da família",
+      "circles": "Gerir círculos"
+    }
   },
   "giftList": {
     "badge": "LISTA DE PRESENTES",
@@ -734,5 +748,65 @@
     "howToApple": "Calendário da Apple: Ficheiro → Nova subscrição de calendário e cole a ligação.",
     "howToOutlook": "Outlook: Adicionar calendário → Subscrever a partir da Web e cole a ligação.",
     "howToNote": "As apps de calendário atualizam as subscrições ao seu próprio ritmo, por isso as alterações podem demorar algumas horas a aparecer."
+  },
+  "familyAdmin": {
+    "actionFailed": "Não funcionou. Tente novamente.",
+    "invites": {
+      "title": "Convites",
+      "emailLabel": "E-mail (opcional)",
+      "emailPlaceholder": "nome@exemplo.pt",
+      "expiryLabel": "Expira após",
+      "expiryNever": "Nunca",
+      "expiryDays_one": "{{count}} dia",
+      "expiryDays_other": "{{count}} dias",
+      "create": "Criar convite",
+      "loadFailed": "Não foi possível carregar os convites.",
+      "empty": "Ainda não há convites.",
+      "anyone": "Convite aberto",
+      "usedBy": "Usado por {{name}}",
+      "expired": "Expirado",
+      "pending": "Pendente",
+      "createdBy": "criado por {{name}}",
+      "copy": "Copiar ligação",
+      "copied": "Copiado",
+      "revoke": "Revogar",
+      "revokeConfirm": "Revogar este convite? A ligação deixa de funcionar."
+    },
+    "settings": {
+      "title": "Definições da família",
+      "loadFailed": "Não foi possível carregar as definições da família.",
+      "nameLabel": "Nome",
+      "descriptionLabel": "Descrição",
+      "chitchat": "Chat da família",
+      "stories": "Stories",
+      "postTypes": "Tipos de publicação que os membros podem criar",
+      "save": "Guardar",
+      "postType": {
+        "UPDATE": "Novidade",
+        "MILESTONE": "Marco",
+        "POLL": "Sondagem",
+        "EVENT": "Evento",
+        "TRIP": "Viagem",
+        "ALBUM": "Álbum",
+        "GIFT_LIST": "Lista de presentes"
+      }
+    },
+    "circles": {
+      "title": "Gerir círculos",
+      "hint": "Os círculos são grupos privados dentro desta família. Os admins gerem quem os integra, mas não podem ler as suas publicações.",
+      "nameLabel": "Nome do círculo",
+      "descriptionLabel": "Descrição",
+      "namePlaceholder": "Nome do novo círculo",
+      "create": "Criar",
+      "loadFailed": "Não foi possível carregar os círculos.",
+      "empty": "Ainda não há círculos.",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "deleteConfirm": "Eliminar o círculo “{{name}}”?",
+      "deleteContentConfirm": "“{{name}}” ainda tem {{postCount}} publicações e {{wikiPageCount}} páginas de wiki. Eliminar o círculo também as elimina permanentemente. Eliminar tudo?",
+      "removeMember": "Remover {{name}} do círculo",
+      "addMember": "Adicionar um membro",
+      "add": "Adicionar"
+    }
   }
 }

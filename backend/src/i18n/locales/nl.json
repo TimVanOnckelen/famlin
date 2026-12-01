@@ -153,6 +153,8 @@
     "backupKeyMissing": "Maak eerst een sleutel voor back-upversleuteling aan",
     "mediaMirrorAlbumLinkedElsewhere": "Dit album is gekoppeld aan een andere familie. Ernaartoe spiegelen zou de foto's van deze familie daar tonen — kies of maak een ander album.",
     "mediaAlbumMirroredElsewhere": "Een andere familie spiegelt haar uploads naar dit album. Het hier koppelen zou de foto's van die familie tonen — kies een ander album.",
+    "familyAdminRequired": "Alleen gezinsbeheerders kunnen dit doen",
+    "cannotRemoveAdmin": "Beheerders kunnen niet worden verwijderd. Haal eerst hun beheerdersrol weg.",
     "webhookNotFound": "Webhook niet gevonden",
     "webhookUrlInvalid": "De webhook-URL moet een geldig http://- of https://-adres zijn",
     "webhookUrlBlocked": "Dit webhook-adres is niet toegestaan (loopback, link-local en de server zelf worden geblokkeerd)",

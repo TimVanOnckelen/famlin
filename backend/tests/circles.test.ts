@@ -443,8 +443,8 @@ describe('admin access is management-only', () => {
       headers: authHeader(insider),
       payload: { name: 'Self-made' },
     })
-    // No member-facing create route exists at all.
-    expect(res.statusCode).toBe(404)
+    // The family-admin route (issue #514) refuses a plain member.
+    expect(res.statusCode).toBe(403)
 
     const viaAdmin = await app.inject({
       method: 'POST',

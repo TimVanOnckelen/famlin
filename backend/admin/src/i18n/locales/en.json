@@ -318,7 +318,8 @@
       "anyEmail": "Anyone with the link",
       "expiresOn": "Expires {{date}}",
       "neverExpires": "Never expires",
-      "createdOn": "Created {{date}}"
+      "createdOn": "Created {{date}}",
+      "createdBy": "by {{name}}"
     },
     "mediaAlbums": {
       "title": "Linked albums",
@@ -365,7 +366,13 @@
     },
     "photos": {
       "moved": "Linked albums and the Immich upload mirror for this family are managed under Integrations:"
-    }
+    },
+    "familyAdmin": "Family admin",
+    "makeFamilyAdmin": "Make {{name}} a family admin",
+    "removeFamilyAdmin": "Remove family admin role from {{name}}",
+    "roleError": "Could not change role: {{error}}",
+    "appointAdmin": "Make admin",
+    "demoteAdmin": "Demote"
   },
   "content": {
     "title": "Content moderation",

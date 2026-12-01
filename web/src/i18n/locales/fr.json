@@ -574,7 +574,21 @@
     "circlesFailed": "Impossible de charger tes cercles dans cette famille.",
     "circleMembersFailed": "Impossible de charger les membres de ce cercle.",
     "count_one": "{{count}} membre",
-    "count_other": "{{count}} membres"
+    "count_other": "{{count}} membres",
+    "familyAdminBadge": "Admin de la famille",
+    "appoint": "Nommer {{name}} admin de la famille",
+    "appointShort": "Nommer admin",
+    "demote": "Retirer {{name}} des admins de la famille",
+    "demoteShort": "Retirer admin",
+    "remove": "Retirer {{name}} de cette famille",
+    "removeShort": "Retirer",
+    "removeConfirm": "Retirer {{name}} de {{family}} ? Cette personne quitte aussi tous les cercles de cette famille.",
+    "lastAdminConfirm": "Vous êtes le dernier admin de la famille. Si vous renoncez, seul un admin du serveur pourra gérer cette famille. Continuer ?",
+    "manage": {
+      "invites": "Invitations",
+      "settings": "Paramètres de la famille",
+      "circles": "Gérer les cercles"
+    }
   },
   "giftList": {
     "badge": "LISTE DE CADEAUX",
@@ -734,5 +748,65 @@
     "howToApple": "Calendrier d'Apple : Fichier → Nouvel abonnement à un calendrier, puis collez le lien.",
     "howToOutlook": "Outlook : Ajouter un calendrier → S'abonner à partir du web, puis collez le lien.",
     "howToNote": "Les apps de calendrier actualisent les abonnements à leur propre rythme ; les modifications peuvent donc mettre quelques heures à apparaître."
+  },
+  "familyAdmin": {
+    "actionFailed": "Cela n’a pas fonctionné. Réessayez.",
+    "invites": {
+      "title": "Invitations",
+      "emailLabel": "E-mail (facultatif)",
+      "emailPlaceholder": "nom@exemple.fr",
+      "expiryLabel": "Expire après",
+      "expiryNever": "Jamais",
+      "expiryDays_one": "{{count}} jour",
+      "expiryDays_other": "{{count}} jours",
+      "create": "Créer une invitation",
+      "loadFailed": "Impossible de charger les invitations.",
+      "empty": "Aucune invitation pour l’instant.",
+      "anyone": "Invitation ouverte",
+      "usedBy": "Utilisée par {{name}}",
+      "expired": "Expirée",
+      "pending": "En attente",
+      "createdBy": "créée par {{name}}",
+      "copy": "Copier le lien",
+      "copied": "Copié",
+      "revoke": "Révoquer",
+      "revokeConfirm": "Révoquer cette invitation ? Le lien cessera de fonctionner."
+    },
+    "settings": {
+      "title": "Paramètres de la famille",
+      "loadFailed": "Impossible de charger les paramètres de la famille.",
+      "nameLabel": "Nom",
+      "descriptionLabel": "Description",
+      "chitchat": "Discussion de famille",
+      "stories": "Stories",
+      "postTypes": "Types de publications que les membres peuvent créer",
+      "save": "Enregistrer",
+      "postType": {
+        "UPDATE": "Actualité",
+        "MILESTONE": "Étape marquante",
+        "POLL": "Sondage",
+        "EVENT": "Événement",
+        "TRIP": "Voyage",
+        "ALBUM": "Album",
+        "GIFT_LIST": "Liste de cadeaux"
+      }
+    },
+    "circles": {
+      "title": "Gérer les cercles",
+      "hint": "Les cercles sont des groupes privés au sein de cette famille. Les admins gèrent qui en fait partie mais ne peuvent pas lire leurs publications.",
+      "nameLabel": "Nom du cercle",
+      "descriptionLabel": "Description",
+      "namePlaceholder": "Nom du nouveau cercle",
+      "create": "Créer",
+      "loadFailed": "Impossible de charger les cercles.",
+      "empty": "Aucun cercle pour l’instant.",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer le cercle « {{name}} » ?",
+      "deleteContentConfirm": "« {{name}} » contient encore {{postCount}} publications et {{wikiPageCount}} pages de wiki. Supprimer le cercle les supprime aussi définitivement. Tout supprimer ?",
+      "removeMember": "Retirer {{name}} du cercle",
+      "addMember": "Ajouter un membre",
+      "add": "Ajouter"
+    }
   }
 }

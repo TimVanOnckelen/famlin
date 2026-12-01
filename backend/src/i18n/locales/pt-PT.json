@@ -153,6 +153,8 @@
     "backupKeyMissing": "Gere primeiro uma chave de encriptação das cópias de segurança",
     "mediaMirrorAlbumLinkedElsewhere": "Este álbum está ligado a outra família. Espelhar para ele mostraria lá as fotos desta família — escolha ou crie outro álbum.",
     "mediaAlbumMirroredElsewhere": "Outra família espelha os seus envios para este álbum. Ligá-lo aqui mostraria as fotos dessa família — escolha outro álbum.",
+    "familyAdminRequired": "Apenas os administradores da família podem fazer isto",
+    "cannotRemoveAdmin": "Não é possível remover administradores. Retire primeiro a sua função de administrador.",
     "webhookNotFound": "Webhook não encontrado",
     "webhookUrlInvalid": "O URL do webhook tem de ser um endereço http:// ou https:// válido",
     "webhookUrlBlocked": "Este endereço de webhook não é permitido (loopback, link-local e o próprio servidor estão bloqueados)",

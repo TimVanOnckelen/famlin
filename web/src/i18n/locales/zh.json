@@ -574,7 +574,21 @@
     "circlesFailed": "无法加载你在此家庭中的圈子。",
     "circleMembersFailed": "无法加载此圈子的成员。",
     "count_one": "{{count}} 位成员",
-    "count_other": "{{count}} 位成员"
+    "count_other": "{{count}} 位成员",
+    "familyAdminBadge": "家庭管理员",
+    "appoint": "将 {{name}} 设为家庭管理员",
+    "appointShort": "设为管理员",
+    "demote": "取消 {{name}} 的家庭管理员身份",
+    "demoteShort": "取消管理员",
+    "remove": "将 {{name}} 移出此家庭",
+    "removeShort": "移除",
+    "removeConfirm": "将 {{name}} 移出 {{family}}？对方也会退出此家庭的所有圈子。",
+    "lastAdminConfirm": "你是最后一位家庭管理员。如果你卸任，只有服务器管理员才能管理此家庭。要继续吗？",
+    "manage": {
+      "invites": "邀请",
+      "settings": "家庭设置",
+      "circles": "管理圈子"
+    }
   },
   "giftList": {
     "badge": "礼物清单",
@@ -734,5 +748,65 @@
     "howToApple": "Apple 日历：文件 → 新建日历订阅，然后粘贴链接。",
     "howToOutlook": "Outlook：添加日历 → 从 Web 订阅，然后粘贴链接。",
     "howToNote": "日历应用会按自己的频率刷新订阅，因此更改可能需要几个小时才会显示。"
+  },
+  "familyAdmin": {
+    "actionFailed": "操作未成功，请重试。",
+    "invites": {
+      "title": "邀请",
+      "emailLabel": "电子邮件（可选）",
+      "emailPlaceholder": "name@example.com",
+      "expiryLabel": "有效期",
+      "expiryNever": "永不",
+      "expiryDays_one": "{{count}} 天",
+      "expiryDays_other": "{{count}} 天",
+      "create": "创建邀请",
+      "loadFailed": "无法加载邀请。",
+      "empty": "还没有邀请。",
+      "anyone": "公开邀请",
+      "usedBy": "已被 {{name}} 使用",
+      "expired": "已过期",
+      "pending": "等待中",
+      "createdBy": "由 {{name}} 创建",
+      "copy": "复制链接",
+      "copied": "已复制",
+      "revoke": "撤销",
+      "revokeConfirm": "撤销此邀请？链接将失效。"
+    },
+    "settings": {
+      "title": "家庭设置",
+      "loadFailed": "无法加载家庭设置。",
+      "nameLabel": "名称",
+      "descriptionLabel": "描述",
+      "chitchat": "家庭聊天",
+      "stories": "快拍",
+      "postTypes": "成员可以创建的帖子类型",
+      "save": "保存",
+      "postType": {
+        "UPDATE": "动态",
+        "MILESTONE": "里程碑",
+        "POLL": "投票",
+        "EVENT": "活动",
+        "TRIP": "旅行",
+        "ALBUM": "相册",
+        "GIFT_LIST": "礼物清单"
+      }
+    },
+    "circles": {
+      "title": "管理圈子",
+      "hint": "圈子是此家庭内的私密小组。管理员可以管理成员，但无法阅读圈子里的帖子。",
+      "nameLabel": "圈子名称",
+      "descriptionLabel": "描述",
+      "namePlaceholder": "新圈子名称",
+      "create": "创建",
+      "loadFailed": "无法加载圈子。",
+      "empty": "还没有圈子。",
+      "edit": "编辑",
+      "delete": "删除",
+      "deleteConfirm": "删除圈子“{{name}}”？",
+      "deleteContentConfirm": "“{{name}}”中仍有 {{postCount}} 条帖子和 {{wikiPageCount}} 个维基页面。删除圈子会将它们一并永久删除。全部删除？",
+      "removeMember": "将 {{name}} 移出圈子",
+      "addMember": "添加成员",
+      "add": "添加"
+    }
   }
 }

@@ -318,7 +318,8 @@
       "anyEmail": "Cualquiera con el enlace",
       "expiresOn": "Caduca el {{date}}",
       "neverExpires": "No caduca",
-      "createdOn": "Creada el {{date}}"
+      "createdOn": "Creada el {{date}}",
+      "createdBy": "por {{name}}"
     },
     "mediaAlbums": {
       "title": "Álbumes vinculados",
@@ -365,7 +366,13 @@
     },
     "photos": {
       "moved": "Los álbumes vinculados y el reflejo de subidas a Immich de esta familia se gestionan en Integraciones:"
-    }
+    },
+    "familyAdmin": "Administrador de la familia",
+    "makeFamilyAdmin": "Nombrar a {{name}} administrador de la familia",
+    "removeFamilyAdmin": "Quitar el rol de administrador de la familia a {{name}}",
+    "roleError": "No se pudo cambiar el rol: {{error}}",
+    "appointAdmin": "Hacer admin",
+    "demoteAdmin": "Degradar"
   },
   "content": {
     "title": "Moderación de contenido",

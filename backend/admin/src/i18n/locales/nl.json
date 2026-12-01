@@ -318,7 +318,8 @@
       "anyEmail": "Iedereen met de link",
       "expiresOn": "Verloopt {{date}}",
       "neverExpires": "Verloopt nooit",
-      "createdOn": "Aangemaakt {{date}}"
+      "createdOn": "Aangemaakt {{date}}",
+      "createdBy": "door {{name}}"
     },
     "mediaAlbums": {
       "title": "Gekoppelde albums",
@@ -365,7 +366,13 @@
     },
     "photos": {
       "moved": "Gekoppelde albums en de Immich-uploadspiegel van deze familie beheer je onder Integraties:"
-    }
+    },
+    "familyAdmin": "Familiebeheerder",
+    "makeFamilyAdmin": "Maak {{name}} familiebeheerder",
+    "removeFamilyAdmin": "Familiebeheerder-rol van {{name}} verwijderen",
+    "roleError": "Rol wijzigen mislukt: {{error}}",
+    "appointAdmin": "Beheerder maken",
+    "demoteAdmin": "Degraderen"
   },
   "content": {
     "title": "Inhoudsmoderatie",

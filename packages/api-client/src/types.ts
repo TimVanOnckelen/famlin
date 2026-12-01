@@ -303,7 +303,12 @@ export interface Group {
   // Whether members may post stories here. Missing = an older server with
   // no stories at all — clients treat that as off.
   storiesEnabled?: boolean
+  // Your role in this group; 'ADMIN' = family admin. Missing = older server
+  // without the `familyAdmins` feature.
+  myRole?: GroupMemberRole
 }
+
+export type GroupMemberRole = 'MEMBER' | 'ADMIN'
 
 export interface Post {
   id: string
