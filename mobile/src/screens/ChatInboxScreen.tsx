@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { chatConversationsQueryKey, fetchChatConversations, type ChatConversation } from '@famlin/api-client'
@@ -32,12 +32,21 @@ import {
 export function ChatInboxScreen() {
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
+  const isFocused = useIsFocused()
   const userId = useAuthStore((state) => state.user?.id)
   const [search, setSearch] = useState('')
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: chatConversationsQueryKey(),
     queryFn: fetchChatConversations,
+    refetchInterval: isFocused ? 30_000 : false,
   })
+
+  useFocusEffect(
+    React.useCallback(() => {
+      void refetch()
+    }, [refetch])
+  )
+
   const sections = chatConversationSections(data?.items ?? [], userId, search)
   const hasSearch = search.trim().length > 0
 
