@@ -9,6 +9,7 @@ import { GiftListScreen } from '@/screens/GiftListScreen'
 import { NewPostScreen } from '@/screens/NewPostScreen'
 import { NotificationsScreen } from '@/screens/NotificationsScreen'
 import { FavoritesScreen } from '@/screens/FavoritesScreen'
+import { FamilySettingsScreen } from '@/screens/FamilySettingsScreen'
 import { GroupMembersScreen } from '@/screens/GroupMembersScreen'
 import { SearchScreen } from '@/screens/SearchScreen'
 import { WikiScreen } from '@/screens/WikiScreen'
@@ -93,6 +94,14 @@ export function renderAuthenticatedScreens(Stack: Stack) {
       <Stack.Screen
         name="GroupMembers"
         component={GroupMembersScreen}
+        options={{
+          presentation: 'card',
+          animation: 'slide_from_right',
+        }}
+      />
+      <Stack.Screen
+        name="FamilySettings"
+        component={FamilySettingsScreen}
         options={{
           presentation: 'card',
           animation: 'slide_from_right',
