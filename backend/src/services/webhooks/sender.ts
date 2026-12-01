@@ -52,12 +52,14 @@ export async function sendWebhook(input: SendInput): Promise<SendResult> {
 
   return new Promise<SendResult>((resolve) => {
     let settled = false
+    let req: http.ClientRequest | undefined
+    let timer: NodeJS.Timeout | undefined
     let status: number | null = null
     const finish = (partial: Omit<SendResult, 'durationMs'>) => {
       if (settled) return
       settled = true
-      clearTimeout(timer)
-      req.destroy()
+      if (timer) clearTimeout(timer)
+      req?.destroy()
       resolve(done(partial))
     }
     const fromStatus = (): Omit<SendResult, 'durationMs'> => {
@@ -67,45 +69,51 @@ export async function sendWebhook(input: SendInput): Promise<SendResult> {
       return { ok: false, httpStatus: status, errorCode: 'http_status' }
     }
 
-    const req = transport.request(
-      {
-        protocol: url.protocol,
-        hostname: url.hostname.replace(/^\[|\]$/g, ''),
-        port: url.port || undefined,
-        path: `${url.pathname}${url.search}`,
-        method: 'POST',
-        agent: false,
-        // Connect to the vetted address, never to a second DNS answer.
-        lookup: (_host, options, callback) => {
-          if (options && (options as { all?: boolean }).all) {
-            ;(callback as unknown as (e: null, a: unknown) => void)(null, [target])
-          } else {
-            callback(null, target.address, target.family)
-          }
+    try {
+      req = transport.request(
+        {
+          protocol: url.protocol,
+          hostname: url.hostname.replace(/^\[|\]$/g, ''),
+          port: url.port || undefined,
+          path: `${url.pathname}${url.search}`,
+          method: 'POST',
+          agent: false,
+          // Connect to the vetted address, never to a second DNS answer.
+          lookup: (_host, options, callback) => {
+            if (options && (options as { all?: boolean }).all) {
+              ;(callback as unknown as (e: null, a: unknown) => void)(null, [target])
+            } else {
+              callback(null, target.address, target.family)
+            }
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            'Content-Length': Buffer.byteLength(input.body),
+            'User-Agent': 'famlin-webhooks',
+            'X-Famlin-Event': input.event,
+            'X-Famlin-Delivery': input.deliveryId,
+            'X-Famlin-Timestamp': String(timestamp),
+            'X-Famlin-Signature': signWebhookBody(input.secret, timestamp, input.body),
+          },
         },
-        headers: {
-          'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(input.body),
-          'User-Agent': 'famlin-webhooks',
-          'X-Famlin-Event': input.event,
-          'X-Famlin-Delivery': input.deliveryId,
-          'X-Famlin-Timestamp': String(timestamp),
-          'X-Famlin-Signature': signWebhookBody(input.secret, timestamp, input.body),
-        },
-      },
-      (res) => {
-        status = res.statusCode ?? null
-        let read = 0
-        res.on('data', (chunk: Buffer) => {
-          read += chunk.length
-          // Enough: discard the rest by closing the connection.
-          if (read > webhookConfig.maxResponseBytes) finish(fromStatus())
-        })
-        res.on('end', () => finish(fromStatus()))
-        res.on('error', () => finish(fromStatus()))
-      }
-    )
-    const timer = setTimeout(() => {
+        (res) => {
+          status = res.statusCode ?? null
+          let read = 0
+          res.on('data', (chunk: Buffer) => {
+            read += chunk.length
+            // Enough: discard the rest by closing the connection.
+            if (read > webhookConfig.maxResponseBytes) finish(fromStatus())
+          })
+          res.on('end', () => finish(fromStatus()))
+          res.on('error', () => finish(fromStatus()))
+        }
+      )
+    } catch {
+      // A synchronous throw (bad header value, invalid option) is a failed send, not a crash.
+      finish({ ok: false, httpStatus: null, errorCode: 'connection_failed' })
+      return
+    }
+    timer = setTimeout(() => {
       // A response whose body is slow still counts by its status.
       finish(status !== null ? fromStatus() : { ok: false, httpStatus: null, errorCode: 'timeout' })
     }, webhookConfig.requestTimeoutMs)

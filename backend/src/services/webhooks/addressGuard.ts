@@ -2,6 +2,7 @@ import dns from 'node:dns/promises'
 import net from 'node:net'
 import os from 'node:os'
 import { config } from '../../config.js'
+import { webhookConfig } from './config.js'
 
 // SSRF guard for outbound webhooks (issue #500). A webhook URL is typed in by
 // an admin, but the host behind it can change after validation (DNS
@@ -9,7 +10,8 @@ import { config } from '../../config.js'
 // and the request then connects to exactly the address that passed.
 //
 // Blocked: loopback, unspecified, link-local (incl. the 169.254.169.254 cloud
-// metadata address), multicast/reserved, IPv4-mapped/NAT64 forms of those, and
+// metadata address, Alibaba's 100.100.100.200, AWS's fd00:ec2::/32), multicast/
+// reserved, IPv4-mapped/NAT64/6to4/Teredo forms of those, and
 // the server's own interface addresses. Private LAN ranges (RFC 1918) are
 // deliberately allowed — Home Assistant usually lives there.
 
@@ -55,6 +57,7 @@ function isBlockedIPv4(o: number[]): boolean {
   if (a === 127) return true // loopback
   if (a === 169 && b === 254) return true // link-local, cloud metadata
   if (a >= 224) return true // multicast, reserved, broadcast
+  if (a === 100 && b === 100 && o[2] === 100 && o[3] === 200) return true // Alibaba Cloud metadata
   return false
 }
 
@@ -63,11 +66,18 @@ function isBlockedIPv6(g: number[]): boolean {
   if (allZeroUntil(7) && (g[7] === 0 || g[7] === 1)) return true // :: and ::1
   if ((g[0] & 0xffc0) === 0xfe80) return true // fe80::/10 link-local
   if ((g[0] & 0xff00) === 0xff00) return true // ff00::/8 multicast
+  if (g[0] === 0xfd00 && g[1] === 0x0ec2) return true // fd00:ec2::/32, AWS IMDS over IPv6
   const embedded = [g[6] >> 8, g[6] & 0xff, g[7] >> 8, g[7] & 0xff]
   // ::ffff:a.b.c.d (IPv4-mapped), ::a.b.c.d (deprecated compatible) and
   // 64:ff9b::/96 (NAT64) all reach the embedded IPv4 address.
   if (allZeroUntil(5) && (g[5] === 0xffff || g[5] === 0)) return isBlockedIPv4(embedded)
   if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) return isBlockedIPv4(embedded)
+  // 6to4 (2002::/16) embeds the IPv4 address in groups 1-2.
+  if (g[0] === 0x2002) return isBlockedIPv4([g[1] >> 8, g[1] & 0xff, g[2] >> 8, g[2] & 0xff])
+  // Teredo (2001:0::/32) stores the client IPv4 in the last 32 bits, inverted.
+  if (g[0] === 0x2001 && g[1] === 0) {
+    return isBlockedIPv4([(~g[6] >> 8) & 0xff, ~g[6] & 0xff, (~g[7] >> 8) & 0xff, ~g[7] & 0xff])
+  }
   return false
 }
 
@@ -105,6 +115,14 @@ export class WebhookAddressError extends Error {
   }
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('dns timeout')), ms)
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
 export interface ResolvedAddress {
   address: string
   family: 4 | 6
@@ -121,7 +139,7 @@ export async function resolveSafeAddress(hostname: string): Promise<ResolvedAddr
   const host = stripBrackets(hostname)
   let addresses: { address: string; family: number }[]
   try {
-    addresses = await dns.lookup(host, { all: true, verbatim: true })
+    addresses = await withTimeout(dns.lookup(host, { all: true, verbatim: true }), webhookConfig.requestTimeoutMs)
   } catch {
     throw new WebhookAddressError('dns_failed')
   }

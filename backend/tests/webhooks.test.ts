@@ -148,6 +148,16 @@ describe('address guard', () => {
     ['::ffff:169.254.169.254', true],
     ['::ffff:a9fe:a9fe', true],
     ['64:ff9b::7f00:1', true],
+    ['100.100.100.200', true], // Alibaba metadata
+    ['100.100.100.201', false],
+    ['100.64.0.5', false], // CGNAT can be a LAN (Tailscale)
+    ['fd00:ec2::254', true], // AWS IMDS IPv6
+    ['fd00:ec3::254', false],
+    ['2002:7f00:0001::1', true], // 6to4 of 127.0.0.1
+    ['2002:a9fe:a9fe::1', true], // 6to4 of 169.254.169.254
+    ['2002:c0a8:0105::1', false], // 6to4 of 192.168.1.5
+    ['2001:0:4136:e378:8000:63bf:80ff:fefe', true], // Teredo client 127.0.1.1
+    ['2001:0:4136:e378:8000:63bf:3f57:fefd', false], // Teredo client 192.168.1.2
     ['not-an-ip', true],
     ['192.168.50.7', true], // the server's own address
     ['::ffff:192.168.50.7', true],
@@ -267,7 +277,7 @@ describe('signing and delivery', () => {
         const next = rows.find((r) => r.attempt === attempt + 1)!
         expect(next.status).toBe('pending')
         expect(next.nextAttemptAt!.getTime() - failed.attemptedAt!.getTime()).toBe(delays[attempt - 1])
-        expect(failed.nextAttemptAt).toEqual(next.nextAttemptAt)
+        expect(failed.nextAttemptAt).toBeNull()
       } else {
         expect(rows).toHaveLength(6)
         expect(failed.nextAttemptAt).toBeNull()
@@ -275,7 +285,7 @@ describe('signing and delivery', () => {
     }
     expect(new Set((await deliveries(hook.id)).map((r) => r.deliveryId)).size).toBe(1)
     expect(await processDueWebhookDeliveries(FAR_FUTURE())).toBe(0)
-    expect((await prisma.webhook.findUnique({ where: { id: hook.id } }))!.consecutiveFailures).toBe(6)
+    expect((await prisma.webhook.findUnique({ where: { id: hook.id } }))!.consecutiveFailures).toBe(1)
   })
 
   it('does not send before the retry is due, and a success resets the failure count', async () => {
@@ -301,15 +311,28 @@ describe('signing and delivery', () => {
     expect(new Set(received.map((r) => JSON.parse(r.body).id)).size).toBe(6)
   })
 
-  it('auto-disables after 15 consecutive failures, drops pending rows and raises an alert', async () => {
+  it('auto-disables after 5 consecutive failed deliveries, drops pending rows and raises an alert', async () => {
     const { group, hook } = await setup()
     mode = 'fail'
-    await prisma.webhook.update({ where: { id: hook.id }, data: { consecutiveFailures: 14 } })
+    const savedDelays = webhookConfig.retryDelaysMs
+    // A failed attempt with retries left doesn't count; test deliveries never do.
     await enqueueWebhookDelivery(hook.id, 'post.created', group.id, {})
+    await enqueueWebhookDelivery(hook.id, 'webhook.test', group.id, {})
     await processDueWebhookDeliveries()
+    expect((await prisma.webhook.findUnique({ where: { id: hook.id } }))!.consecutiveFailures).toBe(0)
+    await prisma.webhookDelivery.deleteMany({ where: { webhookId: hook.id } })
+
+    webhookConfig.retryDelaysMs = []
+    try {
+      await prisma.webhook.update({ where: { id: hook.id }, data: { consecutiveFailures: 4 } })
+      await enqueueWebhookDelivery(hook.id, 'post.created', group.id, {})
+      await processDueWebhookDeliveries(FAR_FUTURE())
+    } finally {
+      webhookConfig.retryDelaysMs = savedDelays
+    }
 
     const row = await prisma.webhook.findUnique({ where: { id: hook.id } })
-    expect(row).toMatchObject({ enabled: false, disabledReason: 'auto', consecutiveFailures: 15 })
+    expect(row).toMatchObject({ enabled: false, disabledReason: 'auto', consecutiveFailures: 5 })
     expect((await deliveries(hook.id)).filter((r) => r.status === 'pending')).toHaveLength(0)
 
     const alerts = await computeActiveAlerts()
@@ -975,6 +998,59 @@ describe('admin routes', () => {
     })
     expect(t2.statusCode).toBe(409)
     expect(t2.json().code).toBe('webhookDisabled')
+  })
+
+  it('lists willRetry only while a later attempt is still queued; a URL change drops queued events', async () => {
+    const { webhook } = (await create()).json()
+    const deliveryId = 'd-retry'
+    const mk = (attempt: number, status: string, nextAttemptAt: Date | null) =>
+      prisma.webhookDelivery.create({
+        data: { webhookId: webhook.id, deliveryId, event: 'post.created', payload: {}, attempt, status, nextAttemptAt },
+      })
+    const next = new Date(Date.now() + 60_000)
+    await mk(1, 'failed', null)
+    await mk(2, 'pending', next)
+    const list = async () =>
+      (
+        await app.inject({
+          method: 'GET',
+          url: `/api/admin/webhooks/${webhook.id}/deliveries?take=10`,
+          headers: authHeader(admin),
+        })
+      ).json().items as Array<{ attempt: number; willRetry: boolean; nextAttemptAt: string | null }>
+    let items = await list()
+    expect(items.find((i) => i.attempt === 1)).toMatchObject({ willRetry: true, nextAttemptAt: next.toISOString() })
+
+    await prisma.webhookDelivery.updateMany({
+      where: { webhookId: webhook.id, attempt: 2 },
+      data: { status: 'success' },
+    })
+    items = await list()
+    expect(items.find((i) => i.attempt === 1)).toMatchObject({ willRetry: false, nextAttemptAt: null })
+
+    await prisma.webhookDelivery.updateMany({
+      where: { webhookId: webhook.id, attempt: 2 },
+      data: { status: 'pending' },
+    })
+    // Saving with enabled:true on an already-enabled hook changes nothing else.
+    await prisma.webhook.update({ where: { id: webhook.id }, data: { consecutiveFailures: 2 } })
+    const same = await app.inject({
+      method: 'PATCH',
+      url: `/api/admin/webhooks/${webhook.id}`,
+      headers: authHeader(admin),
+      payload: { enabled: true },
+    })
+    expect(same.json().webhook.consecutiveFailures).toBe(2)
+
+    const moved = await app.inject({
+      method: 'PATCH',
+      url: `/api/admin/webhooks/${webhook.id}`,
+      headers: authHeader(admin),
+      payload: { url: 'http://192.168.1.77:8123/other' },
+    })
+    expect(moved.statusCode).toBe(200)
+    expect(await prisma.webhookDelivery.count({ where: { webhookId: webhook.id, status: 'pending' } })).toBe(0)
+    expect(await prisma.webhookDelivery.count({ where: { webhookId: webhook.id, status: 'failed' } })).toBe(1)
   })
 
   it('delete removes the webhook and its deliveries; unknown ids 404', async () => {

@@ -103,7 +103,9 @@ async function attemptDelivery(row: ClaimedRow): Promise<void> {
           attemptedAt,
         },
       }),
-      prisma.webhook.updateMany({ where: { id: webhook.id }, data: { consecutiveFailures: 0 } }),
+      ...(row.event === 'webhook.test'
+        ? []
+        : [prisma.webhook.updateMany({ where: { id: webhook.id }, data: { consecutiveFailures: 0 } })]),
     ])
     return
   }
@@ -119,7 +121,8 @@ async function attemptDelivery(row: ClaimedRow): Promise<void> {
         httpStatus: result.httpStatus,
         durationMs: result.durationMs,
         errorCode: result.errorCode,
-        nextAttemptAt,
+        // The retry is its own row; a failed row never stays "scheduled".
+        nextAttemptAt: null,
         attemptedAt,
       },
     })
@@ -137,7 +140,9 @@ async function attemptDelivery(row: ClaimedRow): Promise<void> {
       })
     }
   })
-  await recordFailure(webhook.id)
+  // Only a delivery that has failed for good counts toward auto-disable;
+  // test deliveries never touch the counter.
+  if (!nextAttemptAt && row.event !== 'webhook.test') await recordFailure(webhook.id)
 }
 
 // One worker tick: sends every due delivery (up to a batch). Rows are claimed

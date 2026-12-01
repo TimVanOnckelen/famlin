@@ -164,16 +164,22 @@ export default async function adminWebhookRoutes(fastify: FastifyInstance) {
       }
     }
 
-    if (body.enabled === true) {
+    if (body.enabled === true && !existing.enabled) {
       data.enabled = true
       data.consecutiveFailures = 0
       data.disabledReason = null
-    } else if (body.enabled === false) {
+    } else if (body.enabled === false && existing.enabled) {
       data.enabled = false
       data.disabledReason = null
     }
 
-    const row = await prisma.webhook.update({ where: { id }, data, include })
+    // Queued events were meant for the old destination: drop them.
+    const row = await prisma.$transaction(async (tx) => {
+      if (data.url !== undefined && data.url !== existing.url) {
+        await tx.webhookDelivery.deleteMany({ where: { webhookId: id, status: { in: ['pending', 'sending'] } } })
+      }
+      return tx.webhook.update({ where: { id }, data, include })
+    })
     return { webhook: await toDto(row), ...(secret ? { secret } : {}) }
   })
 
@@ -224,21 +230,37 @@ export default async function adminWebhookRoutes(fastify: FastifyInstance) {
       ...paginationArgs({ cursor, take }),
     })
     const page = paginate(rows, take)
+    // A failed attempt "will retry" only while its successor is still queued.
+    const failed = page.items.filter((r) => r.status === 'failed')
+    const successors = failed.length
+      ? await prisma.webhookDelivery.findMany({
+          where: {
+            webhookId: id,
+            status: { in: ['pending', 'sending'] },
+            OR: failed.map((r) => ({ deliveryId: r.deliveryId, attempt: r.attempt + 1 })),
+          },
+          select: { deliveryId: true, attempt: true, nextAttemptAt: true },
+        })
+      : []
+    const successorOf = new Map(successors.map((s) => [`${s.deliveryId}:${s.attempt}`, s]))
     return {
-      items: page.items.map((r) => ({
-        id: r.id,
-        deliveryId: r.deliveryId,
-        event: r.event,
-        attempt: r.attempt,
-        status: r.status === 'success' ? 'success' : r.status === 'failed' ? 'failed' : 'pending',
-        willRetry: r.status === 'failed' && r.nextAttemptAt !== null,
-        httpStatus: r.httpStatus,
-        durationMs: r.durationMs,
-        errorCode: r.errorCode,
-        payload: r.payload,
-        createdAt: r.createdAt,
-        nextAttemptAt: r.nextAttemptAt,
-      })),
+      items: page.items.map((r) => {
+        const next = r.status === 'failed' ? successorOf.get(`${r.deliveryId}:${r.attempt + 1}`) : undefined
+        return {
+          id: r.id,
+          deliveryId: r.deliveryId,
+          event: r.event,
+          attempt: r.attempt,
+          status: r.status === 'success' ? 'success' : r.status === 'failed' ? 'failed' : 'pending',
+          willRetry: next !== undefined,
+          httpStatus: r.httpStatus,
+          durationMs: r.durationMs,
+          errorCode: r.errorCode,
+          payload: r.payload,
+          createdAt: r.createdAt,
+          nextAttemptAt: next ? next.nextAttemptAt : r.nextAttemptAt,
+        }
+      }),
       nextCursor: page.nextCursor,
     }
   })
