@@ -756,7 +756,7 @@
       "emailLabel": "电子邮件（可选）",
       "emailPlaceholder": "name@example.com",
       "expiryLabel": "有效期",
-      "expiryDefault": "默认",
+      "expiryNever": "永不",
       "expiryDays_one": "{{count}} 天",
       "expiryDays_other": "{{count}} 天",
       "create": "创建邀请",

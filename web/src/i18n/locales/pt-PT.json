@@ -756,7 +756,7 @@
       "emailLabel": "E-mail (opcional)",
       "emailPlaceholder": "nome@exemplo.pt",
       "expiryLabel": "Expira após",
-      "expiryDefault": "Predefinido",
+      "expiryNever": "Nunca",
       "expiryDays_one": "{{count}} dia",
       "expiryDays_other": "{{count}} dias",
       "create": "Criar convite",

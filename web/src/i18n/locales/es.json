@@ -756,7 +756,7 @@
       "emailLabel": "Correo (opcional)",
       "emailPlaceholder": "nombre@ejemplo.com",
       "expiryLabel": "Caduca tras",
-      "expiryDefault": "Predeterminado",
+      "expiryNever": "Nunca",
       "expiryDays_one": "{{count}} día",
       "expiryDays_other": "{{count}} días",
       "create": "Crear invitación",

@@ -756,7 +756,7 @@
       "emailLabel": "E-mail (optioneel)",
       "emailPlaceholder": "naam@voorbeeld.nl",
       "expiryLabel": "Verloopt na",
-      "expiryDefault": "Standaard",
+      "expiryNever": "Nooit",
       "expiryDays_one": "{{count}} dag",
       "expiryDays_other": "{{count}} dagen",
       "create": "Uitnodiging maken",

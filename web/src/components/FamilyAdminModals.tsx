@@ -104,7 +104,7 @@ export function FamilyInvitesModal({ groupId, onClose }: { groupId: string; onCl
         <label className="field">
           <span className="field-label">{t('familyAdmin.invites.expiryLabel')}</span>
           <select className="field-input" value={expiresInDays} onChange={(e) => setExpiresInDays(e.target.value)}>
-            <option value="">{t('familyAdmin.invites.expiryDefault')}</option>
+            <option value="">{t('familyAdmin.invites.expiryNever')}</option>
             {[1, 7, 30].map((days) => (
               <option key={days} value={days}>
                 {t('familyAdmin.invites.expiryDays', { count: days })}
@@ -210,6 +210,8 @@ function SettingsForm({
         <span className="field-label">{t('familyAdmin.settings.nameLabel')}</span>
         <input
           className="field-input"
+          // The loading state's Close button held focus; keep it inside the modal so Esc still works.
+          autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={100}

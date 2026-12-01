@@ -756,7 +756,7 @@
       "emailLabel": "E-mail (facultatif)",
       "emailPlaceholder": "nom@exemple.fr",
       "expiryLabel": "Expire après",
-      "expiryDefault": "Par défaut",
+      "expiryNever": "Jamais",
       "expiryDays_one": "{{count}} jour",
       "expiryDays_other": "{{count}} jours",
       "create": "Créer une invitation",
