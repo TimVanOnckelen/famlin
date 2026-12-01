@@ -53,12 +53,11 @@ export async function sendWebhook(input: SendInput): Promise<SendResult> {
   return new Promise<SendResult>((resolve) => {
     let settled = false
     let req: http.ClientRequest | undefined
-    let timer: NodeJS.Timeout | undefined
     let status: number | null = null
     const finish = (partial: Omit<SendResult, 'durationMs'>) => {
       if (settled) return
       settled = true
-      if (timer) clearTimeout(timer)
+      clearTimeout(timer)
       req?.destroy()
       resolve(done(partial))
     }
@@ -68,6 +67,11 @@ export async function sendWebhook(input: SendInput): Promise<SendResult> {
         return { ok: false, httpStatus: status, errorCode: 'redirect' }
       return { ok: false, httpStatus: status, errorCode: 'http_status' }
     }
+
+    const timer = setTimeout(() => {
+      // A response whose body is slow still counts by its status.
+      finish(status !== null ? fromStatus() : { ok: false, httpStatus: null, errorCode: 'timeout' })
+    }, webhookConfig.requestTimeoutMs)
 
     try {
       req = transport.request(
@@ -113,10 +117,6 @@ export async function sendWebhook(input: SendInput): Promise<SendResult> {
       finish({ ok: false, httpStatus: null, errorCode: 'connection_failed' })
       return
     }
-    timer = setTimeout(() => {
-      // A response whose body is slow still counts by its status.
-      finish(status !== null ? fromStatus() : { ok: false, httpStatus: null, errorCode: 'timeout' })
-    }, webhookConfig.requestTimeoutMs)
     req.on('error', () => finish({ ok: false, httpStatus: status, errorCode: 'connection_failed' }))
     req.end(input.body)
   })
