@@ -247,8 +247,8 @@
       "allowedPostTypes": "Tipos de publicación permitidos",
       "allowedPostTypesHint": "Si todas las casillas están marcadas, los tipos de publicación que se añadan más adelante se permitirán automáticamente.",
       "allowedPostTypesError": "Selecciona al menos un tipo de publicación.",
-      "chitchatEnabled": "Activar el chat del grupo",
-      "chitchatEnabledHint": "Permite que los miembros conversen con todo el grupo en una conversación compartida.",
+      "chitchatEnabled": "Activar el chat",
+      "chitchatEnabledHint": "Permite que los miembros conversen con toda la familia o en conversaciones individuales.",
       "storiesEnabled": "Activar historias",
       "storiesEnabledHint": "Permite que los miembros compartan fotos que desaparecen a las 24 horas, o que las conserven como destacadas del grupo. Si lo desactivas, también se ocultan las historias y destacadas existentes."
     },

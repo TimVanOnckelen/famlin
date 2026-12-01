@@ -247,8 +247,8 @@
       "allowedPostTypes": "Toegestane berichttypes",
       "allowedPostTypesHint": "Als alle vakjes zijn aangevinkt, worden later toegevoegde berichttypes automatisch toegestaan.",
       "allowedPostTypesError": "Selecteer minstens één berichttype.",
-      "chitchatEnabled": "Groepschat inschakelen",
-      "chitchatEnabledHint": "Laat leden chatten met de hele groep in één gedeeld gesprek.",
+      "chitchatEnabled": "Chat inschakelen",
+      "chitchatEnabledHint": "Laat leden chatten met de hele familie of een-op-een gesprekken voeren.",
       "storiesEnabled": "Verhalen inschakelen",
       "storiesEnabledHint": "Laat leden foto's delen die na 24 uur verdwijnen, of ze bewaren als hoogtepunten van de groep. Uitschakelen verbergt ook bestaande verhalen en hoogtepunten."
     },
