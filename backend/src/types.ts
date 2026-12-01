@@ -220,9 +220,13 @@ const chatMessageContentShape = {
 }
 const requireChatMessageContent = (data: z.infer<z.ZodObject<typeof chatMessageContentShape>>) =>
   !!data.content?.trim() || !!data.attachmentUrl
+const optionalReplyToMessageId = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined)
 
 export const createChatMessageBodySchema = z
-  .object({ ...chatMessageContentShape, replyToMessageId: z.string().min(1).optional() })
+  .object({ ...chatMessageContentShape, replyToMessageId: optionalReplyToMessageId })
   .refine(requireChatMessageContent, {
     message: 'content or attachmentUrl is required',
     path: ['content'],
@@ -234,7 +238,7 @@ export const createConversationBodySchema = z.object({
 })
 
 export const createConversationMessageBodySchema = z
-  .object({ ...chatMessageContentShape, replyToMessageId: z.string().min(1).optional() })
+  .object({ ...chatMessageContentShape, replyToMessageId: optionalReplyToMessageId })
   .refine(requireChatMessageContent, {
     message: 'content or attachmentUrl is required',
     path: ['content'],

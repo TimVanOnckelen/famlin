@@ -2076,7 +2076,6 @@ paths:
                   description: An `/uploads/...` path from the upload endpoint.
                 replyToMessageId:
                   type: string
-                  minLength: 1
                   description: |
                     The id of an existing message in this group to reply to.
                     Must belong to the same group; unknown or cross-group ids
@@ -2260,7 +2259,6 @@ paths:
                 attachmentUrl: { type: string }
                 replyToMessageId:
                   type: string
-                  minLength: 1
                   description: The id of an existing message in this conversation.
       responses:
         '200':
