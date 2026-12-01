@@ -805,7 +805,7 @@ it('opens a supported conversation attachment in the shared lightbox', async () 
   expect(screen.getByRole('dialog')).toBeInTheDocument()
 })
 
-it('preserves family milestones and replies through the legacy family endpoint', async () => {
+it('preserves family milestones and sends replies through the conversation endpoint', async () => {
   vi.mocked(fetchChatConversationMessages).mockResolvedValue({
     items: [
       {
@@ -863,13 +863,13 @@ it('preserves family milestones and replies through the legacy family endpoint',
   await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 
   await waitFor(() =>
-    expect(sendChatMessage).toHaveBeenCalledWith('group-1', {
+    expect(sendChatConversationMessage).toHaveBeenCalledWith('family-1', {
       content: 'Replying here',
       attachmentUrl: undefined,
       replyToMessageId: 'family-message',
     })
   )
-  expect(sendChatConversationMessage).not.toHaveBeenCalled()
+  expect(sendChatMessage).not.toHaveBeenCalled()
 })
 
 it('polls only the active conversation while the document is visible', async () => {

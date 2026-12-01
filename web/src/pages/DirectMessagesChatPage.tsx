@@ -16,7 +16,6 @@ import {
   isChatEncryptionSupported,
   markChatConversationRead,
   sendChatConversationMessage,
-  sendChatMessage,
   User,
 } from '@famlin/api-client'
 import { AppShell } from '@/components/AppShell'
@@ -420,39 +419,11 @@ function ConversationShell({
   const conversationId = conversation?.id
   const send = useMutation({
     mutationFn: async ({ content, attachmentUrl }: { content: string; attachmentUrl?: string }) => {
-      const replyTarget = replyTo
-      const created =
-        replyTarget && conversation?.kind === 'FAMILY'
-          ? {
-              ...(await sendChatMessage(conversation.group!.id, {
-                content: content || undefined,
-                attachmentUrl,
-                replyToMessageId: replyTarget.id,
-              })),
-              conversationId: conversationId!,
-              encryption: 'none',
-              encryptedPayload: null,
-            }
-          : await sendChatConversationMessage(conversationId!, {
-              content: content || undefined,
-              attachmentUrl,
-              ...(replyTarget ? { replyToMessageId: replyTarget.id } : {}),
-            })
-
-      if (!replyTarget) return created
-
-      return {
-        ...created,
-        replyToMessageId: created.replyToMessageId ?? replyTarget.id,
-        replyTo: created.replyTo ?? {
-          id: replyTarget.id,
-          authorId: replyTarget.authorId,
-          authorName: replyTarget.author.name,
-          kind: replyTarget.kind,
-          content: replyTarget.content,
-          attachmentUrl: replyTarget.attachmentUrl,
-        },
-      }
+      return sendChatConversationMessage(conversationId!, {
+        content: content || undefined,
+        attachmentUrl,
+        ...(replyTo ? { replyToMessageId: replyTo.id } : {}),
+      })
     },
     onSuccess: (created) => {
       setDraft('')

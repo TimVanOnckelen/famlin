@@ -93,8 +93,12 @@ export function ChatScreen() {
   const { isLoading, isFetchingNextPage } = query
 
   async function send(body: { content?: string; attachmentUrl?: string }) {
-    if (modern && conversationId && !replyTarget) {
-      const created = await sendChatConversationMessage(conversationId, body)
+    if (modern && conversationId) {
+      const created = await sendChatConversationMessage(conversationId, {
+        ...body,
+        ...(replyTarget ? { replyToMessageId: replyTarget.id } : {}),
+      })
+      setReplyTarget(null)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: chatMessagesQueryKey(conversationId) }),
         queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey() }),
