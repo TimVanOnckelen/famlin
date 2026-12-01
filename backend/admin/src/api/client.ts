@@ -440,6 +440,12 @@ export const api = {
       method: 'DELETE',
     }),
 
+  setGroupMemberRole: (groupId: string, userId: string, role: GroupMember['role']) =>
+    request<{ userId: string; role: GroupMember['role'] }>(`/api/admin/groups/${groupId}/members/${userId}/role`, {
+      method: 'PUT',
+      body: { role },
+    }),
+
   // --- Family Circles -------------------------------------------------------
   // Management is admin-only, so these are the ONLY way to enumerate or edit
   // a group's circles: the member-facing API returns just the caller's own

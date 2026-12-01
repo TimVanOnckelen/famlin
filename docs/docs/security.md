@@ -119,6 +119,14 @@ Admins are not anonymous either: a family's member list marks which of its membe
 
 Consequently, content in a circle the admin hasn't joined cannot be moderated directly. Deleting the whole circle is the only available admin action; it permanently deletes its posts after showing the count and asking for confirmation.
 
+#### Family admins
+
+A member can be made a **family admin** of one family (appointed by a server admin or by an existing family admin of that family). The role only grants *management* of that family: its name and feature switches, members, invites and circles. It grants no access to content, so circle privacy and per-request media authorization are unchanged, and it carries no server-wide rights (no albums, mirror, moderation, accounts, backups or settings). Points to know:
+
+- **Invites bypass the allowed-email list.** A family admin can create invite links, so they can effectively provision new accounts on the server. That is the intended feature, but only appoint people you trust. Server admins see who created each invite on the Groups page.
+- **Session only.** These actions require a signed-in session; a personal access token is refused even when its owner is a family or server admin, so a leaked token can't mint invites or change roles.
+- A family admin can't remove server admins or other family admins; a server admin can always override, so a family can't lock itself out.
+
 There are two deliberate boundaries to this protection:
 
 - The **admin backup export** (and the scheduled backups) include all family content, including every circle. Omitting private content would make the backup incomplete. A restore preserves the circles and their media access rules.

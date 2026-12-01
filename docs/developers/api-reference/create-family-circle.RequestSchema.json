@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["name"],"properties":{"name":{"type":"string"},"description":{"type":"string","nullable":true},"avatarUrl":{"type":"string","nullable":true},"userIds":{"type":"array","items":{"type":"string"},"description":"Members to seed; each must already be in the family."}}}}}}}

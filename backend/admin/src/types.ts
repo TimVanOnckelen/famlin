@@ -44,6 +44,7 @@ export interface PostTypeInfo {
 // A user as returned by the group-members endpoint, carrying the join date.
 export interface GroupMember extends User {
   joinedAt: string
+  role: 'MEMBER' | 'ADMIN'
 }
 
 export interface GroupWithMembers extends Group {
@@ -324,6 +325,7 @@ export interface Invite {
   expiresAt: string | null
   usedAt: string | null
   usedBy: Pick<User, 'id' | 'name' | 'avatarUrl'> | null
+  createdBy: Pick<User, 'id' | 'name'> | null
   createdAt: string
 }
 

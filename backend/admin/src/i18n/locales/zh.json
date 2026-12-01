@@ -317,7 +317,8 @@
       "anyEmail": "持有链接的任何人",
       "expiresOn": "到期时间 {{date}}",
       "neverExpires": "永不过期",
-      "createdOn": "创建于 {{date}}"
+      "createdOn": "创建于 {{date}}",
+      "createdBy": "创建者：{{name}}"
     },
     "mediaAlbums": {
       "title": "关联相册",
@@ -364,7 +365,13 @@
     },
     "photos": {
       "moved": "此家庭的关联相册和 Immich 上传同步在“集成”中管理："
-    }
+    },
+    "familyAdmin": "家庭管理员",
+    "makeFamilyAdmin": "将 {{name}} 设为家庭管理员",
+    "removeFamilyAdmin": "取消 {{name}} 的家庭管理员身份",
+    "roleError": "无法更改角色：{{error}}",
+    "appointAdmin": "设为管理员",
+    "demoteAdmin": "取消管理员"
   },
   "content": {
     "title": "内容管理",
