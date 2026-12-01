@@ -26,6 +26,7 @@ import { Lightbox } from '@/components/Lightbox'
 import { formatRelativeDate } from '@/utils/time'
 import { isVideoUrl } from '@/utils/media'
 import { DirectMessagesChatPage } from './DirectMessagesChatPage'
+import { usePageActive } from '@/hooks/usePageActive'
 import './ChatPage.css'
 
 // Same endpoint as every other composer, same "first url of the batch"
@@ -107,6 +108,7 @@ function LegacyChatPage({
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null)
   const [attachmentPreviewUrl, setAttachmentPreviewUrl] = useState<string | null>(null)
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
+  const pageActive = usePageActive()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -139,9 +141,8 @@ function LegacyChatPage({
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: !!activeGroupId,
-    // A web tab doesn't background the same way mobile does, so a plain
-    // interval is enough — just skip it while the tab isn't visible.
-    refetchInterval: () => (document.visibilityState === 'hidden' ? false : 6000),
+    // A visible but unfocused browser window should not consume messages as read.
+    refetchInterval: pageActive ? 6000 : false,
   })
 
   // Pages come back newest-first (per page, and page-over-page); reverse the
@@ -157,9 +158,9 @@ function LegacyChatPage({
 
   // Mark read whenever the selected group's chat is opened.
   useEffect(() => {
-    if (activeGroupId) markReadMutation.mutate(activeGroupId)
+    if (pageActive && activeGroupId) markReadMutation.mutate(activeGroupId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeGroupId])
+  }, [pageActive, activeGroupId])
 
   useEffect(() => {
     isFirstLoadRef.current = true

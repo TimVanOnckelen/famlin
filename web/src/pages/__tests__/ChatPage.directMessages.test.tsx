@@ -88,6 +88,7 @@ function ChatNavigationHarness() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => true })
   vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.0.0', features: ['directMessages'] })
   vi.mocked(fetchGroups).mockResolvedValue([
     {
@@ -679,6 +680,20 @@ it('resolves a family deep link without rewriting it', async () => {
   expect(await screen.findByRole('heading', { name: 'De Vries family' })).toBeInTheDocument()
   await waitFor(() => expect(fetchChatConversationMessages).toHaveBeenCalledWith('family-1', { cursor: undefined }))
   expect(screen.getByTestId('location')).toHaveTextContent('/chat?group=group-1')
+  await waitFor(() => expect(markChatConversationRead).toHaveBeenCalledWith('family-1'))
+})
+
+it('does not mark a family conversation read while the browser is unfocused', async () => {
+  Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => false })
+
+  renderPage('/chat?group=group-1')
+
+  expect(await screen.findByRole('heading', { name: 'De Vries family' })).toBeInTheDocument()
+  await waitFor(() => expect(fetchChatConversationMessages).toHaveBeenCalledWith('family-1', { cursor: undefined }))
+  expect(markChatConversationRead).not.toHaveBeenCalled()
+
+  Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => true })
+  window.dispatchEvent(new Event('focus'))
   await waitFor(() => expect(markChatConversationRead).toHaveBeenCalledWith('family-1'))
 })
 

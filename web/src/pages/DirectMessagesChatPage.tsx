@@ -24,6 +24,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { Icon } from '@/components/Icon'
 import { useModalFocus } from '@/hooks/useModalFocus'
 import { useComposerUploads } from '@/hooks/useComposerUploads'
+import { usePageActive } from '@/hooks/usePageActive'
 import { ComposerUploadPreview } from '@/components/ComposerUploadPreview'
 import { ShimmerImage } from '@/components/ShimmerImage'
 import { Lightbox } from '@/components/Lightbox'
@@ -48,11 +49,12 @@ export function DirectMessagesChatPage(props: ChatPageProps) {
   const client = useQueryClient()
   const location = useLocation()
   const navigate = useNavigate()
+  const pageActive = usePageActive()
   const [pickerOpen, setPickerOpen] = useState(false)
   const conversations = useQuery({
     queryKey: ['chat-conversations'],
     queryFn: fetchChatConversations,
-    refetchInterval: () => (document.visibilityState === 'hidden' ? false : 30_000),
+    refetchInterval: pageActive ? 30_000 : false,
   })
   const items = conversations.data?.items ?? []
   const sortedItems = [...items].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
@@ -80,7 +82,7 @@ export function DirectMessagesChatPage(props: ChatPageProps) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: selected !== null,
-    refetchInterval: () => (document.visibilityState === 'hidden' ? false : 6000),
+    refetchInterval: pageActive ? 6000 : false,
   })
   const messages = [...(messagesQuery.data?.pages.flatMap((page) => page.items) ?? [])].reverse()
   const newestMessageId = messagesQuery.data?.pages[0]?.items[0]?.id
@@ -103,9 +105,9 @@ export function DirectMessagesChatPage(props: ChatPageProps) {
   })
 
   useEffect(() => {
-    if (selectedId && messagesQuery.isSuccess) markRead.mutate(selectedId)
+    if (pageActive && selectedId && messagesQuery.isSuccess) markRead.mutate(selectedId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId, newestMessageId, messagesQuery.isSuccess])
+  }, [pageActive, selectedId, newestMessageId, messagesQuery.isSuccess])
 
   function selectConversation(conversation: ChatConversation) {
     const search = new URLSearchParams()
