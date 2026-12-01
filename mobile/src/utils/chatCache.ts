@@ -3,23 +3,16 @@ import { chatMessagesQueryKey, type ChatConversationMessagesPage } from '@famlin
 
 type ChatMessagesPage<T> = { items: T[]; nextCursor: string | null }
 
-export function prependChatMessageToCache<T>(
-  queryClient: QueryClient,
-  queryKey: readonly string[],
-  message: T
-) {
-  queryClient.setQueryData<InfiniteData<ChatMessagesPage<T>>>(
-    queryKey,
-    (current) => {
-      if (!current) return current
-      const [firstPage, ...rest] = current.pages
-      if (!firstPage) return current
-      return {
-        ...current,
-        pages: [{ ...firstPage, items: [message, ...firstPage.items] }, ...rest],
-      }
+export function prependChatMessageToCache<T>(queryClient: QueryClient, queryKey: readonly string[], message: T) {
+  queryClient.setQueryData<InfiniteData<ChatMessagesPage<T>>>(queryKey, (current) => {
+    if (!current) return current
+    const [firstPage, ...rest] = current.pages
+    if (!firstPage) return current
+    return {
+      ...current,
+      pages: [{ ...firstPage, items: [message, ...firstPage.items] }, ...rest],
     }
-  )
+  })
 }
 
 export function removeChatMessageFromCache(queryClient: QueryClient, conversationId: string, messageId: string) {
