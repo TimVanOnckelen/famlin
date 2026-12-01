@@ -815,7 +815,7 @@
   "familyAdmin": {
     "manage": "Beheren",
     "actions": "Acties",
-    "roleAdmin": "Beheerder",
+    "roleAdmin": "Gezinsbeheerder",
     "appoint": "Maak familiebeheerder",
     "demote": "Verwijder als familiebeheerder",
     "removeMember": "Verwijderen uit familie",

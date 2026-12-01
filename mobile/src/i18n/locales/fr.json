@@ -815,7 +815,7 @@
   "familyAdmin": {
     "manage": "Gérer",
     "actions": "Actions",
-    "roleAdmin": "Admin",
+    "roleAdmin": "Admin de la famille",
     "appoint": "Nommer admin de la famille",
     "demote": "Retirer comme admin de la famille",
     "removeMember": "Retirer de la famille",

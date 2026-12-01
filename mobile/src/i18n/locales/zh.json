@@ -815,7 +815,7 @@
   "familyAdmin": {
     "manage": "管理",
     "actions": "操作",
-    "roleAdmin": "管理员",
+    "roleAdmin": "家庭管理员",
     "appoint": "设为家庭管理员",
     "demote": "取消家庭管理员",
     "removeMember": "移出家庭",
