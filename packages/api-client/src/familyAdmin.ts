@@ -48,17 +48,15 @@ export interface FamilyCircleInput {
   avatarUrl?: string | null
 }
 
-const base = (groupId: string) => `/groups/${groupId}`
-
 export async function fetchFamilySettings(groupId: string): Promise<FamilySettings> {
   // requires-feature: familyAdmins
-  const response = await api.get<FamilySettings>(`${base(groupId)}/settings`)
+  const response = await api.get<FamilySettings>(`/groups/${groupId}/settings`)
   return response.data
 }
 
 export async function updateFamilySettings(groupId: string, update: FamilySettingsUpdate): Promise<FamilySettings> {
   // requires-feature: familyAdmins
-  const response = await api.patch<FamilySettings>(base(groupId), update)
+  const response = await api.patch<FamilySettings>(`/groups/${groupId}`, update)
   return response.data
 }
 
@@ -68,7 +66,7 @@ export async function setMemberRole(
   role: GroupMemberRole
 ): Promise<{ userId: string; role: GroupMemberRole }> {
   // requires-feature: familyAdmins
-  const response = await api.put(`${base(groupId)}/members/${userId}/role`, { role })
+  const response = await api.put(`/groups/${groupId}/members/${userId}/role`, { role })
   return response.data
 }
 
@@ -76,12 +74,12 @@ export async function setMemberRole(
 // can't remove a server admin or another family admin (403).
 export async function removeFamilyMember(groupId: string, userId: string): Promise<void> {
   // requires-feature: familyAdmins
-  await api.delete(`${base(groupId)}/members/${userId}`)
+  await api.delete(`/groups/${groupId}/members/${userId}`)
 }
 
 export async function fetchFamilyInvites(groupId: string): Promise<FamilyInvite[]> {
   // requires-feature: familyAdmins
-  const response = await api.get<FamilyInvite[]>(`${base(groupId)}/invites`)
+  const response = await api.get<FamilyInvite[]>(`/groups/${groupId}/invites`)
   return response.data
 }
 
@@ -90,18 +88,18 @@ export async function createFamilyInvite(
   data: { email?: string; expiresInDays?: number } = {}
 ): Promise<FamilyInvite> {
   // requires-feature: familyAdmins
-  const response = await api.post<FamilyInvite>(`${base(groupId)}/invites`, data)
+  const response = await api.post<FamilyInvite>(`/groups/${groupId}/invites`, data)
   return response.data
 }
 
 export async function revokeFamilyInvite(groupId: string, inviteId: string): Promise<void> {
   // requires-feature: familyAdmins
-  await api.delete(`${base(groupId)}/invites/${inviteId}`)
+  await api.delete(`/groups/${groupId}/invites/${inviteId}`)
 }
 
 export async function fetchFamilyCircles(groupId: string): Promise<FamilyCircle[]> {
   // requires-feature: familyAdmins
-  const response = await api.get<FamilyCircle[]>(`${base(groupId)}/circles`)
+  const response = await api.get<FamilyCircle[]>(`/groups/${groupId}/circles`)
   return response.data
 }
 
@@ -110,7 +108,7 @@ export async function createFamilyCircle(
   data: FamilyCircleInput & { name: string; userIds?: string[] }
 ): Promise<FamilyCircle> {
   // requires-feature: familyAdmins
-  const response = await api.post<FamilyCircle>(`${base(groupId)}/circles`, data)
+  const response = await api.post<FamilyCircle>(`/groups/${groupId}/circles`, data)
   return response.data
 }
 
@@ -120,7 +118,7 @@ export async function updateFamilyCircle(
   data: FamilyCircleInput
 ): Promise<FamilyCircle> {
   // requires-feature: familyAdmins
-  const response = await api.patch<FamilyCircle>(`${base(groupId)}/circles/${circleId}`, data)
+  const response = await api.patch<FamilyCircle>(`/groups/${groupId}/circles/${circleId}`, data)
   return response.data
 }
 
@@ -128,17 +126,17 @@ export async function updateFamilyCircle(
 // `deleteContent` is true, which deletes that content with it.
 export async function deleteFamilyCircle(groupId: string, circleId: string, deleteContent = false): Promise<void> {
   // requires-feature: familyAdmins
-  await api.delete(`${base(groupId)}/circles/${circleId}`, {
+  await api.delete(`/groups/${groupId}/circles/${circleId}`, {
     params: deleteContent ? { deleteContent: true } : undefined,
   })
 }
 
 export async function addFamilyCircleMember(groupId: string, circleId: string, userId: string): Promise<void> {
   // requires-feature: familyAdmins
-  await api.post(`${base(groupId)}/circles/${circleId}/members`, { userId })
+  await api.post(`/groups/${groupId}/circles/${circleId}/members`, { userId })
 }
 
 export async function removeFamilyCircleMember(groupId: string, circleId: string, userId: string): Promise<void> {
   // requires-feature: familyAdmins
-  await api.delete(`${base(groupId)}/circles/${circleId}/members/${userId}`)
+  await api.delete(`/groups/${groupId}/circles/${circleId}/members/${userId}`)
 }
