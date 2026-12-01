@@ -107,13 +107,13 @@ describe('ProfilePage', () => {
     await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ pushOnNewPost: true }))
   })
 
-  it('uses the shared chat push preference for direct messages on capable servers', async () => {
+  it('uses the shared chat push preference for family chats and direct messages on capable servers', async () => {
     vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.0.0', features: ['directMessages'] })
     renderWithQueryClient(
       <ProfilePage user={makeUser({ pushOnChitchat: false })} onBack={() => {}} onLogout={() => {}} />
     )
 
-    await userEvent.click(await screen.findByRole('switch', { name: 'Direct messages — Push' }))
+    await userEvent.click(await screen.findByRole('switch', { name: 'Family chats & direct messages — Push' }))
     await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ pushOnChitchat: true }))
   })
 
