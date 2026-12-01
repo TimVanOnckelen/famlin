@@ -152,7 +152,9 @@
     "backupKitNotSaved": "Confirma que has guardado el kit de emergencia fuera de este servidor antes de activar el cifrado",
     "backupKeyMissing": "Genera primero una clave de cifrado de copias de seguridad",
     "mediaMirrorAlbumLinkedElsewhere": "Este álbum está vinculado a otra familia. Reflejar en él mostraría allí las fotos de esta familia: elige o crea otro álbum.",
-    "mediaAlbumMirroredElsewhere": "Otra familia refleja sus subidas en este álbum. Vincularlo aquí mostraría las fotos de esa familia: elige otro álbum."
+    "mediaAlbumMirroredElsewhere": "Otra familia refleja sus subidas en este álbum. Vincularlo aquí mostraría las fotos de esa familia: elige otro álbum.",
+    "familyAdminRequired": "Solo los administradores de la familia pueden hacer esto",
+    "cannotRemoveAdmin": "No se puede quitar a los administradores. Quita primero su rol de administrador."
   },
   "notifications": {
     "newPost": "{{author}} ha publicado en {{group}}: \"{{excerpt}}\"",

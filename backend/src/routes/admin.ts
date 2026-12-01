@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { storageStatus, startStorageMigration, StorageMigrationError } from '../services/storage/migration.js'
-import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
+import { FastifyInstance } from 'fastify'
 import { prisma } from '../db.js'
 import { invalidateSessionCache, requireAdmin, requireAdminSession } from '../plugins/auth.js'
 import {
@@ -10,7 +10,21 @@ import {
   redactSettings,
   updateSettings,
 } from '../services/settings.js'
-import { generateInviteToken, sendInviteEmail } from '../services/invites.js'
+import {
+  addCircleMember,
+  assertKnownPostTypes,
+  createCircle,
+  createInvite,
+  deleteCircle,
+  listCircles,
+  listInvites,
+  removeCircleMember,
+  removeGroupMember,
+  revokeInvite,
+  setMemberRole,
+  updateCircle,
+  updateGroup,
+} from '../services/familyManagement.js'
 import { resendPostPush, PushNotificationError } from '../services/notifications.js'
 import { paginationArgs, paginate } from '../services/pagination.js'
 import { isRecordNotFound, isUniqueConstraintViolation } from '../utils/prismaErrors.js'
@@ -21,6 +35,7 @@ import { MIRROR_PROVIDER } from '../services/mediaMirror.js'
 import {
   createGroupBodySchema,
   groupMemberBodySchema,
+  groupMemberRoleBodySchema,
   adminUpdateUserBodySchema,
   adminUpdateGroupBodySchema,
   updateServerSettingsBodySchema,
@@ -51,17 +66,14 @@ import {
   saveLogo,
   seedFor,
 } from '../services/branding/index.js'
-import { getPostTypeHandler, listPostTypeHandlers } from '../services/postTypes/registry.js'
+import { listPostTypeHandlers } from '../services/postTypes/registry.js'
 import { buildExportArchive } from '../services/export.js'
 import { createExportDownloadToken, redeemExportDownloadToken } from '../services/exportDownloadTokens.js'
 import { encryptStream } from '../services/backup/encryption.js'
 import { getT } from '../i18n/index.js'
 import { canViewPostCircle, getUserCircleIds } from '../services/circles.js'
-import { bindAssetsToScope } from '../services/uploads.js'
-import { isGroupMember } from '../services/groups.js'
 import { deleteStoriesWithMedia } from '../services/stories.js'
 import { afterGiftListParticipantsRemoved, giftListsOfUser, redactGiftListTypeData } from '../services/giftLists.js'
-import { MANAGED_CIRCLE_KIND } from '../services/circles.js'
 import {
   getBackupOverview,
   getDiskOverview,
@@ -453,22 +465,6 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     return { items: listPostTypeHandlers().map((handler) => ({ id: handler.id })) }
   })
 
-  // Every id in an admin-supplied allowedPostTypes list must be a registered
-  // post type — an unknown id would silently never match anything (empty ≠
-  // unknown: an empty array deliberately means "all allowed"). Returns true
-  // after sending the 400, mirroring requireAdmin's return-and-bail contract.
-  function rejectUnknownPostTypes(
-    allowedPostTypes: string[] | undefined,
-    request: FastifyRequest,
-    reply: FastifyReply
-  ): boolean {
-    if (allowedPostTypes?.some((id) => !getPostTypeHandler(id))) {
-      reply.status(400).send({ error: getT(request)('errors.unknownPostType') })
-      return true
-    }
-    return false
-  }
-
   // Groups
   //
   // Admin group responses carry the RAW stored allowedPostTypes (an empty
@@ -493,7 +489,7 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     if (requireAdmin(request, reply)) return
 
     const body = createGroupBodySchema.parse(request.body)
-    if (rejectUnknownPostTypes(body.allowedPostTypes, request, reply)) return
+    assertKnownPostTypes(body.allowedPostTypes)
 
     const group = await prisma.group.create({
       data: {
@@ -513,25 +509,7 @@ export default async function adminRoutes(fastify: FastifyInstance) {
 
     const { id } = request.params as { id: string }
     const body = adminUpdateGroupBodySchema.parse(request.body)
-    if (rejectUnknownPostTypes(body.allowedPostTypes, request, reply)) return
-
-    try {
-      const group = await prisma.group.update({
-        where: { id },
-        data: {
-          name: body.name,
-          description: body.description,
-          // Omitted = unchanged; an explicit [] resets to "all allowed".
-          ...(body.allowedPostTypes ? { allowedPostTypes: body.allowedPostTypes } : {}),
-          ...(body.chitchatEnabled !== undefined ? { chitchatEnabled: body.chitchatEnabled } : {}),
-          ...(body.storiesEnabled !== undefined ? { storiesEnabled: body.storiesEnabled } : {}),
-        },
-      })
-      return group
-    } catch (err) {
-      if (isRecordNotFound(err)) return reply.status(404).send({ error: getT(request)('errors.groupNotFound') })
-      throw err
-    }
+    return updateGroup(id, body)
   })
 
   fastify.delete('/groups/:id', async (request, reply) => {
@@ -563,7 +541,7 @@ export default async function adminRoutes(fastify: FastifyInstance) {
       orderBy: { joinedAt: 'asc' },
     })
 
-    return members.map((m) => ({ ...toSafeUser(m.user), joinedAt: m.joinedAt }))
+    return members.map((m) => ({ ...toSafeUser(m.user), joinedAt: m.joinedAt, role: m.role }))
   })
 
   fastify.post('/groups/:id/members', async (request, reply) => {
@@ -595,40 +573,14 @@ export default async function adminRoutes(fastify: FastifyInstance) {
 
     const { id, userId } = request.params as { id: string; userId: string }
 
-    try {
-      // Removing someone from the family also removes them from every Circle
-      // inside it. A Circle only ever narrows group membership, so a circle
-      // membership that outlives the group membership behind it would grant
-      // access the outer boundary has already revoked — the removed member
-      // would keep reading that circle's posts and, worse, its photos by
-      // direct /uploads/ URL.
-      //
-      // This has to be an application-level cascade: CircleMember has no
-      // foreign key to GroupMember (they're independent join tables keyed on
-      // the same userId), so the database can't express it. One transaction,
-      // so a failure can't leave the memberships out of step.
-      //
-      // Their posts and comments in those circles stay, matching the existing
-      // rule that removing a group member leaves their content visible to the
-      // remaining members.
-      // Gift lists in this family lose them as a participant too (their hidden
-      // circles are Circles): collected first so their draws can be redone,
-      // and the ones they started (no hand-over) deleted.
-      const giftLists = await giftListsOfUser(userId, id)
-      await prisma.$transaction(async (tx) => {
-        await tx.circleMember.deleteMany({
-          where: { userId, circle: { groupId: id } },
-        })
-        await tx.groupMember.delete({
-          where: { groupId_userId: { groupId: id, userId } },
-        })
-      })
-      await afterGiftListParticipantsRemoved(giftLists, request.user!.id)
-      return { success: true }
-    } catch (err) {
-      if (isRecordNotFound(err)) return reply.status(404).send({ error: getT(request)('errors.memberNotFound') })
-      throw err
-    }
+    return removeGroupMember(id, userId, request.user!.id)
+  })
+
+  fastify.put('/groups/:id/members/:userId/role', async (request, reply) => {
+    if (requireAdmin(request, reply)) return
+
+    const { id, userId } = request.params as { id: string; userId: string }
+    return setMemberRole(id, userId, groupMemberRoleBodySchema.parse(request.body).role)
   })
 
   // Invites: single-use links that let someone join a group without an
@@ -637,15 +589,7 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     if (requireAdmin(request, reply)) return
 
     const { id } = request.params as { id: string }
-    const origin = getPublicOrigin(request)
-
-    const invites = await prisma.invite.findMany({
-      where: { groupId: id },
-      orderBy: { createdAt: 'desc' },
-      include: { usedBy: { select: { id: true, name: true, avatarUrl: true } } },
-    })
-
-    return invites.map((invite) => ({ ...invite, link: `${origin}/invite/${invite.token}` }))
+    return listInvites(id, getPublicOrigin(request))
   })
 
   fastify.post('/groups/:id/invites', async (request, reply) => {
@@ -653,49 +597,14 @@ export default async function adminRoutes(fastify: FastifyInstance) {
 
     const { id } = request.params as { id: string }
     const body = createInviteBodySchema.parse(request.body)
-    const origin = getPublicOrigin(request)
-
-    const group = await prisma.group.findUnique({ where: { id }, select: { name: true } })
-    if (!group) {
-      return reply.status(404).send({ error: getT(request)('errors.groupNotFound') })
-    }
-
-    const invite = await prisma.invite.create({
-      data: {
-        token: generateInviteToken(),
-        groupId: id,
-        email: body.email?.toLowerCase(),
-        expiresAt: body.expiresInDays ? new Date(Date.now() + body.expiresInDays * 24 * 60 * 60 * 1000) : null,
-        createdById: request.user!.id,
-      },
-    })
-
-    const link = `${origin}/invite/${invite.token}`
-
-    if (invite.email) {
-      // Best-effort: doesn't fail the request if SMTP isn't configured.
-      sendInviteEmail({
-        email: invite.email,
-        groupName: group.name,
-        inviterName: request.user!.name,
-        link,
-      })
-    }
-
-    return { ...invite, link }
+    return createInvite(id, body, request.user!, getPublicOrigin(request))
   })
 
   fastify.delete('/invites/:id', async (request, reply) => {
     if (requireAdmin(request, reply)) return
 
     const { id } = request.params as { id: string }
-    try {
-      await prisma.invite.delete({ where: { id } })
-      return { success: true }
-    } catch (err) {
-      if (isRecordNotFound(err)) return reply.status(404).send({ error: getT(request)('errors.inviteNotFound') })
-      throw err
-    }
+    return revokeInvite(id)
   })
 
   // Content moderation: cross-group visibility into posts/comments so an
@@ -720,187 +629,44 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     if (requireAdmin(request, reply)) return
 
     const { id } = request.params as { id: string }
-
-    // Family Circles only — a gift list's hidden audience circle is owned by
-    // its starter, not by admins (services/giftLists.ts).
-    const circles = await prisma.circle.findMany({
-      where: { groupId: id, kind: MANAGED_CIRCLE_KIND },
-      include: {
-        _count: { select: { members: true, posts: true } },
-        members: { include: { user: { select: userSelect } }, orderBy: { joinedAt: 'asc' } },
-      },
-      orderBy: { name: 'asc' },
-    })
-
-    return circles.map(({ _count, members, ...circle }) => ({
-      ...circle,
-      memberCount: _count.members,
-      postCount: _count.posts,
-      members: members.map((m) => ({ ...toSafeUser(m.user), joinedAt: m.joinedAt })),
-    }))
+    return listCircles(id)
   })
 
   fastify.post('/groups/:id/circles', async (request, reply) => {
     if (requireAdmin(request, reply)) return
 
-    const t = getT(request)
     const { id } = request.params as { id: string }
-    const body = adminCreateCircleBodySchema.parse(request.body)
-
-    const group = await prisma.group.findUnique({ where: { id }, select: { id: true } })
-    if (!group) return reply.status(404).send({ error: t('errors.groupNotFound') })
-
-    // A Circle narrows group membership, so every seeded member must already
-    // be in the group — otherwise the circle would grant access to someone
-    // the outer boundary excludes.
-    const userIds = [...new Set(body.userIds ?? [])]
-    if (userIds.length > 0) {
-      const memberships = await prisma.groupMember.findMany({
-        where: { groupId: id, userId: { in: userIds } },
-        select: { userId: true },
-      })
-      if (memberships.length !== userIds.length) {
-        return reply.status(400).send({ error: t('errors.circleMemberNotInGroup') })
-      }
-    }
-
-    const circle = await prisma.circle.create({
-      data: {
-        groupId: id,
-        name: body.name,
-        description: body.description ?? null,
-        avatarUrl: body.avatarUrl ?? null,
-        createdById: request.user!.id,
-        members: { create: userIds.map((userId) => ({ userId })) },
-      },
-      include: { _count: { select: { members: true, posts: true } } },
-    })
-
-    // The circle's own avatar is readable by anyone who can see the circle,
-    // so it binds to the circle's group rather than to the circle itself —
-    // scoping it to the circle would be circular (you'd need to be a member
-    // to load the picture identifying the circle).
-    if (body.avatarUrl) await bindAssetsToScope([body.avatarUrl], { groupIds: [id] }, request.user!.id)
-
-    const { _count, ...rest } = circle
-    return { ...rest, memberCount: _count.members, postCount: _count.posts }
+    return createCircle(id, adminCreateCircleBodySchema.parse(request.body), request.user!.id)
   })
 
   fastify.patch('/circles/:circleId', async (request, reply) => {
     if (requireAdmin(request, reply)) return
 
-    const t = getT(request)
     const { circleId } = request.params as { circleId: string }
-    const body = adminUpdateCircleBodySchema.parse(request.body)
-
-    try {
-      const circle = await prisma.circle.update({
-        where: { id: circleId, kind: MANAGED_CIRCLE_KIND },
-        data: {
-          ...(body.name !== undefined ? { name: body.name } : {}),
-          ...('description' in body ? { description: body.description ?? null } : {}),
-          ...('avatarUrl' in body ? { avatarUrl: body.avatarUrl ?? null } : {}),
-        },
-        include: { _count: { select: { members: true, posts: true } } },
-      })
-
-      if (body.avatarUrl) await bindAssetsToScope([body.avatarUrl], { groupIds: [circle.groupId] }, request.user!.id)
-
-      const { _count, ...rest } = circle
-      return { ...rest, memberCount: _count.members, postCount: _count.posts }
-    } catch (err) {
-      if (isRecordNotFound(err)) return reply.status(404).send({ error: t('errors.circleNotFound') })
-      throw err
-    }
+    return updateCircle(circleId, adminUpdateCircleBodySchema.parse(request.body), request.user!.id)
   })
 
-  // Deleting a circle permanently deletes its posts (and, through Post's own
-  // cascades, their comments/likes/favorites). There is no restore and no
-  // "move the content back to the whole family" fallback — silently widening
-  // an audience is exactly what this feature exists to prevent.
-  //
-  // Because an admin outside the circle cannot read that content (see the
-  // moderation routes above), a non-empty circle is refused unless the caller
-  // explicitly passes ?deleteContent=true. The 409 carries the post count so
-  // the UI can say how much is about to be destroyed — a number, never the
-  // content itself.
+  // Deleting a circle permanently deletes its posts; see deleteCircle().
   fastify.delete('/circles/:circleId', async (request, reply) => {
     if (requireAdmin(request, reply)) return
 
-    const t = getT(request)
     const { circleId } = request.params as { circleId: string }
     const { deleteContent } = adminDeleteCircleQuerySchema.parse(request.query)
-
-    const circle = await prisma.circle.findUnique({
-      where: { id: circleId, kind: MANAGED_CIRCLE_KIND },
-      select: { id: true, _count: { select: { posts: true, wikiPages: true } } },
-    })
-    if (!circle) return reply.status(404).send({ error: t('errors.circleNotFound') })
-
-    // Circle-private wiki pages cascade with the circle too (they must never
-    // fall back to family-wide), so they count as content needing consent.
-    const { posts: postCount, wikiPages: wikiPageCount } = circle._count
-    if ((postCount > 0 || wikiPageCount > 0) && !deleteContent) {
-      return reply.status(409).send({ error: t('errors.circleNotEmpty'), postCount, wikiPageCount })
-    }
-
-    // The circle's stories cascade with it; delete them explicitly first so
-    // their photos leave the disk too instead of lingering as unreadable
-    // orphans (a dangling Upload.circleId matches nobody).
-    await deleteStoriesWithMedia({ circleId })
-    await prisma.circle.delete({ where: { id: circleId } })
-
-    return { success: true, deletedPostCount: postCount, deletedWikiPageCount: wikiPageCount }
+    return deleteCircle(circleId, deleteContent)
   })
 
   fastify.post('/circles/:circleId/members', async (request, reply) => {
     if (requireAdmin(request, reply)) return
 
-    const t = getT(request)
     const { circleId } = request.params as { circleId: string }
-    const body = circleMemberBodySchema.parse(request.body)
-
-    const circle = await prisma.circle.findUnique({
-      where: { id: circleId, kind: MANAGED_CIRCLE_KIND },
-      select: { groupId: true },
-    })
-    if (!circle) return reply.status(404).send({ error: t('errors.circleNotFound') })
-
-    // Same rule as seeding at creation: a circle can only ever narrow the
-    // group, never grant access to a non-member of it.
-    if (!(await isGroupMember(circle.groupId, body.userId))) {
-      return reply.status(400).send({ error: t('errors.circleMemberNotInGroup') })
-    }
-
-    try {
-      await prisma.circleMember.create({ data: { circleId, userId: body.userId } })
-    } catch (err) {
-      if (isUniqueConstraintViolation(err)) {
-        return reply.status(409).send({ error: t('errors.userAlreadyCircleMember') })
-      }
-      throw err
-    }
-
-    return { success: true }
+    return addCircleMember(circleId, circleMemberBodySchema.parse(request.body).userId)
   })
 
   fastify.delete('/circles/:circleId/members/:userId', async (request, reply) => {
     if (requireAdmin(request, reply)) return
 
-    const t = getT(request)
     const { circleId, userId } = request.params as { circleId: string; userId: string }
-
-    const { count } = await prisma.circleMember.deleteMany({
-      where: { circleId, userId, circle: { kind: MANAGED_CIRCLE_KIND } },
-    })
-    if (count === 0) return reply.status(404).send({ error: t('errors.circleMemberNotFound') })
-
-    // Removing someone from a circle revokes their access to its posts and
-    // media immediately: every read path re-resolves circle membership per
-    // request, and the /uploads/ authorization cache is keyed on the upload,
-    // not on any per-user decision. Their posts in the circle stay, mirroring
-    // how removing a group member leaves their posts visible.
-    return { success: true }
+    return removeCircleMember(circleId, userId)
   })
 
   fastify.get('/content/posts', async (request, reply) => {

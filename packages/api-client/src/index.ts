@@ -92,6 +92,7 @@ export type {
   ReactionType,
   User,
   Group,
+  GroupMemberRole,
   Post,
   PostPerson,
   PostReactor,
@@ -126,6 +127,23 @@ export { patchPostInCaches } from './postCache'
 
 export type { GroupMember } from './groups'
 export { fetchGroups, fetchGroupMembers } from './groups'
+
+export type { FamilyCircle, FamilyCircleInput, FamilyInvite, FamilySettings, FamilySettingsUpdate } from './familyAdmin'
+export {
+  addFamilyCircleMember,
+  createFamilyCircle,
+  createFamilyInvite,
+  deleteFamilyCircle,
+  fetchFamilyCircles,
+  fetchFamilyInvites,
+  fetchFamilySettings,
+  removeFamilyCircleMember,
+  removeFamilyMember,
+  revokeFamilyInvite,
+  setMemberRole,
+  updateFamilyCircle,
+  updateFamilySettings,
+} from './familyAdmin'
 
 export type {
   FetchPostsParams,

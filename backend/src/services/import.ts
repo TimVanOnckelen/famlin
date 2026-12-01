@@ -1,5 +1,6 @@
 import { getStorage } from './storage/registry.js'
 import { assertValidStorageKey } from './storage/types.js'
+import { groupMemberRoleSchema } from '../types.js'
 // Restores an archive produced by buildExportArchive() (services/export.ts)
 // into an EMPTY instance — the inverse of the admin export, used by the
 // first-run setup screen's "restore from a backup" path
@@ -163,7 +164,7 @@ const userRow = z.object({
   pushOnGiftList: optionalBool,
 })
 
-const groupMemberRow = z.object({ id, groupId: id, userId: id, joinedAt: date })
+const groupMemberRow = z.object({ id, groupId: id, userId: id, joinedAt: date, role: groupMemberRoleSchema.optional() })
 
 const groupRow = z.object({
   id,

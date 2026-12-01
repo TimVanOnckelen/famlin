@@ -208,7 +208,9 @@ export interface Group {
     allowedPostTypes?: string[];
     chitchatEnabled: boolean;
     storiesEnabled?: boolean;
+    myRole?: GroupMemberRole;
 }
+export type GroupMemberRole = 'MEMBER' | 'ADMIN';
 export interface Post {
     id: string;
     authorId: string;

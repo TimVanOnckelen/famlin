@@ -154,6 +154,9 @@ model GroupMember {
   userId   String
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   joinedAt DateTime @default(now())
+  // 'MEMBER' | 'ADMIN' — a family admin manages this group (issue #514).
+  // Open string like Post.type; the allowed values live in types.ts.
+  role     String   @default("MEMBER")
 
   @@unique([groupId, userId])
   @@index([userId])
