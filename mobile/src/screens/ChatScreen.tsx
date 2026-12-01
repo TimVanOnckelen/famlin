@@ -40,6 +40,7 @@ import { isVideoUrl } from '@/utils/media'
 import { useAuthStore } from '@/stores/authStore'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { useChatConversationMessages } from '@/hooks/useChatConversationMessages'
+import { prependChatMessageToCache } from '@/utils/chatCache'
 
 // WhatsApp-style swipe-to-reply tuning: cap how far the bubble can be dragged
 // and how far past that cap counts as a deliberate "reply" gesture rather
@@ -99,6 +100,8 @@ export function ChatScreen() {
         ...(replyTarget ? { replyToMessageId: replyTarget.id } : {}),
       })
       setReplyTarget(null)
+      prependChatMessageToCache(queryClient, chatMessagesQueryKey(conversationId), created)
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: true })
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: chatMessagesQueryKey(conversationId) }),
         queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey() }),
@@ -110,6 +113,8 @@ export function ChatScreen() {
       replyToMessageId: replyTarget?.id,
     })
     setReplyTarget(null)
+    prependChatMessageToCache(queryClient, ['chatMessages', groupId], created)
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: true })
     await queryClient.invalidateQueries({
       queryKey: modern ? chatMessagesQueryKey(conversationId ?? '') : ['chatMessages', groupId],
     })

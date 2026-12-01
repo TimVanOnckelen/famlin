@@ -39,7 +39,7 @@ import { getUploadUrl } from '@/api/uploads'
 import { formatRelativeDate } from '@/i18n/utils'
 import { isVideoUrl } from '@/utils/media'
 import { chatConversationTitle } from '@/utils/chatConversations'
-import { removeChatMessageFromCache } from '@/utils/chatCache'
+import { prependChatMessageToCache, removeChatMessageFromCache } from '@/utils/chatCache'
 
 const MAX_SWIPE_TRANSLATION = 60
 const SWIPE_REPLY_THRESHOLD_RATIO = 0.35
@@ -95,6 +95,8 @@ export function DirectMessageScreen() {
       ...(replyTarget ? { replyToMessageId: replyTarget.id } : {}),
     })
     setReplyTarget(null)
+    prependChatMessageToCache(queryClient, chatMessagesQueryKey(conversationId), created)
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: true })
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: chatMessagesQueryKey(conversationId) }),
       queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey() }),
