@@ -15,6 +15,7 @@ import {
 import { ProfileScreen } from '@/screens/ProfileScreen'
 import { useAuthStore } from '@/stores/authStore'
 import { resetServerFeatureCache } from '@/utils/serverFeatures'
+import en from '@/i18n/locales/en.json'
 
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
@@ -90,7 +91,11 @@ it('shows the export, delete, devices and gift list sections on a server that su
   expect(fetchMyDevices).toHaveBeenCalled()
 })
 
-it('updates the capable-server direct-message push preference', async () => {
+it('labels the shared push preference for family chats and direct messages', () => {
+  expect(en.profile.notifyDirectMessage).toBe('Family chats & direct messages')
+})
+
+it('updates the capable-server shared chat push preference', async () => {
   jest.mocked(updateMe).mockResolvedValue({
     id: 'u1',
     pushOnChitchat: true,
