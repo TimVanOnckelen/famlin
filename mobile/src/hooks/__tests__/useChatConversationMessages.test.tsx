@@ -66,3 +66,19 @@ it('keeps legacy family polling and read state on the group endpoints', async ()
   await waitFor(() => expect(mockMarkLegacyRead).toHaveBeenCalledWith('g1'))
   expect(mockMarkRead).not.toHaveBeenCalled()
 })
+
+it('does not poll a modern conversation before its id is available', async () => {
+  jest.useFakeTimers()
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+
+  await renderHook(() => useChatConversationMessages({ conversationId: '', modern: true }), {
+    wrapper: wrapper(client),
+  })
+
+  await act(async () => {
+    jest.advanceTimersByTime(6000)
+  })
+
+  expect(mockFetchMessages).not.toHaveBeenCalled()
+  expect(mockMarkRead).not.toHaveBeenCalled()
+})

@@ -55,6 +55,7 @@ export function useChatConversationMessages(options: ConversationFeedOptions) {
   )
   const newestId = items[0]?.id
   const refetch = query.refetch
+  const canPoll = modern ? !!conversationId : !!groupId
 
   const markRead = React.useCallback(async () => {
     if (modern) {
@@ -71,11 +72,12 @@ export function useChatConversationMessages(options: ConversationFeedOptions) {
   useFocusEffect(
     React.useCallback(() => {
       void markRead().catch(() => {})
+      if (!canPoll) return
       const interval = setInterval(() => {
         void refetch()
       }, CHAT_POLL_INTERVAL_MS)
       return () => clearInterval(interval)
-    }, [markRead, refetch])
+    }, [canPoll, markRead, refetch])
   )
 
   useEffect(() => {
