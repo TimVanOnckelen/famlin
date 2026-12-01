@@ -10,7 +10,8 @@ import { isUniqueConstraintViolation } from '../utils/prismaErrors.js'
 
 // Conditions that put a banner on /admin and email every admin (issue #228).
 // The ids are persisted as SystemAlert primary keys — don't rename them.
-export type AlertCondition = 'backup_failed' | 'backup_stale' | 'disk_low_uploads' | 'disk_low_backups'
+export type AlertCondition =
+  'backup_failed' | 'backup_stale' | 'disk_low_uploads' | 'disk_low_backups' | 'webhook_disabled'
 
 export interface ActiveAlert {
   condition: AlertCondition
@@ -80,6 +81,11 @@ export async function computeActiveAlerts(now = new Date()): Promise<ActiveAlert
   if (settings.backupEnabled && backupsDisk?.low && !(uploadsDisk?.low && sameDevice(uploadsDir, backupsDir))) {
     alerts.push({ condition: 'disk_low_backups', params: { free: formatGiB(backupsDisk.freeBytes) } })
   }
+
+  // Webhooks switched off after repeated failures (issue #500): stays until an
+  // admin re-enables or deletes them.
+  const disabledWebhooks = await prisma.webhook.count({ where: { enabled: false, disabledReason: 'auto' } })
+  if (disabledWebhooks > 0) alerts.push({ condition: 'webhook_disabled', params: { count: disabledWebhooks } })
   return alerts
 }
 

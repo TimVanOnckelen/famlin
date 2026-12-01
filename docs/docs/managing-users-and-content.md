@@ -99,6 +99,34 @@ There's no bulk delete action.
 
 The **Push notification log** page lists every push-notification send attempt — both automatic (a new post, comment, reaction, ...) and manually resent from the Content page — newest first. Each row shows when it was sent, the notification type, which post it was for (if any), how many people were eligible, how many devices were actually reached, how many failed, and who triggered it ("System" for automatic sends, otherwise the admin who clicked resend).
 
+## Webhooks
+
+**Webhooks** let another system react when something happens in a family: flash a Home Assistant light when a milestone is posted, start an n8n workflow for every new photo post, or run your own script. Each webhook is bound to **one family** and points at one URL; Famlin sends it a small signed JSON message for every event you subscribed to.
+
+![The Webhooks page, with the delivery log of one webhook expanded](./img/admin-webhooks.png)
+
+Webhooks are managed by a signed-in admin only; an API token can't create, change or read them, even with admin access. For the message format, signature checks and examples, see [Webhooks](/developers/api#webhooks) in the developer docs.
+
+**Add a webhook**
+
+1. Open **Webhooks** in the admin menu and press **Add webhook**.
+2. Pick the **family**, enter the **URL** (`http://` or `https://`) and tick the **events** to receive: post created, edited or deleted; comment added; reaction added; event RSVP; member joined; story created. At least one is required.
+3. Press save. Famlin shows the webhook's **secret** (`whsec_...`) **once**. Copy it into the receiver now; it is used to verify that a message really came from your Famlin server and can't be shown again. If you lose it, use **Rotate secret**: the old one stops working immediately.
+
+The list only shows each webhook's host (for example `192.168.1.20:8123`), never the full URL, because the URL often contains a secret of its own (a Home Assistant webhook id, an n8n path). Editing the URL asks for a new URL and generates a **new secret**, shown once; leave the URL blank to change only the events.
+
+**What a receiver gets.** Only IDs: the event, the family, the post, comment or member involved and who did it, never post text, names or photos. The receiver can look up details through the [API](/developers/api) with its own access token, which keeps Famlin's normal privacy rules in charge. A post cross-posted to several families produces one message per family, to that family's webhooks.
+
+**Which addresses work.** A webhook can point at a device on your home network (`192.168.x.x`, `homeassistant.local`) or on the internet. Famlin refuses addresses that would let a webhook probe the server itself or its cloud environment: loopback (`127.0.0.1`, `localhost`), link-local addresses (including the `169.254.169.254` cloud metadata address), multicast, the Alibaba Cloud metadata address, IPv6 addresses that embed one of these (including 6to4 and Teredo) and the server's own addresses. The check happens again every time a message is sent, and redirects are not followed, so point the URL at the final address.
+
+**Send test** queues a `webhook.test` event (an empty payload) so you can check the receiver and its signature check without waiting for real activity. It is only available while the webhook is enabled, and a failed test isn't retried.
+
+**Delivery log.** **Show delivery log** lists every attempt, newest first: time, event, attempt number, status (pending, delivered, failed or will retry), HTTP status, duration, the error and, for a retry, when it runs next. **Show payload** displays exactly what was sent. Errors are *Timed out* (the receiver didn't answer within 5 seconds), *Could not connect*, *Hostname could not be resolved*, *Address not allowed*, *Redirects are not followed*, and *Receiver returned an error status* (anything other than 2xx). The log is kept for 30 days, then pruned by a daily job.
+
+**Retries and automatic disabling.** A failed message is retried up to five more times, after 30 seconds, 2 minutes, 10 minutes, 1 hour and 6 hours. A message counts as *failed* only once all its retries are used up, about 7.5 hours after the first attempt; any delivered message resets the count, and test messages never count. After **5 failed messages in a row** the webhook is switched off automatically (**Disabled automatically**), its queued retries are dropped, and a red banner on every admin page tells you, with an email to every admin if SMTP is set up (the same [alerts](#system-status) as backups; at most one email per day). Fix the receiver, then press **Re-enable**: the failure counter is reset and delivery starts again. Messages that were dropped are not replayed. Changing a webhook's URL also drops its pending retries, so they aren't sent to the new address. You can also **Disable** or **Delete** a webhook yourself; deleting also deletes its delivery log.
+
+**What is never sent.** Nothing about posts, comments, reactions, RSVPs or stories in a [Family Circle](./security.md#families-and-circles), and nothing about gift lists, ever: even an ID would reveal that the post exists. Chat messages and the wiki don't produce webhook events, and webhooks are not part of data exports or backups (they hold credentials).
+
 ## Storage
 
 **Integrations → Media storage** shows where uploaded photos and videos are stored: the driver (local folder or S3 bucket), the folder or bucket, prefix, endpoint and region, how many files and bytes it holds, and whether it's reachable right now.
@@ -116,10 +144,10 @@ The **System status** page gives you one place to check that the server is healt
 - **Backups**: whether [scheduled backups](./maintenance.md#scheduled-backups) are on, the last backup's time, result and size, the next scheduled run, the stored database dumps, and a **Run backup now** button. It warns you when the backups folder isn't a mounted volume, because backups there wouldn't survive the container being recreated.
 - **Disk space**: free space on the uploads volume and on the backups volume (shown once if they're the same disk). A volume counts as low below 1 GiB free or below 5% free.
 - **Integrations**: only the integrations that need attention or are failing, with the time of the last connection check and a link to the [Integrations](./admin-configuration.md#integrations) page. Push delivery numbers (more than 20% failures over the last day is flagged) are on **Integrations → Push notifications → Activity**, and the [push notification log](#push-notification-log) has the details.
-- **Background jobs**: when each scheduled job (On this day notifications, new album photos, story expiry, backups, the alert check) last ran, whether it succeeded, and its error if it didn't.
+- **Background jobs**: when each scheduled job (On this day notifications, new album photos, story expiry, backups, the alert check, pruning old webhook deliveries) last ran, whether it succeeded, and its error if it didn't.
 - **Database migrations**: the latest applied migration, and any that are pending or failed.
 
-**Alerts.** When a backup fails, no backup has succeeded for more than twice the schedule interval, or a volume is low on space, a red banner appears at the top of every admin page. Every admin also gets an email about it, at most one per problem per day for as long as it lasts. Emails need SMTP (Integrations → Email); they're sent even if member email notifications are switched off. Backup alerts only apply while scheduled backups are on.
+**Alerts.** When a backup fails, no backup has succeeded for more than twice the schedule interval, a volume is low on space, or a [webhook](#webhooks) was switched off after repeated failures, a red banner appears at the top of every admin page. Every admin also gets an email about it, at most one per problem per day for as long as it lasts. Emails need SMTP (Integrations → Email); they're sent even if member email notifications are switched off. Backup alerts only apply while scheduled backups are on.
 
 ## Backups
 

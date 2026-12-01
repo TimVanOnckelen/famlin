@@ -4,6 +4,7 @@ import { PostTypeError } from './types.js'
 import type { PostTypeHandler } from './types.js'
 import { visibleSiblingPostIds, visibleSiblingsForPage } from '../crossPosts.js'
 import { isUniqueConstraintViolation } from '../../utils/prismaErrors.js'
+import { emitDomainEvent } from '../../events.js'
 
 // Client-sent typeData shape at create time (routes/posts.ts POST /). The
 // event's title lives in `content` — not here — so search, notification
@@ -128,6 +129,19 @@ export const eventHandler: PostTypeHandler = {
       if (!isUniqueConstraintViolation(err)) throw err
       await answer()
     }
+
+    // What the answer ended up as: the same answer again clears it.
+    const after = await prisma.postInteraction.findUnique({
+      where: { postId_userId_key: { postId: post.id, userId, key: 'rsvp' } },
+      select: { value: true },
+    })
+    emitDomainEvent('event.rsvp', {
+      postId: post.id,
+      groupId: post.groupId,
+      circleId: post.circleId,
+      userId,
+      response: typeof after?.value === 'string' ? after.value : null,
+    })
   },
 
   // Batch-attaches the enriched `event` view. A copy shows the answers left

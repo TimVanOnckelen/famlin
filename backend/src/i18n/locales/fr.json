@@ -154,7 +154,12 @@
     "mediaMirrorAlbumLinkedElsewhere": "Cet album est lié à une autre famille. Y copier les envois y montrerait les photos de cette famille — choisissez ou créez un autre album.",
     "mediaAlbumMirroredElsewhere": "Une autre famille copie ses envois dans cet album. Le lier ici montrerait les photos de cette famille — choisissez un autre album.",
     "familyAdminRequired": "Réservé aux administrateurs de la famille",
-    "cannotRemoveAdmin": "Les administrateurs ne peuvent pas être retirés. Retirez d'abord leur rôle d'administrateur."
+    "cannotRemoveAdmin": "Les administrateurs ne peuvent pas être retirés. Retirez d'abord leur rôle d'administrateur.",
+    "webhookNotFound": "Webhook introuvable",
+    "webhookUrlInvalid": "L'URL du webhook doit être une adresse http:// ou https:// valide",
+    "webhookUrlBlocked": "Cette adresse de webhook n'est pas autorisée (loopback, lien local et le serveur lui-même sont bloqués)",
+    "unknownWebhookEvent": "Événement de webhook inconnu",
+    "webhookDisabled": "Ce webhook est désactivé"
   },
   "notifications": {
     "newPost": "{{author}} a publié dans {{group}} : « {{excerpt}} »",
@@ -234,7 +239,8 @@
     "backup_failed": "La dernière sauvegarde planifiée a échoué.",
     "backup_stale": "Aucune sauvegarde réussie depuis {{days}} jours.",
     "disk_low_uploads": "Le volume des envois est presque plein ({{free}} Gio libres).",
-    "disk_low_backups": "Le volume des sauvegardes est presque plein ({{free}} Gio libres)."
+    "disk_low_backups": "Le volume des sauvegardes est presque plein ({{free}} Gio libres).",
+    "webhook_disabled": "{{count}} webhook(s) ont été désactivés après des échecs de livraison répétés."
   },
   "backupKit": {
     "title": "Kit de secours des sauvegardes Famlin",

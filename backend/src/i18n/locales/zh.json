@@ -154,7 +154,12 @@
     "mediaMirrorAlbumLinkedElsewhere": "此相册已关联到另一个家庭。同步到此相册会让对方看到此家庭的照片——请选择或创建其他相册。",
     "mediaAlbumMirroredElsewhere": "另一个家庭正将上传内容同步到此相册。在此关联会显示该家庭的照片——请选择其他相册。",
     "familyAdminRequired": "只有家庭管理员可以执行此操作",
-    "cannotRemoveAdmin": "无法移除管理员。请先取消其管理员身份。"
+    "cannotRemoveAdmin": "无法移除管理员。请先取消其管理员身份。",
+    "webhookNotFound": "未找到 Webhook",
+    "webhookUrlInvalid": "Webhook 网址必须是有效的 http:// 或 https:// 地址",
+    "webhookUrlBlocked": "不允许使用此 Webhook 地址（回环地址、链路本地地址和服务器自身均被屏蔽）",
+    "unknownWebhookEvent": "未知的 Webhook 事件",
+    "webhookDisabled": "此 Webhook 已被停用"
   },
   "notifications": {
     "newPost": "{{author}} 在 {{group}} 发布了动态：“{{excerpt}}”",
@@ -234,7 +239,8 @@
     "backup_failed": "上一次计划备份失败。",
     "backup_stale": "已有 {{days}} 天没有成功的备份。",
     "disk_low_uploads": "上传卷空间即将用尽（剩余 {{free}} GiB）。",
-    "disk_low_backups": "备份卷空间即将用尽（剩余 {{free}} GiB）。"
+    "disk_low_backups": "备份卷空间即将用尽（剩余 {{free}} GiB）。",
+    "webhook_disabled": "{{count}} 个 Webhook 因多次投递失败而被停用。"
   },
   "backupKit": {
     "title": "Famlin 备份应急工具包",

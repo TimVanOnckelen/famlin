@@ -52,7 +52,8 @@
     "systemStatus": "System status",
     "demoBanner": "Demo mode — this admin panel is read-only. You can look around, but changes are not saved.",
     "diagnostics": "Diagnostics",
-    "backups": "Backups"
+    "backups": "Backups",
+    "webhooks": "Webhooks"
   },
   "devices": {
     "title": "Mobile devices",
@@ -662,7 +663,10 @@
       "backup_stale": "No successful backup in {{days}} days.",
       "disk_low_uploads": "The uploads volume is almost full ({{free}} GiB free).",
       "disk_low_backups": "The backups volume is almost full ({{free}} GiB free).",
-      "viewStatus": "View system status"
+      "viewStatus": "View system status",
+      "webhook_disabled_one": "{{count}} webhook was switched off after repeated failures.",
+      "webhook_disabled_other": "{{count}} webhooks were switched off after repeated failures.",
+      "viewWebhooks": "View webhooks"
     },
     "backups": {
       "title": "Backups",
@@ -730,7 +734,8 @@
         "systemAlerts": "Alert check",
         "updateCheck": "Update check",
         "pruneDiagnosticReports": "Prune diagnostic reports",
-        "mediaMirror": "Immich upload mirror"
+        "mediaMirror": "Immich upload mirror",
+        "pruneWebhookDeliveries": "Prune webhook deliveries"
       }
     },
     "migrations": {
@@ -1050,5 +1055,93 @@
     },
     "testing": "Testing…",
     "testFailed": "The test could not be run."
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Webhooks notify another system (Home Assistant, n8n, Zapier, a script…) when something happens in a family. Each request is signed with the webhook's secret and only carries IDs, never post text, names or photos.",
+    "add": "Add webhook",
+    "none": "No webhooks yet.",
+    "allFamilies": "All families",
+    "filterFamily": "Filter by family",
+    "family": "Family",
+    "url": "URL",
+    "urlHint": "The address Famlin sends events to. Private network addresses work, but not this server itself.",
+    "urlEditHint": "Leave blank to keep the current address. Entering a new URL generates a new secret, shown once.",
+    "urlKeepPlaceholder": "Leave blank to keep the current URL",
+    "events": "Events",
+    "enabled": "Enabled",
+    "reenableHint": "Re-enabling resets the failure counter and starts delivering again.",
+    "noEventsError": "Select at least one event.",
+    "editTitle": "Edit webhook",
+    "createTitle": "Add webhook",
+    "familyFixed": "{{family}} — currently sending to {{host}}",
+    "stateEnabled": "Enabled",
+    "stateAutoDisabled": "Disabled automatically",
+    "stateDisabled": "Disabled",
+    "disable": "Disable",
+    "enable": "Enable",
+    "reenable": "Re-enable",
+    "sendTest": "Send test",
+    "rotateSecret": "Rotate secret",
+    "autoDisabledExplanation_one": "Famlin switched this webhook off after {{count}} failed delivery in a row. Fix the receiver, then re-enable it.",
+    "autoDisabledExplanation_other": "Famlin switched this webhook off after {{count}} failed deliveries in a row. Fix the receiver, then re-enable it.",
+    "consecutiveFailures": "Consecutive failures",
+    "lastDelivery": "Last delivery",
+    "lastSuccess": "Succeeded",
+    "lastFailed": "Failed",
+    "never": "never",
+    "showLog": "Show delivery log",
+    "hideLog": "Hide delivery log",
+    "testQueued": "A test event was queued. It appears in the delivery log shortly.",
+    "testDisabled": "This webhook is disabled. Enable it before sending a test.",
+    "rotateConfirm": "Generate a new secret for {{host}}? The old secret stops working immediately; update the receiver with the new one.",
+    "deleteConfirm": "Delete the webhook for {{host}} ({{family}})? Its delivery log is deleted too.",
+    "secretTitle": "Webhook secret",
+    "secretWarning": "Copy this secret now. It won't be shown again.",
+    "secretHint": "Use it to verify the X-Famlin-Signature header on incoming requests.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "eventNames": {
+      "post.created": "Post created",
+      "post.updated": "Post edited",
+      "post.deleted": "Post deleted",
+      "comment.created": "Comment added",
+      "reaction.added": "Reaction added",
+      "event.rsvp": "Event RSVP",
+      "member.joined": "Member joined",
+      "story.created": "Story created",
+      "webhook.test": "Test"
+    },
+    "deliveries": {
+      "title": "Delivery log",
+      "refresh": "Refresh",
+      "none": "No deliveries yet.",
+      "time": "Time",
+      "event": "Event",
+      "attempt": "Attempt",
+      "status": "Status",
+      "http": "HTTP",
+      "duration": "Duration",
+      "error": "Error",
+      "nextRetry": "Next retry",
+      "payload": "Payload",
+      "showPayload": "Show payload",
+      "hidePayload": "Hide payload",
+      "statuses": {
+        "pending": "Pending",
+        "success": "Delivered",
+        "failed": "Failed",
+        "retrying": "Will retry"
+      },
+      "errors": {
+        "timeout": "Timed out",
+        "blocked_address": "Address not allowed",
+        "dns_failed": "Hostname could not be resolved",
+        "redirect": "Redirects are not followed",
+        "http_status": "Receiver returned an error status",
+        "connection_failed": "Could not connect",
+        "webhook_disabled": "Webhook was disabled before sending"
+      }
+    }
   }
 }

@@ -14,6 +14,7 @@ import { ContentPage } from './components/ContentPage'
 import { PushLogPage } from './components/PushLogPage'
 import { ServerSettingsPage } from './components/ServerSettingsPage'
 import { SystemStatusPage } from './components/SystemStatusPage'
+import { WebhooksPage } from './components/WebhooksPage'
 import { DevicesPage } from './components/DevicesPage'
 import { DiagnosticsPage } from './components/DiagnosticsPage'
 import { BackupsPage, LOGIN_NOTICE_KEY } from './components/BackupsPage'
@@ -108,6 +109,7 @@ function App() {
         <Route path="/groups" element={<GroupsPage />} />
         <Route path="/content" element={<ContentPage />} />
         <Route path="/push-log" element={<PushLogPage />} />
+        <Route path="/webhooks" element={<WebhooksPage />} />
         <Route path="/devices" element={<DevicesPage />} />
         <Route path="/diagnostics" element={<DiagnosticsPage />} />
         <Route path="/settings" element={<ServerSettingsPage />} />

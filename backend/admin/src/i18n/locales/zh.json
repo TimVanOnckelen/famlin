@@ -52,7 +52,8 @@
     "systemStatus": "系统状态",
     "demoBanner": "演示模式——此管理面板为只读。可以随意查看，但更改不会被保存。",
     "diagnostics": "诊断",
-    "backups": "备份"
+    "backups": "备份",
+    "webhooks": "Webhook"
   },
   "devices": {
     "title": "移动设备",
@@ -662,7 +663,10 @@
       "backup_stale": "已有 {{days}} 天没有成功的备份。",
       "disk_low_uploads": "上传卷空间即将用尽（剩余 {{free}} GiB）。",
       "disk_low_backups": "备份卷空间即将用尽（剩余 {{free}} GiB）。",
-      "viewStatus": "查看系统状态"
+      "viewStatus": "查看系统状态",
+      "webhook_disabled_one": "{{count}} 个 Webhook 因反复失败已被关闭。",
+      "webhook_disabled_other": "{{count}} 个 Webhook 因反复失败已被关闭。",
+      "viewWebhooks": "查看 Webhook"
     },
     "backups": {
       "title": "备份",
@@ -730,7 +734,8 @@
         "systemAlerts": "告警检查",
         "updateCheck": "更新检查",
         "pruneDiagnosticReports": "清理诊断报告",
-        "mediaMirror": "Immich 上传同步"
+        "mediaMirror": "Immich 上传同步",
+        "pruneWebhookDeliveries": "清理 Webhook 投递记录"
       }
     },
     "migrations": {
@@ -1050,5 +1055,93 @@
     },
     "testing": "正在测试…",
     "testFailed": "无法运行测试。"
+  },
+  "webhooks": {
+    "title": "Webhook",
+    "description": "当家庭中发生事件时，Webhook 会通知其他系统（Home Assistant、n8n、Zapier、脚本等）。每个请求都使用该 Webhook 的密钥签名，且只包含 ID，绝不包含帖子文字、姓名或照片。",
+    "add": "添加 Webhook",
+    "none": "还没有 Webhook。",
+    "allFamilies": "所有家庭",
+    "filterFamily": "按家庭筛选",
+    "family": "家庭",
+    "url": "URL",
+    "urlHint": "Famlin 发送事件的目标地址。支持私有网络地址，但不能是本服务器自身。",
+    "urlEditHint": "留空则保留当前地址。输入新的 URL 会生成新的密钥，仅显示一次。",
+    "urlKeepPlaceholder": "留空以保留当前 URL",
+    "events": "事件",
+    "enabled": "已启用",
+    "reenableHint": "重新启用会重置失败计数并恢复发送。",
+    "noEventsError": "请至少选择一个事件。",
+    "editTitle": "编辑 Webhook",
+    "createTitle": "添加 Webhook",
+    "familyFixed": "{{family}} — 当前发送到 {{host}}",
+    "stateEnabled": "已启用",
+    "stateAutoDisabled": "已自动停用",
+    "stateDisabled": "已停用",
+    "disable": "停用",
+    "enable": "启用",
+    "reenable": "重新启用",
+    "sendTest": "发送测试",
+    "rotateSecret": "轮换密钥",
+    "autoDisabledExplanation_one": "连续 {{count}} 次投递失败后，Famlin 已关闭此 Webhook。请修复接收端后重新启用。",
+    "autoDisabledExplanation_other": "连续 {{count}} 次投递失败后，Famlin 已关闭此 Webhook。请修复接收端后重新启用。",
+    "consecutiveFailures": "连续失败次数",
+    "lastDelivery": "最近一次投递",
+    "lastSuccess": "成功",
+    "lastFailed": "失败",
+    "never": "从未",
+    "showLog": "显示投递日志",
+    "hideLog": "隐藏投递日志",
+    "testQueued": "测试事件已加入队列，稍后会出现在投递日志中。",
+    "testDisabled": "此 Webhook 已停用。请先启用再发送测试。",
+    "rotateConfirm": "要为 {{host}} 生成新密钥吗？旧密钥会立即失效，请在接收端更新为新密钥。",
+    "deleteConfirm": "要删除 {{host}}（{{family}}）的 Webhook 吗？其投递日志也会被删除。",
+    "secretTitle": "Webhook 密钥",
+    "secretWarning": "请立即复制此密钥，之后不会再次显示。",
+    "secretHint": "用它来验证传入请求的 X-Famlin-Signature 头。",
+    "copy": "复制",
+    "copied": "已复制",
+    "eventNames": {
+      "post.created": "帖子已创建",
+      "post.updated": "帖子已编辑",
+      "post.deleted": "帖子已删除",
+      "comment.created": "已添加评论",
+      "reaction.added": "已添加表情回应",
+      "event.rsvp": "活动回复",
+      "member.joined": "成员加入",
+      "story.created": "动态已创建",
+      "webhook.test": "测试"
+    },
+    "deliveries": {
+      "title": "投递日志",
+      "refresh": "刷新",
+      "none": "暂无投递记录。",
+      "time": "时间",
+      "event": "事件",
+      "attempt": "尝试次数",
+      "status": "状态",
+      "http": "HTTP",
+      "duration": "耗时",
+      "error": "错误",
+      "nextRetry": "下次重试",
+      "payload": "载荷",
+      "showPayload": "显示载荷",
+      "hidePayload": "隐藏载荷",
+      "statuses": {
+        "pending": "等待中",
+        "success": "已送达",
+        "failed": "失败",
+        "retrying": "将重试"
+      },
+      "errors": {
+        "timeout": "超时",
+        "blocked_address": "地址不被允许",
+        "dns_failed": "无法解析主机名",
+        "redirect": "不会跟随重定向",
+        "http_status": "接收端返回错误状态",
+        "connection_failed": "无法连接",
+        "webhook_disabled": "发送前 Webhook 已被停用"
+      }
+    }
   }
 }
