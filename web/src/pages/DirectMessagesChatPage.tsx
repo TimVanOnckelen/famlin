@@ -53,6 +53,7 @@ export function DirectMessagesChatPage(props: ChatPageProps) {
   const conversations = useQuery({
     queryKey: ['chat-conversations'],
     queryFn: fetchChatConversations,
+    refetchInterval: () => (document.visibilityState === 'hidden' ? false : 30_000),
   })
   const items = conversations.data?.items ?? []
   const sortedItems = [...items].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
