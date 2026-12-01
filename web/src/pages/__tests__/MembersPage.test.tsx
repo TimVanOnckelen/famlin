@@ -2,7 +2,16 @@ import { useLocation } from 'react-router'
 import { useAppNavigation } from '@/utils/routes'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { fetchGroups, fetchGroupMembers, fetchMyCircles, fetchCircleMembers, type Group } from '@famlin/api-client'
+import {
+  fetchGroups,
+  fetchGroupMembers,
+  fetchMyCircles,
+  fetchCircleMembers,
+  fetchServerInfo,
+  removeFamilyMember,
+  setMemberRole,
+  type Group,
+} from '@famlin/api-client'
 import { MembersPage } from '../MembersPage'
 import { makeUser, renderWithQueryClient, createTestQueryClient } from '@/test/fixtures'
 
@@ -13,6 +22,8 @@ vi.mock('@famlin/api-client', async (original) => ({
   fetchMyCircles: vi.fn(),
   fetchCircleMembers: vi.fn(),
   fetchServerInfo: vi.fn().mockResolvedValue({ branding: null }),
+  setMemberRole: vi.fn(),
+  removeFamilyMember: vi.fn(),
   fetchChatUnreadCounts: vi.fn().mockResolvedValue({}),
   fetchUnreadNotificationCount: vi.fn().mockResolvedValue(0),
 }))
@@ -68,6 +79,7 @@ beforeEach(() => {
     .mockReset()
     .mockImplementation(async (id) => (id === 'family-a' ? [circle] : []))
   vi.mocked(fetchCircleMembers).mockReset().mockResolvedValue([clara])
+  vi.mocked(fetchServerInfo).mockReset().mockResolvedValue({ version: '1', branding: null })
 })
 
 it('lists every family, member avatars, available admin flags, and the caller’s circles', async () => {
@@ -287,4 +299,74 @@ it('navigates to members with a safely encoded optional family and clears the qu
   expect(screen.getByLabelText('Current location')).toHaveTextContent('/members?groupId=family+%2F%26%3F')
   await userEvent.click(screen.getByRole('button', { name: 'open all members' }))
   expect(screen.getByLabelText('Current location')).toHaveTextContent(/^\/members$/)
+})
+
+describe('family admin management', () => {
+  const adminBob = { ...bob, role: 'ADMIN' as const }
+  const dana = {
+    id: 'dana',
+    name: 'Dana',
+    email: 'dana@example.com',
+    avatarUrl: null,
+    joinedAt: '2026-01-01',
+    role: 'MEMBER' as const,
+  }
+
+  function enable(myRole: 'ADMIN' | 'MEMBER', members = [adminBob, dana]) {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1', features: ['familyAdmins'] })
+    vi.mocked(fetchGroups).mockResolvedValue([{ ...groups[1], myRole }])
+    vi.mocked(fetchGroupMembers).mockResolvedValue(members)
+  }
+
+  it('shows the role badge but no actions to a plain member', async () => {
+    enable('MEMBER')
+    renderPage()
+    expect(await screen.findByText('Family admin')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Make Dana/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Invites' })).not.toBeInTheDocument()
+  })
+
+  it('hides actions when the server lacks the familyAdmins feature', async () => {
+    enable('ADMIN')
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1', features: [] })
+    renderPage()
+    await screen.findByText('Dana')
+    expect(screen.queryByRole('button', { name: /Make Dana/ })).not.toBeInTheDocument()
+  })
+
+  it('lets a family admin appoint a member and remove them, but not remove another admin', async () => {
+    enable('ADMIN')
+    vi.mocked(setMemberRole).mockResolvedValue({ userId: 'dana', role: 'ADMIN' })
+    vi.mocked(removeFamilyMember).mockResolvedValue()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    renderPage()
+    await screen.findByText('Dana')
+    expect(screen.queryByRole('button', { name: /Remove Bob from this family/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Make Dana a family admin' }))
+    expect(setMemberRole).toHaveBeenCalledWith('family-b', 'dana', 'ADMIN')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Dana from this family' }))
+    expect(removeFamilyMember).toHaveBeenCalledWith('family-b', 'dana')
+  })
+
+  it('confirms before the last family admin steps down', async () => {
+    enable('ADMIN', [{ ...adminBob, id: 'user-1', name: 'Me' }, dana])
+    vi.mocked(setMemberRole).mockResolvedValue({ userId: 'user-1', role: 'MEMBER' })
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    renderPage()
+    await screen.findByText('Dana')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Me as family admin' }))
+    expect(confirm).toHaveBeenCalled()
+    expect(setMemberRole).not.toHaveBeenCalled()
+  })
+
+  it('lets a server admin remove a family admin', async () => {
+    enable('MEMBER')
+    vi.mocked(removeFamilyMember).mockResolvedValue()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    renderWithQueryClient(
+      <MembersPage user={makeUser({ isAdmin: true })} onOpenFeed={vi.fn()} onOpenProfile={vi.fn()} onLogout={vi.fn()} />
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Bob from this family' }))
+    expect(removeFamilyMember).toHaveBeenCalledWith('family-b', 'bob')
+  })
 })

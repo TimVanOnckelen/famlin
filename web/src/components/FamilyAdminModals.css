@@ -1,0 +1,103 @@
+.family-admin-card {
+  max-width: 560px;
+}
+.family-admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.family-admin-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.family-admin-inline .field-input {
+  flex: 1;
+  min-width: 0;
+}
+.family-admin-hint,
+.family-admin-row-meta {
+  margin: 0;
+  color: var(--fam-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.family-admin-list,
+.family-admin-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.family-admin-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.family-admin-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.family-admin-row-name {
+  font-weight: 700;
+  color: var(--fam-text-title);
+  overflow-wrap: anywhere;
+}
+.family-admin-small {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.family-admin-danger {
+  color: var(--fam-danger);
+}
+.family-admin-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--fam-text-title);
+}
+.family-admin-types {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.family-admin-circle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--fam-border);
+  border-radius: var(--r-sm);
+}
+.family-admin-chips {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.family-admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--fam-primary-tint);
+  color: var(--fam-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+.family-admin-chip button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
