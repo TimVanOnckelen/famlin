@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { useAuthStore } from '@/stores/authStore'
+import { useAppActive } from '@/hooks/useAppActive'
 import { formatRelativeDate } from '@/i18n/utils'
 import {
   chatConversationPreview,
@@ -33,18 +34,20 @@ export function ChatInboxScreen() {
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
   const isFocused = useIsFocused()
+  const appActive = useAppActive()
   const userId = useAuthStore((state) => state.user?.id)
   const [search, setSearch] = useState('')
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: chatConversationsQueryKey(),
     queryFn: fetchChatConversations,
-    refetchInterval: isFocused ? 30_000 : false,
+    refetchInterval: isFocused && appActive ? 30_000 : false,
   })
 
   useFocusEffect(
     React.useCallback(() => {
+      if (!appActive) return
       void refetch()
-    }, [refetch])
+    }, [appActive, refetch])
   )
 
   const sections = chatConversationSections(data?.items ?? [], userId, search)

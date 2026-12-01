@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { PropsWithChildren } from 'react'
+import { AppState } from 'react-native'
 
 const mockMarkRead = jest.fn()
 const mockMarkLegacyRead = jest.fn()
@@ -81,4 +82,26 @@ it('does not poll a modern conversation before its id is available', async () =>
 
   expect(mockFetchMessages).not.toHaveBeenCalled()
   expect(mockMarkRead).not.toHaveBeenCalled()
+})
+
+it('does not mark messages read while the app is in the background', async () => {
+  const previousState = AppState.currentState
+  AppState.currentState = 'background'
+  mockFetchMessages.mockResolvedValue({
+    items: [{ id: 'm1', conversationId: 'c1', createdAt: '2026-11-23T18:00:00.000Z' }],
+    nextCursor: null,
+  })
+  mockMarkRead.mockResolvedValue(undefined)
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+
+  try {
+    await renderHook(() => useChatConversationMessages({ conversationId: 'c1', modern: true }), {
+      wrapper: wrapper(client),
+    })
+
+    await waitFor(() => expect(mockFetchMessages).toHaveBeenCalledWith('c1', {}))
+    expect(mockMarkRead).not.toHaveBeenCalled()
+  } finally {
+    AppState.currentState = previousState
+  }
 })
