@@ -1,11 +1,16 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fetchChatConversations } from '@famlin/api-client'
 
 const mockNavigate = jest.fn()
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn() }),
+  useIsFocused: () => true,
+  useFocusEffect: (effect: () => void | (() => void)) => {
+    const React = require('react')
+    React.useEffect(effect, [effect])
+  },
 }))
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
@@ -64,6 +69,7 @@ function renderScreen() {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  jest.useRealTimers()
 })
 
 it('renders family chats first, then private messages, newest-first within each section', async () => {
@@ -140,4 +146,44 @@ it('shows localized loading and error states without a secondary family source',
 
   expect(await screen.findByText('chat.inboxError')).toBeTruthy()
   expect(fetchChatConversations).toHaveBeenCalledTimes(1)
+})
+
+it('refreshes the visible inbox so newly received messages appear without reopening it', async () => {
+  jest.useFakeTimers()
+  jest
+    .mocked(fetchChatConversations)
+    .mockResolvedValueOnce({
+      items: [
+        {
+          ...conversation('private', 'PRIVATE', '2026-12-01T19:13:00.000Z', 'Dad'),
+          lastMessage: {
+            ...conversation('private', 'PRIVATE', '2026-12-01T19:13:00.000Z', 'Dad').lastMessage,
+            content: 'old message',
+            encryption: 'none',
+          },
+        },
+      ],
+    })
+    .mockResolvedValueOnce({
+      items: [
+        {
+          ...conversation('private', 'PRIVATE', '2026-12-01T20:20:00.000Z', 'Dad'),
+          lastMessage: {
+            ...conversation('private', 'PRIVATE', '2026-12-01T20:20:00.000Z', 'Dad').lastMessage,
+            content: 'android test @ 20:20',
+            encryption: 'none',
+          },
+        },
+      ],
+    })
+
+  await renderScreen()
+  expect(await screen.findByText('old message')).toBeTruthy()
+
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(30_000)
+  })
+
+  expect(fetchChatConversations).toHaveBeenCalledTimes(2)
+  expect(screen.getByText('android test @ 20:20')).toBeTruthy()
 })
