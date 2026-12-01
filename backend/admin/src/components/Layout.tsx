@@ -34,7 +34,7 @@ interface NavItem {
   labelKey: string
   end?: boolean
   // Which alert conditions mark this entry with a dot (useSystemAlerts).
-  alertGroup?: 'backup' | 'disk'
+  alertGroup?: 'backup' | 'disk' | 'webhook'
 }
 
 // Every destination stays visible — labeled sections instead of the old
@@ -52,6 +52,7 @@ const NAV_SECTIONS: { labelKey: string; items: NavItem[] }[] = [
     labelKey: 'layout.sectionServer',
     items: [
       { to: '/integrations', icon: 'integrations', labelKey: 'layout.integrations' },
+      { to: '/webhooks', icon: 'webhooks', labelKey: 'layout.webhooks', alertGroup: 'webhook' },
       { to: '/backups', icon: 'backups', labelKey: 'layout.backups', alertGroup: 'backup' },
       { to: '/settings', icon: 'settings', labelKey: 'layout.serverSettings' },
     ],
@@ -76,6 +77,7 @@ export function Layout({ user, children }: LayoutProps) {
 
   const alertDots = {
     backup: alerts.some((a) => a.condition === 'backup_failed' || a.condition === 'backup_stale'),
+    webhook: alerts.some((a) => a.condition === 'webhook_disabled'),
     disk: alerts.some((a) => a.condition === 'disk_low_uploads' || a.condition === 'disk_low_backups'),
   }
 

@@ -52,6 +52,11 @@ export function AlertBanner({ alerts, update }: { alerts: ActiveAlert[]; update:
               <li key={alert.condition}>{t(`systemStatus.alerts.${alert.condition}`, alert.params)}</li>
             ))}
           </ul>
+          {alerts.some((a) => a.condition === 'webhook_disabled') && pathname !== '/webhooks' && (
+            <Link className="update-banner-link" to="/webhooks">
+              {t('systemStatus.alerts.viewWebhooks')}
+            </Link>
+          )}
           {pathname !== '/status' && (
             <Link className="update-banner-link" to="/status">
               {t('systemStatus.alerts.viewStatus')}

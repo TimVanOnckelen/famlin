@@ -152,7 +152,12 @@
     "backupKitNotSaved": "Bevestig dat je de noodkit buiten deze server hebt bewaard voordat je versleuteling aanzet",
     "backupKeyMissing": "Maak eerst een sleutel voor back-upversleuteling aan",
     "mediaMirrorAlbumLinkedElsewhere": "Dit album is gekoppeld aan een andere familie. Ernaartoe spiegelen zou de foto's van deze familie daar tonen — kies of maak een ander album.",
-    "mediaAlbumMirroredElsewhere": "Een andere familie spiegelt haar uploads naar dit album. Het hier koppelen zou de foto's van die familie tonen — kies een ander album."
+    "mediaAlbumMirroredElsewhere": "Een andere familie spiegelt haar uploads naar dit album. Het hier koppelen zou de foto's van die familie tonen — kies een ander album.",
+    "webhookNotFound": "Webhook niet gevonden",
+    "webhookUrlInvalid": "De webhook-URL moet een geldig http://- of https://-adres zijn",
+    "webhookUrlBlocked": "Dit webhook-adres is niet toegestaan (loopback, link-local en de server zelf worden geblokkeerd)",
+    "unknownWebhookEvent": "Onbekende webhook-gebeurtenis",
+    "webhookDisabled": "Deze webhook is uitgeschakeld"
   },
   "notifications": {
     "newPost": "{{author}} heeft geplaatst in {{group}}: \"{{excerpt}}\"",
@@ -232,7 +237,8 @@
     "backup_failed": "De laatste geplande back-up is mislukt.",
     "backup_stale": "Al {{days}} dagen geen geslaagde back-up.",
     "disk_low_uploads": "Het uploadvolume is bijna vol ({{free}} GiB vrij).",
-    "disk_low_backups": "Het back-upvolume is bijna vol ({{free}} GiB vrij)."
+    "disk_low_backups": "Het back-upvolume is bijna vol ({{free}} GiB vrij).",
+    "webhook_disabled": "{{count}} webhook(s) zijn uitgeschakeld na herhaaldelijk mislukte leveringen."
   },
   "backupKit": {
     "title": "Famlin-noodkit voor back-ups",

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { storageStatus, startStorageMigration, StorageMigrationError } from '../services/storage/migration.js'
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { prisma } from '../db.js'
+import { emitDomainEvent } from '../events.js'
 import { invalidateSessionCache, requireAdmin, requireAdminSession } from '../plugins/auth.js'
 import {
   applySecretWriteRules,
@@ -76,6 +77,7 @@ import { computeActiveAlerts, runSystemAlertsCheck } from '../services/systemAle
 import { BackupInProgressError, isBackupRunning, runBackup } from '../services/backup/index.js'
 import { DIAGNOSTIC_REPORT_RETENTION_DAYS } from '../services/diagnosticReports.js'
 import adminBackupRoutes from './adminBackups.js'
+import adminWebhookRoutes from './adminWebhooks.js'
 import adminMediaMirrorRoutes, { isMirroredElsewhere } from './adminMediaMirror.js'
 import { getIntegrationsOverview, invalidateIntegrationChecks } from '../services/integrations.js'
 import { getPublicOrigin } from '../utils/publicOrigin.js'
@@ -586,6 +588,8 @@ export default async function adminRoutes(fastify: FastifyInstance) {
       }
       throw err
     }
+
+    emitDomainEvent('member.joined', { groupId: id, userId: body.userId })
 
     return { success: true }
   })
@@ -1212,6 +1216,8 @@ export default async function adminRoutes(fastify: FastifyInstance) {
   // List/download/delete/restore backups (the admin Backups page).
   await fastify.register(adminBackupRoutes)
   await fastify.register(adminMediaMirrorRoutes)
+  // Outbound webhooks per family (issue #500).
+  await fastify.register(adminWebhookRoutes)
 
   // Per-family branding (issue #164, services/branding/). One brand per
   // server; the palette is derived server-side so mobile and web can't drift.

@@ -28,6 +28,7 @@ import { config, uploadsDir } from './config.js'
 import { prisma } from './db.js'
 import { getT } from './i18n/index.js'
 import { registerNotificationSubscriber } from './subscribers/notifications.js'
+import { registerWebhookSubscriber } from './subscribers/webhooks.js'
 
 import authRoutes from './routes/auth.js'
 import adminRoutes from './routes/admin.js'
@@ -63,6 +64,7 @@ export async function buildApp() {
   // exercising routes via buildApp() get the same event->notification wiring
   // production has. Registration is idempotent — see the guard inside.
   registerNotificationSubscriber()
+  registerWebhookSubscriber()
 
   const fastify = Fastify({
     trustProxy: config.TRUST_PROXY,

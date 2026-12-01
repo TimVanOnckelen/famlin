@@ -95,7 +95,8 @@ export interface ServerSettings {
 export type BackupSchedule = 'daily' | 'weekly'
 
 // GET /api/admin/status (backend/src/services/systemStatus.ts).
-export type AlertCondition = 'backup_failed' | 'backup_stale' | 'disk_low_uploads' | 'disk_low_backups'
+export type AlertCondition =
+  'backup_failed' | 'backup_stale' | 'disk_low_uploads' | 'disk_low_backups' | 'webhook_disabled'
 
 export interface ActiveAlert {
   condition: AlertCondition
@@ -119,6 +120,7 @@ export type JobId =
   | 'systemAlerts'
   | 'updateCheck'
   | 'pruneDiagnosticReports'
+  | 'pruneWebhookDeliveries'
   | 'mediaMirror'
 
 export interface JobStatus {
@@ -496,4 +498,35 @@ export interface Circle {
   // unreadable to an admin outside the circle.
   postCount: number
   members?: GroupMember[]
+}
+
+export interface Webhook {
+  id: string
+  groupId: string
+  groupName: string
+  // Host (and port) only; the full URL is write-only so a path token stays secret.
+  urlHost: string
+  events: string[]
+  enabled: boolean
+  consecutiveFailures: number
+  // 'auto' = switched off after repeated failures.
+  disabledReason: 'auto' | null
+  createdAt: string
+  updatedAt: string
+  lastDelivery: { status: 'success' | 'failed'; httpStatus: number | null; at: string } | null
+}
+
+export interface WebhookDelivery {
+  id: string
+  deliveryId: string
+  event: string
+  attempt: number
+  status: 'pending' | 'success' | 'failed'
+  willRetry: boolean
+  httpStatus: number | null
+  durationMs: number | null
+  errorCode: string | null
+  payload: Record<string, unknown>
+  createdAt: string
+  nextAttemptAt: string | null
 }

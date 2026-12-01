@@ -31,6 +31,37 @@ export interface DomainEvents {
     // in `posts` above (same convention as `content`/`type`).
     circleId: string | null
   }
+  // An edit of a post (routes/posts.ts). One entry per row the edit touched —
+  // an author's edit of a cross-post covers every sibling. circleId is the
+  // audience (null = whole group), read before the write.
+  'post.updated': {
+    posts: Array<{ postId: string; groupId: string }>
+    type: string
+    circleId: string | null
+    actorId: string
+  }
+  // A deletion. Same shape as post.updated; circleId and the group ids are
+  // captured BEFORE the rows are deleted (they can't be looked up after).
+  'post.deleted': {
+    posts: Array<{ postId: string; groupId: string }>
+    type: string
+    circleId: string | null
+    actorId: string
+  }
+  // An RSVP set or switched on an EVENT post, or cleared (response null).
+  'event.rsvp': {
+    postId: string
+    groupId: string
+    circleId: string | null
+    userId: string
+    response: string | null
+  }
+  // A user became a member of a family (invite accepted/registered, admin
+  // add, register with groupIds). Not emitted when already a member.
+  'member.joined': {
+    groupId: string
+    userId: string
+  }
   'comment.created': {
     commentId: string
     postId: string
