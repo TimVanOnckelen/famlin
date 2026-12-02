@@ -1,5 +1,5 @@
 import { api } from './client'
-import { Group } from './types'
+import { Group, GroupMemberRole } from './types'
 
 export interface GroupMember {
   id: string
@@ -9,6 +9,8 @@ export interface GroupMember {
   joinedAt: string
   // Optional: servers older than the members-page filters don't send it.
   isAdmin?: boolean
+  // Family-admin role; missing on servers without the `familyAdmins` feature.
+  role?: GroupMemberRole
 }
 
 export async function fetchGroups(): Promise<Group[]> {

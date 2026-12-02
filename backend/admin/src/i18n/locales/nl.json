@@ -52,7 +52,8 @@
     "systemStatus": "Systeemstatus",
     "demoBanner": "Demo-modus — dit beheerpaneel is alleen-lezen. Je kunt rondkijken, maar wijzigingen worden niet opgeslagen.",
     "diagnostics": "Diagnose",
-    "backups": "Back-ups"
+    "backups": "Back-ups",
+    "webhooks": "Webhooks"
   },
   "devices": {
     "title": "Mobiele apparaten",
@@ -317,7 +318,8 @@
       "anyEmail": "Iedereen met de link",
       "expiresOn": "Verloopt {{date}}",
       "neverExpires": "Verloopt nooit",
-      "createdOn": "Aangemaakt {{date}}"
+      "createdOn": "Aangemaakt {{date}}",
+      "createdBy": "door {{name}}"
     },
     "mediaAlbums": {
       "title": "Gekoppelde albums",
@@ -364,7 +366,13 @@
     },
     "photos": {
       "moved": "Gekoppelde albums en de Immich-uploadspiegel van deze familie beheer je onder Integraties:"
-    }
+    },
+    "familyAdmin": "Familiebeheerder",
+    "makeFamilyAdmin": "Maak {{name}} familiebeheerder",
+    "removeFamilyAdmin": "Familiebeheerder-rol van {{name}} verwijderen",
+    "roleError": "Rol wijzigen mislukt: {{error}}",
+    "appointAdmin": "Beheerder maken",
+    "demoteAdmin": "Degraderen"
   },
   "content": {
     "title": "Inhoudsmoderatie",
@@ -655,7 +663,10 @@
       "backup_stale": "Al {{days}} dagen geen geslaagde back-up.",
       "disk_low_uploads": "Het uploadvolume is bijna vol ({{free}} GiB vrij).",
       "disk_low_backups": "Het back-upvolume is bijna vol ({{free}} GiB vrij).",
-      "viewStatus": "Bekijk systeemstatus"
+      "viewStatus": "Bekijk systeemstatus",
+      "webhook_disabled_one": "{{count}} webhook is uitgeschakeld na herhaalde fouten.",
+      "webhook_disabled_other": "{{count}} webhooks zijn uitgeschakeld na herhaalde fouten.",
+      "viewWebhooks": "Webhooks bekijken"
     },
     "backups": {
       "title": "Back-ups",
@@ -723,7 +734,8 @@
         "systemAlerts": "Waarschuwingscontrole",
         "updateCheck": "Updatecontrole",
         "pruneDiagnosticReports": "Diagnoserapporten opruimen",
-        "mediaMirror": "Immich-uploadspiegel"
+        "mediaMirror": "Immich-uploadspiegel",
+        "pruneWebhookDeliveries": "Webhook-leveringen opschonen"
       }
     },
     "migrations": {
@@ -1043,5 +1055,93 @@
     },
     "testing": "Bezig met testen…",
     "testFailed": "De test kon niet uitgevoerd worden."
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Webhooks laten een ander systeem (Home Assistant, n8n, Zapier, een script…) weten wanneer er iets gebeurt in een familie. Elk verzoek is ondertekend met het geheim van de webhook en bevat alleen ID's, nooit berichttekst, namen of foto's.",
+    "add": "Webhook toevoegen",
+    "none": "Nog geen webhooks.",
+    "allFamilies": "Alle families",
+    "filterFamily": "Filteren op familie",
+    "family": "Familie",
+    "url": "URL",
+    "urlHint": "Het adres waarnaar Famlin gebeurtenissen stuurt. Adressen op een privénetwerk werken, maar niet deze server zelf.",
+    "urlEditHint": "Laat leeg om het huidige adres te behouden. Een nieuwe URL maakt een nieuw geheim aan, dat één keer wordt getoond.",
+    "urlKeepPlaceholder": "Laat leeg om de huidige URL te behouden",
+    "events": "Gebeurtenissen",
+    "enabled": "Ingeschakeld",
+    "reenableHint": "Opnieuw inschakelen zet de foutenteller terug en hervat het verzenden.",
+    "noEventsError": "Kies minstens één gebeurtenis.",
+    "editTitle": "Webhook bewerken",
+    "createTitle": "Webhook toevoegen",
+    "familyFixed": "{{family}} — verzendt nu naar {{host}}",
+    "stateEnabled": "Ingeschakeld",
+    "stateAutoDisabled": "Automatisch uitgeschakeld",
+    "stateDisabled": "Uitgeschakeld",
+    "disable": "Uitschakelen",
+    "enable": "Inschakelen",
+    "reenable": "Opnieuw inschakelen",
+    "sendTest": "Test versturen",
+    "rotateSecret": "Geheim vernieuwen",
+    "autoDisabledExplanation_one": "Famlin heeft deze webhook uitgeschakeld na {{count}} mislukte levering op rij. Herstel de ontvanger en schakel hem daarna weer in.",
+    "autoDisabledExplanation_other": "Famlin heeft deze webhook uitgeschakeld na {{count}} mislukte leveringen op rij. Herstel de ontvanger en schakel hem daarna weer in.",
+    "consecutiveFailures": "Opeenvolgende fouten",
+    "lastDelivery": "Laatste levering",
+    "lastSuccess": "Gelukt",
+    "lastFailed": "Mislukt",
+    "never": "nooit",
+    "showLog": "Leveringslogboek tonen",
+    "hideLog": "Leveringslogboek verbergen",
+    "testQueued": "Er is een testgebeurtenis in de wachtrij gezet. Die verschijnt zo in het leveringslogboek.",
+    "testDisabled": "Deze webhook is uitgeschakeld. Schakel hem in voordat je een test verstuurt.",
+    "rotateConfirm": "Een nieuw geheim aanmaken voor {{host}}? Het oude geheim werkt meteen niet meer; pas de ontvanger aan met het nieuwe.",
+    "deleteConfirm": "De webhook voor {{host}} ({{family}}) verwijderen? Het leveringslogboek wordt ook verwijderd.",
+    "secretTitle": "Webhook-geheim",
+    "secretWarning": "Kopieer dit geheim nu. Het wordt niet opnieuw getoond.",
+    "secretHint": "Gebruik het om de X-Famlin-Signature-header van binnenkomende verzoeken te controleren.",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "eventNames": {
+      "post.created": "Bericht geplaatst",
+      "post.updated": "Bericht bewerkt",
+      "post.deleted": "Bericht verwijderd",
+      "comment.created": "Reactie toegevoegd",
+      "reaction.added": "Emoji-reactie toegevoegd",
+      "event.rsvp": "Aanmelding voor evenement",
+      "member.joined": "Lid toegevoegd",
+      "story.created": "Verhaal geplaatst",
+      "webhook.test": "Test"
+    },
+    "deliveries": {
+      "title": "Leveringslogboek",
+      "refresh": "Vernieuwen",
+      "none": "Nog geen leveringen.",
+      "time": "Tijd",
+      "event": "Gebeurtenis",
+      "attempt": "Poging",
+      "status": "Status",
+      "http": "HTTP",
+      "duration": "Duur",
+      "error": "Fout",
+      "nextRetry": "Volgende poging",
+      "payload": "Payload",
+      "showPayload": "Payload tonen",
+      "hidePayload": "Payload verbergen",
+      "statuses": {
+        "pending": "In behandeling",
+        "success": "Geleverd",
+        "failed": "Mislukt",
+        "retrying": "Wordt opnieuw geprobeerd"
+      },
+      "errors": {
+        "timeout": "Time-out",
+        "blocked_address": "Adres niet toegestaan",
+        "dns_failed": "Hostnaam kon niet worden opgezocht",
+        "redirect": "Omleidingen worden niet gevolgd",
+        "http_status": "Ontvanger gaf een foutstatus terug",
+        "connection_failed": "Kon geen verbinding maken",
+        "webhook_disabled": "Webhook was uitgeschakeld vóór verzending"
+      }
+    }
   }
 }

@@ -601,7 +601,21 @@
     "circlesFailed": "Could not load your circles in this family.",
     "circleMembersFailed": "Could not load this circle’s members.",
     "count_one": "{{count}} member",
-    "count_other": "{{count}} members"
+    "count_other": "{{count}} members",
+    "familyAdminBadge": "Family admin",
+    "appoint": "Make {{name}} a family admin",
+    "appointShort": "Make admin",
+    "demote": "Remove {{name}} as family admin",
+    "demoteShort": "Remove admin",
+    "remove": "Remove {{name}} from this family",
+    "removeShort": "Remove",
+    "removeConfirm": "Remove {{name}} from {{family}}? They also leave every circle in this family.",
+    "lastAdminConfirm": "You are the last family admin. If you step down, only a server admin can manage this family. Continue?",
+    "manage": {
+      "invites": "Invites",
+      "settings": "Family settings",
+      "circles": "Manage circles"
+    }
   },
   "giftList": {
     "badge": "GIFT LIST",
@@ -761,5 +775,65 @@
     "howToApple": "Apple Calendar: File → New Calendar Subscription, then paste the link.",
     "howToOutlook": "Outlook: Add calendar → Subscribe from web, then paste the link.",
     "howToNote": "Calendar apps refresh subscriptions on their own schedule, so changes can take a few hours to appear."
+  },
+  "familyAdmin": {
+    "actionFailed": "That didn't work. Try again.",
+    "invites": {
+      "title": "Invites",
+      "emailLabel": "Email (optional)",
+      "emailPlaceholder": "name@example.com",
+      "expiryLabel": "Expires after",
+      "expiryNever": "Never",
+      "expiryDays_one": "{{count}} day",
+      "expiryDays_other": "{{count}} days",
+      "create": "Create invite",
+      "loadFailed": "Couldn't load the invites.",
+      "empty": "No invites yet.",
+      "anyone": "Open invite",
+      "usedBy": "Used by {{name}}",
+      "expired": "Expired",
+      "pending": "Waiting",
+      "createdBy": "created by {{name}}",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke this invite? The link will stop working."
+    },
+    "settings": {
+      "title": "Family settings",
+      "loadFailed": "Couldn't load the family settings.",
+      "nameLabel": "Name",
+      "descriptionLabel": "Description",
+      "chitchat": "Family chat",
+      "stories": "Stories",
+      "postTypes": "Post types members may create",
+      "save": "Save",
+      "postType": {
+        "UPDATE": "Update",
+        "MILESTONE": "Milestone",
+        "POLL": "Poll",
+        "EVENT": "Event",
+        "TRIP": "Trip",
+        "ALBUM": "Album",
+        "GIFT_LIST": "Gift list"
+      }
+    },
+    "circles": {
+      "title": "Manage circles",
+      "hint": "Circles are private groups inside this family. Admins manage who is in them but can't read their posts.",
+      "nameLabel": "Circle name",
+      "descriptionLabel": "Description",
+      "namePlaceholder": "New circle name",
+      "create": "Create",
+      "loadFailed": "Couldn't load the circles.",
+      "empty": "No circles yet.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete the circle “{{name}}”?",
+      "deleteContentConfirm": "“{{name}}” still has {{postCount}} posts and {{wikiPageCount}} wiki pages. Deleting the circle permanently deletes them too. Delete everything?",
+      "removeMember": "Remove {{name}} from the circle",
+      "addMember": "Add a member",
+      "add": "Add"
+    }
   }
 }

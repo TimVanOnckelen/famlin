@@ -52,7 +52,8 @@
     "systemStatus": "État du système",
     "demoBanner": "Mode démo : ce panneau d'administration est en lecture seule. Tu peux explorer, mais les modifications ne sont pas enregistrées.",
     "diagnostics": "Diagnostics",
-    "backups": "Sauvegardes"
+    "backups": "Sauvegardes",
+    "webhooks": "Webhooks"
   },
   "devices": {
     "title": "Appareils mobiles",
@@ -317,7 +318,8 @@
       "anyEmail": "Toute personne ayant le lien",
       "expiresOn": "Expire le {{date}}",
       "neverExpires": "N'expire jamais",
-      "createdOn": "Créée le {{date}}"
+      "createdOn": "Créée le {{date}}",
+      "createdBy": "par {{name}}"
     },
     "mediaAlbums": {
       "title": "Albums liés",
@@ -364,7 +366,13 @@
     },
     "photos": {
       "moved": "Les albums liés et la copie des envois vers Immich de cette famille se gèrent dans Intégrations :"
-    }
+    },
+    "familyAdmin": "Administrateur de la famille",
+    "makeFamilyAdmin": "Nommer {{name}} administrateur de la famille",
+    "removeFamilyAdmin": "Retirer le rôle d'administrateur de la famille à {{name}}",
+    "roleError": "Impossible de modifier le rôle : {{error}}",
+    "appointAdmin": "Nommer admin",
+    "demoteAdmin": "Rétrograder"
   },
   "content": {
     "title": "Modération du contenu",
@@ -655,7 +663,10 @@
       "backup_stale": "Aucune sauvegarde réussie depuis {{days}} jours.",
       "disk_low_uploads": "Le volume des envois est presque plein ({{free}} Gio libres).",
       "disk_low_backups": "Le volume des sauvegardes est presque plein ({{free}} Gio libres).",
-      "viewStatus": "Voir l'état du système"
+      "viewStatus": "Voir l'état du système",
+      "webhook_disabled_one": "{{count}} webhook a été désactivé après des échecs répétés.",
+      "webhook_disabled_other": "{{count}} webhooks ont été désactivés après des échecs répétés.",
+      "viewWebhooks": "Voir les webhooks"
     },
     "backups": {
       "title": "Sauvegardes",
@@ -723,7 +734,8 @@
         "systemAlerts": "Vérification des alertes",
         "updateCheck": "Recherche de mises à jour",
         "pruneDiagnosticReports": "Nettoyage des rapports de diagnostic",
-        "mediaMirror": "Copie des envois vers Immich"
+        "mediaMirror": "Copie des envois vers Immich",
+        "pruneWebhookDeliveries": "Purger les livraisons de webhooks"
       }
     },
     "migrations": {
@@ -1043,5 +1055,93 @@
     },
     "testing": "Test en cours…",
     "testFailed": "Le test n'a pas pu être lancé."
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "description": "Les webhooks préviennent un autre système (Home Assistant, n8n, Zapier, un script…) lorsqu'il se passe quelque chose dans une famille. Chaque requête est signée avec le secret du webhook et ne contient que des identifiants, jamais le texte des publications, des noms ni des photos.",
+    "add": "Ajouter un webhook",
+    "none": "Aucun webhook pour l'instant.",
+    "allFamilies": "Toutes les familles",
+    "filterFamily": "Filtrer par famille",
+    "family": "Famille",
+    "url": "URL",
+    "urlHint": "L'adresse à laquelle Famlin envoie les événements. Les adresses de réseau privé fonctionnent, mais pas ce serveur lui-même.",
+    "urlEditHint": "Laissez vide pour conserver l'adresse actuelle. Une nouvelle URL génère un nouveau secret, affiché une seule fois.",
+    "urlKeepPlaceholder": "Laissez vide pour conserver l'URL actuelle",
+    "events": "Événements",
+    "enabled": "Activé",
+    "reenableHint": "La réactivation remet le compteur d'échecs à zéro et reprend les envois.",
+    "noEventsError": "Sélectionnez au moins un événement.",
+    "editTitle": "Modifier le webhook",
+    "createTitle": "Ajouter un webhook",
+    "familyFixed": "{{family}} — envoi actuel vers {{host}}",
+    "stateEnabled": "Activé",
+    "stateAutoDisabled": "Désactivé automatiquement",
+    "stateDisabled": "Désactivé",
+    "disable": "Désactiver",
+    "enable": "Activer",
+    "reenable": "Réactiver",
+    "sendTest": "Envoyer un test",
+    "rotateSecret": "Renouveler le secret",
+    "autoDisabledExplanation_one": "Famlin a désactivé ce webhook après {{count}} livraison échouée de suite. Corrigez le récepteur, puis réactivez-le.",
+    "autoDisabledExplanation_other": "Famlin a désactivé ce webhook après {{count}} livraisons échouées de suite. Corrigez le récepteur, puis réactivez-le.",
+    "consecutiveFailures": "Échecs consécutifs",
+    "lastDelivery": "Dernière livraison",
+    "lastSuccess": "Réussie",
+    "lastFailed": "Échouée",
+    "never": "jamais",
+    "showLog": "Afficher le journal des livraisons",
+    "hideLog": "Masquer le journal des livraisons",
+    "testQueued": "Un événement de test a été mis en file d'attente. Il apparaîtra bientôt dans le journal des livraisons.",
+    "testDisabled": "Ce webhook est désactivé. Activez-le avant d'envoyer un test.",
+    "rotateConfirm": "Générer un nouveau secret pour {{host}} ? L'ancien secret cesse de fonctionner immédiatement ; mettez à jour le récepteur avec le nouveau.",
+    "deleteConfirm": "Supprimer le webhook de {{host}} ({{family}}) ? Son journal des livraisons est aussi supprimé.",
+    "secretTitle": "Secret du webhook",
+    "secretWarning": "Copiez ce secret maintenant. Il ne sera plus affiché.",
+    "secretHint": "Utilisez-le pour vérifier l'en-tête X-Famlin-Signature des requêtes reçues.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "eventNames": {
+      "post.created": "Publication créée",
+      "post.updated": "Publication modifiée",
+      "post.deleted": "Publication supprimée",
+      "comment.created": "Commentaire ajouté",
+      "reaction.added": "Réaction ajoutée",
+      "event.rsvp": "Réponse à un événement",
+      "member.joined": "Membre ajouté",
+      "story.created": "Story créée",
+      "webhook.test": "Test"
+    },
+    "deliveries": {
+      "title": "Journal des livraisons",
+      "refresh": "Actualiser",
+      "none": "Aucune livraison pour l'instant.",
+      "time": "Heure",
+      "event": "Événement",
+      "attempt": "Tentative",
+      "status": "Statut",
+      "http": "HTTP",
+      "duration": "Durée",
+      "error": "Erreur",
+      "nextRetry": "Prochaine tentative",
+      "payload": "Contenu",
+      "showPayload": "Afficher le contenu",
+      "hidePayload": "Masquer le contenu",
+      "statuses": {
+        "pending": "En attente",
+        "success": "Livrée",
+        "failed": "Échouée",
+        "retrying": "Nouvel essai prévu"
+      },
+      "errors": {
+        "timeout": "Délai dépassé",
+        "blocked_address": "Adresse non autorisée",
+        "dns_failed": "Nom d'hôte introuvable",
+        "redirect": "Les redirections ne sont pas suivies",
+        "http_status": "Le récepteur a renvoyé un statut d'erreur",
+        "connection_failed": "Connexion impossible",
+        "webhook_disabled": "Le webhook a été désactivé avant l’envoi"
+      }
+    }
   }
 }

@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["role"],"properties":{"role":{"type":"string","enum":["MEMBER","ADMIN"],"description":"`ADMIN` marks a family admin. Absent on servers without the\n`familyAdmins` feature.\n","title":"GroupMemberRole"}}}}}}}

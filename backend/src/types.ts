@@ -126,6 +126,10 @@ export const groupMemberBodySchema = z.object({
   userId: z.string(),
 })
 
+export const groupMemberRoleSchema = z.enum(['MEMBER', 'ADMIN'])
+
+export const groupMemberRoleBodySchema = z.object({ role: groupMemberRoleSchema })
+
 const locationFieldsSchema = z.object({
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),

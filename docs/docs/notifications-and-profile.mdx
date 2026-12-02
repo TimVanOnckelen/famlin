@@ -33,7 +33,21 @@ Nothing is sent until you press one of those buttons, and the report goes only t
 
 ## Family members and server administration
 
-Open a family's member list to see who belongs to it. In the web app, **Members** in your avatar menu (or the `g` then `m` keyboard shortcut) opens a page listing every family you belong to, plus the circles you're in. You can filter the page: type in the search box to find people by name across your families and circles, use the family chips to show only certain families, or turn on **Admins only** to see just the server administrators, who carry an **Admin** badge (circles have no roles, so they're hidden while that filter is on). Every family member can see who the server administrators are. Inviting someone new and configuring groups, enabled features, notifications, or storage are administrator tasks; see [Inviting family members](./inviting-family.md) and [Admin configuration](./admin-configuration.md).
+Open a family's member list to see who belongs to it. In the web app, **Members** in your avatar menu (or the `g` then `m` keyboard shortcut) opens a page listing every family you belong to, plus the circles you're in. You can filter the page: type in the search box to find people by name across your families and circles, use the family chips to show only certain families, or turn on **Admins only** to see just the server administrators, who carry an **Admin** badge (circles have no roles, so they're hidden while that filter is on). Every family member can see who the server administrators are. Family admins carry a **Family admin** badge and can invite people, remove ordinary members, manage circles and change their family's settings from the app (see [Managing users and content](./managing-users-and-content.md#groups)). Configuring other groups, enabled features, notifications, or storage are administrator tasks; see [Inviting family members](./inviting-family.md) and [Admin configuration](./admin-configuration.md).
+
+### Managing your family as a family admin
+
+If you're a family admin, that family's section on the web **Members** page shows **Invites**, **Family settings** and **Manage circles**, plus **Make admin** / **Remove admin** and **Remove** next to each member. On mobile, open the family's member list: **Actions** next to a member offers the same choices, and **Manage** in the header opens the family's settings, invites and circles. You can't remove server admins or other family admins, and when you step down as the last family admin the app asks you to confirm first.
+
+![A family's section on the Members page, seen by a family admin](./img/web-members-family-admin.png)
+
+- **Invites**: create a link (optionally for one email address, and optionally expiring after a number of days), copy it, or revoke it. Each invite shows who created it and whether it has been used.
+- **Family settings**: the family's name and description, whether chat and stories are on, and which post types members may create.
+- **Manage circles**: create, rename and delete circles and choose who is in them. As with server admins, you manage who is in a circle but can't read its posts unless you're a member. Deleting a circle that still has posts or wiki pages asks again and tells you how many will be deleted.
+
+<img src={require('./img/web-family-invites.png').default} alt="The Invites dialog" width="360" />
+<img src={require('./img/web-family-settings.png').default} alt="The Family settings dialog" width="360" />
+<img src={require('./img/web-family-circles.png').default} alt="The Manage circles dialog" width="360" />
 
 ## Crop your profile photo on web
 

@@ -47,8 +47,16 @@ tags:
       an interactive login session. Server feature `calendarFeed`.
   - name: Groups
     description: |
-      Read-only access to the groups (families) you belong to. Group management
-      is an admin capability and not part of this API.
+      Read access to the groups (families) you belong to. Creating and
+      deleting groups is a server-admin capability and not part of this API;
+      managing a family you administer is under *Family admin*.
+  - name: Family admin
+    description: |
+      Manage one family as one of its **family admins** (`myRole: ADMIN` on the
+      group) or as a server admin: settings, member roles and removal, invite
+      links and circles. Session-only — an API token is rejected with `403`,
+      even one with admin access. Every route is scoped to the group in the
+      path. Server feature `familyAdmins`.
   - name: Circles
     description: |
       Smaller, reusable audiences inside one family group ("Grandparents",
@@ -957,6 +965,44 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/NotGroupMember'
+    patch:
+      operationId: updateFamilySettings
+      tags: [Family admin]
+      summary: Update a family's settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string, nullable: true }
+                chitchatEnabled: { type: boolean }
+                storiesEnabled: { type: boolean }
+                allowedPostTypes: { type: array, items: { type: string }, description: Empty resets to all types; an unknown id is a 400. }
+      responses:
+        '200':
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilySettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/groups/{id}/members:
     get:
@@ -981,6 +1027,444 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/NotGroupMember'
+
+  /api/groups/{id}/settings:
+    get:
+      operationId: getFamilySettings
+      tags: [Family admin]
+      summary: Read a family's settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilySettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/members/{userId}/role:
+    put:
+      operationId: setFamilyMemberRole
+      tags: [Family admin]
+      summary: Appoint or demote a family admin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  $ref: '#/components/schemas/GroupMemberRole'
+      responses:
+        '200':
+          description: The member's new role
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userId: { type: string }
+                  role:
+                    $ref: '#/components/schemas/GroupMemberRole'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/members/{userId}:
+    delete:
+      operationId: removeFamilyMember
+      tags: [Family admin]
+      summary: Remove a member from the family
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Removed (also leaves every circle in this family)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin, an API token, or the target is a server admin or family admin (a family admin cannot remove either)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/invites:
+    get:
+      operationId: listFamilyInvites
+      tags: [Family admin]
+      summary: List a family's invites
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Invites, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyInvite'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createFamilyInvite
+      tags: [Family admin]
+      summary: Create an invite link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                expiresInDays: { type: integer, minimum: 1, maximum: 365 }
+      responses:
+        '200':
+          description: The new invite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyInvite'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/invites/{inviteId}:
+    delete:
+      operationId: revokeFamilyInvite
+      tags: [Family admin]
+      summary: Revoke an invite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: inviteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/circles:
+    get:
+      operationId: listFamilyCircles
+      tags: [Family admin]
+      summary: List every circle in a family
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Circles, with members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyCircle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createFamilyCircle
+      tags: [Family admin]
+      summary: Create a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                description: { type: string, nullable: true }
+                avatarUrl: { type: string, nullable: true }
+                userIds: { type: array, items: { type: string }, description: Members to seed; each must already be in the family. }
+      responses:
+        '200':
+          description: The new circle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyCircle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/circles/{circleId}:
+    patch:
+      operationId: updateFamilyCircle
+      tags: [Family admin]
+      summary: Edit a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: circleId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string, nullable: true }
+                avatarUrl: { type: string, nullable: true }
+      responses:
+        '200':
+          description: The circle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyCircle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteFamilyCircle
+      tags: [Family admin]
+      summary: Delete a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: circleId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: deleteContent
+          in: query
+          schema: { type: boolean }
+          description: Required to delete a circle that still has posts or wiki pages; otherwise 409 with `postCount` and `wikiPageCount`.
+      responses:
+        '200':
+          description: Deleted, with the posts and wiki pages that went with it
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  deletedPostCount: { type: integer }
+                  deletedWikiPageCount: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The circle still has content (`postCount`, `wikiPageCount`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/groups/{id}/circles/{circleId}/members:
+    post:
+      operationId: addFamilyCircleMember
+      tags: [Family admin]
+      summary: Add a family member to a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: circleId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string }
+      responses:
+        '200':
+          description: Added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/circles/{circleId}/members/{userId}:
+    delete:
+      operationId: removeFamilyCircleMember
+      tags: [Family admin]
+      summary: Remove a member from a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: circleId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/posts:
     get:
@@ -5446,6 +5930,8 @@ components:
             Whether members may post stories here (on by default,
             admin-controlled). While off, the group's stories and Highlights
             are hidden too.
+        myRole:
+          $ref: '#/components/schemas/GroupMemberRole'
 
     GroupMember:
       type: object
@@ -5462,6 +5948,72 @@ components:
           description: |
             Whether this member is a server admin. Absent on servers older
             than the members-page filters.
+        role:
+          $ref: '#/components/schemas/GroupMemberRole'
+
+    GroupMemberRole:
+      type: string
+      enum: [MEMBER, ADMIN]
+      description: |
+        `ADMIN` marks a family admin. Absent on servers without the
+        `familyAdmins` feature.
+
+    FamilySettings:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        chitchatEnabled: { type: boolean }
+        storiesEnabled: { type: boolean }
+        allowedPostTypes:
+          type: array
+          items: { type: string }
+          description: The raw stored list; empty means every post type is allowed.
+        postTypes:
+          type: array
+          items: { type: string }
+          description: Every post type id this server registers.
+
+    FamilyInvite:
+      type: object
+      properties:
+        id: { type: string }
+        token: { type: string }
+        link: { type: string, description: The shareable invite URL. }
+        email: { type: string, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        usedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        createdBy:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string }
+            name: { type: string }
+        usedBy:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string }
+            name: { type: string }
+            avatarUrl: { type: string, nullable: true }
+
+    FamilyCircle:
+      allOf:
+        - $ref: '#/components/schemas/Circle'
+        - type: object
+          properties:
+            postCount: { type: integer }
+            members:
+              type: array
+              description: Only present when listing.
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/GroupMember'
+                  - type: object
+                    properties:
+                      hasPassword: { type: boolean }
 
     PostPerson:
       type: object

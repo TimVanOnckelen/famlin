@@ -304,6 +304,31 @@ export function requireAdminSession(request: FastifyRequest, reply: FastifyReply
   return false
 }
 
+// Returns true (and sends a 403) unless the caller is a server admin or a
+// family admin of groupId (GroupMember.role 'ADMIN'). Session-only, like
+// requireAdminSession: a leaked API token must not manage a family. Same
+// contract as requireAdmin: callers MUST `return` when this returns true.
+export async function requireFamilyAdmin(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  groupId: string
+): Promise<boolean> {
+  if (request.authMethod !== 'session') {
+    reply.status(403).send({ error: getT(request)('errors.sessionRequired') })
+    return true
+  }
+  if (request.user?.isAdmin) return false
+  const membership = await prisma.groupMember.findUnique({
+    where: { groupId_userId: { groupId, userId: request.user!.id } },
+    select: { role: true },
+  })
+  if (membership?.role !== 'ADMIN') {
+    reply.status(403).send({ error: getT(request)('errors.familyAdminRequired') })
+    return true
+  }
+  return false
+}
+
 // Returns true (and sends a 403) when the caller isn't a member of groupId.
 // Same contract as requireAdmin: callers MUST `return` when this returns true.
 export async function requireGroupMember(

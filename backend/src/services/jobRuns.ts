@@ -12,6 +12,7 @@ export const JOB_IDS = [
   'systemAlerts',
   'updateCheck',
   'pruneDiagnosticReports',
+  'pruneWebhookDeliveries',
   'mediaMirror',
 ] as const
 export type JobId = (typeof JOB_IDS)[number]

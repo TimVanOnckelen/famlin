@@ -155,7 +155,14 @@
     "backupKitNotSaved": "Confirm that you stored the emergency kit outside this server before turning on encryption",
     "backupKeyMissing": "Generate a backup encryption key first",
     "mediaMirrorAlbumLinkedElsewhere": "This album is linked to another family. Mirroring into it would show this family's photos there — choose or create another album.",
-    "mediaAlbumMirroredElsewhere": "Another family mirrors its uploads into this album. Linking it here would show that family's photos — choose another album."
+    "mediaAlbumMirroredElsewhere": "Another family mirrors its uploads into this album. Linking it here would show that family's photos — choose another album.",
+    "familyAdminRequired": "Only family admins can do this",
+    "cannotRemoveAdmin": "Family admins can't be removed. Remove their admin role first.",
+    "webhookNotFound": "Webhook not found",
+    "webhookUrlInvalid": "The webhook URL must be a valid http:// or https:// address",
+    "webhookUrlBlocked": "This webhook address is not allowed (loopback, link-local and the server itself are blocked)",
+    "unknownWebhookEvent": "Unknown webhook event",
+    "webhookDisabled": "This webhook is disabled"
   },
   "notifications": {
     "newPost": "{{author}} posted in {{group}}: \"{{excerpt}}\"",
@@ -236,7 +243,8 @@
     "backup_failed": "The last scheduled backup failed.",
     "backup_stale": "No successful backup in {{days}} days.",
     "disk_low_uploads": "The uploads volume is almost full ({{free}} GiB free).",
-    "disk_low_backups": "The backups volume is almost full ({{free}} GiB free)."
+    "disk_low_backups": "The backups volume is almost full ({{free}} GiB free).",
+    "webhook_disabled": "{{count}} webhook(s) were switched off after repeated delivery failures."
   },
   "backupKit": {
     "title": "Famlin backup emergency kit",
