@@ -113,7 +113,7 @@ describe('ProfilePage', () => {
       <ProfilePage user={makeUser({ pushOnChitchat: false })} onBack={() => {}} onLogout={() => {}} />
     )
 
-    await userEvent.click(await screen.findByRole('switch', { name: 'Family chats & direct messages — Push' }))
+    await userEvent.click(await screen.findByRole('switch', { name: 'Chat messages — Push' }))
     await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ pushOnChitchat: true }))
   })
 

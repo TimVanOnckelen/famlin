@@ -92,7 +92,7 @@ it('shows the export, delete, devices and gift list sections on a server that su
 })
 
 it('labels the shared push preference for family chats and direct messages', () => {
-  expect(en.profile.notifyDirectMessage).toBe('Family chats & direct messages')
+  expect(en.profile.notifyDirectMessage).toBe('Chat messages')
 })
 
 it('updates the capable-server shared chat push preference', async () => {
