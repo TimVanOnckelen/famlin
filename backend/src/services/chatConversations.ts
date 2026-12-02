@@ -9,7 +9,7 @@ type DbClient = Prisma.TransactionClient | typeof prisma
 type ConversationAccessCacheEntry = { allowed: boolean; expiresAt: number }
 
 const conversationAccessCache = new Map<string, ConversationAccessCacheEntry>()
-const CONVERSATION_ACCESS_CACHE_TTL_MS = 5000
+const CONVERSATION_ACCESS_CACHE_TTL_MS = 30000
 const CONVERSATION_ACCESS_CACHE_MAX = 5000
 
 export function privateParticipantKey(userIds: [string, string]): string {
