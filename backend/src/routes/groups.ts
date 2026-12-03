@@ -4,9 +4,11 @@ import { requireGroupMember } from '../plugins/auth.js'
 import { resolveAllowedPostTypes } from '../services/postTypes/registry.js'
 import { getT } from '../i18n/index.js'
 
-// Member-facing, read-only group endpoints. All group mutations (create/update/
-// delete, add/remove members) are admin-only and live in routes/admin.ts under
-// /api/admin/groups — this module intentionally does not duplicate them.
+// Member-facing, read-only group endpoints. Group mutations live elsewhere:
+// create/delete and member adds are server-admin only (routes/admin.ts under
+// /api/admin/groups), and a family's own settings, roles, invites and circles
+// are managed by its family admins in routes/familyAdmin.ts (same prefix) —
+// this module intentionally does not duplicate them.
 export default async function groupRoutes(fastify: FastifyInstance) {
   // Groups the current user belongs to.
   fastify.get('/', { preHandler: [fastify.authenticate] }, async (request) => {
@@ -25,6 +27,7 @@ export default async function groupRoutes(fastify: FastifyInstance) {
       ...m.group,
       allowedPostTypes: resolveAllowedPostTypes(m.group),
       joinedAt: m.joinedAt,
+      myRole: m.role,
     }))
   })
 
@@ -45,6 +48,7 @@ export default async function groupRoutes(fastify: FastifyInstance) {
       ...membership.group,
       allowedPostTypes: resolveAllowedPostTypes(membership.group),
       joinedAt: membership.joinedAt,
+      myRole: membership.role,
     }
   })
 
@@ -59,6 +63,6 @@ export default async function groupRoutes(fastify: FastifyInstance) {
       orderBy: { joinedAt: 'asc' },
     })
 
-    return members.map((m) => ({ ...m.user, joinedAt: m.joinedAt }))
+    return members.map((m) => ({ ...m.user, joinedAt: m.joinedAt, role: m.role }))
   })
 }

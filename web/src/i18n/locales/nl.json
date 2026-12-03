@@ -253,7 +253,7 @@
     "notifyNewStory": "Verhalen (alleen push)",
     "myGiftLists": "Mijn cadeaulijsten",
     "notifyGiftList": "Cadeaulijsten",
-    "notifyDirectMessage": "Directe berichten",
+    "notifyDirectMessage": "Chatberichten",
     "cropTitle": "Profielfoto bijsnijden",
     "cropHint": "Sleep de foto om deze te positioneren. Gebruik + en − om te zoomen.",
     "cropPreview": "Voorbeeld van profielfoto",
@@ -609,7 +609,21 @@
     "circlesFailed": "Je kringen binnen deze familie konden niet worden geladen.",
     "circleMembersFailed": "De leden van deze kring konden niet worden geladen.",
     "count_one": "{{count}} lid",
-    "count_other": "{{count}} leden"
+    "count_other": "{{count}} leden",
+    "familyAdminBadge": "Gezinsbeheerder",
+    "appoint": "Maak {{name}} gezinsbeheerder",
+    "appointShort": "Beheerder maken",
+    "demote": "Verwijder {{name}} als gezinsbeheerder",
+    "demoteShort": "Beheerder weghalen",
+    "remove": "Verwijder {{name}} uit dit gezin",
+    "removeShort": "Verwijderen",
+    "removeConfirm": "{{name}} verwijderen uit {{family}}? Diegene verlaat ook alle kringen in dit gezin.",
+    "lastAdminConfirm": "Je bent de laatste gezinsbeheerder. Als je stopt, kan alleen een serverbeheerder dit gezin nog beheren. Doorgaan?",
+    "manage": {
+      "invites": "Uitnodigingen",
+      "settings": "Gezinsinstellingen",
+      "circles": "Kringen beheren"
+    }
   },
   "giftList": {
     "badge": "CADEAULIJST",
@@ -769,5 +783,65 @@
     "howToApple": "Apple Agenda: Archief → Nieuw agenda-abonnement, en plak de link.",
     "howToOutlook": "Outlook: Agenda toevoegen → Abonneren vanaf internet, en plak de link.",
     "howToNote": "Agenda-apps vernieuwen abonnementen volgens hun eigen schema, dus het kan een paar uur duren voordat wijzigingen verschijnen."
+  },
+  "familyAdmin": {
+    "actionFailed": "Dat is niet gelukt. Probeer het opnieuw.",
+    "invites": {
+      "title": "Uitnodigingen",
+      "emailLabel": "E-mail (optioneel)",
+      "emailPlaceholder": "naam@voorbeeld.nl",
+      "expiryLabel": "Verloopt na",
+      "expiryNever": "Nooit",
+      "expiryDays_one": "{{count}} dag",
+      "expiryDays_other": "{{count}} dagen",
+      "create": "Uitnodiging maken",
+      "loadFailed": "Kon de uitnodigingen niet laden.",
+      "empty": "Nog geen uitnodigingen.",
+      "anyone": "Open uitnodiging",
+      "usedBy": "Gebruikt door {{name}}",
+      "expired": "Verlopen",
+      "pending": "In afwachting",
+      "createdBy": "gemaakt door {{name}}",
+      "copy": "Link kopiëren",
+      "copied": "Gekopieerd",
+      "revoke": "Intrekken",
+      "revokeConfirm": "Deze uitnodiging intrekken? De link werkt dan niet meer."
+    },
+    "settings": {
+      "title": "Gezinsinstellingen",
+      "loadFailed": "Kon de gezinsinstellingen niet laden.",
+      "nameLabel": "Naam",
+      "descriptionLabel": "Beschrijving",
+      "chitchat": "Gezinschat",
+      "stories": "Verhalen",
+      "postTypes": "Berichttypes die leden mogen maken",
+      "save": "Opslaan",
+      "postType": {
+        "UPDATE": "Update",
+        "MILESTONE": "Mijlpaal",
+        "POLL": "Peiling",
+        "EVENT": "Evenement",
+        "TRIP": "Reis",
+        "ALBUM": "Album",
+        "GIFT_LIST": "Verlanglijst"
+      }
+    },
+    "circles": {
+      "title": "Kringen beheren",
+      "hint": "Kringen zijn privégroepen binnen dit gezin. Beheerders bepalen wie erin zit, maar kunnen de berichten niet lezen.",
+      "nameLabel": "Naam van de kring",
+      "descriptionLabel": "Beschrijving",
+      "namePlaceholder": "Naam van nieuwe kring",
+      "create": "Maken",
+      "loadFailed": "Kon de kringen niet laden.",
+      "empty": "Nog geen kringen.",
+      "edit": "Bewerken",
+      "delete": "Verwijderen",
+      "deleteConfirm": "De kring “{{name}}” verwijderen?",
+      "deleteContentConfirm": "“{{name}}” bevat nog {{postCount}} berichten en {{wikiPageCount}} wikipagina’s. Als je de kring verwijdert, gaan die ook definitief verloren. Alles verwijderen?",
+      "removeMember": "{{name}} uit de kring verwijderen",
+      "addMember": "Lid toevoegen",
+      "add": "Toevoegen"
+    }
   }
 }

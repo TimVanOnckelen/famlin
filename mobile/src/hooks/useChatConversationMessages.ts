@@ -11,6 +11,7 @@ import {
   type ChatConversationMessage,
   type ChatMessage,
 } from '@famlin/api-client'
+import { useAppActive } from './useAppActive'
 
 const CHAT_POLL_INTERVAL_MS = 6000
 
@@ -28,6 +29,7 @@ export function useChatConversationMessages(options: ConversationFeedOptions) {
   const groupId = options.modern ? undefined : options.groupId
   const queryClient = useQueryClient()
   const isFocused = useIsFocused()
+  const appActive = useAppActive()
   const lastReadNewestId = useRef<string | undefined>(undefined)
   const queryKey = modern ? chatMessagesQueryKey(conversationId ?? '') : ['chatMessages', groupId ?? '']
 
@@ -55,8 +57,11 @@ export function useChatConversationMessages(options: ConversationFeedOptions) {
   )
   const newestId = items[0]?.id
   const refetch = query.refetch
+  const active = isFocused && appActive
+  const canPoll = active && (modern ? !!conversationId : !!groupId)
 
   const markRead = React.useCallback(async () => {
+    if (!active) return
     if (modern) {
       if (!conversationId) return
       await markChatConversationRead(conversationId)
@@ -66,23 +71,24 @@ export function useChatConversationMessages(options: ConversationFeedOptions) {
       await markChatRead(groupId)
       await queryClient.invalidateQueries({ queryKey: ['chat-unread'] })
     }
-  }, [conversationId, groupId, modern, queryClient])
+  }, [active, conversationId, groupId, modern, queryClient])
 
   useFocusEffect(
     React.useCallback(() => {
       void markRead().catch(() => {})
+      if (!canPoll) return
       const interval = setInterval(() => {
         void refetch()
       }, CHAT_POLL_INTERVAL_MS)
       return () => clearInterval(interval)
-    }, [markRead, refetch])
+    }, [canPoll, markRead, refetch])
   )
 
   useEffect(() => {
-    if (!isFocused || !newestId || lastReadNewestId.current === newestId) return
+    if (!active || !newestId || lastReadNewestId.current === newestId) return
     lastReadNewestId.current = newestId
     void markRead().catch(() => {})
-  }, [isFocused, markRead, newestId])
+  }, [active, markRead, newestId])
 
   function onEndReached() {
     if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage()

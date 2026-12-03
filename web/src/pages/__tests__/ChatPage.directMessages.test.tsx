@@ -89,6 +89,7 @@ function ChatNavigationHarness() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => true })
   vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.0.0', features: ['directMessages'] })
   vi.mocked(fetchGroups).mockResolvedValue([
     {
@@ -683,6 +684,20 @@ it('resolves a family deep link without rewriting it', async () => {
   await waitFor(() => expect(markChatConversationRead).toHaveBeenCalledWith('family-1'))
 })
 
+it('does not mark a family conversation read while the browser is unfocused', async () => {
+  Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => false })
+
+  renderPage('/chat?group=group-1')
+
+  expect(await screen.findByRole('heading', { name: 'De Vries family' })).toBeInTheDocument()
+  await waitFor(() => expect(fetchChatConversationMessages).toHaveBeenCalledWith('family-1', { cursor: undefined }))
+  expect(markChatConversationRead).not.toHaveBeenCalled()
+
+  Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => true })
+  window.dispatchEvent(new Event('focus'))
+  await waitFor(() => expect(markChatConversationRead).toHaveBeenCalledWith('family-1'))
+})
+
 it.each(['/chat?conversation=missing', '/chat?group=missing'])(
   'keeps an invalid explicit link unavailable without polling: %s',
   async (route) => {
@@ -808,7 +823,7 @@ it('opens a supported conversation attachment in the shared lightbox', async () 
   expect(screen.getByRole('dialog')).toBeInTheDocument()
 })
 
-it('preserves family milestones and replies through the legacy family endpoint', async () => {
+it('preserves family milestones and sends replies through the conversation endpoint', async () => {
   vi.mocked(fetchChatConversationMessages).mockResolvedValue({
     items: [
       {
@@ -866,13 +881,13 @@ it('preserves family milestones and replies through the legacy family endpoint',
   await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 
   await waitFor(() =>
-    expect(sendChatMessage).toHaveBeenCalledWith('group-1', {
+    expect(sendChatConversationMessage).toHaveBeenCalledWith('family-1', {
       content: 'Replying here',
       attachmentUrl: undefined,
       replyToMessageId: 'family-message',
     })
   )
-  expect(sendChatConversationMessage).not.toHaveBeenCalled()
+  expect(sendChatMessage).not.toHaveBeenCalled()
 })
 
 it('polls only the active conversation while the document is visible', async () => {

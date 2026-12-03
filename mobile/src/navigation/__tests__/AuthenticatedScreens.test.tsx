@@ -9,6 +9,9 @@ jest.mock('@/screens/GiftListScreen', () => ({ GiftListScreen: function GiftList
 jest.mock('@/screens/NewPostScreen', () => ({ NewPostScreen: function NewPostScreen() {} }))
 jest.mock('@/screens/NotificationsScreen', () => ({ NotificationsScreen: function NotificationsScreen() {} }))
 jest.mock('@/screens/FavoritesScreen', () => ({ FavoritesScreen: function FavoritesScreen() {} }))
+jest.mock('@/screens/FamilySettingsScreen', () => ({
+  FamilySettingsScreen: function FamilySettingsScreen() {},
+}))
 jest.mock('@/screens/GroupMembersScreen', () => ({ GroupMembersScreen: function GroupMembersScreen() {} }))
 jest.mock('@/screens/SearchScreen', () => ({ SearchScreen: function SearchScreen() {} }))
 jest.mock('@/screens/WikiScreen', () => ({ WikiScreen: function WikiScreen() {} }))

@@ -11,6 +11,7 @@ import path from 'path'
 import fs from 'fs/promises'
 import { createReadStream } from 'fs'
 import { BackupEncryptionError } from './services/backup/encryption.js'
+import { ManagementError } from './services/familyManagement.js'
 import { TooManyAttachmentsError } from './services/settings.js'
 import { ZodError } from 'zod'
 import { DERIVED_DIR_NAME, resolveStoredHeicRendition } from './services/uploadVariants.js'
@@ -28,10 +29,12 @@ import { config, uploadsDir } from './config.js'
 import { prisma } from './db.js'
 import { getT } from './i18n/index.js'
 import { registerNotificationSubscriber } from './subscribers/notifications.js'
+import { registerWebhookSubscriber } from './subscribers/webhooks.js'
 
 import authRoutes from './routes/auth.js'
 import adminRoutes from './routes/admin.js'
 import groupRoutes from './routes/groups.js'
+import familyAdminRoutes from './routes/familyAdmin.js'
 import circleRoutes from './routes/circles.js'
 import giftListRoutes from './routes/giftLists.js'
 import wikiRoutes from './routes/wiki.js'
@@ -64,6 +67,7 @@ export async function buildApp() {
   // exercising routes via buildApp() get the same event->notification wiring
   // production has. Registration is idempotent — see the guard inside.
   registerNotificationSubscriber()
+  registerWebhookSubscriber()
 
   const fastify = Fastify({
     trustProxy: config.TRUST_PROXY,
@@ -131,6 +135,10 @@ export async function buildApp() {
     // clients branch on (e.g. ask for the emergency kit on backupKeyRequired).
     if (error instanceof BackupEncryptionError) {
       return reply.status(error.httpStatus).send({ error: t(`errors.${error.code}`), code: error.code })
+    }
+
+    if (error instanceof ManagementError) {
+      return reply.status(error.status).send({ error: t(`errors.${error.key}`), ...error.extra })
     }
 
     if (error instanceof TooManyAttachmentsError) {
@@ -395,6 +403,7 @@ export async function buildApp() {
   await fastify.register(authRoutes, { prefix: '/api/auth' })
   await fastify.register(adminRoutes, { prefix: '/api/admin' })
   await fastify.register(groupRoutes, { prefix: '/api/groups' })
+  await fastify.register(familyAdminRoutes, { prefix: '/api/groups' })
   await fastify.register(circleRoutes, { prefix: '/api/circles' })
   await fastify.register(postRoutes, { prefix: '/api/posts' })
   await fastify.register(giftListRoutes, { prefix: '/api/gift-lists' })

@@ -1,18 +1,24 @@
 import { useState } from 'react'
-import { useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   fetchGroups,
   fetchGroupMembers,
   fetchMyCircles,
   fetchCircleMembers,
+  fetchServerInfo,
+  removeFamilyMember,
+  serverSupports,
+  setMemberRole,
   type Circle,
   type Group,
+  type GroupMemberRole,
   type CircleMember,
   type User,
 } from '@famlin/api-client'
 import { AppShell } from '@/components/AppShell'
 import { Avatar } from '@/components/Avatar'
+import { FamilyCirclesModal, FamilyInvitesModal, FamilySettingsModal } from '@/components/FamilyAdminModals'
 import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import './FeedPage.css'
@@ -39,22 +45,61 @@ function memberMatches(member: { name: string; isAdmin?: boolean }, nameQuery: s
   return !q || member.name.toLowerCase().includes(q)
 }
 
+interface MemberActions {
+  viewer: User
+  onSetRole: (userId: string, role: GroupMemberRole) => void
+  onRemove: (userId: string) => void
+}
+
 function MemberList({
   members,
+  actions,
 }: {
-  members: (Pick<CircleMember, 'id' | 'name' | 'avatarUrl'> & { isAdmin?: boolean })[]
+  members: (Pick<CircleMember, 'id' | 'name' | 'avatarUrl'> & { isAdmin?: boolean; role?: GroupMemberRole })[]
+  actions?: MemberActions
 }) {
   const { t } = useTranslation()
   if (!members.length) return <p className="members-hint">{t('members.noMembers')}</p>
   return (
     <ul className="members-list">
-      {members.map((member) => (
-        <li key={member.id} className="members-person">
-          <Avatar name={member.name} avatarUrl={member.avatarUrl} size={40} />
-          <span className="members-person-name">{member.name}</span>
-          {member.isAdmin && <span className="members-admin">{t('profile.adminBadge')}</span>}
-        </li>
-      ))}
+      {members.map((member) => {
+        const isFamilyAdmin = member.role === 'ADMIN'
+        // Only a server admin may remove another admin.
+        const canRemove =
+          actions && member.id !== actions.viewer.id && (actions.viewer.isAdmin || !(member.isAdmin || isFamilyAdmin))
+        return (
+          <li key={member.id} className="members-person">
+            <Avatar name={member.name} avatarUrl={member.avatarUrl} size={40} />
+            <span className="members-person-name">{member.name}</span>
+            <span className="members-badges">
+              {isFamilyAdmin && <span className="members-admin">{t('members.familyAdminBadge')}</span>}
+              {member.isAdmin && <span className="members-admin">{t('profile.adminBadge')}</span>}
+            </span>
+            {actions && (
+              <span className="members-actions">
+                <button
+                  type="button"
+                  className="members-action"
+                  aria-label={t(isFamilyAdmin ? 'members.demote' : 'members.appoint', { name: member.name })}
+                  onClick={() => actions.onSetRole(member.id, isFamilyAdmin ? 'MEMBER' : 'ADMIN')}
+                >
+                  {t(isFamilyAdmin ? 'members.demoteShort' : 'members.appointShort')}
+                </button>
+                {canRemove && (
+                  <button
+                    type="button"
+                    className="members-action members-action-danger"
+                    aria-label={t('members.remove', { name: member.name })}
+                    onClick={() => actions.onRemove(member.id)}
+                  >
+                    {t('members.removeShort')}
+                  </button>
+                )}
+              </span>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -87,18 +132,54 @@ function CircleSection({
 }
 
 function FamilySection({
+  user,
   group,
   highlighted,
   nameQuery,
   adminsOnly,
 }: {
+  user: User
   group: Group
   highlighted: boolean
   nameQuery: string
   adminsOnly: boolean
 }) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const serverInfo = useQuery({ queryKey: ['server-info'], queryFn: fetchServerInfo })
+  const canManage = serverSupports(serverInfo.data, 'familyAdmins') && (group.myRole === 'ADMIN' || user.isAdmin)
+  const [modal, setModal] = useState<'invites' | 'settings' | 'circles' | null>(null)
   const members = useQuery({ queryKey: ['group-members', group.id], queryFn: () => fetchGroupMembers(group.id) })
+  const setRole = useMutation({
+    mutationFn: ({ userId, role }: { userId: string; role: GroupMemberRole }) => setMemberRole(group.id, userId, role),
+    onSuccess: (_data, { userId }) => {
+      void queryClient.invalidateQueries({ queryKey: ['group-members', group.id] })
+      // Changing your own role changes what you may manage.
+      if (userId === user.id) void queryClient.invalidateQueries({ queryKey: ['groups'] })
+    },
+  })
+  const removeMember = useMutation({
+    mutationFn: (userId: string) => removeFamilyMember(group.id, userId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['group-members', group.id] })
+      void queryClient.invalidateQueries({ queryKey: ['circles', group.id] })
+      void queryClient.invalidateQueries({ queryKey: ['circle-members'] })
+    },
+  })
+  const memberActions: MemberActions | undefined = canManage
+    ? {
+        viewer: user,
+        onSetRole: (userId, role) => {
+          const lastAdmin = (members.data ?? []).filter((m) => m.role === 'ADMIN').length <= 1
+          const stepDown = role === 'MEMBER' && userId === user.id && lastAdmin
+          if (!stepDown || window.confirm(t('members.lastAdminConfirm'))) setRole.mutate({ userId, role })
+        },
+        onRemove: (userId) => {
+          const name = (members.data ?? []).find((m) => m.id === userId)?.name ?? ''
+          if (window.confirm(t('members.removeConfirm', { name, family: group.name }))) removeMember.mutate(userId)
+        },
+      }
+    : undefined
   // Only the member-facing endpoint may supply circles for this page.
   const circles = useQuery({ queryKey: ['circles', group.id], queryFn: () => fetchMyCircles(group.id) })
   const circleMembers = useQueries({
@@ -138,6 +219,20 @@ function FamilySection({
         )}
       </header>
       {group.description && <p className="members-description">{group.description}</p>}
+      {canManage && (
+        <div className="members-manage">
+          {(['invites', 'settings', 'circles'] as const).map((name) => (
+            <button key={name} type="button" className="filter-chip" onClick={() => setModal(name)}>
+              {t(`members.manage.${name}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {(setRole.isError || removeMember.isError) && (
+        <p role="alert" className="members-error">
+          {t('familyAdmin.actionFailed')}
+        </p>
+      )}
       {members.isPending && (
         <p role="status" className="members-hint">
           {t('common.loading')}
@@ -146,7 +241,7 @@ function FamilySection({
       {members.isError && (
         <LoadError message={t('members.familyMembersFailed')} onRetry={() => void members.refetch()} />
       )}
-      {members.isSuccess && <MemberList members={visibleMembers} />}
+      {members.isSuccess && <MemberList members={visibleMembers} actions={memberActions} />}
       {!hideCircles && (
         <div className="members-circles">
           <h3>{t('members.yourCircles')}</h3>
@@ -166,6 +261,9 @@ function FamilySection({
             ))}
         </div>
       )}
+      {modal === 'invites' && <FamilyInvitesModal groupId={group.id} onClose={() => setModal(null)} />}
+      {modal === 'settings' && <FamilySettingsModal groupId={group.id} onClose={() => setModal(null)} />}
+      {modal === 'circles' && <FamilyCirclesModal groupId={group.id} onClose={() => setModal(null)} />}
     </section>
   )
 }
@@ -298,6 +396,7 @@ export function MembersPage({
             visibleGroups.map((group) => (
               <FamilySection
                 key={group.id}
+                user={user}
                 group={group}
                 highlighted={group.id === groupId}
                 nameQuery={nameQuery}

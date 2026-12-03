@@ -44,7 +44,7 @@ import { getUploadUrl } from '@/api/uploads'
 import { formatRelativeDate } from '@/i18n/utils'
 import { isVideoUrl } from '@/utils/media'
 import { chatConversationTitle } from '@/utils/chatConversations'
-import { removeChatMessageFromCache } from '@/utils/chatCache'
+import { prependChatMessageToCache, removeChatMessageFromCache } from '@/utils/chatCache'
 import { useDmCrypto, type DmRow } from '@/e2e/useDmCrypto'
 import { sendEncryptedMessage } from '@/e2e/send'
 import { decryptErrorKey } from '@/e2e/decrypt'
@@ -159,6 +159,8 @@ export function DirectMessageScreen() {
       })
     }
     setReplyTarget(null)
+    prependChatMessageToCache(queryClient, chatMessagesQueryKey(conversationId), created)
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: true })
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: chatMessagesQueryKey(conversationId) }),
       queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey() }),

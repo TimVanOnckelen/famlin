@@ -6,6 +6,11 @@ export const FAMILY_CHAT_KIND = 'FAMILY'
 export const PRIVATE_CHAT_KIND = 'PRIVATE'
 
 type DbClient = Prisma.TransactionClient | typeof prisma
+type ConversationAccessCacheEntry = { allowed: boolean; expiresAt: number }
+
+const conversationAccessCache = new Map<string, ConversationAccessCacheEntry>()
+const CONVERSATION_ACCESS_CACHE_TTL_MS = 30000
+const CONVERSATION_ACCESS_CACHE_MAX = 5000
 
 export function privateParticipantKey(userIds: [string, string]): string {
   return [...userIds].sort().join(':')
@@ -129,7 +134,20 @@ export async function findAccessibleConversation(conversationId: string, userId:
 }
 
 export async function canReadChatConversationUpload(conversationId: string, userId: string): Promise<boolean> {
-  return !!(await findAccessibleConversation(conversationId, userId))
+  const key = `${conversationId}:${userId}`
+  const cached = conversationAccessCache.get(key)
+  if (cached && cached.expiresAt > Date.now()) return cached.allowed
+
+  const allowed = !!(await findAccessibleConversation(conversationId, userId))
+  if (conversationAccessCache.size >= CONVERSATION_ACCESS_CACHE_MAX) {
+    const oldest = conversationAccessCache.keys().next().value
+    if (oldest !== undefined) conversationAccessCache.delete(oldest)
+  }
+  conversationAccessCache.set(key, {
+    allowed,
+    expiresAt: Date.now() + CONVERSATION_ACCESS_CACHE_TTL_MS,
+  })
+  return allowed
 }
 
 export async function visiblePrivateConversationIds(userId: string): Promise<string[]> {

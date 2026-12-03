@@ -12,6 +12,7 @@ import { runScheduledBackupIfDue } from './services/backup/index.js'
 import { runSystemAlertsCheck } from './services/systemAlerts.js'
 import { runUpdateCheck } from './services/updateCheck.js'
 import { startMediaMirrorRun } from './services/mediaMirror.js'
+import { pruneWebhookDeliveries, startWebhookWorker } from './services/webhooks/queue.js'
 
 // Just under docker-compose.yml's stop_grace_period (30s).
 const SHUTDOWN_TIMEOUT_MS = 25_000
@@ -108,6 +109,20 @@ async function start() {
     ).catch((err) => fastify.log.error(err, 'prune-diagnostic-reports job failed'))
   })
 
+  // Daily: deletes webhook delivery attempts older than 30 days
+  // (services/webhooks/queue.ts).
+  const pruneWebhookDeliveriesTask = cron.schedule('50 4 * * *', () => {
+    recordJobRun(
+      'pruneWebhookDeliveries',
+      () => pruneWebhookDeliveries(),
+      (deleted) => ({ deleted })
+    ).catch((err) => fastify.log.error(err, 'prune-webhook-deliveries job failed'))
+  })
+
+  // Outbound webhook delivery queue (issue #500). Started here, not in
+  // buildApp(), so tests drive the worker explicitly.
+  const stopWebhookWorker = startWebhookWorker(fastify.log)
+
   // Every 10 minutes: the opt-in Famlin -> Immich upload mirror (issue #420,
   // services/mediaMirror.ts). A run with nothing configured is a single
   // query.
@@ -138,9 +153,11 @@ async function start() {
       systemAlertsTask,
       updateCheckTask,
       pruneDiagnosticReportsTask,
+      pruneWebhookDeliveriesTask,
       mediaMirrorTask,
     ])
       task.stop()
+    stopWebhookWorker()
     try {
       await fastify.close()
       await prisma.$disconnect()

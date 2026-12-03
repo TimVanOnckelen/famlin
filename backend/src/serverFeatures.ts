@@ -40,6 +40,7 @@ export const SERVER_FEATURES = [
   'calendarFeed', // unreleased after 0.8.7 — /api/calendar iCal feed + /api/auth/me/calendar-feed (issue #499)
   'directMessages', // unreleased after 0.10.0 — private one-to-one /api/chat conversations
   'e2eDirectMessages', // unreleased after 0.10.0 — end-to-end encrypted direct messages (/api/e2e, encryption: 'v1')
+  'familyAdmins', // unreleased after 0.10.1 — GroupMember.role + family-admin routes under /api/groups (issue #514)
 ] as const
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number]

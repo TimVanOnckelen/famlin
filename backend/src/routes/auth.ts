@@ -8,6 +8,7 @@ import path from 'path'
 import { pipeline } from 'stream/promises'
 import pkg from '../../package.json' with { type: 'json' }
 import { prisma } from '../db.js'
+import { emitDomainEvent } from '../events.js'
 import {
   createUserToken,
   getDiscovery,
@@ -798,6 +799,8 @@ export default async function authRoutes(fastify: FastifyInstance) {
 
       return created
     })
+
+    for (const groupId of uniqueGroupIds) emitDomainEvent('member.joined', { groupId, userId: user.id })
 
     return {
       user: sanitizeUser(user),

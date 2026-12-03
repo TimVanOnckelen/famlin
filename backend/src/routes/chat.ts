@@ -25,6 +25,7 @@ import {
 } from '../services/uploads.js'
 import {
   ensureFamilyConversation,
+  FAMILY_CHAT_KIND,
   findAccessibleConversation,
   privateParticipantKey,
   PRIVATE_CHAT_KIND,
@@ -149,6 +150,77 @@ async function unreadConversationCounts(conversationIds: string[], userId: strin
     GROUP BY message."conversationId"
   `
   return new Map(rows.map((row) => [row.conversationId, row.count]))
+}
+
+async function accessibleConversationIds(userId: string): Promise<string[]> {
+  const dmEnabled = await directMessagesAllowed()
+  const [familyConversations, privateCandidates] = await Promise.all([
+    prisma.chatConversation.findMany({
+      where: {
+        kind: FAMILY_CHAT_KIND,
+        group: {
+          is: {
+            chitchatEnabled: true,
+            members: { some: { userId } },
+          },
+        },
+      },
+      select: { id: true },
+    }),
+    prisma.chatConversation.findMany({
+      where: {
+        kind: PRIVATE_CHAT_KIND,
+        participants: { some: { userId } },
+        // Disabled DMs are hidden, never deleted.
+        ...(dmEnabled ? {} : { id: { in: [] } }),
+      },
+      select: { id: true, participants: { select: { userId: true } } },
+    }),
+  ])
+  const visiblePrivate = await visiblePrivateConversationCandidates(privateCandidates, userId)
+  return [...familyConversations.map(({ id }) => id), ...visiblePrivate.map(({ id }) => id)]
+}
+
+async function privateConversationSummary(
+  conversation: {
+    id: string
+    kind: string
+    updatedAt: Date
+    encryptionDisabledAt: Date | null
+    encryptionDisabledById: string | null
+    participants: Array<{
+      user: { id: string; name: string; avatarUrl: string | null }
+    }>
+  },
+  userId: string
+): Promise<ConversationSummary> {
+  const [[last], unreadCounts] = await Promise.all([
+    latestConversationMessages([conversation.id]),
+    unreadConversationCounts([conversation.id], userId),
+  ])
+  const plaintext = last?.encryption === 'none'
+
+  return {
+    id: conversation.id,
+    kind: conversation.kind,
+    participants: conversation.participants.map(({ user }) => user),
+    lastMessage: last
+      ? {
+          id: last.id,
+          authorId: last.authorId,
+          content: plaintext ? last.content : null,
+          hasAttachment: (plaintext || last.encryption === 'v1') && !!last.attachmentUrl,
+          kind: last.kind,
+          createdAt: last.createdAt,
+          encryption: last.encryption,
+          ...(plaintext ? {} : { encryptedPayload: last.encryptedPayload }),
+        }
+      : null,
+    unreadCount: unreadCounts.get(conversation.id) ?? 0,
+    updatedAt: conversation.updatedAt,
+    encryptionDisabledAt: conversation.encryptionDisabledAt,
+    encryptionDisabledById: conversation.encryptionDisabledById,
+  }
 }
 
 async function accessibleConversationSummaries(userId: string): Promise<ConversationSummary[]> {
@@ -317,13 +389,7 @@ export default async function chatRoutes(fastify: FastifyInstance) {
       }
     }
 
-    const summary = (await accessibleConversationSummaries(userId)).find(
-      (candidate) => candidate.id === conversation.id
-    )
-    if (!summary) {
-      return reply.status(404).send({ error: t('errors.chatConversationNotFound') })
-    }
-    return summary
+    return privateConversationSummary(conversation, userId)
   })
 
   fastify.get('/conversations', { preHandler: [fastify.authenticate] }, async (request) => ({
@@ -331,10 +397,14 @@ export default async function chatRoutes(fastify: FastifyInstance) {
   }))
 
   fastify.get('/conversations/unread', { preHandler: [fastify.authenticate] }, async (request) => {
-    const items = await accessibleConversationSummaries(request.user!.id)
+    const userId = request.user!.id
+    const conversationIds = await accessibleConversationIds(userId)
+    const unreadCounts = await unreadConversationCounts(conversationIds, userId)
     return {
-      total: items.reduce((total, conversation) => total + conversation.unreadCount, 0),
-      byConversation: Object.fromEntries(items.map((conversation) => [conversation.id, conversation.unreadCount])),
+      total: [...unreadCounts.values()].reduce((total, count) => total + count, 0),
+      byConversation: Object.fromEntries(
+        conversationIds.map((conversationId) => [conversationId, unreadCounts.get(conversationId) ?? 0])
+      ),
     }
   })
 

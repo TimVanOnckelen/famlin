@@ -214,6 +214,94 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Family admin",
+      link: {
+        type: "doc",
+        id: "api-reference/family-admin",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/update-family-settings",
+          label: "Update a family's settings",
+          className: "api-method patch",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-family-settings",
+          label: "Read a family's settings",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/set-family-member-role",
+          label: "Appoint or demote a family admin",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
+          id: "api-reference/remove-family-member",
+          label: "Remove a member from the family",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-family-invites",
+          label: "List a family's invites",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/create-family-invite",
+          label: "Create an invite link",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/revoke-family-invite",
+          label: "Revoke an invite",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-family-circles",
+          label: "List every circle in a family",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/create-family-circle",
+          label: "Create a circle",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/update-family-circle",
+          label: "Edit a circle",
+          className: "api-method patch",
+        },
+        {
+          type: "doc",
+          id: "api-reference/delete-family-circle",
+          label: "Delete a circle",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "api-reference/add-family-circle-member",
+          label: "Add a family member to a circle",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/remove-family-circle-member",
+          label: "Remove a member from a circle",
+          className: "api-method delete",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Circles",
       link: {
         type: "doc",
@@ -1152,6 +1240,30 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/groupmember",
           label: "GroupMember",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/groupmemberrole",
+          label: "GroupMemberRole",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/familysettings",
+          label: "FamilySettings",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/familyinvite",
+          label: "FamilyInvite",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/familycircle",
+          label: "FamilyCircle",
           className: "schema",
         },
         {

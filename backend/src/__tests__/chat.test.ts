@@ -658,7 +658,12 @@ describe('private conversations', () => {
       headers: { authorization: `Bearer ${tokenA}` },
       payload: { content: 'empty reply target', replyToMessageId: '' },
     })
-    expect(emptyReplyTarget.statusCode).toBe(400)
+    expect(emptyReplyTarget.statusCode).toBe(200)
+    expect(emptyReplyTarget.json()).toMatchObject({
+      content: 'empty reply target',
+      replyToMessageId: null,
+      replyTo: null,
+    })
 
     const attachmentUrl = `/uploads/${randomUUID()}.jpg`
     const unowned = await app.inject({

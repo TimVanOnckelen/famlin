@@ -39,6 +39,8 @@ import {
   AdminDevice,
   DeviceSummary,
   DiagnosticReport,
+  Webhook,
+  WebhookDelivery,
 } from '../types'
 
 export type {
@@ -80,6 +82,8 @@ export type {
   AdminDevice,
   DeviceSummary,
   DiagnosticReport,
+  Webhook,
+  WebhookDelivery,
 }
 
 export interface SetupAdmin {
@@ -440,6 +444,12 @@ export const api = {
       method: 'DELETE',
     }),
 
+  setGroupMemberRole: (groupId: string, userId: string, role: GroupMember['role']) =>
+    request<{ userId: string; role: GroupMember['role'] }>(`/api/admin/groups/${groupId}/members/${userId}/role`, {
+      method: 'PUT',
+      body: { role },
+    }),
+
   // --- Family Circles -------------------------------------------------------
   // Management is admin-only, so these are the ONLY way to enumerate or edit
   // a group's circles: the member-facing API returns just the caller's own
@@ -524,6 +534,32 @@ export const api = {
     const qs = query.toString()
     return request<Page<PushDeliveryLog>>(`/api/admin/push-log${qs ? `?${qs}` : ''}`)
   },
+
+  getWebhooks: (groupId?: string) =>
+    request<{ items: Webhook[] }>(`/api/admin/webhooks${groupId ? `?groupId=${encodeURIComponent(groupId)}` : ''}`),
+
+  getWebhookEvents: () => request<{ items: string[] }>('/api/admin/webhooks/events'),
+
+  // The secret is returned exactly once, on create and whenever it changes.
+  createWebhook: (data: { groupId: string; url: string; events: string[]; enabled: boolean }) =>
+    request<{ webhook: Webhook; secret: string }>('/api/admin/webhooks', { method: 'POST', body: data }),
+
+  updateWebhook: (id: string, data: { url?: string; events?: string[]; enabled?: boolean }) =>
+    request<{ webhook: Webhook; secret?: string }>(`/api/admin/webhooks/${id}`, { method: 'PATCH', body: data }),
+
+  rotateWebhookSecret: (id: string) =>
+    request<{ webhook: Webhook; secret: string }>(`/api/admin/webhooks/${id}/rotate-secret`, { method: 'POST' }),
+
+  deleteWebhook: async (id: string) => {
+    await send(`/api/admin/webhooks/${id}`, { method: 'DELETE' })
+  },
+
+  testWebhook: (id: string) => request<{ deliveryId: string }>(`/api/admin/webhooks/${id}/test`, { method: 'POST' }),
+
+  getWebhookDeliveries: (id: string, params: { cursor?: string } = {}) =>
+    request<Page<WebhookDelivery>>(
+      `/api/admin/webhooks/${id}/deliveries${params.cursor ? `?cursor=${encodeURIComponent(params.cursor)}` : ''}`
+    ),
 
   getSettings: () => request<ServerSettings>('/api/admin/settings'),
 

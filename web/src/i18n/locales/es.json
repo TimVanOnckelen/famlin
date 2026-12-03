@@ -253,7 +253,7 @@
     "notifyNewStory": "Historias (solo push)",
     "myGiftLists": "Mis listas de regalos",
     "notifyGiftList": "Listas de regalos",
-    "notifyDirectMessage": "Mensajes directos",
+    "notifyDirectMessage": "Mensajes de chat",
     "cropTitle": "Recortar foto de perfil",
     "cropHint": "Arrastra la foto para colocarla. Usa + y − para hacer zoom.",
     "cropPreview": "Vista previa de la foto de perfil",
@@ -609,7 +609,21 @@
     "circlesFailed": "No se pudieron cargar tus círculos de esta familia.",
     "circleMembersFailed": "No se pudieron cargar los miembros de este círculo.",
     "count_one": "{{count}} miembro",
-    "count_other": "{{count}} miembros"
+    "count_other": "{{count}} miembros",
+    "familyAdminBadge": "Admin de la familia",
+    "appoint": "Nombrar a {{name}} admin de la familia",
+    "appointShort": "Hacer admin",
+    "demote": "Quitar a {{name}} como admin de la familia",
+    "demoteShort": "Quitar admin",
+    "remove": "Quitar a {{name}} de esta familia",
+    "removeShort": "Quitar",
+    "removeConfirm": "¿Quitar a {{name}} de {{family}}? También saldrá de todos los círculos de esta familia.",
+    "lastAdminConfirm": "Eres el último admin de la familia. Si renuncias, solo un admin del servidor podrá gestionar esta familia. ¿Continuar?",
+    "manage": {
+      "invites": "Invitaciones",
+      "settings": "Ajustes de la familia",
+      "circles": "Gestionar círculos"
+    }
   },
   "giftList": {
     "badge": "LISTA DE REGALOS",
@@ -769,5 +783,65 @@
     "howToApple": "Calendario de Apple: Archivo → Nueva suscripción a calendario y pega el enlace.",
     "howToOutlook": "Outlook: Agregar calendario → Suscribirse desde la web y pega el enlace.",
     "howToNote": "Las apps de calendario actualizan las suscripciones a su propio ritmo, así que los cambios pueden tardar unas horas en aparecer."
+  },
+  "familyAdmin": {
+    "actionFailed": "No funcionó. Inténtalo de nuevo.",
+    "invites": {
+      "title": "Invitaciones",
+      "emailLabel": "Correo (opcional)",
+      "emailPlaceholder": "nombre@ejemplo.com",
+      "expiryLabel": "Caduca tras",
+      "expiryNever": "Nunca",
+      "expiryDays_one": "{{count}} día",
+      "expiryDays_other": "{{count}} días",
+      "create": "Crear invitación",
+      "loadFailed": "No se pudieron cargar las invitaciones.",
+      "empty": "Aún no hay invitaciones.",
+      "anyone": "Invitación abierta",
+      "usedBy": "Usada por {{name}}",
+      "expired": "Caducada",
+      "pending": "Pendiente",
+      "createdBy": "creada por {{name}}",
+      "copy": "Copiar enlace",
+      "copied": "Copiado",
+      "revoke": "Revocar",
+      "revokeConfirm": "¿Revocar esta invitación? El enlace dejará de funcionar."
+    },
+    "settings": {
+      "title": "Ajustes de la familia",
+      "loadFailed": "No se pudieron cargar los ajustes de la familia.",
+      "nameLabel": "Nombre",
+      "descriptionLabel": "Descripción",
+      "chitchat": "Chat familiar",
+      "stories": "Historias",
+      "postTypes": "Tipos de publicación que pueden crear los miembros",
+      "save": "Guardar",
+      "postType": {
+        "UPDATE": "Novedad",
+        "MILESTONE": "Hito",
+        "POLL": "Encuesta",
+        "EVENT": "Evento",
+        "TRIP": "Viaje",
+        "ALBUM": "Álbum",
+        "GIFT_LIST": "Lista de regalos"
+      }
+    },
+    "circles": {
+      "title": "Gestionar círculos",
+      "hint": "Los círculos son grupos privados dentro de esta familia. Los admins gestionan quién forma parte, pero no pueden leer sus publicaciones.",
+      "nameLabel": "Nombre del círculo",
+      "descriptionLabel": "Descripción",
+      "namePlaceholder": "Nombre del nuevo círculo",
+      "create": "Crear",
+      "loadFailed": "No se pudieron cargar los círculos.",
+      "empty": "Aún no hay círculos.",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Eliminar el círculo «{{name}}»?",
+      "deleteContentConfirm": "«{{name}}» aún tiene {{postCount}} publicaciones y {{wikiPageCount}} páginas de wiki. Eliminar el círculo también las elimina de forma permanente. ¿Eliminar todo?",
+      "removeMember": "Quitar a {{name}} del círculo",
+      "addMember": "Añadir un miembro",
+      "add": "Añadir"
+    }
   }
 }

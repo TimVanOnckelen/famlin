@@ -126,6 +126,10 @@ export const groupMemberBodySchema = z.object({
   userId: z.string(),
 })
 
+export const groupMemberRoleSchema = z.enum(['MEMBER', 'ADMIN'])
+
+export const groupMemberRoleBodySchema = z.object({ role: groupMemberRoleSchema })
+
 const locationFieldsSchema = z.object({
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
@@ -286,9 +290,13 @@ const chatMessageContentShape = {
 }
 const requireChatMessageContent = (data: z.infer<z.ZodObject<typeof chatMessageContentShape>>) =>
   !!data.content?.trim() || !!data.attachmentUrl
+const optionalReplyToMessageId = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined)
 
 export const createChatMessageBodySchema = z
-  .object({ ...chatMessageContentShape, replyToMessageId: z.string().min(1).optional() })
+  .object({ ...chatMessageContentShape, replyToMessageId: optionalReplyToMessageId })
   .refine(requireChatMessageContent, {
     message: 'content or attachmentUrl is required',
     path: ['content'],
@@ -303,7 +311,7 @@ const plaintextConversationMessageBodySchema = z
   .object({
     ...chatMessageContentShape,
     encryption: z.literal('none').optional(),
-    replyToMessageId: z.string().min(1).optional(),
+    replyToMessageId: optionalReplyToMessageId,
   })
   .refine(requireChatMessageContent, {
     message: 'content or attachmentUrl is required',

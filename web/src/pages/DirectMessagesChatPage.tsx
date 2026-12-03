@@ -16,7 +16,6 @@ import {
   isChatEncryptionSupported,
   markChatConversationRead,
   sendChatConversationMessage,
-  sendChatMessage,
   User,
 } from '@famlin/api-client'
 import { AppShell } from '@/components/AppShell'
@@ -25,6 +24,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { Icon } from '@/components/Icon'
 import { useModalFocus } from '@/hooks/useModalFocus'
 import { useComposerUploads } from '@/hooks/useComposerUploads'
+import { usePageActive } from '@/hooks/usePageActive'
 import { ComposerUploadPreview } from '@/components/ComposerUploadPreview'
 import { ShimmerImage } from '@/components/ShimmerImage'
 import { Lightbox } from '@/components/Lightbox'
@@ -60,10 +60,12 @@ export function DirectMessagesChatPage({
   const client = useQueryClient()
   const location = useLocation()
   const navigate = useNavigate()
+  const pageActive = usePageActive()
   const [pickerOpen, setPickerOpen] = useState(false)
   const conversations = useQuery({
     queryKey: ['chat-conversations'],
     queryFn: fetchChatConversations,
+    refetchInterval: pageActive ? 30_000 : false,
   })
   const allItems = conversations.data?.items ?? []
   // Private messages hidden on the web: family chats only, as if the others didn't exist.
@@ -98,7 +100,7 @@ export function DirectMessagesChatPage({
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: selected !== null,
-    refetchInterval: () => (document.visibilityState === 'hidden' ? false : 6000),
+    refetchInterval: pageActive ? 6000 : false,
   })
   const messages = [...(messagesQuery.data?.pages.flatMap((page) => page.items) ?? [])].reverse()
   const newestMessageId = messagesQuery.data?.pages[0]?.items[0]?.id
@@ -121,9 +123,9 @@ export function DirectMessagesChatPage({
   })
 
   useEffect(() => {
-    if (selectedId && messagesQuery.isSuccess) markRead.mutate(selectedId)
+    if (pageActive && selectedId && messagesQuery.isSuccess) markRead.mutate(selectedId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId, newestMessageId, messagesQuery.isSuccess])
+  }, [pageActive, selectedId, newestMessageId, messagesQuery.isSuccess])
 
   function selectConversation(conversation: ChatConversation) {
     const search = new URLSearchParams()
@@ -444,39 +446,11 @@ function ConversationShell({
   const conversationId = conversation?.id
   const send = useMutation({
     mutationFn: async ({ content, attachmentUrl }: { content: string; attachmentUrl?: string }) => {
-      const replyTarget = replyTo
-      const created =
-        replyTarget && conversation?.kind === 'FAMILY'
-          ? {
-              ...(await sendChatMessage(conversation.group!.id, {
-                content: content || undefined,
-                attachmentUrl,
-                replyToMessageId: replyTarget.id,
-              })),
-              conversationId: conversationId!,
-              encryption: 'none',
-              encryptedPayload: null,
-            }
-          : await sendChatConversationMessage(conversationId!, {
-              content: content || undefined,
-              attachmentUrl,
-              ...(replyTarget ? { replyToMessageId: replyTarget.id } : {}),
-            })
-
-      if (!replyTarget) return created
-
-      return {
-        ...created,
-        replyToMessageId: created.replyToMessageId ?? replyTarget.id,
-        replyTo: created.replyTo ?? {
-          id: replyTarget.id,
-          authorId: replyTarget.authorId,
-          authorName: replyTarget.author.name,
-          kind: replyTarget.kind,
-          content: replyTarget.content,
-          attachmentUrl: replyTarget.attachmentUrl,
-        },
-      }
+      return sendChatConversationMessage(conversationId!, {
+        content: content || undefined,
+        attachmentUrl,
+        ...(replyTo ? { replyToMessageId: replyTo.id } : {}),
+      })
     },
     onSuccess: (created) => {
       setDraft('')

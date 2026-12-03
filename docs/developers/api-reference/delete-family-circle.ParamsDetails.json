@@ -1,0 +1,1 @@
+{"parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"}},{"name":"circleId","in":"path","required":true,"schema":{"type":"string"}},{"name":"deleteContent","in":"query","schema":{"type":"boolean"},"description":"Required to delete a circle that still has posts or wiki pages; otherwise 409 with `postCount` and `wikiPageCount`."}]}

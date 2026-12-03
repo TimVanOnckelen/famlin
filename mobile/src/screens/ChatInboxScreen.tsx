@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
@@ -35,6 +35,7 @@ import { useE2eKeysStore } from '@/e2e/keysStore'
 import { shouldShowBackupReminder } from '@/e2e/backupReminder'
 import { useNeedsRecoveryCode } from '@/e2e/useKeySync'
 import { E2eNotice } from '@/components/E2eNotice'
+import { useAppActive } from '@/hooks/useAppActive'
 import { formatRelativeDate } from '@/i18n/utils'
 import {
   chatConversationPreview,
@@ -46,12 +47,23 @@ import {
 export function ChatInboxScreen() {
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
+  const isFocused = useIsFocused()
+  const appActive = useAppActive()
   const userId = useAuthStore((state) => state.user?.id)
   const [search, setSearch] = useState('')
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: chatConversationsQueryKey(),
     queryFn: fetchChatConversations,
+    refetchInterval: isFocused && appActive ? 30_000 : false,
   })
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!appActive) return
+      void refetch()
+    }, [appActive, refetch])
+  )
+
   const dmPolicy = useDirectMessagePolicy()
   // Private messages switched off by the administrator: family chats only.
   const sections = chatConversationSections(data?.items ?? [], userId, search).filter(

@@ -119,6 +119,14 @@ Admins are not anonymous either: a family's member list marks which of its membe
 
 Consequently, content in a circle the admin hasn't joined cannot be moderated directly. Deleting the whole circle is the only available admin action; it permanently deletes its posts after showing the count and asking for confirmation.
 
+#### Family admins
+
+A member can be made a **family admin** of one family (appointed by a server admin or by an existing family admin of that family). The role only grants *management* of that family: its name and feature switches, members, invites and circles. It grants no access to content, so circle privacy and per-request media authorization are unchanged, and it carries no server-wide rights (no albums, mirror, moderation, accounts, backups or settings). Points to know:
+
+- **Invites bypass the allowed-email list.** A family admin can create invite links, so they can effectively provision new accounts on the server. That is the intended feature, but only appoint people you trust. Server admins see who created each invite on the Groups page.
+- **Session only.** These actions require a signed-in session; a personal access token is refused even when its owner is a family or server admin, so a leaked token can't mint invites or change roles.
+- A family admin can't remove server admins or other family admins; a server admin can always override, so a family can't lock itself out.
+
 There are two deliberate boundaries to this protection:
 
 - The **admin backup export** (and the scheduled backups) include all family content, including every circle. Omitting private content would make the backup incomplete. A restore preserves the circles and their media access rules.
@@ -209,6 +217,18 @@ Members can see these fields in their profile; admins see current device state o
 ### Scroll diagnostic reports
 
 A member who measures feed scrolling (Profile → Advanced) can send the report to the server's admins or share it themselves; nothing leaves the phone until they do. A report holds the phone model, OS and app version and frame/post counts — no content, names or server address. Reports are rate-limited to 10 per member per hour, deleted after 30 days, and never forwarded anywhere by the server.
+
+### Webhooks
+
+An admin can make Famlin [send signed messages to another system](./managing-users-and-content.md#webhooks) (Home Assistant, n8n, a script) when something happens in a family. That sends data out of your server, so webhooks are restricted:
+
+- **Admin session only.** Webhooks can be created, changed and read only from a signed-in admin session, never with an API token, even one with admin access, so a leaked token can't point your family's events at someone else's server.
+- **IDs only.** A message names the event, the family and the IDs involved, never post text, names, photos or comment content. The receiver needs its own API token to look anything up, and the normal access rules apply to that token.
+- **Nothing from circles or gift lists.** Even an ID would reveal that a private post exists, so Family Circle content and gift lists never produce a webhook, and a webhook can't be subscribed to them.
+- **Signed messages.** Every message carries an HMAC-SHA256 signature over its timestamp and body, made with the webhook's secret, so a receiver can verify the sender and reject replays (see [verifying the signature](/developers/api#verifying-the-signature)). The secret is shown once and stored unencrypted in the database (signing needs it), like the other [saved secrets](#secrets-in-server-settings); rotating it invalidates the old one.
+- **The URL is a secret too.** It often contains a token (a Home Assistant webhook id, an n8n path), so the admin API and UI only show its host. Changing the URL always generates a new secret, so a stolen admin session can't redirect a trusted secret elsewhere.
+- **Restricted destinations.** Famlin resolves the address when it sends, not only when you save it, and refuses loopback, link-local and other cloud metadata addresses, multicast, IPv6 forms that embed a blocked IPv4 address (6to4, Teredo) and its own addresses, so a webhook can't be used to reach services on the server itself. Redirects are not followed, requests time out after 5 seconds and only the start of a response is read. Addresses on your own network (`192.168.x.x`, `.local`) are allowed on purpose, because that is where Home Assistant usually runs; a webhook can therefore send requests to other devices on that network, which is another reason to keep the number of admins small.
+- **Not in backups or exports.** Webhook URLs and secrets are left out of backups and data exports, so after a restore you re-create them.
 
 ### Rate limits
 

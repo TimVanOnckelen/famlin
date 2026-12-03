@@ -109,6 +109,11 @@ describe('POST /api/auth/setup/restore', () => {
     const member = await createUser({ email: 'member@example.com', name: 'Member', password: 'member-password' })
     const group = await createGroupWithMember(admin)
     await addMember(group.id, member.id)
+    // Family-admin role (issue #514) must survive the round trip.
+    await prisma.groupMember.update({
+      where: { groupId_userId: { groupId: group.id, userId: member.id } },
+      data: { role: 'ADMIN' },
+    })
     await prisma.group.update({
       where: { id: group.id },
       data: { chitchatEnabled: true, allowedPostTypes: ['UPDATE', 'POLL'] },
