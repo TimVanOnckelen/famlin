@@ -5,6 +5,7 @@ import en from './locales/en.json' with { type: 'json' }
 import nl from './locales/nl.json' with { type: 'json' }
 import zh from './locales/zh.json' with { type: 'json' }
 import ptPT from './locales/pt-PT.json' with { type: 'json' }
+import ptBR from './locales/pt-BR.json' with { type: 'json' }
 import fr from './locales/fr.json' with { type: 'json' }
 import es from './locales/es.json' with { type: 'json' }
 
@@ -17,6 +18,7 @@ const resources = {
   nl: { translation: nl },
   zh: { translation: zh },
   'pt-PT': { translation: ptPT },
+  'pt-BR': { translation: ptBR },
   fr: { translation: fr },
   es: { translation: es },
 }
