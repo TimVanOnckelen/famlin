@@ -1,0 +1,61 @@
+---
+id: list-chat-people
+title: "List people available for a direct message"
+description: "Returns users who currently share at least one family with the caller."
+sidebar_label: "List people available for a direct message"
+hide_title: true
+hide_table_of_contents: true
+api: eJzNVttuGzcQ/ZUBX2oba8lt8yQUBZzWbVOkteELgsASsqPdkZYxl2SGpOytIKAf0S/slxRDri+J3bc+VC/a5WWuZ87ZrXKeGKN29k2rZsroEH/oMJ6R84ZUpSKug5pdK1lUi0q1FBrWXi6omTqnmNgGSIE4wG3noEnMZKMZIHTIBBjBEIYIzhKssNdmgFsdO4gdQYPGEE/m9pxCMjEA3TUmtfRkswKx0lKbvNENRmorQNvmVcctMbWwHMBiT5O5VZViCt7ZQEHNtuqboyP5+zzoE6PXemkIWs3UxMOeQsA1AVOjvSYbg6pU42wkG+U2+uJaOzv9GMTEVoWmox7lKQ6e1Ey55UdqoqqUZ6lo1CUAHakPT44hMw6qerb+b9fbJ2dCZG3XalcpyfbFDdxgRL5i83y3UjYZg0tDahY50W5XqaijvKqrQHyR+h55ULvyq9Sro6+f1+43HYK26wq03aDRbQV05zVLVxwD08bdUAsNU0s2ajT/XSWJ2fFLaX0e4C+pR3vIhK2kWkFktMEIbmCjMQOrPm4a8vHwLdp1wjXV0BG2xLBXk62ntTX1/kSq2bj2hTJ/6fE0P6CBHptOW3pwDjlkECsTqM9Pjn/8cPr72/c19Mg3ARDqV0ff1rByDAi3rCPB0rhGCrikBlMocxCIN8TAyQbQFsT6obNmmLbUO+hdS7AXiKCWnVNrhhqchXqKXk8xxW5aDBxqu3KSWKXoDnufG/8QlJKOM31K0kuZ91LuxSNGTvLCiI2eYueEL9aUO4WxUzOVXTYdxqm/p4/iWxhkq5LAUnUx+jCbTlfYG20nYyyTxvXPKvveJQZ3a+GnfBZa8sYNvYBptxDbTWIdh2x8ScjEx0kCuV483b4QgBUMPT300FYJSCLNx9RsPPQsmGPwxCE3GpuGQoDobsjCXl0y+eAxfphMJnUl8M+A0zY38JaWgN7vg+O5RQgUgnYWfn13CSt2PdRnpxeX8Ngv49ba1hN47WKXeS6QjQUK2BPc4jCb21qycKz/yNM0g9c5avguB/V9LVwojZKm51zHLo6VPD57oyolnSnJjaz9LOmTDfFwX/4RiHTnXaAAsdMBzk8uLsUaJCsTlFFXw99//vUYr+zGjubWrVa60TIobqkNZRofa5MVZALvRBgQrl+s9GJv2tKGjJBCED/7czu4BA1aWCZtWhju8aJtpHVRtQC4Rm1DLLtFgb4KYzKTuZ3bY2NgJCnQAULjfBGVg4M1u+Shp35JHDrtDw5mcO9TZjBPY0lE5nduH+xYyHcD7GWXmsJ+vrkk4+waoisyFjtiEq/WSWMB2aW8jHFuPXFJfQIXRHB9JdSbC3t89uZ5OQqTpNgJ9RaWrXJEG1lwNhSXt46FYsbBCxkplfIuxB4zIxd1UW91iFAGGXCDOmvHyFZFOWFUzi9hs33k/P/jF8I495Hu4tQb1Dn/VDSzMNm1Qq9FuuSjp1Ijmy0q1bkQZXu7XWKgKza7nSx/SsRCQ4tKbZB1Ednrxa5SRVkyQ93QIDSStUeGD03KXwRfaqJw1wO//nxyqXa7fwBL6mWd
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List people available for a direct message"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/chat/people"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Returns users who currently share at least one family with the caller.
+Results exclude the caller, are deduplicated, and are ordered by name.
+
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./list-chat-people.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./list-chat-people.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

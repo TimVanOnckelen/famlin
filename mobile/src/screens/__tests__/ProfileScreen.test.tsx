@@ -9,11 +9,13 @@ import {
   fetchMyGiftLists,
   fetchServerInfo,
   getMyExportRequest,
+  updateMe,
 } from '@famlin/api-client'
 
 import { ProfileScreen } from '@/screens/ProfileScreen'
 import { useAuthStore } from '@/stores/authStore'
 import { resetServerFeatureCache } from '@/utils/serverFeatures'
+import en from '@/i18n/locales/en.json'
 
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
@@ -45,6 +47,7 @@ jest.mock('@famlin/api-client', () => ({
   fetchMyGiftLists: jest.fn(),
   fetchMyDevices: jest.fn(),
   getMyExportRequest: jest.fn(),
+  updateMe: jest.fn(),
   deleteAccount: jest.fn(),
   fetchNotificationConfig: jest.fn().mockResolvedValue({ pushEnabled: true, emailEnabled: true }),
 }))
@@ -86,6 +89,33 @@ it('shows the export, delete, devices and gift list sections on a server that su
   expect(await screen.findByText('profile.myGiftLists')).toBeTruthy()
   expect(fetchMyGiftLists).toHaveBeenCalled()
   expect(fetchMyDevices).toHaveBeenCalled()
+})
+
+it('labels the shared push preference for family chats and direct messages', () => {
+  expect(en.profile.notifyDirectMessage).toBe('Chat messages')
+})
+
+it('updates the capable-server shared chat push preference', async () => {
+  jest.mocked(updateMe).mockResolvedValue({
+    id: 'u1',
+    pushOnChitchat: true,
+  } as never)
+  useAuthStore.setState({
+    user: {
+      id: 'u1',
+      name: 'Ann',
+      email: 'ann@example.com',
+      isAdmin: false,
+      hasPassword: false,
+      pushOnChitchat: false,
+    } as never,
+    serverUrl: 'https://family.example',
+  })
+
+  await renderProfile({ version: '0.11.0', features: [...ALL, 'directMessages'] })
+  await fireEvent(screen.getByLabelText('profile.notifyDirectMessage'), 'valueChange', true)
+
+  await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ pushOnChitchat: true }))
 })
 
 it('hides them, and never queries gift lists or devices, on a server that says it lacks them', async () => {

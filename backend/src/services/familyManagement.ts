@@ -38,16 +38,24 @@ export function assertKnownPostTypes(ids: string[] | undefined) {
 export async function updateGroup(id: string, body: z.infer<typeof adminUpdateGroupBodySchema>) {
   assertKnownPostTypes(body.allowedPostTypes)
   try {
-    return await prisma.group.update({
-      where: { id },
-      data: {
-        name: body.name,
-        description: body.description,
-        // Omitted = unchanged; an explicit [] resets to "all allowed".
-        ...(body.allowedPostTypes ? { allowedPostTypes: body.allowedPostTypes } : {}),
-        ...(body.chitchatEnabled !== undefined ? { chitchatEnabled: body.chitchatEnabled } : {}),
-        ...(body.storiesEnabled !== undefined ? { storiesEnabled: body.storiesEnabled } : {}),
-      },
+    return await prisma.$transaction(async (tx) => {
+      const updated = await tx.group.update({
+        where: { id },
+        data: {
+          name: body.name,
+          description: body.description,
+          // Omitted = unchanged; an explicit [] resets to "all allowed".
+          ...(body.allowedPostTypes ? { allowedPostTypes: body.allowedPostTypes } : {}),
+          ...(body.chitchatEnabled !== undefined ? { chitchatEnabled: body.chitchatEnabled } : {}),
+          ...(body.storiesEnabled !== undefined ? { storiesEnabled: body.storiesEnabled } : {}),
+        },
+      })
+      // Turning chat on makes sure the family's conversation exists, whether a
+      // server admin or a family admin flipped the switch.
+      if (body.chitchatEnabled === true) {
+        await tx.chatConversation.createMany({ data: [{ kind: 'FAMILY', groupId: id }], skipDuplicates: true })
+      }
+      return updated
     })
   } catch (err) {
     if (isRecordNotFound(err)) throw new ManagementError(404, 'groupNotFound')

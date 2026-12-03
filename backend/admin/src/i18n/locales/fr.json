@@ -248,8 +248,8 @@
       "allowedPostTypes": "Types de publication autorisés",
       "allowedPostTypesHint": "Quand toutes les cases sont cochées, les types de publication ajoutés plus tard sont autorisés automatiquement.",
       "allowedPostTypesError": "Sélectionne au moins un type de publication.",
-      "chitchatEnabled": "Activer la discussion du groupe",
-      "chitchatEnabledHint": "Permet aux membres de discuter avec tout le groupe dans une conversation commune.",
+      "chitchatEnabled": "Activer le chat",
+      "chitchatEnabledHint": "Permet aux membres de discuter avec toute la famille ou lors de conversations individuelles.",
       "storiesEnabled": "Activer les stories",
       "storiesEnabledHint": "Permet aux membres de partager des photos qui disparaissent après 24 heures, ou de les garder à la une du groupe. Désactiver cette option masque aussi les stories et la une existantes."
     },

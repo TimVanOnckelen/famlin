@@ -87,6 +87,9 @@ describe('settings', () => {
     })
     expect(patched.statusCode).toBe(200)
     expect(patched.json()).toMatchObject({ name: 'Family A+', chitchatEnabled: true, allowedPostTypes: ['UPDATE'] })
+    // Turning chat on creates the family's conversation, exactly once.
+    await call(famAdmin, 'PATCH', `/api/groups/${groupA.id}`, { chitchatEnabled: true })
+    expect(await prisma.chatConversation.count({ where: { kind: 'FAMILY', groupId: groupA.id } })).toBe(1)
 
     const bad = await call(famAdmin, 'PATCH', `/api/groups/${groupA.id}`, { allowedPostTypes: ['NOPE'] })
     expect(bad.statusCode).toBe(400)

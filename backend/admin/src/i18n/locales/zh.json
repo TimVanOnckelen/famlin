@@ -248,8 +248,8 @@
       "allowedPostTypes": "允许的动态类型",
       "allowedPostTypesHint": "全选时，将自动允许未来新增的动态类型。",
       "allowedPostTypesError": "请至少选择一种动态类型。",
-      "chitchatEnabled": "开启群聊",
-      "chitchatEnabledHint": "允许成员在同一个会话中与全体群成员聊天。",
+      "chitchatEnabled": "启用聊天",
+      "chitchatEnabledHint": "允许成员与整个家庭聊天，或进行一对一聊天。",
       "storiesEnabled": "开启限时动态",
       "storiesEnabledHint": "允许成员分享 24 小时后消失的照片，或保留为群组精选。关闭后也会隐藏已有的限时动态和精选。"
     },
