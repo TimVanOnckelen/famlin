@@ -45,8 +45,17 @@ describe('built-in theme registry', () => {
 describe('themeConfigFrom', () => {
   it('offers every theme and defaults to famlin when never configured', () => {
     expect(themeConfigFrom({ themesOffered: [], themeDefault: '' }, registry)).toEqual({
-      offered: ['famlin', 'classic95'],
+      offered: ['famlin', 'social', 'classic95'],
       default: 'famlin',
+    })
+  })
+
+  it('offers social by default, with famlin first', () => {
+    const config = themeConfigFrom({ themesOffered: [], themeDefault: '' })
+    expect(config.offered).toEqual(['famlin', 'social'])
+    expect(themeConfigFrom({ themesOffered: ['social'], themeDefault: 'social' })).toEqual({
+      offered: ['famlin', 'social'],
+      default: 'social',
     })
   })
 
@@ -100,7 +109,10 @@ describe('theme routes', () => {
     expect(body.features).toContain('uiThemes')
     expect(body.themes).toEqual({
       default: 'famlin',
-      offered: [{ id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false }],
+      offered: [
+        { id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false },
+        { id: 'social', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false },
+      ],
     })
   })
 
@@ -111,6 +123,7 @@ describe('theme routes', () => {
     expect(res.json().default).toBe('famlin')
     expect(res.json().offered[0]).toMatchObject({ id: 'famlin', version: 1, tags: ['modern'] })
     expect(res.json().offered[0].name.en).toBe('Famlin')
+    expect(res.json().offered.map((t: { id: string }) => t.id)).toEqual(['famlin', 'social'])
   })
 
   it('lets a member pick an offered theme and go back to the default', async () => {
@@ -155,8 +168,8 @@ describe('theme routes', () => {
     ).toBe(403)
     const read = await app.inject({ method: 'GET', url: '/api/admin/themes', headers: authHeader(admin) })
     expect(read.statusCode).toBe(200)
-    expect(read.json()).toMatchObject({ offered: ['famlin'], default: 'famlin' })
-    expect(read.json().available.map((t: { id: string }) => t.id)).toContain('famlin')
+    expect(read.json()).toMatchObject({ offered: ['famlin', 'social'], default: 'famlin' })
+    expect(read.json().available.map((t: { id: string }) => t.id)).toEqual(['famlin', 'social'])
 
     // famlin is offered even when the list leaves it out.
     const write = await app.inject({

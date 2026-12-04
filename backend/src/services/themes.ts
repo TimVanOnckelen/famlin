@@ -54,6 +54,23 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
       es: 'El estilo de Famlin: verde azulado sereno y tarjetas suaves y redondeadas.',
     },
   },
+  {
+    id: 'social',
+    version: 1,
+    style: 'flat',
+    tags: ['modern'],
+    minClient: { web: 1, mobile: 1 },
+    hasDark: false,
+    name: { en: 'Social', nl: 'Social', zh: 'Social', 'pt-PT': 'Social', fr: 'Social', es: 'Social' },
+    description: {
+      en: 'A familiar social-network look: cool grey background, crisp white cards, square corners.',
+      nl: 'Een vertrouwde social-networklook: koele grijze achtergrond, strakke witte kaarten, vierkante hoeken.',
+      zh: '熟悉的社交网络外观：冷灰色背景、清爽的白色卡片、方正的边角。',
+      'pt-PT': 'Um visual familiar de rede social: fundo cinzento frio, cartões brancos nítidos, cantos quadrados.',
+      fr: 'Un style de réseau social familier : fond gris froid, cartes blanches nettes, coins carrés.',
+      es: 'Un aspecto familiar de red social: fondo gris frío, tarjetas blancas nítidas, esquinas cuadradas.',
+    },
+  },
 ]
 
 const byId = new Map(BUILTIN_THEMES.map((theme) => [theme.id, theme]))

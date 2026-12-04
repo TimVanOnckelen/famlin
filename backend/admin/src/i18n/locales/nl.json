@@ -53,7 +53,8 @@
     "demoBanner": "Demo-modus — dit beheerpaneel is alleen-lezen. Je kunt rondkijken, maar wijzigingen worden niet opgeslagen.",
     "diagnostics": "Diagnose",
     "backups": "Back-ups",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "themes": "Thema's"
   },
   "devices": {
     "title": "Mobiele apparaten",
@@ -1142,6 +1143,20 @@
         "connection_failed": "Kon geen verbinding maken",
         "webhook_disabled": "Webhook was uitgeschakeld vóór verzending"
       }
+    }
+  },
+  "themes": {
+    "title": "Thema's",
+    "description": "Thema's bepalen hoe de Famlin-web- en mobiele apps eruitzien voor je leden. Kies welke thema's leden in hun profiel kunnen kiezen en welk thema standaard wordt getoond aan leden zonder eigen keuze en op de inlogpagina. Deze beheerinterface heeft nooit een thema.",
+    "availableTitle": "Beschikbare thema's",
+    "offeredLabel": "Aangeboden aan leden",
+    "alwaysOffered": "Wordt altijd aan leden aangeboden.",
+    "defaultTitle": "Standaardthema",
+    "defaultLabel": "Standaardthema",
+    "defaultHint": "Gebruikt voor leden die geen thema hebben gekozen en op de inlogpagina. Alleen aangeboden thema's kunnen de standaard zijn.",
+    "errors": {
+      "unknownTheme": "Dit thema is onbekend voor deze server.",
+      "themeNotOffered": "Het standaardthema moet een van de aangeboden thema's zijn."
     }
   }
 }

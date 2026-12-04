@@ -15,6 +15,7 @@ import { setApiBaseUrl, setMediaToken, unregisterDevice, unregisterPushToken } f
 import { refreshMediaToken } from '@/api/uploads'
 import { usePendingShareStore } from '@/stores/pendingShareStore'
 import { checkServerFeature } from '@/utils/serverFeatures'
+import { forgetThemeAccount } from '@/themes'
 
 interface AuthState {
   user: User | null
@@ -66,6 +67,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     await deleteDeviceReport()
     await deleteToken()
     await deleteServerUrl()
+    await forgetThemeAccount()
     setMediaToken(null)
     // An unconsumed OS share must never surface in whoever signs in next.
     // (clearSession below deliberately keeps it: an expired session resumes

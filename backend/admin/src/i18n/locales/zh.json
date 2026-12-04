@@ -53,7 +53,8 @@
     "demoBanner": "演示模式——此管理面板为只读。可以随意查看，但更改不会被保存。",
     "diagnostics": "诊断",
     "backups": "备份",
-    "webhooks": "Webhook"
+    "webhooks": "Webhook",
+    "themes": "主题"
   },
   "devices": {
     "title": "移动设备",
@@ -1142,6 +1143,20 @@
         "connection_failed": "无法连接",
         "webhook_disabled": "发送前 Webhook 已被停用"
       }
+    }
+  },
+  "themes": {
+    "title": "主题",
+    "description": "主题决定 Famlin 网页和移动应用对成员的外观。选择成员可在个人资料中选用的主题,以及未选择主题的成员和登录页默认显示的主题。此管理界面不会应用主题。",
+    "availableTitle": "可用主题",
+    "offeredLabel": "向成员提供",
+    "alwaysOffered": "始终向成员提供。",
+    "defaultTitle": "默认主题",
+    "defaultLabel": "默认主题",
+    "defaultHint": "用于未选择主题的成员以及登录页。默认主题必须是已提供的主题。",
+    "errors": {
+      "unknownTheme": "此服务器不认识该主题。",
+      "themeNotOffered": "默认主题必须是已提供的主题之一。"
     }
   }
 }

@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { fetchServerInfo, type Branding } from '@famlin/api-client'
 import { colors, DEFAULT_COLORS } from '@/constants/colors'
 import { getServerUrl } from '@/utils/storage'
+import { applyThemeTokens, cacheResolvedTheme, getActiveThemeId, getThemeBaseColors } from '@/themes'
+import { useAuthStore } from '@/stores/authStore'
 
 // Per-family branding (issue #164) on mobile. The app's styles are built
 // from the mutable `colors` object at module load (StyleSheet.create), so a
@@ -58,20 +60,22 @@ export function mixHex(a: string, b: string, t: number): string {
 // Overwrites `colors` in place with the brand's palette, or restores the
 // defaults for `null`.
 export function applyBrandingToColors(branding: Branding | null) {
-  Object.assign(colors, DEFAULT_COLORS)
+  // Back to the active theme's base (today's defaults under `famlin`).
+  Object.assign(colors, getThemeBaseColors())
   current = branding
   if (!branding) return
 
   const { palette: p, semantic: s } = branding
+  // A non-famlin theme owns the neutrals: the brand only replaces the
+  // primary family and the semantic colours.
+  const themed = getActiveThemeId() !== 'famlin'
   Object.assign(colors, {
     primary: p.primary,
     primaryDark: p.primaryDark,
     primaryLight: p.primaryLight,
     primaryTint: p.primaryTint,
     primaryBorder: mixHex(p.primaryTint, p.primaryLight, 0.35),
-    bg: p.bg,
-    loginBgFrom: p.loginBgFrom,
-    loginBgTo: p.loginBgTo,
+    ...(themed ? {} : { bg: p.bg, loginBgFrom: p.loginBgFrom, loginBgTo: p.loginBgTo }),
     accent: s.accent,
     updateBg: s.updateBg,
     circle: s.circle,
@@ -146,10 +150,14 @@ export async function refreshBranding(serverUrl: string): Promise<void> {
     const info = await fetchServerInfo()
     const branding = info.branding ?? null
     const url = normalize(serverUrl)
+    const user = useAuthStore.getState().user
+    const themeId = await cacheResolvedTheme(url, user?.id ?? null, info.themes, user?.uiTheme)
     await writeCache({ serverUrl: url, branding })
     hasCacheForServer = true
     if (!screensLoaded) {
       currentServerUrl = url
+      // First connect: the theme applies with the brand, before the screens.
+      applyThemeTokens(themeId)
       applyBrandingToColors(branding)
     }
   } catch {

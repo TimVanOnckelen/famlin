@@ -259,7 +259,14 @@
     "cropPreview": "Profile photo preview",
     "cropZoomIn": "Zoom in",
     "cropZoomOut": "Zoom out",
-    "cropSave": "Save"
+    "cropSave": "Save",
+    "appearance": {
+      "title": "Appearance",
+      "description": "Choose how Famlin looks for you.",
+      "serverDefault": "Server default",
+      "serverDefaultDescription": "Uses the server's theme: {{theme}}",
+      "fellBack": "The theme you chose isn't available any more, so the default is shown."
+    }
   },
   "apiTokens": {
     "menuItem": "API tokens",

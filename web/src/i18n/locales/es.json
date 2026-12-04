@@ -259,7 +259,14 @@
     "cropPreview": "Vista previa de la foto de perfil",
     "cropZoomIn": "Acercar",
     "cropZoomOut": "Alejar",
-    "cropSave": "Guardar"
+    "cropSave": "Guardar",
+    "appearance": {
+      "title": "Apariencia",
+      "description": "Elige cómo se ve Famlin para ti.",
+      "serverDefault": "Predeterminado del servidor",
+      "serverDefaultDescription": "Usa el tema del servidor: {{theme}}",
+      "fellBack": "El tema que elegiste ya no está disponible, así que se muestra el predeterminado."
+    }
   },
   "apiTokens": {
     "menuItem": "Tokens de API",

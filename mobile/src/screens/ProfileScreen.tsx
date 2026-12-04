@@ -31,6 +31,7 @@ import { Logo } from '@/components/Logo'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
+import { AppearanceSection } from '@/components/AppearanceSection'
 import { profileSectionStyles } from '@/components/profileSectionStyles'
 import { useAuthStore } from '@/stores/authStore'
 import { useScrollDiagnosticsStore } from '@/stores/scrollDiagnosticsStore'
@@ -373,6 +374,8 @@ export function ProfileScreen() {
             )}
           </Surface>
         )}
+
+        <AppearanceSection />
 
         <Surface variant="section" style={styles.section}>
           <Text style={styles.sectionTitle}>{t('profile.settings')}</Text>
