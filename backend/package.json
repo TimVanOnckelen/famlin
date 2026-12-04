@@ -83,6 +83,7 @@
     "minimatch@^10.0.0": "^11.0.1",
     "readdir-glob": {
       "minimatch": "^11.0.1"
-    }
+    },
+    "effect": "^3.22.6"
   }
 }
