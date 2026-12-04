@@ -1,6 +1,6 @@
 // Draws the member's theme before first paint (issue #542). A separate file
 // because the CSP allows same-origin scripts only (no inline <script>), and
-// plain ES5 with no imports because it runs before the app bundle loads.
+// plain script (no modules, no imports) because it runs before the app bundle loads.
 //
 // Inputs: the theme this browser last drew for the signed-in member
 // (localStorage `famlin.theme`, written by src/utils/theme.ts), else the
@@ -9,12 +9,13 @@
 // theme is "no attributes", so a page that never had a theme stays exactly
 // as it always was. Keep in step with applyThemeAttributes() in
 // src/utils/theme.ts.
+/* global window, document */
 ;(function () {
   var root = document.documentElement
-  var theme = null
+  var theme
   try {
     theme = JSON.parse(window.localStorage.getItem('famlin.theme') || 'null')
-  } catch (e) {
+  } catch {
     theme = null
   }
   if (!theme || typeof theme.id !== 'string') {
@@ -24,10 +25,10 @@
       dark: root.hasAttribute('data-theme-dark'),
     }
   }
-  var dark = false
+  var dark
   try {
     dark = !!theme.dark && window.matchMedia('(prefers-color-scheme: dark)').matches
-  } catch (e) {
+  } catch {
     dark = false
   }
   if (theme.id === 'famlin') root.removeAttribute('data-theme')
