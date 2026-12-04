@@ -9,7 +9,7 @@ import ptBR from './locales/pt-BR.json' with { type: 'json' }
 import fr from './locales/fr.json' with { type: 'json' }
 import es from './locales/es.json' with { type: 'json' }
 
-export const SUPPORTED_LANGUAGES = ['en', 'nl', 'zh', 'pt-PT', 'fr', 'es'] as const
+export const SUPPORTED_LANGUAGES = ['en', 'nl', 'zh', 'pt-PT', 'pt-BR', 'fr', 'es'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'en'
 
@@ -32,8 +32,7 @@ i18n.init({
   },
 })
 
-// Exact tag first, then primary subtag — so pt-PT, pt and pt-BR all resolve to
-// pt-PT, and en-GB to en.
+// Exact tag first, then primary subtag — plain pt resolves to pt-PT.
 function matchLanguage(tag: string): SupportedLanguage | undefined {
   const lower = tag.trim().replace(/_/g, '-').toLowerCase()
   const primary = lower.split('-')[0]

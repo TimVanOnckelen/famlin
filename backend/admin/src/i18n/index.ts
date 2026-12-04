@@ -35,8 +35,7 @@ const resources = {
   es: { translation: es },
 }
 
-// Exact tag first, then primary subtag — so pt-PT, pt and pt-BR all resolve to
-// pt-PT, and en-GB to en.
+// Exact tag first, then primary subtag — plain pt resolves to pt-PT.
 function matchLanguage(tag: string): SupportedLanguage | undefined {
   const lower = tag.replace(/_/g, '-').toLowerCase()
   const primary = lower.split('-')[0]

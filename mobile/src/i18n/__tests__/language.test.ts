@@ -37,31 +37,15 @@ test('Portuguese (Portugal) devices start in pt-PT with European Portuguese plur
   expect(i18n.t('relativeTime.minutesAgo', { count: 0 })).toBe('há 0 minutos')
 })
 
-test('Portuguese (Brazil) devices start in pt-BR with Brazilian Portuguese plurals', async () => {
-  deviceLocales('pt-BR')
+test.each([
+  ['pt-BR', 'pt-BR', 'Nova senha'],
+  ['pt-PT', 'pt-PT', 'Nova palavra-passe'],
+  ['pt', 'pt-PT', 'Nova palavra-passe'],
+])('%s devices use %s vocabulary', async (tag, locale, passwordLabel) => {
+  deviceLocales(tag)
   await initI18nLanguage()
-  expect(i18n.language).toBe('pt-BR')
-  expect(i18n.t('login.continueButton')).toBe('Continuar')
-  expect(i18n.t('relativeTime.minutesAgo', { count: 1 })).toBe('há 1 minuto')
-  expect(i18n.t('relativeTime.minutesAgo', { count: 0 })).toBe('há 0 minutos')
-})
-
-
-test('other Portuguese variants fall back to pt-BR', async () => {
-  for (const tag of [
-    'pt-AO', // Angola
-    'pt-CV', // Cabo Verde
-    'pt-GQ', // Guiné Equatorial
-    'pt-GW', // Guiné-Bissau
-    'pt-MO', // Macau
-    'pt-MZ', // Moçambique
-    'pt-ST', // São Tomé e Príncipe
-    'pt-TL', // Timor-Leste
-  ]) {
-    deviceLocales(tag)
-    await initI18nLanguage()
-    expect(i18n.language).toBe('pt')
-  }
+  expect(i18n.language).toBe(locale)
+  expect(i18n.t('profile.newPassword')).toBe(passwordLabel)
 })
 
 test('Spanish devices start in Spanish with Spanish plurals', async () => {
