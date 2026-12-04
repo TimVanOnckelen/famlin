@@ -5,6 +5,8 @@ import { useNavigation, useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { PostCard } from '@/components/PostCard'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -85,10 +87,10 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     backgroundColor: colors.bg,
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     borderWidth: 1,

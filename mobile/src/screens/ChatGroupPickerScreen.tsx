@@ -6,6 +6,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState } from '@/components/EmptyState'
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: radii.card,
     padding: 14,
   },
   groupIcon: {
@@ -86,7 +88,7 @@ const styles = StyleSheet.create({
   },
   groupName: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
   },

@@ -18,6 +18,9 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/Icon'
 import { AppIcon } from '@/components/Logo'
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
+import { elevation } from '@/constants/elevation'
 import { useAuthStore } from '@/stores/authStore'
 import { fetchOidcConfig, loginWithPassword } from '@/api/auth'
 import { performOidcLogin, OidcCancelledError } from '@/utils/oidcLogin'
@@ -25,6 +28,7 @@ import { AppleSignInButton } from '@/components/AppleSignInButton'
 import { fetchInvitePreview, registerViaInvite, acceptInvite, InvitePreview } from '@/api/invites'
 import { getServerUrl } from '@/utils/storage'
 import { setApiBaseUrl, getCurrentServerUrl } from '@/api/client'
+import { Button } from '@/components/style/Button'
 
 WebBrowser.maybeCompleteAuthSession()
 
@@ -254,9 +258,9 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
           {mode === 'error' && (
             <View style={styles.stepContainer}>
               <Text style={styles.errorText}>{errorMessage}</Text>
-              <TouchableOpacity style={styles.loginButton} onPress={onDone}>
+              <Button variant="primary" style={styles.loginButton} onPress={onDone}>
                 <Text style={styles.loginButtonText}>{t('invite.continueToApp')}</Text>
-              </TouchableOpacity>
+              </Button>
             </View>
           )}
 
@@ -278,7 +282,8 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
                       joining with it only works for an invite on that same
                       server; a foreign server needs its own sign-in. */}
                   {user && !isForeignServer ? (
-                    <TouchableOpacity
+                    <Button
+                      variant="primary"
                       style={[styles.loginButton, submitting && styles.loginButtonDisabled]}
                       onPress={handleJoinExisting}
                       disabled={submitting}
@@ -286,7 +291,7 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
                       <Text style={styles.loginButtonText}>
                         {submitting ? t('common.loading') : t('invite.joinButton', { group: preview.groupName })}
                       </Text>
-                    </TouchableOpacity>
+                    </Button>
                   ) : (
                     <>
                       <AppleSignInButton
@@ -311,9 +316,9 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
                         </TouchableOpacity>
                       )}
 
-                      <TouchableOpacity style={styles.loginButton} onPress={() => setMode('register')}>
+                      <Button variant="primary" style={styles.loginButton} onPress={() => setMode('register')}>
                         <Text style={styles.loginButtonText}>{t('invite.createAccountButton')}</Text>
-                      </TouchableOpacity>
+                      </Button>
 
                       <TouchableOpacity onPress={() => setMode('login')}>
                         <Text style={styles.linkText}>{t('invite.haveAccountLink')}</Text>
@@ -370,7 +375,8 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
                       textContentType="newPassword"
                     />
                   </View>
-                  <TouchableOpacity
+                  <Button
+                    variant="primary"
                     style={[styles.loginButton, submitting && styles.loginButtonDisabled]}
                     onPress={handleRegister}
                     disabled={submitting}
@@ -378,7 +384,7 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
                     <Text style={styles.loginButtonText}>
                       {submitting ? t('common.loading') : t('invite.createAccountButton')}
                     </Text>
-                  </TouchableOpacity>
+                  </Button>
                   <TouchableOpacity onPress={() => setMode('choose')}>
                     <Text style={styles.linkText}>{t('common.back')}</Text>
                   </TouchableOpacity>
@@ -413,7 +419,8 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
                       textContentType="password"
                     />
                   </View>
-                  <TouchableOpacity
+                  <Button
+                    variant="primary"
                     style={[styles.loginButton, submitting && styles.loginButtonDisabled]}
                     onPress={handleLogin}
                     disabled={submitting}
@@ -421,7 +428,7 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
                     <Text style={styles.loginButtonText}>
                       {submitting ? t('common.loading') : t('login.loginButton')}
                     </Text>
-                  </TouchableOpacity>
+                  </Button>
                   <TouchableOpacity onPress={() => setMode('choose')}>
                     <Text style={styles.linkText}>{t('common.back')}</Text>
                   </TouchableOpacity>
@@ -456,7 +463,7 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   title: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 32,
     color: colors.primary,
     letterSpacing: -1.5,
@@ -467,7 +474,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   subtitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 19,
     color: colors.textTitle,
     textAlign: 'center',
@@ -475,7 +482,7 @@ const styles = StyleSheet.create({
     lineHeight: 26,
   },
   serverNotice: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
     textAlign: 'center',
@@ -484,7 +491,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   errorText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textMuted,
     textAlign: 'center',
@@ -496,7 +503,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   inputLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
     marginBottom: 8,
@@ -504,41 +511,37 @@ const styles = StyleSheet.create({
   input: {
     width: '100%',
     height: 52,
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.white,
     paddingHorizontal: 16,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
   },
   loginButton: {
     width: '100%',
     height: 56,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    elevation: 3,
+    ...elevation.panel,
   },
   loginButtonDisabled: {
     opacity: 0.6,
   },
   loginButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.white,
   },
   ssoButton: {
     width: '100%',
     height: 56,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.white,
@@ -546,11 +549,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    elevation: 3,
+    ...elevation.panel,
     marginBottom: 16,
   },
   ssoButtonDisabled: {
@@ -559,7 +558,7 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   ssoButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -567,7 +566,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   linkText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.primary,
     marginTop: 4,

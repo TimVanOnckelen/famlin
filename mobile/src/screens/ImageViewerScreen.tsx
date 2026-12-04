@@ -30,6 +30,8 @@ import * as MediaLibrary from 'expo-media-library'
 import { File, Paths } from 'expo-file-system'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { SwipeToDismiss } from '@/components/SwipeToDismiss'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
@@ -776,13 +778,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   counter: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.white,
     backgroundColor: 'rgba(255,255,255,0.15)',
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     overflow: 'hidden',
   },
   placeholder: {
@@ -824,7 +826,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionBarCount: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.white,
   },
@@ -844,8 +846,8 @@ const sheetStyles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radii.xxxl,
+    borderTopRightRadius: radii.xxxl,
     maxHeight: '75%',
     paddingBottom: 20,
   },
@@ -868,7 +870,7 @@ const sheetStyles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   title: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 16,
     color: colors.textTitle,
   },
@@ -880,7 +882,7 @@ const sheetStyles = StyleSheet.create({
     gap: 14,
   },
   emptyText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
     textAlign: 'center',
@@ -896,21 +898,21 @@ const sheetStyles = StyleSheet.create({
   },
   commentBubble: {
     backgroundColor: colors.bg,
-    borderRadius: 4,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 16,
+    borderRadius: radii.xs,
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
+    borderBottomRightRadius: radii.card,
     paddingHorizontal: 13,
     paddingVertical: 10,
   },
   commentAuthor: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textTitle,
     marginBottom: 3,
   },
   commentText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
     lineHeight: 20,
@@ -923,12 +925,12 @@ const sheetStyles = StyleSheet.create({
     marginLeft: 4,
   },
   commentTime: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 11,
     color: colors.textMuted,
   },
   commentDelete: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.textMuted,
   },
@@ -944,10 +946,10 @@ const sheetStyles = StyleSheet.create({
   input: {
     flex: 1,
     backgroundColor: colors.bg,
-    borderRadius: 20,
+    borderRadius: radii.xl,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
     borderWidth: 1,

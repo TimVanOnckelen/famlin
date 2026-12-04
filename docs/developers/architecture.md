@@ -132,6 +132,13 @@ The web app can be restyled by a theme (issue #542, phase 1; no member or admin 
 
 Rule for CSS: style new rules with the token variables in `web/src/index.css` (radii such as `--r-input`, shadows such as `--shadow-fab`/`--shadow-knob`, fonts `--fam-font-body`/`--fam-font-mono`, `--fam-focus-ring`), never literal values, so a theme can override them in one place. Colors follow the existing `--fam-*` rule (see [Branding](./backend-reference.md#branding)).
 
+### Mobile theming groundwork
+
+The mobile app is prepared for themes the same way (issue #542, phase 2; nothing changes visually yet). Style values live in mutable token modules in `mobile/src/constants/`: `radii.ts` (the corner-radius scale), `fonts.ts` (the Nunito weights), `elevation.ts` (named shadow presets, spread as `...elevation.card`; the tinted `fab` and `tripGlow` presets leave `shadowColor` to the call site) and `uiStyle.ts` (the active built-in style, `flat` by default). Like `colors`, they are overwritten in place before any screen module loads, because `StyleSheet.create()` captures their values at import time.
+
+- Use the tokens in new styles instead of literal radii, font names or shadow blocks. A radius that is half the element's size (a circle) is geometry, not a token, and stays a number.
+- `mobile/src/components/style/` holds the style components later built-in styles hook into: `Surface` (cards and sections), `Bar` (headers), `Button` (primary actions, wrapping `TouchableOpacity`) and `StyledTabBar` (MainTabs' `tabBar`). With `flat` they add nothing to the styles they are given.
+
 ## Further reading
 
 - [Backend reference](./backend-reference.md) — routes, models, uploads, authentication, and background services

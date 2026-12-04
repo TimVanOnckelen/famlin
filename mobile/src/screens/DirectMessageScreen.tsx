@@ -28,6 +28,8 @@ import {
 } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Avatar } from '@/components/Avatar'
 import { ChatComposer } from '@/components/ChatComposer'
 import { EmptyState } from '@/components/EmptyState'
@@ -361,7 +363,7 @@ const styles = StyleSheet.create({
   },
   unavailableHeader: { padding: 12, backgroundColor: colors.white },
   back: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { flex: 1, color: colors.textTitle, fontFamily: 'Nunito_700Bold', fontSize: 17 },
+  headerTitle: { flex: 1, color: colors.textTitle, fontFamily: fonts.bold, fontSize: 17 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 16, gap: 10, flexGrow: 1 },
   loadingMore: { marginVertical: 10 },
@@ -382,29 +384,29 @@ const styles = StyleSheet.create({
   messageContent: {},
   messageRowOwn: { alignSelf: 'flex-end', alignItems: 'flex-end' },
   messageRowOther: { alignSelf: 'flex-start', alignItems: 'flex-start' },
-  bubble: { minWidth: 54, borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
-  ownBubble: { backgroundColor: colors.primary, borderBottomRightRadius: 6 },
-  otherBubble: { backgroundColor: colors.white, borderBottomLeftRadius: 6 },
-  messageText: { color: colors.textBody, fontFamily: 'Nunito_400Regular', fontSize: 15, lineHeight: 20 },
+  bubble: { minWidth: 54, borderRadius: radii.lg, paddingHorizontal: 13, paddingVertical: 9 },
+  ownBubble: { backgroundColor: colors.primary, borderBottomRightRadius: radii.xsm },
+  otherBubble: { backgroundColor: colors.white, borderBottomLeftRadius: radii.xsm },
+  messageText: { color: colors.textBody, fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 },
   ownMessageText: { color: colors.white },
   replyQuote: {
     flexDirection: 'row',
     marginBottom: 6,
-    borderRadius: 6,
+    borderRadius: radii.xsm,
     overflow: 'hidden',
   },
-  replyQuoteBar: { width: 3, borderRadius: 2, marginRight: 6 },
+  replyQuoteBar: { width: 3, borderRadius: radii.xxs, marginRight: 6 },
   replyQuoteBarOwn: { backgroundColor: colors.white },
   replyQuoteBarOther: { backgroundColor: colors.primary },
   replyQuoteTextWrap: { minWidth: 0, flexShrink: 1 },
-  replyQuoteAuthor: { fontFamily: 'Nunito_700Bold', fontSize: 12 },
+  replyQuoteAuthor: { fontFamily: fonts.bold, fontSize: 12 },
   replyQuoteAuthorOwn: { color: colors.white },
   replyQuoteAuthorOther: { color: colors.primary },
-  replyQuoteSnippet: { fontFamily: 'Nunito_400Regular', fontSize: 12, marginTop: 1 },
+  replyQuoteSnippet: { fontFamily: fonts.regular, fontSize: 12, marginTop: 1 },
   replyQuoteSnippetOwn: { color: 'rgba(255,255,255,0.85)' },
   replyQuoteSnippetOther: { color: colors.textMuted },
-  attachment: { width: 220, height: 220, borderRadius: 12, marginBottom: 6, overflow: 'hidden' },
-  time: { color: colors.textMuted, fontFamily: 'Nunito_400Regular', fontSize: 11 },
+  attachment: { width: 220, height: 220, borderRadius: radii.input, marginBottom: 6, overflow: 'hidden' },
+  time: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 11 },
   timeOwn: { paddingRight: 4 },
   delete: { alignSelf: 'flex-end', marginTop: 5 },
   replyPreviewRow: {
@@ -419,13 +421,13 @@ const styles = StyleSheet.create({
   replyPreviewBar: {
     width: 3,
     alignSelf: 'stretch',
-    borderRadius: 2,
+    borderRadius: radii.xxs,
     backgroundColor: colors.primary,
   },
   replyPreviewTextWrap: { flex: 1 },
-  replyPreviewAuthor: { fontFamily: 'Nunito_700Bold', fontSize: 12, color: colors.primary },
+  replyPreviewAuthor: { fontFamily: fonts.bold, fontSize: 12, color: colors.primary },
   replyPreviewSnippet: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 1,

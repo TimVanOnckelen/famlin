@@ -17,6 +17,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import {
   addFamilyCircleMember,
@@ -326,22 +328,22 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   loading: { marginTop: 40 },
   content: { padding: 16, gap: 16 },
-  section: { backgroundColor: colors.white, borderRadius: 16, padding: 14, gap: 10 },
+  section: { backgroundColor: colors.white, borderRadius: radii.card, padding: 14, gap: 10 },
   sectionTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 12,
     color: colors.textMuted,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
-  subTitle: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.textTitle, marginTop: 4 },
+  subTitle: { fontFamily: fonts.bold, fontSize: 14, color: colors.textTitle, marginTop: 4 },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radii.input,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
   },
@@ -349,18 +351,24 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   flex: { flex: 1 },
-  rowLabel: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.textTitle },
-  muted: { fontFamily: 'Nunito_600SemiBold', fontSize: 12, color: colors.textMuted },
-  link: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.primary },
+  rowLabel: { fontFamily: fonts.bold, fontSize: 15, color: colors.textTitle },
+  muted: { fontFamily: fonts.semibold, fontSize: 12, color: colors.textMuted },
+  link: { fontFamily: fonts.bold, fontSize: 14, color: colors.primary },
   danger: { color: colors.danger },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  chip: { borderRadius: 16, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: {
+    borderRadius: radii.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontFamily: 'Nunito_700Bold', fontSize: 13, color: colors.textTitle },
+  chipText: { fontFamily: fonts.bold, fontSize: 13, color: colors.textTitle },
   chipTextActive: { color: colors.white },
   circleBody: { gap: 10, paddingBottom: 8 },
-  button: { backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  button: { backgroundColor: colors.primary, borderRadius: radii.input, paddingVertical: 12, alignItems: 'center' },
   buttonDanger: { backgroundColor: colors.dangerBg },
-  buttonText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 15, color: colors.white },
+  buttonText: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.white },
   buttonTextDanger: { color: colors.danger },
 })

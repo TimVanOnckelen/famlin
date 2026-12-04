@@ -7,6 +7,7 @@ import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { useGroupMembersIntersection } from '@/hooks/useGroupMembersIntersection'
+import { fonts } from '../constants/fonts'
 
 // The server caps a trip at 20 co-travelers (author excluded).
 const MAX_TRAVELERS = 20
@@ -146,21 +147,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerButton: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textMuted,
   },
   headerButtonPrimary: {
     color: colors.trip,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
   },
   headerTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
   hint: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     paddingHorizontal: 16,
@@ -173,7 +174,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   mutedText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textMuted,
     textAlign: 'center',
@@ -189,7 +190,7 @@ const styles = StyleSheet.create({
   },
   memberName: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },

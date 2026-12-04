@@ -4,6 +4,8 @@ import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native'
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { LeafletMap } from '@/components/LeafletMap'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 interface PostLocationPreviewProps {
   latitude: number
@@ -35,7 +37,7 @@ export function PostLocationPreview({ latitude, longitude, locationName, mapHeig
 const styles = StyleSheet.create({
   container: {
     marginBottom: 12,
-    borderRadius: 12,
+    borderRadius: radii.input,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: colors.border,
@@ -53,7 +55,7 @@ const styles = StyleSheet.create({
   },
   labelText: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textTitle,
   },

@@ -20,6 +20,8 @@ import { useVideoPlayer, VideoView } from 'expo-video'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon, IconName } from '@/components/Icon'
 import { DateField } from '@/components/DateField'
 import { DateTimeField } from '@/components/DateTimeField'
@@ -47,6 +49,7 @@ import { useServerFeatureSupport, useServerInfo, useServerLimits } from '@/hooks
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { usePendingShareStore, PendingShare } from '@/stores/pendingShareStore'
 import { fitSharedItems } from '@/utils/sharedMedia'
+import { Button } from '@/components/style/Button'
 
 const MILESTONE_TAG_KEYS = ['birthday', 'birth', 'anniversary', 'graduation'] as const
 // Feather names, not emoji — same reasoning as POST_TYPE_ICON below. The chip
@@ -573,7 +576,8 @@ export function NewPostScreen() {
           <Text style={styles.cancelButton}>{t('common.cancel')}</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('newPost.title')}</Text>
-        <TouchableOpacity
+        <Button
+          variant="primary"
           style={[styles.postButton, postDisabled && styles.postButtonDisabled]}
           onPress={() => {
             if (!postDisabled) createPostMutation.mutate()
@@ -581,7 +585,7 @@ export function NewPostScreen() {
           disabled={postDisabled}
         >
           <Text style={styles.postButtonText}>{t('newPost.postButton')}</Text>
-        </TouchableOpacity>
+        </Button>
       </View>
 
       <KeyboardAwareScrollView style={styles.form} contentContainerStyle={styles.formContent}>
@@ -1150,14 +1154,14 @@ const styles = StyleSheet.create({
     width: 76,
   },
   cancelButton: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 17,
     color: colors.primary,
     minHeight: 44,
     textAlignVertical: 'center',
   },
   headerTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -1166,13 +1170,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     minHeight: 44,
     justifyContent: 'center',
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   postButtonDisabled: {
     backgroundColor: colors.border,
   },
   postButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.white,
   },
@@ -1198,7 +1202,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   chooserSectionTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 18,
     color: colors.textTitle,
   },
@@ -1212,7 +1216,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: 18,
+    borderRadius: radii.lg,
     paddingHorizontal: 16,
     paddingVertical: 14,
     minHeight: 76,
@@ -1228,12 +1232,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   typeRowTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 16.5,
     color: colors.textTitle,
   },
   typeRowSubtitle: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13.5,
     color: colors.textMuted,
     marginTop: 2,
@@ -1244,12 +1248,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   authorName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
   groupName: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -1258,14 +1262,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
   },
   groupChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     // Matches the FeedScreen family-filter chips for a consistent look.
     backgroundColor: colors.white,
     borderWidth: 1,
@@ -1277,7 +1281,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   audienceHint: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 12,
     color: colors.textMuted,
     marginBottom: 8,
@@ -1293,7 +1297,7 @@ const styles = StyleSheet.create({
   circleChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.circleTint,
     borderWidth: 1,
     borderColor: colors.circleTint,
@@ -1304,7 +1308,7 @@ const styles = StyleSheet.create({
     borderColor: colors.circle,
   },
   circleChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.circleDark,
   },
@@ -1312,7 +1316,7 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   groupChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -1320,7 +1324,7 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   textInput: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 18,
     color: colors.textTitle,
     lineHeight: 28,
@@ -1337,7 +1341,7 @@ const styles = StyleSheet.create({
   selectedAsset: {
     width: 110,
     height: 110,
-    borderRadius: 12,
+    borderRadius: radii.input,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -1379,7 +1383,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: 10,
     borderWidth: 1.5,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingVertical: 9,
     paddingHorizontal: 16,
     paddingLeft: 10,
@@ -1393,21 +1397,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   typeChipLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
   },
   typeChipHint: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12.5,
     color: colors.textMuted,
     marginTop: 6,
   },
   noPostTypesNotice: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
     backgroundColor: colors.bg,
-    borderRadius: 12,
+    borderRadius: radii.input,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginTop: 10,
@@ -1431,7 +1435,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.bg,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingVertical: 10,
     paddingHorizontal: 16,
     paddingLeft: 10,
@@ -1446,7 +1450,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   attachPillLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -1460,13 +1464,13 @@ const styles = StyleSheet.create({
   },
   pollOptionInput: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
     backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radii.input,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
@@ -1486,7 +1490,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   pollAddOptionText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.primary,
   },
@@ -1504,7 +1508,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.bg,
@@ -1514,22 +1518,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.milestoneBg,
   },
   tagChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
   },
   tagChipTextActive: {
     color: colors.textTitle,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
   },
   customTagInput: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
     borderWidth: 1.5,
     borderColor: colors.milestone,
     backgroundColor: colors.milestoneBg,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
@@ -1540,18 +1544,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   locationChipText: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
   locationChipAction: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
   },
@@ -1559,19 +1563,19 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   tripHelperText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12.5,
     color: colors.textMuted,
     marginTop: -6,
   },
   tripInput: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     backgroundColor: colors.bg,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingHorizontal: 15,
     paddingVertical: 12,
   },
@@ -1590,7 +1594,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: colors.tripBorder,
     backgroundColor: colors.tripBg,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -1606,12 +1610,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tripCoverButtonTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },
   tripCoverButtonSubtitle: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 1,
@@ -1619,7 +1623,7 @@ const styles = StyleSheet.create({
   tripCoverPreviewWrap: {
     width: 140,
     height: 100,
-    borderRadius: 14,
+    borderRadius: radii.md,
     overflow: 'hidden',
     position: 'relative',
   },

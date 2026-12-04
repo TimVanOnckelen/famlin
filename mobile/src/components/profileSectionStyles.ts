@@ -1,5 +1,8 @@
 import type { TextStyle, ViewStyle } from 'react-native'
 import { colors } from '@/constants/colors'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
 
 // Styles shared by ProfileScreen and the profile sections split out of it
 // (e.g. CalendarFeedSection), so a section card looks the same wherever it's
@@ -9,17 +12,13 @@ import { colors } from '@/constants/colors'
 export const profileSectionStyles = {
   section: {
     backgroundColor: colors.white,
-    borderRadius: 18,
+    borderRadius: radii.lg,
     padding: 16,
     marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
+    ...elevation.section,
   } satisfies ViewStyle,
   sectionTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 12,
     color: colors.textMuted,
     letterSpacing: 0.5,
@@ -27,7 +26,7 @@ export const profileSectionStyles = {
     marginBottom: 14,
   } satisfies TextStyle,
   sectionDescription: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 19,
     color: colors.textBody,
@@ -39,13 +38,13 @@ export const profileSectionStyles = {
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 14,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.primary,
     backgroundColor: colors.white,
   } satisfies ViewStyle,
   outlineButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.primary,
   } satisfies TextStyle,

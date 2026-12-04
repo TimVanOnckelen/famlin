@@ -19,6 +19,8 @@ import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { BrandLogo } from '@/components/Logo'
 import { getBranding } from '@/branding'
 import { Icon } from '@/components/Icon'
@@ -426,7 +428,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerGroupName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
   },
@@ -443,7 +445,7 @@ const styles = StyleSheet.create({
   groupChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,
@@ -453,7 +455,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   groupChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -468,7 +470,7 @@ const styles = StyleSheet.create({
   personChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,
@@ -478,7 +480,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   personChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -493,7 +495,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   sectionHeaderText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
     paddingHorizontal: 4,
@@ -512,7 +514,7 @@ const styles = StyleSheet.create({
   albumTileCover: {
     width: 132,
     height: 132,
-    borderRadius: 12,
+    borderRadius: radii.input,
     overflow: 'hidden',
     backgroundColor: colors.bg,
   },
@@ -534,21 +536,21 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
   },
   albumTileCountText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.white,
   },
   albumTileTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
   },
   albumTileMeta: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
   },
@@ -559,7 +561,7 @@ const styles = StyleSheet.create({
   },
   photoWrapper: {
     backgroundColor: colors.bg,
-    borderRadius: 8,
+    borderRadius: radii.s,
     overflow: 'hidden',
   },
   photo: {
@@ -584,7 +586,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   monthHeaderText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },

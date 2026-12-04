@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { getLocales } from 'expo-localization'
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 // Calendar dates are local dates, not UTC timestamps.
 function parseDate(value: string): Date {
@@ -123,20 +125,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radii.md,
   },
   button: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 15, paddingVertical: 12 },
-  value: { flex: 1, fontFamily: 'Nunito_600SemiBold', fontSize: 16, color: colors.textTitle },
+  value: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.textTitle },
   placeholder: { color: colors.textMuted },
   clear: { padding: 10 },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: {
     backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radii.xxxl,
+    borderTopRightRadius: radii.xxxl,
     padding: 20,
     paddingBottom: 40,
   },
   actions: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
-  action: { color: colors.primary, fontFamily: 'Nunito_700Bold', fontSize: 16, paddingVertical: 8 },
+  action: { color: colors.primary, fontFamily: fonts.bold, fontSize: 16, paddingVertical: 8 },
 })

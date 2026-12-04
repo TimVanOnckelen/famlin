@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Avatar } from '@/components/Avatar'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState } from '@/components/EmptyState'
@@ -157,7 +159,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   countLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 12,
     color: colors.textMuted,
     letterSpacing: 0.5,
@@ -169,19 +171,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: radii.card,
     padding: 14,
   },
   memberInfo: {
     flex: 1,
   },
   memberName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
   },
   memberEmail: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -189,7 +191,7 @@ const styles = StyleSheet.create({
   roleBadge: {
     alignSelf: 'flex-start',
     marginTop: 4,
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.primary,
     textTransform: 'uppercase',
@@ -199,17 +201,17 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   headerActionText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.primary,
   },
   actionsText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.primary,
   },
   joinedAt: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     textAlign: 'right',

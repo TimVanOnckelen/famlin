@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { getUploadUrl } from '@/api/uploads'
 import { colors } from '@/constants/colors'
+import { fonts } from '../constants/fonts'
 
 interface AvatarProps {
   name: string
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     color: colors.white,
   },
 })
