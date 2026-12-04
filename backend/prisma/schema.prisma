@@ -56,6 +56,10 @@ model User {
   // Push for gift lists (issue #307): being added to one, the Secret Santa
   // draw happening, and the person you're buying for adding wishes.
   pushOnGiftList               Boolean                       @default(true)
+  // Opt-in member theme (issue #542): a theme id from services/themes. null =
+  // the server default. Never rewritten when a theme stops being offered:
+  // clients fall back at read time instead.
+  uiTheme                      String?
   giftListItems                GiftListItem[]
   giftsToGive                  GiftDrawAssignment[]          @relation("GiftDrawGiver")
   giftsToReceive               GiftDrawAssignment[]          @relation("GiftDrawRecipient")

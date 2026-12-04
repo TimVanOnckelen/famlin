@@ -1,3 +1,4 @@
+import type { ServerThemes } from './themes'
 import { api, getCurrentServerUrl } from './client'
 import { getStorageAdapter, TOKEN_KEY } from './storage'
 import { User, Group } from './types'
@@ -102,6 +103,9 @@ export interface UpdateMeBody extends NotificationPrefs {
   name?: string
   email?: string
   avatarUrl?: string | null
+  // A theme id the server currently offers, or null for the server default
+  // (feature `uiThemes`).
+  uiTheme?: string | null
 }
 
 export async function updateMe(data: UpdateMeBody): Promise<User> {
@@ -138,6 +142,9 @@ export interface ServerInfo {
   // Admin policy for 1:1 direct messages, absent on servers that predate it.
   // Read via resolveDirectMessagePolicy().
   directMessages?: DirectMessagePolicy
+  // Offered themes and the server default (issue #542, feature `uiThemes`),
+  // absent on older servers. Read via resolveUiTheme() (./themes).
+  themes?: ServerThemes
 }
 
 export interface DirectMessagePolicy {

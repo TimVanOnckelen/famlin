@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 import { colors } from '@/constants/colors'
 import { Icon, type IconName } from '@/components/Icon'
+import { fonts } from '@/constants/fonts'
 
 // A one-line status strip above the composer or at the top of a screen:
 // icon, message, optional actions.
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
   },
   boxWarning: { backgroundColor: colors.bg },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  message: { flex: 1, color: colors.textBody, fontFamily: 'Nunito_600SemiBold', fontSize: 13, lineHeight: 18 },
+  message: { flex: 1, color: colors.textBody, fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18 },
   actions: { flexDirection: 'row', gap: 18, paddingLeft: 24 },
-  action: { color: colors.primary, fontFamily: 'Nunito_700Bold', fontSize: 14, paddingVertical: 2 },
+  action: { color: colors.primary, fontFamily: fonts.bold, fontSize: 14, paddingVertical: 2 },
 })

@@ -20,6 +20,9 @@ import { Icon } from '@/components/Icon'
 import { AppleSignInButton } from '@/components/AppleSignInButton'
 import { PhotoCollage } from '@/components/PhotoCollage'
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
+import { elevation } from '@/constants/elevation'
 import { useAuthStore } from '@/stores/authStore'
 import { fetchOidcConfig, loginWithPassword, OidcConfig } from '@/api/auth'
 import { performOidcLogin, OidcCancelledError } from '@/utils/oidcLogin'
@@ -32,6 +35,7 @@ import { getBranding } from '@/branding'
 import { QrScannerModal } from '@/components/QrScannerModal'
 import { serverHostLabel } from '@/utils/connectQr'
 import { usePendingConnectStore } from '@/stores/pendingConnectStore'
+import { Button } from '@/components/style/Button'
 
 WebBrowser.maybeCompleteAuthSession()
 
@@ -229,7 +233,8 @@ export function LoginScreen() {
                 </TouchableOpacity>
               </View>
 
-              <TouchableOpacity
+              <Button
+                variant="primary"
                 style={[styles.loginButton, isCheckingServer && styles.loginButtonDisabled]}
                 onPress={handleContinue}
                 disabled={isCheckingServer}
@@ -237,7 +242,7 @@ export function LoginScreen() {
                 <Text style={styles.loginButtonText}>
                   {isCheckingServer ? t('common.loading') : t('login.continueButton')}
                 </Text>
-              </TouchableOpacity>
+              </Button>
 
               <TouchableOpacity
                 style={styles.scanButton}
@@ -297,13 +302,14 @@ export function LoginScreen() {
                 />
               </View>
 
-              <TouchableOpacity
+              <Button
+                variant="primary"
                 style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
                 onPress={handlePasswordLogin}
                 disabled={isLoading}
               >
                 <Text style={styles.loginButtonText}>{isLoading ? t('common.loading') : t('login.loginButton')}</Text>
-              </TouchableOpacity>
+              </Button>
 
               {(ssoConfig?.enabled || showApple) && (
                 <View style={styles.divider}>
@@ -374,7 +380,7 @@ export function LoginScreen() {
 
 const styles = StyleSheet.create({
   appVersion: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     paddingVertical: 12,
@@ -401,14 +407,14 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   title: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 40,
     color: colors.primary,
     letterSpacing: -2,
     marginTop: 16,
   },
   subtitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textMuted,
     marginTop: 8,
@@ -438,26 +444,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: colors.primaryTint,
-    borderRadius: 12,
+    borderRadius: radii.input,
     paddingHorizontal: 14,
     paddingVertical: 10,
     marginBottom: 24,
   },
   serverChipText: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
   serverChipEdit: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
   },
   illustration: {
     width: 230,
     height: 140,
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     backgroundColor: colors.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
@@ -466,20 +472,20 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   illustrationLabel: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 11,
     color: colors.textMuted,
     backgroundColor: colors.white,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: radii.xsm,
   },
   inputGroup: {
     width: '100%',
     marginBottom: 20,
   },
   inputLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
     marginBottom: 8,
@@ -487,24 +493,24 @@ const styles = StyleSheet.create({
   input: {
     width: '100%',
     height: 52,
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.white,
     paddingHorizontal: 16,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
   },
   inputHint: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 8,
     lineHeight: 17,
   },
   helpLink: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
     marginTop: 10,
@@ -512,16 +518,12 @@ const styles = StyleSheet.create({
   loginButton: {
     width: '100%',
     height: 56,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    elevation: 3,
+    ...elevation.panel,
   },
   scanButton: {
     flexDirection: 'row',
@@ -531,7 +533,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   scanButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.primary,
   },
@@ -539,7 +541,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   loginButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.white,
   },
@@ -556,14 +558,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   dividerText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
   ssoButton: {
     width: '100%',
     height: 56,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.white,
@@ -571,11 +573,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    elevation: 3,
+    ...elevation.panel,
     marginBottom: 20,
   },
   ssoButtonDisabled: {
@@ -584,7 +582,7 @@ const styles = StyleSheet.create({
     elevation: 0,
   },
   ssoButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -592,7 +590,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   hint: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     textAlign: 'center',
@@ -608,7 +606,7 @@ const styles = StyleSheet.create({
   languageChip: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
   },
@@ -617,7 +615,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryTint,
   },
   languageChipText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textMuted,
   },

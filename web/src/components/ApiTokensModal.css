@@ -98,7 +98,7 @@
   font-weight: 800;
   color: var(--fam-accent);
   border: 1.5px solid currentColor;
-  border-radius: 100px;
+  border-radius: var(--r-pill);
   padding: 1px 8px;
 }
 

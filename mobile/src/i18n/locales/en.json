@@ -500,6 +500,14 @@
       "openFailedMessage": "Copy the link and add it to your calendar app as a subscription.",
       "error": "Something went wrong. Please try again.",
       "loadFailed": "Couldn't load your calendar subscription."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "serverDefault": "Server default",
+      "serverDefaultDescription": "Use the theme your family's server picked.",
+      "appliesNextTime": "Applies the next time you open Famlin.",
+      "fellBack": "Your chosen theme isn't available on this device, so the server default is used.",
+      "saveFailed": "Couldn't save your choice. Try again."
     }
   },
   "tabs": {

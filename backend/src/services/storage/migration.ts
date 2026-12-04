@@ -111,6 +111,15 @@ export async function startStorageMigration(cleanupSource?: string): Promise<voi
   }
 }
 
+/**
+ * Resolves once this process's in-flight migration or cleanup pass (if any) has
+ * finished. `startStorageMigration()` returns before the pass has taken its lock
+ * or written its first status, so callers that need the outcome must wait here.
+ */
+export async function storageMigrationSettled(): Promise<void> {
+  while (running) await running.catch(() => {})
+}
+
 async function run(cleanup: boolean) {
   const { primary, fallback } = configured()
   await prisma.$transaction(

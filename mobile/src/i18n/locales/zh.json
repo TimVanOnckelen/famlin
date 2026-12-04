@@ -500,6 +500,14 @@
       "openFailedMessage": "请复制链接，并在日历应用中将其添加为订阅。",
       "error": "出了点问题，请重试。",
       "loadFailed": "无法加载你的日历订阅。"
+    },
+    "appearance": {
+      "title": "外观",
+      "serverDefault": "服务器默认",
+      "serverDefaultDescription": "使用你家庭服务器选择的主题。",
+      "appliesNextTime": "下次打开 Famlin 时生效。",
+      "fellBack": "你选择的主题在此设备上不可用，因此使用服务器默认主题。",
+      "saveFailed": "无法保存你的选择，请重试。"
     }
   },
   "tabs": {

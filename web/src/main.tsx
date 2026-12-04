@@ -15,6 +15,7 @@ import '@fontsource/nunito/700.css'
 import '@fontsource/nunito/800.css'
 import '@fontsource/nunito/900.css'
 import './index.css'
+import './themes'
 
 setStorageAdapter(webLocalStorageAdapter)
 // Same-origin — the Vite dev server proxies /api to the backend (see

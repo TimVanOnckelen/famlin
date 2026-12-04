@@ -1,0 +1,27 @@
+---
+id: themes
+title: "Themes"
+description: "Themes"
+custom_edit_url: null
+---
+
+
+
+Opt-in member themes (server feature `uiThemes`). A member picks a
+theme with `PATCH /api/auth/me` (`uiTheme`); `null` means the server
+default. The admin decides which themes are offered and which is the
+default; `famlin` (today's look) is always offered. Clients draw the
+member's theme only if it is still offered and the client can draw it
+(`minClient`), else the server default, else `famlin`. The server
+never rewrites a member's choice when a theme stops being offered.
+
+
+
+
+```mdx-code-block
+import DocCardList from '@theme/DocCardList';
+import {useCurrentSidebarCategory} from '@docusaurus/theme-common';
+
+<DocCardList items={useCurrentSidebarCategory().items}/>
+```
+      

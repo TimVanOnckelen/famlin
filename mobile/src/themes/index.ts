@@ -1,0 +1,188 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { DEFAULT_UI_THEME, resolveUiTheme, type ServerThemes } from '@famlin/api-client'
+import { colors, DEFAULT_COLORS } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { elevation } from '@/constants/elevation'
+import { uiStyle, type UiStyle } from '@/constants/uiStyle'
+import { THEME_TOKENS } from './generated'
+
+// Member themes on mobile (issue #542). Like per-family branding, a theme
+// OVERWRITES `colors`/`radii`/`elevation` in place and so can only apply
+// before any screen module is required (BrandedRoot) — a change a member
+// makes reaches the app on its next cold start, never live.
+
+// The theme-engine level this app can draw (a theme's minClient.mobile must
+// be <= this). Bump it when the app learns to draw something new.
+export const MOBILE_THEME_LEVEL = 1
+
+type Shadow = Record<string, unknown>
+type ThemeEntry = {
+  id: string
+  style: string
+  colors: Partial<typeof colors>
+  radii: Partial<typeof radii>
+  elevation: Record<string, { y: number; opacity: number; radius: number; elevation: number }>
+}
+
+const TOKENS = THEME_TOKENS as unknown as Record<string, ThemeEntry>
+
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
+
+export const DEFAULT_RADII: Readonly<typeof radii> = Object.freeze({ ...radii })
+export const DEFAULT_ELEVATION: Readonly<Record<keyof typeof elevation, Readonly<Shadow>>> = Object.freeze(
+  clone(elevation) as Record<keyof typeof elevation, Shadow>
+)
+
+let activeId = DEFAULT_UI_THEME
+let activeColors: Partial<typeof colors> = {}
+
+export function getActiveThemeId(): string {
+  return activeId
+}
+
+// The theme's colours on top of today's defaults — what a brand resets to.
+export function getThemeBaseColors(): typeof colors {
+  return { ...DEFAULT_COLORS, ...activeColors }
+}
+
+export function hasThemeTokens(id: string): boolean {
+  return Object.prototype.hasOwnProperty.call(TOKENS, id)
+}
+
+export function getThemeTokens(id: string): ThemeEntry | null {
+  return hasThemeTokens(id) ? TOKENS[id] : null
+}
+
+// Restores the defaults, then overlays the theme's tokens. `famlin`, or an id
+// this build has no tokens for, is exactly today's look.
+export function applyThemeTokens(id: string) {
+  Object.assign(colors, DEFAULT_COLORS)
+  Object.assign(radii, DEFAULT_RADII)
+  for (const key of Object.keys(DEFAULT_ELEVATION) as (keyof typeof elevation)[]) {
+    ;(elevation as Record<string, Shadow>)[key] = clone(DEFAULT_ELEVATION[key])
+  }
+  uiStyle.current = 'flat'
+  activeColors = {}
+  activeId = DEFAULT_UI_THEME
+
+  const theme = getThemeTokens(id)
+  if (!theme || id === DEFAULT_UI_THEME) return
+  activeId = id
+  activeColors = { ...theme.colors }
+  Object.assign(colors, theme.colors)
+  Object.assign(radii, theme.radii)
+  for (const [key, shadow] of Object.entries(theme.elevation)) {
+    const existing = (elevation as Record<string, Shadow>)[key]
+    if (!existing) continue
+    // Tinted presets have no shadowColor (the style sets it from `colors`);
+    // keep that, and keep the others' colour.
+    const next: Shadow = {}
+    if ('shadowColor' in existing) next.shadowColor = existing.shadowColor
+    next.shadowOffset = { width: 0, height: shadow.y }
+    next.shadowOpacity = shadow.opacity
+    next.shadowRadius = shadow.radius
+    next.elevation = shadow.elevation
+    ;(elevation as Record<string, Shadow>)[key] = next
+  }
+  uiStyle.current = theme.style as UiStyle
+}
+
+// ---- cache -----------------------------------------------------------
+
+// Cached per server + account: `famlin_theme_entries` maps
+// `<server>|<userId or ''>` to the resolved theme id; `famlin_theme_last`
+// remembers which key the device last used, since a cold start reads this
+// before it knows who is signed in. Signed out (or after logout) the key's
+// account part is empty: the server default.
+const ENTRIES_KEY = 'famlin_theme_entries'
+const LAST_KEY = 'famlin_theme_last'
+
+interface LastUsed {
+  serverUrl: string
+  userId: string | null
+}
+
+const normalize = (url: string) => url.trim().replace(/\/+$/, '')
+
+export function themeCacheKey(serverUrl: string, userId: string | null | undefined): string {
+  return `${normalize(serverUrl)}|${userId ?? ''}`
+}
+
+async function readJson<T>(key: string): Promise<T | null> {
+  try {
+    const raw = await AsyncStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
+async function writeJson(key: string, value: unknown) {
+  try {
+    await AsyncStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // A failed write only means the next cold start uses the older theme.
+  }
+}
+
+export async function writeThemeCache(serverUrl: string, userId: string | null | undefined, id: string) {
+  const entries = (await readJson<Record<string, { id: string }>>(ENTRIES_KEY)) ?? {}
+  entries[themeCacheKey(serverUrl, userId)] = { id }
+  await writeJson(ENTRIES_KEY, entries)
+  await writeJson(LAST_KEY, { serverUrl: normalize(serverUrl), userId: userId ?? null } satisfies LastUsed)
+}
+
+// After logout: the next cold start on this server falls back to the server
+// default entry, never the previous account's choice.
+export async function forgetThemeAccount() {
+  const last = await readJson<LastUsed>(LAST_KEY)
+  if (last) await writeJson(LAST_KEY, { serverUrl: last.serverUrl, userId: null } satisfies LastUsed)
+}
+
+// Resolves server-info + the member's choice and caches the result for the
+// next cold start. Never throws.
+export async function cacheResolvedTheme(
+  serverUrl: string,
+  userId: string | null | undefined,
+  themes: ServerThemes | null | undefined,
+  userTheme: string | null | undefined
+): Promise<string> {
+  let id = DEFAULT_UI_THEME
+  try {
+    const resolved = resolveUiTheme({ themes, userTheme, platform: 'mobile', level: MOBILE_THEME_LEVEL })
+    id = resolved.id
+    await writeThemeCache(serverUrl, userId, resolved.id)
+    if (userId) {
+      // Also keep the server default for this server for when signed out.
+      const fallback = resolveUiTheme({ themes, userTheme: null, platform: 'mobile', level: MOBILE_THEME_LEVEL })
+      const entries = (await readJson<Record<string, { id: string }>>(ENTRIES_KEY)) ?? {}
+      entries[themeCacheKey(serverUrl, null)] = { id: fallback.id }
+      await writeJson(ENTRIES_KEY, entries)
+    }
+  } catch {
+    // Fail-soft.
+  }
+  return id
+}
+
+// The cached theme id for the remembered server (`serverUrl`), or null.
+export async function readCachedThemeId(serverUrl: string | null): Promise<string | null> {
+  if (!serverUrl) return null
+  const [last, entries] = await Promise.all([
+    readJson<LastUsed>(LAST_KEY),
+    readJson<Record<string, { id: string }>>(ENTRIES_KEY),
+  ])
+  if (!entries) return null
+  const userId = last && normalize(last.serverUrl) === normalize(serverUrl) ? last.userId : null
+  return entries[themeCacheKey(serverUrl, userId)]?.id ?? entries[themeCacheKey(serverUrl, null)]?.id ?? null
+}
+
+// Cold start (BrandedRoot, before loadCachedBranding and before App).
+export async function loadCachedTheme(serverUrl: string | null) {
+  try {
+    const id = await readCachedThemeId(serverUrl)
+    if (id) applyThemeTokens(id)
+  } catch {
+    // Fail-soft: today's look.
+  }
+}

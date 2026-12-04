@@ -11,6 +11,8 @@ import { Avatar } from '@/components/Avatar'
 import { formatRelativeDate } from '@/i18n/utils'
 import type { Post } from '@/types'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 interface WikiLinkPostModalProps {
   visible: boolean
@@ -116,8 +118,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  headerButton: { fontFamily: 'Nunito_700Bold', fontSize: 16, color: colors.primary },
-  headerTitle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 17, color: colors.textTitle },
+  headerButton: { fontFamily: fonts.bold, fontSize: 16, color: colors.primary },
+  headerTitle: { fontFamily: fonts.extrabold, fontSize: 17, color: colors.textTitle },
   headerSpacer: { width: 60 },
   searchBar: {
     flexDirection: 'row',
@@ -132,29 +134,29 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     backgroundColor: colors.bg,
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     borderWidth: 1,
     borderColor: colors.border,
   },
   centered: { alignItems: 'center', justifyContent: 'center', paddingVertical: 40 },
-  hint: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, color: colors.textMuted, textAlign: 'center' },
+  hint: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   list: { padding: 12, gap: 8 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.white,
-    borderRadius: 14,
+    borderRadius: radii.md,
     padding: 12,
     borderWidth: 1,
     borderColor: colors.border,
   },
   rowBody: { flex: 1 },
-  rowTitle: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.textTitle },
-  rowMeta: { fontFamily: 'Nunito_600SemiBold', fontSize: 12, color: colors.textMuted, marginTop: 2 },
+  rowTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.textTitle },
+  rowMeta: { fontFamily: fonts.semibold, fontSize: 12, color: colors.textMuted, marginTop: 2 },
 })

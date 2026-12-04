@@ -35,5 +35,7 @@ export function sanitizeUser(user: User) {
     pushOnChitchat: user.pushOnChitchat,
     pushOnStory: user.pushOnStory,
     pushOnGiftList: user.pushOnGiftList,
+    // The member's chosen theme (issue #542), null = the server default.
+    uiTheme: user.uiTheme,
   }
 }

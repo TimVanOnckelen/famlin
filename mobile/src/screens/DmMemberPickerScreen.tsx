@@ -12,6 +12,8 @@ import {
 } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Avatar } from '@/components/Avatar'
 import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
@@ -109,12 +111,12 @@ const styles = StyleSheet.create({
     gap: 8,
     margin: 16,
     paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  searchInput: { flex: 1, height: 44, color: colors.textBody, fontFamily: 'Nunito_400Regular', fontSize: 15 },
+  searchInput: { flex: 1, height: 44, color: colors.textBody, fontFamily: fonts.regular, fontSize: 15 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { paddingHorizontal: 16, paddingBottom: 16, gap: 10, flexGrow: 1 },
   person: {
@@ -122,8 +124,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 12,
-    borderRadius: 16,
+    borderRadius: radii.card,
     backgroundColor: colors.white,
   },
-  name: { flex: 1, color: colors.textTitle, fontFamily: 'Nunito_700Bold', fontSize: 16 },
+  name: { flex: 1, color: colors.textTitle, fontFamily: fonts.bold, fontSize: 16 },
 })

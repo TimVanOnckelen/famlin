@@ -8,6 +8,7 @@ import {
   fetchCalendarFeed,
   fetchNotificationConfig,
   fetchServerInfo,
+  fetchThemes,
   updateMe,
   uploadFiles,
 } from '@famlin/api-client'
@@ -20,6 +21,7 @@ vi.mock('@famlin/api-client', async (importOriginal) => ({
   downloadMyExport: vi.fn(),
   uploadFiles: vi.fn(),
   fetchCalendarFeed: vi.fn(),
+  fetchThemes: vi.fn(),
 }))
 
 vi.mock('@/utils/avatar-image', async (original) => ({
@@ -162,4 +164,78 @@ it('uploads only the compressed crop after confirmation and allows choosing the 
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(uploadFiles).toHaveBeenCalledWith([compressed]))
   await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ avatarUrl: '/uploads/avatar.jpg' }))
+})
+
+describe('ProfilePage appearance', () => {
+  const opt = (id: string, web = 1) => ({
+    id,
+    style: 'flat',
+    hasDark: false,
+    minClient: { web, mobile: 1 },
+  })
+  const themes = { default: 'famlin', offered: [opt('famlin'), opt('social')] }
+  const summary = (id: string, name: string, web = 1) => ({
+    ...opt(id, web),
+    version: 1,
+    name: { en: name },
+    description: { en: `${name} look` },
+    tags: [],
+  })
+  const catalog = { default: 'famlin', offered: [summary('famlin', 'Famlin'), summary('social', 'Social')] }
+
+  function setup(user = makeUser(), features = ['uiThemes'], info = themes) {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features, themes: info })
+    vi.mocked(fetchThemes).mockResolvedValue(catalog)
+    return renderWithQueryClient(<ProfilePage user={user} onBack={() => {}} onLogout={() => {}} />)
+  }
+
+  it('is hidden without the uiThemes feature', async () => {
+    setup(makeUser(), [])
+    expect(await screen.findByText('Server version 1.2.3')).toBeInTheDocument()
+    expect(screen.queryByText('Appearance')).not.toBeInTheDocument()
+    expect(fetchThemes).not.toHaveBeenCalled()
+  })
+
+  it('lists the server default and every drawable theme', async () => {
+    setup()
+    const group = await screen.findByRole('radiogroup', { name: 'Appearance' })
+    const radios = within(group).getAllByRole('radio')
+    expect(radios).toHaveLength(3)
+    expect(radios[0]).toHaveTextContent('Server default')
+    expect(radios[0]).toHaveTextContent("Uses the server's theme: Famlin")
+    expect(radios[0]).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /Social/ })).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('hides themes this client cannot draw, and the section when none are left to choose', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features: ['uiThemes'], themes })
+    vi.mocked(fetchThemes).mockResolvedValue({
+      default: 'famlin',
+      offered: [summary('famlin', 'Famlin'), summary('social', 'Social', 99)],
+    })
+    renderWithQueryClient(<ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} />)
+    expect(await screen.findByText('Server version 1.2.3')).toBeInTheDocument()
+    await waitFor(() => expect(fetchThemes).toHaveBeenCalled())
+    expect(screen.queryByText('Appearance')).not.toBeInTheDocument()
+  })
+
+  it('saves the chosen theme, and null for the server default', async () => {
+    const user = userEvent.setup()
+    const { unmount } = setup()
+    await user.click(await screen.findByRole('radio', { name: /Social/ }))
+    await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ uiTheme: 'social' }))
+    unmount()
+
+    vi.mocked(updateMe).mockClear()
+    setup(makeUser({ uiTheme: 'social' }))
+    const social = await screen.findByRole('radio', { name: /Social/ })
+    expect(social).toHaveAttribute('aria-checked', 'true')
+    await user.click(screen.getByRole('radio', { name: /Server default/ }))
+    await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ uiTheme: null }))
+  })
+
+  it('explains when the chosen theme is no longer available', async () => {
+    setup(makeUser({ uiTheme: 'gone' }))
+    expect(await screen.findByRole('status')).toHaveTextContent("isn't available any more")
+  })
 })

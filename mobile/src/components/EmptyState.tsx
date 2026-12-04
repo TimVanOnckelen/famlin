@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet, StyleProp, ViewStyle, TextStyle } from 'react-native'
 
 import { colors } from '@/constants/colors'
+import { fonts } from '../constants/fonts'
 
 interface EmptyStateProps {
   title: string
@@ -35,12 +36,12 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyStateText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
   },
   emptyStateSubtext: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
     marginTop: 6,

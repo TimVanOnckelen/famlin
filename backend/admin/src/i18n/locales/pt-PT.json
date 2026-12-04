@@ -53,7 +53,8 @@
     "demoBanner": "Modo de demonstração — este painel de administração é só de leitura. Podes explorar, mas as alterações não são guardadas.",
     "diagnostics": "Diagnóstico",
     "backups": "Cópias de segurança",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "themes": "Temas"
   },
   "devices": {
     "title": "Dispositivos móveis",
@@ -1157,6 +1158,20 @@
         "connection_failed": "Não foi possível ligar",
         "webhook_disabled": "O webhook foi desativado antes do envio"
       }
+    }
+  },
+  "themes": {
+    "title": "Temas",
+    "description": "Os temas definem o aspeto das aplicações web e móvel do Famlin para os seus membros. Escolha os temas que os membros podem selecionar no perfil e o tema predefinido para quem não escolheu um e na página de início de sessão. Esta interface de administração nunca usa temas.",
+    "availableTitle": "Temas disponíveis",
+    "offeredLabel": "Disponibilizado aos membros",
+    "alwaysOffered": "Sempre disponibilizado aos membros.",
+    "defaultTitle": "Tema predefinido",
+    "defaultLabel": "Tema predefinido",
+    "defaultHint": "Usado para membros que não escolheram um tema e na página de início de sessão. Só os temas disponibilizados podem ser o predefinido.",
+    "errors": {
+      "unknownTheme": "Este servidor não conhece o tema.",
+      "themeNotOffered": "O tema predefinido tem de ser um dos temas disponibilizados."
     }
   }
 }

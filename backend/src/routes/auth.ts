@@ -1,4 +1,5 @@
 import { isRecordNotFound, isUniqueConstraintViolation } from '../utils/prismaErrors.js'
+import { getThemeConfig, publicThemes, themeConfigFrom } from '../services/themes.js'
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
@@ -913,6 +914,11 @@ export default async function authRoutes(fastify: FastifyInstance) {
       })
       if (existing) return emailConflict()
     }
+    // Only a theme the admin currently offers can be picked; null goes back
+    // to the server default (issue #542).
+    if (body.uiTheme && !(await getThemeConfig()).offered.includes(body.uiTheme)) {
+      return reply.status(400).send({ error: getT(request)('errors.themeNotOffered'), code: 'themeNotOffered' })
+    }
 
     let user
     try {
@@ -1117,6 +1123,9 @@ export default async function authRoutes(fastify: FastifyInstance) {
         maxVideoDurationSeconds: settings.maxVideoDurationSeconds,
         maxUploadSizeMb: settings.maxUploadSizeMb,
       },
+      // Offered themes and the default (issue #542). Public so signed-out
+      // pages can draw the default; additive, older clients ignore it.
+      themes: publicThemes(themeConfigFrom(settings)),
     }
   })
 }

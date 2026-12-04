@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next'
 import { fetchGroups, fetchWikiCategories, fetchWikiPages, type WikiPageSummary } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState } from '@/components/EmptyState'
@@ -262,15 +264,15 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,
   },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, color: colors.textTitle },
+  chipText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textTitle },
   chipTextActive: { color: colors.white },
-  chipCount: { fontFamily: 'Nunito_700Bold', fontSize: 12, opacity: 0.7 },
+  chipCount: { fontFamily: fonts.bold, fontSize: 12, opacity: 0.7 },
   searchBarContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -284,10 +286,10 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     backgroundColor: colors.bg,
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     borderWidth: 1,
@@ -295,7 +297,7 @@ const styles = StyleSheet.create({
   },
   list: { padding: 12, paddingBottom: 40, gap: 10 },
   intro: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     lineHeight: 20,
     color: colors.textMuted,
@@ -307,47 +309,47 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 4,
   },
-  sectionTitle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 18, color: colors.textTitle },
+  sectionTitle: { fontFamily: fonts.extrabold, fontSize: 18, color: colors.textTitle },
   newButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     backgroundColor: colors.primary,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  newButtonText: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.white },
+  newButtonText: { fontFamily: fonts.bold, fontSize: 14, color: colors.white },
   row: {
     flexDirection: 'row',
     gap: 12,
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: radii.card,
     padding: 14,
     borderWidth: 1,
     borderColor: colors.border,
   },
   rowEmoji: { fontSize: 28, lineHeight: 34 },
   rowBody: { flex: 1 },
-  rowTitle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 16, color: colors.textTitle },
+  rowTitle: { fontFamily: fonts.extrabold, fontSize: 16, color: colors.textTitle },
   rowExcerpt: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     lineHeight: 19,
     color: colors.textBody,
     marginTop: 2,
   },
   centered: { alignItems: 'center', justifyContent: 'center', paddingVertical: 40, gap: 12 },
-  hint: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, color: colors.textMuted, textAlign: 'center' },
+  hint: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   retryButton: {
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.primary,
     paddingHorizontal: 18,
     paddingVertical: 8,
   },
-  retryButtonText: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.primary },
+  retryButtonText: { fontFamily: fonts.bold, fontSize: 14, color: colors.primary },
   footer: { paddingVertical: 16 },
   loadMore: { alignItems: 'center', paddingVertical: 14 },
-  loadMoreText: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.primary },
+  loadMoreText: { fontFamily: fonts.bold, fontSize: 14, color: colors.primary },
 })

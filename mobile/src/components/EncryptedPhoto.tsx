@@ -14,6 +14,7 @@ import type { E2eAttachmentV1 } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
 import { loadEncryptedPhoto, thumbnailDataUri } from '@/e2e/attachments'
+import { fonts } from '@/constants/fonts'
 
 // An end-to-end encrypted photo: shows the tiny inline preview while the blob
 // downloads and decrypts into the cache, then the real picture.
@@ -75,5 +76,5 @@ export function EncryptedPhoto({
 const styles = StyleSheet.create({
   frame: { width: 220, height: 220, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.border },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  retry: { color: colors.white, fontFamily: 'Nunito_700Bold', fontSize: 13, textAlign: 'center', padding: 12 },
+  retry: { color: colors.white, fontFamily: fonts.bold, fontSize: 13, textAlign: 'center', padding: 12 },
 })

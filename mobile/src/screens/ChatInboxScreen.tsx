@@ -22,6 +22,8 @@ import {
 } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Avatar } from '@/components/Avatar'
 import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
@@ -272,12 +274,12 @@ const styles = StyleSheet.create({
     margin: 16,
     marginBottom: 0,
     paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  searchInput: { flex: 1, height: 44, color: colors.textBody, fontFamily: 'Nunito_400Regular', fontSize: 15 },
+  searchInput: { flex: 1, height: 44, color: colors.textBody, fontFamily: fonts.regular, fontSize: 15 },
   clearSearch: {
     width: 28,
     height: 28,
@@ -290,7 +292,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 10,
     color: colors.textMuted,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -301,7 +303,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
     padding: 14,
-    borderRadius: 16,
+    borderRadius: radii.card,
     backgroundColor: colors.white,
   },
   familyAvatar: {
@@ -314,10 +316,10 @@ const styles = StyleSheet.create({
   },
   rowContent: { flex: 1, minWidth: 0 },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { flex: 1, color: colors.textTitle, fontFamily: 'Nunito_700Bold', fontSize: 16 },
-  time: { color: colors.textMuted, fontFamily: 'Nunito_400Regular', fontSize: 12 },
+  title: { flex: 1, color: colors.textTitle, fontFamily: fonts.bold, fontSize: 16 },
+  time: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12 },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 },
-  preview: { flex: 1, color: colors.textMuted, fontFamily: 'Nunito_400Regular', fontSize: 14 },
+  preview: { flex: 1, color: colors.textMuted, fontFamily: fonts.regular, fontSize: 14 },
   unread: {
     minWidth: 22,
     height: 22,
@@ -327,5 +329,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.primary,
   },
-  unreadText: { color: colors.white, fontFamily: 'Nunito_700Bold', fontSize: 12 },
+  unreadText: { color: colors.white, fontFamily: fonts.bold, fontSize: 12 },
 })

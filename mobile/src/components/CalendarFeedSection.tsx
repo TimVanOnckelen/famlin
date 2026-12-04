@@ -15,6 +15,8 @@ import { Icon } from '@/components/Icon'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { formatDateTime } from '@/i18n/utils'
 import { profileSectionStyles } from '@/components/profileSectionStyles'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 export const CALENDAR_FEED_QUERY_KEY = ['calendar-feed'] as const
 
@@ -214,28 +216,28 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   onceNotice: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     lineHeight: 19,
     color: colors.textTitle,
   },
   url: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textTitle,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.bg,
   },
   meta: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
   help: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     lineHeight: 18,
     color: colors.textMuted,
@@ -246,11 +248,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 14,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.primary,
   },
   primaryButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.white,
   },
@@ -264,7 +266,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   dangerButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.danger,
   },

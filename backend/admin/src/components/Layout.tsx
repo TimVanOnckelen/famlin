@@ -54,6 +54,7 @@ const NAV_SECTIONS: { labelKey: string; items: NavItem[] }[] = [
       { to: '/integrations', icon: 'integrations', labelKey: 'layout.integrations' },
       { to: '/webhooks', icon: 'webhooks', labelKey: 'layout.webhooks', alertGroup: 'webhook' },
       { to: '/backups', icon: 'backups', labelKey: 'layout.backups', alertGroup: 'backup' },
+      { to: '/themes', icon: 'palette', labelKey: 'layout.themes' },
       { to: '/settings', icon: 'settings', labelKey: 'layout.serverSettings' },
     ],
   },

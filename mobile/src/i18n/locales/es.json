@@ -500,6 +500,14 @@
       "openFailedMessage": "Copia el enlace y añádelo como suscripción en tu aplicación de calendario.",
       "error": "Algo salió mal. Inténtalo de nuevo.",
       "loadFailed": "No se ha podido cargar tu suscripción de calendario."
+    },
+    "appearance": {
+      "title": "Apariencia",
+      "serverDefault": "Predeterminado del servidor",
+      "serverDefaultDescription": "Usar el tema elegido por el servidor de tu familia.",
+      "appliesNextTime": "Se aplica la próxima vez que abras Famlin.",
+      "fellBack": "El tema que elegiste no está disponible en este dispositivo, así que se usa el predeterminado del servidor.",
+      "saveFailed": "No se pudo guardar tu elección. Inténtalo de nuevo."
     }
   },
   "tabs": {

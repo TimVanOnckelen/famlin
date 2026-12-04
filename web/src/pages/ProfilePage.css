@@ -36,7 +36,7 @@
 
 .profile-avatar-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 .profile-avatar-badge {
@@ -170,7 +170,7 @@
 .profile-language-select:focus {
   outline: none;
   border-color: var(--fam-primary);
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 /* ── Password ────────────────────────────────────────────────────────────── */
@@ -316,5 +316,76 @@
 
 .profile-gift-list-meta {
   font-size: 13px;
+  color: var(--fam-text-muted);
+}
+
+/* Appearance (theme picker) */
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px;
+  text-align: left;
+  font: inherit;
+  color: var(--fam-text-body);
+  background: var(--fam-surface);
+  border: 2px solid var(--fam-border);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.theme-option-selected {
+  border-color: var(--fam-primary);
+}
+.theme-option-title {
+  font-weight: 700;
+  color: var(--fam-text-title);
+}
+.theme-option-desc {
+  font-size: 0.8rem;
+  color: var(--fam-text-muted);
+}
+.theme-preview {
+  display: block;
+  padding: 10px;
+  background: var(--fam-bg);
+  border-radius: var(--r-sm);
+}
+.theme-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--fam-surface);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-card);
+}
+.theme-preview-title {
+  height: 6px;
+  width: 55%;
+  border-radius: var(--r-pill);
+  background: var(--fam-text-title);
+}
+.theme-preview-line {
+  height: 5px;
+  width: 85%;
+  border-radius: var(--r-pill);
+  background: var(--fam-text-muted);
+}
+.theme-preview-button {
+  height: 12px;
+  width: 40%;
+  border-radius: var(--r-input);
+  background: var(--fam-primary);
+}
+.theme-fallback-note {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
   color: var(--fam-text-muted);
 }

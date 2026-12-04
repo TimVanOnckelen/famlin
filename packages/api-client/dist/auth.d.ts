@@ -1,3 +1,4 @@
+import type { ServerThemes } from './themes';
 import { User, Group } from './types';
 export interface LoginResponse {
     token: string;
@@ -41,6 +42,7 @@ export interface UpdateMeBody extends NotificationPrefs {
     name?: string;
     email?: string;
     avatarUrl?: string | null;
+    uiTheme?: string | null;
 }
 export declare function updateMe(data: UpdateMeBody): Promise<User>;
 export declare function fetchNotificationConfig(): Promise<{
@@ -57,6 +59,7 @@ export interface ServerInfo {
     features?: string[];
     limits?: ServerLimits;
     directMessages?: DirectMessagePolicy;
+    themes?: ServerThemes;
 }
 export interface DirectMessagePolicy {
     enabled: boolean;

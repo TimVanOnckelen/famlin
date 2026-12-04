@@ -259,7 +259,15 @@
     "cropPreview": "Voorbeeld van profielfoto",
     "cropZoomIn": "Inzoomen",
     "cropZoomOut": "Uitzoomen",
-    "cropSave": "Opslaan"
+    "cropSave": "Opslaan",
+    "appearance": {
+      "title": "Uiterlijk",
+      "description": "Kies hoe Famlin er voor jou uitziet.",
+      "serverDefault": "Serverstandaard",
+      "serverDefaultDescription": "Gebruikt het thema van de server: {{theme}}",
+      "fellBack": "Het gekozen thema is niet meer beschikbaar, dus het standaardthema wordt getoond.",
+      "saveError": "Je thema kon niet worden opgeslagen. Probeer het opnieuw."
+    }
   },
   "apiTokens": {
     "menuItem": "API-tokens",

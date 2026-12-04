@@ -80,6 +80,12 @@ export interface ServerSettings {
   brandName: string
   // Content hash of the current logo renditions (uploadsDir/branding/), or ''.
   brandLogo: string
+  // Opt-in member themes (issue #542, services/themes.ts). Written only by
+  // PUT /api/admin/themes, never the generic settings PATCH. [] = every
+  // built-in theme is offered; '' default = famlin. Read through
+  // getThemeConfig(), which drops unknown ids and always offers famlin.
+  themesOffered: string[]
+  themeDefault: string
 }
 
 // Allowed range and default of each upload limit. maxAttachments never goes
@@ -130,9 +136,14 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'brandColor',
   'brandName',
   'brandLogo',
+  'themesOffered',
+  'themeDefault',
 ]
 
 function serializeValue(key: keyof ServerSettings, value: unknown): string {
+  if (key === 'themesOffered') {
+    return Array.isArray(value) ? value.map((v) => String(v).trim()).join(',') : String(value ?? '')
+  }
   if (key === 'allowedEmails') {
     // Normalize casing on write so a later case-sensitive comparison in
     // isEmailAllowed() can't miss an entry the admin typed with different
@@ -149,7 +160,7 @@ function serializeValue(key: keyof ServerSettings, value: unknown): string {
 
 function parseValue<K extends keyof ServerSettings>(key: K, value: string): ServerSettings[K]
 function parseValue(key: keyof ServerSettings, value: string): ServerSettings[keyof ServerSettings] {
-  if (key === 'allowedEmails') {
+  if (key === 'allowedEmails' || key === 'themesOffered') {
     return value
       .split(',')
       .map((s) => s.trim())
@@ -259,6 +270,8 @@ async function loadAllSettings(): Promise<ServerSettings> {
     brandColor: parseValue('brandColor', map.get('brandColor') || ''),
     brandName: parseValue('brandName', map.get('brandName') || ''),
     brandLogo: parseValue('brandLogo', map.get('brandLogo') || ''),
+    themesOffered: parseValue('themesOffered', map.get('themesOffered') || ''),
+    themeDefault: parseValue('themeDefault', map.get('themeDefault') || ''),
   }
 }
 

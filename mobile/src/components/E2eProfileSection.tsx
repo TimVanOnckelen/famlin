@@ -11,6 +11,7 @@ import { useE2e } from '@/e2e/useE2e'
 import { useKeySyncAvailability, useNeedsRecoveryCode } from '@/e2e/useKeySync'
 import { Platform } from 'react-native'
 import { createBackup, createIdentity } from '@/e2e/actions'
+import { fonts } from '@/constants/fonts'
 
 // "Encrypted messages" on the profile: whether this device can read and send
 // end-to-end encrypted direct messages, and the recovery tools. Hidden on a
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
     marginBottom: 10,
   },
-  reminderText: { flex: 1, fontFamily: 'Nunito_700Bold', fontSize: 13, color: colors.textTitle },
+  reminderText: { flex: 1, fontFamily: fonts.bold, fontSize: 13, color: colors.textTitle },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -166,5 +167,5 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
   },
-  rowText: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.primary },
+  rowText: { fontFamily: fonts.bold, fontSize: 15, color: colors.primary },
 })

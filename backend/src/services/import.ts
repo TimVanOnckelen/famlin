@@ -162,6 +162,8 @@ const userRow = z.object({
   pushOnChitchat: optionalBool,
   pushOnStory: optionalBool,
   pushOnGiftList: optionalBool,
+  // Restored as-is, even an id this server doesn't know: clients fall back.
+  uiTheme: z.string().max(100).nullable().optional(),
 })
 
 const groupMemberRow = z.object({ id, groupId: id, userId: id, joinedAt: date, role: groupMemberRoleSchema.optional() })

@@ -6,6 +6,8 @@ import { getUploadUrl, isWikiImageSrc, parseWikiMarkdown, type WikiBlock, type W
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 // Where an in-app wiki link ("/posts/…", how a page points at existing
 // Famlin content) leads. Anything else internal is ignored.
@@ -235,32 +237,32 @@ const mono = Platform.select({ ios: 'Menlo', default: 'monospace' })
 const styles = StyleSheet.create({
   block: { marginBottom: 12 },
   paragraph: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     lineHeight: 24,
     color: colors.textBody,
   },
-  h1: { fontFamily: 'Nunito_800ExtraBold', fontSize: 24, lineHeight: 30, color: colors.textTitle },
-  h2: { fontFamily: 'Nunito_800ExtraBold', fontSize: 20, lineHeight: 26, color: colors.textTitle },
-  h3: { fontFamily: 'Nunito_700Bold', fontSize: 17, lineHeight: 23, color: colors.textTitle },
-  strong: { fontFamily: 'Nunito_800ExtraBold' },
+  h1: { fontFamily: fonts.extrabold, fontSize: 24, lineHeight: 30, color: colors.textTitle },
+  h2: { fontFamily: fonts.extrabold, fontSize: 20, lineHeight: 26, color: colors.textTitle },
+  h3: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 23, color: colors.textTitle },
+  strong: { fontFamily: fonts.extrabold },
   em: { fontStyle: 'italic' },
   inlineCode: { fontFamily: mono, backgroundColor: colors.bg },
   link: { color: colors.primary, textDecorationLine: 'underline' },
   quote: { borderLeftWidth: 3, borderLeftColor: colors.primaryLight, paddingLeft: 12 },
   quoteText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     lineHeight: 24,
     fontStyle: 'italic',
     color: colors.textMuted,
   },
-  codeBlock: { backgroundColor: colors.bg, borderRadius: 8, padding: 12 },
+  codeBlock: { backgroundColor: colors.bg, borderRadius: radii.s, padding: 12 },
   codeText: { fontFamily: mono, fontSize: 14, lineHeight: 20, color: colors.textBody },
   rule: { height: 1, backgroundColor: colors.border, marginVertical: 12 },
   listItem: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 4 },
   marker: { width: 26, minHeight: 24, alignItems: 'flex-start', justifyContent: 'center' },
-  markerText: { fontFamily: 'Nunito_700Bold', fontSize: 16, lineHeight: 24, color: colors.textMuted },
+  markerText: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 24, color: colors.textMuted },
   listBody: { flex: 1 },
-  image: { width: '100%', height: 220, borderRadius: 12, marginVertical: 6, overflow: 'hidden' },
+  image: { width: '100%', height: 220, borderRadius: radii.input, marginVertical: 6, overflow: 'hidden' },
 })

@@ -24,6 +24,10 @@ import { mediaTileProps, MediaTile } from '@/utils/media'
 import { formatRelativeDate } from '@/i18n/utils'
 import { useReactToPost, useToggleFavorite } from '@/hooks/usePostMutations'
 import { CircleTag } from './CircleTag'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
+import { Surface } from '@/components/style/Surface'
 
 const AVATAR_COLORS = [colors.primary, colors.primaryLight, '#4b8b5a', colors.primaryDark, colors.accent]
 
@@ -244,7 +248,7 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
   )
 
   return (
-    <View style={[styles.postCard, isMilestone && !hasPhotos && styles.milestoneCard]}>
+    <Surface variant="card" style={[styles.postCard, isMilestone && !hasPhotos && styles.milestoneCard]}>
       {hasPhotos && (
         <View>
           {allPhotoUrls.length > 1 ? (
@@ -429,20 +433,16 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
         onClose={() => setReactionPickerOpen(false)}
       />
       <ReactionsModal postId={reactionsModalOpen ? post.id : null} onClose={() => setReactionsModalOpen(false)} />
-    </View>
+    </Surface>
   )
 }
 
 const styles = StyleSheet.create({
   postCard: {
     backgroundColor: colors.white,
-    borderRadius: 18,
+    borderRadius: radii.lg,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    ...elevation.card,
   },
   milestoneCard: {
     backgroundColor: colors.milestoneBg,
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   heroMilestoneTitle: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 23,
     color: colors.white,
     letterSpacing: -0.3,
@@ -482,14 +482,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingVertical: 3,
     paddingLeft: 3,
     paddingRight: 10,
     maxWidth: 220,
   },
   authorChipName: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 13,
     color: colors.textTitle,
   },
@@ -513,12 +513,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: 'rgba(0,0,0,0.55)',
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 5,
   },
   photoCountText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12.5,
     color: colors.white,
   },
@@ -559,7 +559,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   collageMoreText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 20,
     color: colors.white,
   },
@@ -580,11 +580,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.milestone,
     paddingHorizontal: 13,
     paddingVertical: 4,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     alignSelf: 'flex-start',
   },
   milestoneBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.milestoneText,
     letterSpacing: 0.3,
@@ -599,12 +599,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   authorName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
   postTime: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -617,26 +617,26 @@ const styles = StyleSheet.create({
   },
   groupTag: {
     backgroundColor: colors.primaryTint,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
     maxWidth: 130,
     marginBottom: 6,
   },
   groupTagText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.primaryDark,
   },
   postContent: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 17,
     color: colors.textBody,
     lineHeight: 26,
     marginBottom: 6,
   },
   milestoneTitle: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 23,
     color: colors.textTitle,
     marginBottom: 6,
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   sharedWithText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     flexShrink: 1,
@@ -673,10 +673,10 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: radii.sm,
   },
   actionText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textMuted,
   },
@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: colors.white,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingVertical: 4,
     paddingLeft: 4,
     paddingRight: 10,
@@ -718,12 +718,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   personAvatarText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 10,
     color: colors.white,
   },
   personLabel: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textTitle,
     maxWidth: 120,

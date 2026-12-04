@@ -199,6 +199,7 @@ export interface User {
     pushOnChitchat?: boolean;
     pushOnStory?: boolean;
     pushOnGiftList?: boolean;
+    uiTheme?: string | null;
 }
 export interface Group {
     id: string;

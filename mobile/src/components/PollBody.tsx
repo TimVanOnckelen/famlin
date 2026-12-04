@@ -8,6 +8,8 @@ import { Avatar } from '@/components/Avatar'
 import { Post } from '@/types'
 import { votePoll } from '@famlin/api-client'
 import { patchPostInCaches } from '@/utils/postCache'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 const MAX_VOTER_AVATARS = 3
 
@@ -106,7 +108,7 @@ const styles = StyleSheet.create({
   optionRow: {
     position: 'relative',
     overflow: 'hidden',
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.bg,
@@ -136,7 +138,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },
@@ -144,13 +146,13 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
   myVoteBadge: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 10,
     color: colors.white,
     backgroundColor: colors.primary,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     letterSpacing: 0.3,
     textTransform: 'uppercase',
   },
@@ -161,7 +163,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   optionCount: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
   },
@@ -178,7 +180,7 @@ const styles = StyleSheet.create({
     marginLeft: -6,
   },
   totalVotes: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 2,

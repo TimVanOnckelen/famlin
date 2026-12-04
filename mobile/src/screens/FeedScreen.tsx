@@ -6,6 +6,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { BrandLogo } from '@/components/Logo'
 import { getBranding } from '@/branding'
 import { Icon } from '@/components/Icon'
@@ -353,7 +355,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerGroupName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
   },
@@ -396,14 +398,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   notificationsBadgeText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.white,
   },
   groupChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     // The filter row sits on the feed background, so chips are white cards
     // (they used to be bg-tinted inside the white header).
     backgroundColor: colors.white,
@@ -420,7 +422,7 @@ const styles = StyleSheet.create({
   circleChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.circleTint,
     borderWidth: 1,
     borderColor: colors.circleTint,
@@ -430,7 +432,7 @@ const styles = StyleSheet.create({
     borderColor: colors.circle,
   },
   circleChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.circleDark,
   },
@@ -438,7 +440,7 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   groupChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -462,7 +464,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: radii.card,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
@@ -480,12 +482,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   onThisDayTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },
   onThisDaySubtitle: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,

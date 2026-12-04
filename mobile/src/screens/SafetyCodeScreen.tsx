@@ -16,6 +16,7 @@ import { useE2eKeysStore } from '@/e2e/keysStore'
 import { useDmCrypto } from '@/e2e/useDmCrypto'
 import { chatConversationTitle } from '@/utils/chatConversations'
 import { parseSafetyQr, safetyQrPayload } from '@/e2e/safetyQr'
+import { fonts } from '@/constants/fonts'
 
 // Compare this code (or scan the QR) with the other person, in person or over
 // a call: if it matches, nobody — not even the server — swapped your keys.
@@ -102,10 +103,10 @@ const styles = StyleSheet.create({
   group: {
     width: '25%',
     textAlign: 'center',
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 20,
     letterSpacing: 1,
     color: colors.textTitle,
   },
-  verified: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.primary, textAlign: 'center' },
+  verified: { fontFamily: fonts.bold, fontSize: 15, color: colors.primary, textAlign: 'center' },
 })

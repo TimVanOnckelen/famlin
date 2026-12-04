@@ -8,6 +8,8 @@ import { Icon } from '@/components/Icon'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
 import { UploadProgressOverlay } from '@/components/UploadProgressOverlay'
 import { useChatMessageComposer, type ComposerSendBody } from '@/hooks/useChatMessageComposer'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 export function ChatComposer({
   send,
@@ -83,7 +85,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     backgroundColor: colors.white,
   },
-  preview: { width: 74, height: 74, borderRadius: 12, overflow: 'hidden' },
+  preview: { width: 74, height: 74, borderRadius: radii.input, overflow: 'hidden' },
   previewImage: { width: 74, height: 74 },
   uploadOverlay: { ...StyleSheet.absoluteFill },
   remove: {
@@ -117,7 +119,7 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     backgroundColor: colors.bg,
     color: colors.textBody,
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 20,
   },

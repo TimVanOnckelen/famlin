@@ -53,7 +53,8 @@
     "demoBanner": "Mode démo : ce panneau d'administration est en lecture seule. Tu peux explorer, mais les modifications ne sont pas enregistrées.",
     "diagnostics": "Diagnostics",
     "backups": "Sauvegardes",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "themes": "Thèmes"
   },
   "devices": {
     "title": "Appareils mobiles",
@@ -1157,6 +1158,20 @@
         "connection_failed": "Connexion impossible",
         "webhook_disabled": "Le webhook a été désactivé avant l’envoi"
       }
+    }
+  },
+  "themes": {
+    "title": "Thèmes",
+    "description": "Les thèmes définissent l'apparence des applications web et mobile Famlin pour vos membres. Choisissez les thèmes que les membres peuvent sélectionner dans leur profil et celui affiché par défaut à ceux qui n'en ont pas choisi et sur la page de connexion. Cette interface d'administration n'est jamais thématisée.",
+    "availableTitle": "Thèmes disponibles",
+    "offeredLabel": "Proposé aux membres",
+    "alwaysOffered": "Toujours proposé aux membres.",
+    "defaultTitle": "Thème par défaut",
+    "defaultLabel": "Thème par défaut",
+    "defaultHint": "Utilisé pour les membres qui n'ont pas choisi de thème et sur la page de connexion. Seuls les thèmes proposés peuvent être le thème par défaut.",
+    "errors": {
+      "unknownTheme": "Ce thème est inconnu de ce serveur.",
+      "themeNotOffered": "Le thème par défaut doit être l'un des thèmes proposés."
     }
   }
 }

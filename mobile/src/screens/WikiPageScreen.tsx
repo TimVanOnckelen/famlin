@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next'
 import { deleteWikiPage, fetchWikiPage } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { WikiContent } from '@/components/WikiContent'
@@ -129,30 +131,30 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: 12, paddingBottom: 40 },
   loading: { marginTop: 40 },
-  hint: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, color: colors.textMuted, textAlign: 'center', padding: 16 },
+  hint: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textMuted, textAlign: 'center', padding: 16 },
   card: {
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: radii.card,
     padding: 16,
     borderWidth: 1,
     borderColor: colors.border,
   },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   emoji: { fontSize: 30 },
-  title: { flex: 1, fontFamily: 'Nunito_900Black', fontSize: 24, lineHeight: 30, color: colors.textTitle },
+  title: { flex: 1, fontFamily: fonts.black, fontSize: 24, lineHeight: 30, color: colors.textTitle },
   actions: { flexDirection: 'row', gap: 10, marginTop: 14 },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
-  actionText: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.primary },
+  actionText: { fontFamily: fonts.bold, fontSize: 14, color: colors.primary },
   dangerText: { color: colors.danger },
   content: { marginTop: 16 },
-  footer: { fontFamily: 'Nunito_600SemiBold', fontSize: 12, color: colors.textMuted, marginTop: 8 },
+  footer: { fontFamily: fonts.semibold, fontSize: 12, color: colors.textMuted, marginTop: 8 },
 })

@@ -24,6 +24,8 @@ import {
   MediaGroupAlbum,
   MediaPerson,
 } from '@/api/media'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 const AssetThumb = React.memo(function AssetThumb({
   asset,
@@ -274,19 +276,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerButton: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textMuted,
   },
   headerButtonPrimary: {
     color: colors.primary,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
   },
   headerButtonDisabled: {
     opacity: 0.4,
   },
   headerTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -297,13 +299,13 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   errorText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textMuted,
     textAlign: 'center',
   },
   emptyText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textMuted,
   },
@@ -324,7 +326,7 @@ const styles = StyleSheet.create({
   personChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.border,
@@ -334,7 +336,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   personChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -347,17 +349,17 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: radii.input,
     backgroundColor: colors.bg,
   },
   albumName: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
   },
   albumCount: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
@@ -370,7 +372,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   thumbWrapper: {
-    borderRadius: 8,
+    borderRadius: radii.s,
     overflow: 'hidden',
     backgroundColor: colors.bg,
   },

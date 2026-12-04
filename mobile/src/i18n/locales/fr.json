@@ -500,6 +500,14 @@
       "openFailedMessage": "Copiez le lien et ajoutez-le comme abonnement dans votre application de calendrier.",
       "error": "Une erreur s'est produite. Veuillez réessayer.",
       "loadFailed": "Impossible de charger ton abonnement au calendrier."
+    },
+    "appearance": {
+      "title": "Apparence",
+      "serverDefault": "Valeur par défaut du serveur",
+      "serverDefaultDescription": "Utiliser le thème choisi par le serveur de votre famille.",
+      "appliesNextTime": "S'applique à la prochaine ouverture de Famlin.",
+      "fellBack": "Le thème choisi n'est pas disponible sur cet appareil ; le thème par défaut du serveur est utilisé.",
+      "saveFailed": "Impossible d'enregistrer votre choix. Réessayez."
     }
   },
   "tabs": {
