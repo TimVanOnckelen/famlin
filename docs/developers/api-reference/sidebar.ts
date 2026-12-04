@@ -106,6 +106,34 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Themes",
+      link: {
+        type: "doc",
+        id: "api-reference/themes",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/list-themes",
+          label: "List the themes members can pick",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-admin-themes",
+          label: "Read which themes are offered (admin only)",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/update-admin-themes",
+          label: "Choose the offered themes and the server default (admin only)",
+          className: "api-method put",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Calendar",
       link: {
         type: "doc",
@@ -1162,6 +1190,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/schemas/adminthemes",
+          label: "AdminThemes",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/schemas/usersummary",
           label: "UserSummary",
           className: "schema",
@@ -1170,6 +1204,18 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/user",
           label: "User",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/themeoption",
+          label: "ThemeOption",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/themesummary",
+          label: "ThemeSummary",
           className: "schema",
         },
         {

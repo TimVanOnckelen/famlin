@@ -124,6 +124,14 @@ Mobile and web use `@famlin/api-client` for API calls and domain types. Each pla
 
 The backend serves the production web and admin builds. During development, each frontend can run through Vite or Expo against the same API.
 
+### Web theming
+
+The web app can be restyled by a theme (issue #542, phase 1; no member or admin UI yet). A theme is a set of attributes on `<html>`: `data-theme="<id>"`, `data-style="<style>"` (omitted for `flat`), `data-scheme="dark"` (the dark variant is active) and `data-theme-dark` (the theme has a dark variant). The built-in `famlin` theme sets **no attributes**, so an unthemed page is exactly what it always was.
+
+`web/public/theme-boot.js` is loaded synchronously from `<head>` (the CSP is `script-src 'self'`, so it can't be inline) and sets those attributes before first paint, from the theme this browser last drew (`localStorage` key `famlin.theme`, `{id, style, dark}`), else from the attributes the server injected for its default theme. `web/src/utils/theme.ts` (`applyTheme`, `WEB_THEME_LEVEL`, `THEME_STORAGE_KEY`) and `hooks/useUiTheme.ts` (wired in `App.tsx`) keep it current at runtime. Resolution order: the member's `uiTheme` if it is offered and this client can draw it, else the server default, else `famlin`.
+
+Rule for CSS: style new rules with the token variables in `web/src/index.css` (radii such as `--r-input`, shadows such as `--shadow-fab`/`--shadow-knob`, fonts `--fam-font-body`/`--fam-font-mono`, `--fam-focus-ring`), never literal values, so a theme can override them in one place. Colors follow the existing `--fam-*` rule (see [Branding](./backend-reference.md#branding)).
+
 ## Further reading
 
 - [Backend reference](./backend-reference.md) — routes, models, uploads, authentication, and background services
