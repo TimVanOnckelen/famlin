@@ -132,8 +132,8 @@ COPY backend/package.json backend/package-lock.json* backend/.npmrc ./
 # Everything else stays off on purpose (--auto-features=disabled): SVG, PDF,
 # TIFF, ImageMagick and friends are parsers this server never needs, and each
 # is attack surface for a crafted upload.
-ARG VIPS_VERSION=8.18.7
-ARG VIPS_SHA256=5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94
+ARG VIPS_VERSION=8.18.8
+ARG VIPS_SHA256=7871fc98498d90879d866b7de46cb52209dc859de7662dd6f596e7b0ff95014b
 # Headers of the libraries libvips links against. Needed again when sharp is
 # compiled: pkg-config resolves vips-cpp's private requirements too.
 ARG VIPS_DEV_DEPS="glib-dev expat-dev libjpeg-turbo-dev libpng-dev libwebp-dev libheif-dev lcms2-dev libexif-dev highway-dev zlib-dev"
