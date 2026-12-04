@@ -2,14 +2,19 @@ import { act, renderHook } from '@testing-library/react-native'
 import { Alert } from 'react-native'
 
 const mockPick = jest.fn()
+const mockUpload = jest.fn()
 const mockSend = jest.fn()
+const mockLaunchLibrary = jest.fn()
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-jest.mock('expo-image-picker', () => ({ MediaTypeOptions: { All: 'All' } }))
+jest.mock('expo-image-picker', () => ({
+  MediaTypeOptions: { All: 'All', Images: 'Images' },
+  launchImageLibraryAsync: (...args: unknown[]) => mockLaunchLibrary(...args),
+}))
 jest.mock('@/hooks/usePickAndUploadMedia', () => ({
   usePickAndUploadMedia: (options: unknown) => {
     ;(globalThis as any).__chatUploadOptions = options
-    return { pick: mockPick, uploading: false, progress: null }
+    return { pick: mockPick, upload: mockUpload, uploading: false, progress: null }
   },
 }))
 
@@ -90,4 +95,55 @@ it('removes an optimistic attachment and clears it after upload failure so the u
   })
   expect(hook.result.current.attachment).toBeNull()
   expect(hook.result.current.canSend).toBe(false)
+})
+
+describe('a photo picked while the conversation was encrypted', () => {
+  const picked = { canceled: false, assets: [{ uri: 'file:///local.jpg', width: 10, height: 20 }] }
+
+  it('is uploaded and sent when encryption was switched off before sending', async () => {
+    mockLaunchLibrary.mockResolvedValueOnce(picked)
+    mockUpload.mockResolvedValueOnce({ assets: [], urls: ['/uploads/local.jpg'] })
+    mockSend.mockResolvedValue(undefined)
+    const hook = await renderHook(
+      ({ encrypted }: { encrypted: boolean }) => useChatMessageComposer({ send: mockSend, encrypted }),
+      {
+        initialProps: { encrypted: true },
+      }
+    )
+    await act(async () => {
+      await hook.result.current.pickAttachment()
+    })
+    await hook.rerender({ encrypted: false })
+    expect(hook.result.current.canSend).toBe(true)
+
+    await act(async () => {
+      hook.result.current.setText('look')
+      await hook.result.current.submit()
+    })
+    expect(mockUpload).toHaveBeenCalledWith([{ uri: 'file:///local.jpg', isVideo: false, width: 10, height: 20 }])
+    expect(mockSend).toHaveBeenCalledWith({ content: 'look', attachmentUrl: '/uploads/local.jpg' })
+    expect(hook.result.current.attachment).toBeNull()
+  })
+
+  it('stays in the draft when that upload fails, and nothing is sent', async () => {
+    mockLaunchLibrary.mockResolvedValueOnce(picked)
+    mockUpload.mockResolvedValueOnce(null)
+    const hook = await renderHook(
+      ({ encrypted }: { encrypted: boolean }) => useChatMessageComposer({ send: mockSend, encrypted }),
+      {
+        initialProps: { encrypted: true },
+      }
+    )
+    await act(async () => {
+      await hook.result.current.pickAttachment()
+    })
+    await hook.rerender({ encrypted: false })
+    await act(async () => {
+      hook.result.current.setText('look')
+      await hook.result.current.submit()
+    })
+    expect(mockSend).not.toHaveBeenCalled()
+    expect(hook.result.current.attachment?.uri).toBe('file:///local.jpg')
+    expect(hook.result.current.text).toBe('look')
+  })
 })

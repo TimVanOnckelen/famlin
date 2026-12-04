@@ -10,6 +10,7 @@ const sidebars: SidebarsConfig = {
     'backend-reference',
     'shared-ui',
     'api',
+    'e2e-encryption',
     {
       type: 'category',
       label: 'API reference',

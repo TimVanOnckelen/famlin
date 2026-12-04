@@ -21,6 +21,7 @@ export type ServerFeature =
   | 'configurableLimits' // after 0.8.7
   | 'calendarFeed' // after 0.8.7
   | 'directMessages' // after 0.10.0
+  | 'e2eDirectMessages' // after 0.10.0
   | 'familyAdmins' // after 0.10.1
   | 'uiThemes' // after 0.10.1
 

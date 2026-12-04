@@ -51,7 +51,7 @@ This execs into the running `famlin-backend` container and runs the Vitest suite
 
 ### End-to-end smoke tests
 
-`e2e/` holds a small [Playwright](https://playwright.dev) suite that drives a running instance through its golden paths in Chromium: the first-run admin setup, a family and an invite, a member joining through it, a post with a photo, a reaction and a comment (re-checked after a reload, since the UI updates optimistically), that someone signed out or outside the family can't read the post or its photo, and that the member's data export contains their post and comment. CI runs it in the `docker` job against the image that job just built, started with the real `docker-compose.yml`. The tests need a **fresh database**, since the first one runs the one-time setup. To run them locally:
+`e2e/` holds a small [Playwright](https://playwright.dev) suite that drives a running instance through its golden paths in Chromium: the first-run admin setup, a family and an invite, a member joining through it, a post with a photo, a reaction and a comment (re-checked after a reload, since the UI updates optimistically), that someone signed out or outside the family can't read the post or its photo, and that the member's data export contains their post and comment. A second project, `features` (`playwright.config.ts`), then builds on the family the smoke spec left behind: `dm-encrypted.spec.ts` turns on end-to-end encrypted direct messages and plays two phones with the mobile app's own crypto (`e2e/tests/support/crypto.ts` imports `packages/api-client/src/e2e`): an encrypted message and photo must decrypt for both participants, stay out of reach of a non-participant, and never appear in plaintext anywhere the server stores or sends things (messages, notifications, the stored blob, both exports), while both exports must keep the message decryptable. CI runs it in the `docker` job against the image that job just built, started with the real `docker-compose.yml`. The tests need a **fresh database**, since the first one runs the one-time setup. To run them locally:
 
 ```bash
 # Stop the dev stack first: both publish port 3000.
@@ -62,6 +62,7 @@ docker build -f backend/Dockerfile -t ghcr.io/timvanonckelen/famlin:e2e .
 FAMLIN_VERSION=e2e docker compose -p famlin-e2e -f docker-compose.yml up -d
 
 # Run the tests (once curl -f http://localhost:3000/health succeeds).
+npm install   # repo root: the encrypted-DM tests use @famlin/api-client's crypto
 cd e2e
 npm install
 npx playwright install chromium
@@ -73,6 +74,37 @@ docker compose -p famlin-e2e -f docker-compose.yml down -v
 ```
 
 Point the tests at another address with `FAMLIN_URL=http://host:port npm test`. A failed CI run uploads the Playwright report and traces as the `e2e-report` artifact; open a trace with `npx playwright show-trace <trace.zip>`.
+
+The specs sign in with the API at most once per account and reuse the token (`e2e/tests/support/sessions.ts`, cached in your temp directory), because `POST /api/auth/login` allows 10 attempts per 15 minutes per IP and the suite as a whole needs more.
+
+#### Upgrade test
+
+`e2e/upgrade/` checks that what the **previous release** stored stays readable after upgrading to the current code. Today it covers end-to-end encrypted direct messages: their ciphertext and keys can't be repaired by anyone once a release breaks them. It runs in three phases, each against a different server, with the keys passed between them in a state file (`FAMLIN_UPGRADE_STATE_DIR`, default `<tmp>/famlin-e2e-upgrade`), the way they'd stay on a phone:
+
+1. **seed**: the newest published image (`latest`) on a fresh database. It writes a family, an encrypted DM history (a key reset, a photo, a reply, an opt-out with a plaintext message, a recovery-code backup) and downloads a backup.
+2. **verify**: the same volumes, now on the new image (migrations run at boot). Every message must still decrypt for both participants, and the old keys must keep working for new messages.
+3. **restore**: a fresh instance of the new image restores phase 1's backup, then runs the same checks.
+
+The seed phase skips (and the other two with it) while the previous release has no encrypted direct messages. CI runs the three phases in the `docker` job after the smoke tests, with `scripts/e2e-compose-up.sh` starting each server. Locally, from the repo root, after building the `e2e` image as above:
+
+```bash
+docker compose -p famlin-e2e -f docker-compose.yml down -v
+scripts/e2e-compose-up.sh famlin-upgrade latest
+(cd e2e && npx playwright test -c playwright.upgrade.config.ts --project=seed)
+```
+
+```bash
+scripts/e2e-compose-up.sh famlin-upgrade e2e
+(cd e2e && npx playwright test -c playwright.upgrade.config.ts --project=verify)
+```
+
+```bash
+docker compose -p famlin-upgrade -f docker-compose.yml down -v
+scripts/e2e-compose-up.sh famlin-upgrade e2e
+(cd e2e && npx playwright test -c playwright.upgrade.config.ts --project=restore)
+```
+
+The end-to-end encryption test vectors (`packages/api-client/src/__tests__/fixtures/e2e-v*.json`) guard the same promise at the crypto level: CI's Lint job runs `scripts/check-frozen-e2e-fixtures.mjs`, which fails a change that edits, renames or deletes an existing vector file, or adds one that `e2eVectors.test.ts` doesn't import. A new message format gets a new `e2e-v<N>.json`; the old ones stay forever.
 
 ## 5. Run the web app
 

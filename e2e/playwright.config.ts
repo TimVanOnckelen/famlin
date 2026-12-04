@@ -20,5 +20,15 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // The golden path of a fresh install: setup, family, invite, member, post.
+    { name: 'smoke', testMatch: /smoke\.spec\.ts$/, use: { ...devices['Desktop Chrome'] } },
+    // Features that build on the family the smoke project left behind.
+    {
+      name: 'features',
+      testIgnore: /smoke\.spec\.ts$/,
+      dependencies: ['smoke'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
 })

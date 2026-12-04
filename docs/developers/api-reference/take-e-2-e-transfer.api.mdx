@@ -1,0 +1,71 @@
+---
+id: take-e-2-e-transfer
+title: "Receive a pending transfer (one-shot)"
+description: "Returns and deletes the payload, only for the same user who stored"
+sidebar_label: "Receive a pending transfer (one-shot)"
+hide_title: true
+hide_table_of_contents: true
+api: eJztVs1u20YQfpXBXioblOQ6RoASRQEFdVsXaWzYDoJAEsIRORI3Xs4yu0vZrCCgD9En7JMUs6Rsx3LbSw451BeLuzv/33wzG2Vrchi05bNCpSrgDZ0e07VD9ktyKlEBV16lU3XKxTDYIXEBxLlra5FR80QV5HOnu89UXVJoHHtALqAgQ4E8hJKgxtZYLBKwbFpYWhdPPVYEjScHt6UFH6yjYsY6jOA37b3mVQJ0V2tHBVgHyDaU5KLANx48ea8tg/ZwcnQygqvueygWRjNWiarRYUWBnESwUYwVqVT1cmeFSpQWn2sMpUqUo0+NmFJpcA0lyuclVajSjQptHQWD07xS2+1cHvvasicv98dHR/Lv80xclwShz+MufJWo3HIgDvIe69roPCZ//NGL0GbfqF18pDxIME5KFXRncqfwmYcPcUzVWiWK6huVKLack9gPUrTPla0fqdEcaBUrT9xUKp1+O992OvYTsdP63E0e9o+fguUVenp5ohJV4R2cHH33EvISnR+plBtjtttEBR2MKHiEyYs+8m38S9TJ0Yv95L+xAdAYe0sFDARtdIdVbQiQYXJxBsHeEAuQCrAMuMNSxA442wQ6+HK1Iues++9s/NJUyENHWODCUNKBx2CgAtYaY79kkzynOgxfI68aXFEGJWFBDgYZcTbO2GQHo5h9WzxTlqcWz+MPNFBhXmqme+MQXQbRMoLs8nTy44fzN6/fZ1Chu/GAkJ0cvchiGyPcOh0IFsbmN1TAgnJsPHXtTW5NDlzDHjSDaI8ZHhdUWahsQTDwRJDJzTmbNpNqZGOs9RibUI47BUPNSyuBJaovoxDNziklIHiM+S7d80fgiQc7tJzso+WSvG1cTsA2wNI2/AUb9f/ify3F3yaqolBamXMripUS4k9VNEnHNN7RtR9v7ofEViWq86QbIo0zKlVlCLVPx+MlVkbzqPdslNtqL8/vbePA3jL8FN9CQbWxbSXQkkHiKW+cDm1UviB05CaNuDWdP76+Erh1iHr86L7I4pDqZ5Z8d4/2nJlATc7HsmOek/c9Ew6yLpIPNYYPo9EoSyB3FOGnOZbzlhaAdX0A1s34njDh13fXsHS2guzi/OoaHqpn7EpzNoJXNpSATvDA4WHo32KbzjiTKKzTv8feSuFV9Bq+j079kMkUl7IJBGKsfU37TE4uzlSipDJdcHnjnKT1adCna3LtLv09LOmutj7uJtrD5enVdRwLDUs/RQxm8Ncffz74G4dGSTO2y6XOtbSNXeg4UIpdbrwMlBG80xIxTJ/N9HwwLmhNRijCi52DGbe2gRwZFo02BbQ7vMRJ3O1mHnCFmn3obpdYadPGFUiCGc14xhNjoKcs2Yh8bmtpyBYOD1fONjVUVC3I+VLXh4cp7Gx2A4+w6AKRbp7xvR6GKOthEE1q8gdRckHG8gqCTaKYbGUkVtlKYQGdcCiEEsOMa3Jd6LKhEUzfyl4XEzu5ONtPR8crTSiJQ8+5SfRoLQeWfWfy1johnL7xfERKomrrQ4WRn/tl75Jy0msChJq4iJZ3O9nAMg19acPBU8RsHsj/61po+2YPdBfGtUEdg46MtOnJbKqw1sKVx7Ls3ROaSlT6sPfOE1VaH+T1ZrNAT2+d2W7l+FNDTqhonqg1Oi3jIBJTob38LlS6ROPpX/I1uOzZ+AD+yeH+ELmV9kXTyJdK1A21n63nW9k8uxkXnejuuyn4SHJvOgtv3jP9z6fXarv9G9Zaffg=
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Receive a pending transfer (one-shot)"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/e2e/transfers/{sessionId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Returns and deletes the payload, only for the same user who stored
+it. Missing, expired or another user's session is 404. Session-only.
+
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./take-e-2-e-transfer.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./take-e-2-e-transfer.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./take-e-2-e-transfer.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

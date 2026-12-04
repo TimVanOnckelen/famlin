@@ -42,6 +42,7 @@ jobs:
               - 'web/**'
               - 'packages/**'
               - 'e2e/**'
+              - 'scripts/e2e-compose-up.sh'
               - 'docker-compose.yml'
               - 'package.json'
               - 'package-lock.json'
@@ -52,6 +53,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The frozen-fixture check below compares against the base revision.
+          fetch-depth: 0
+      # The e2e-v*.json test vectors stand in for encrypted direct messages
+      # and key backups already stored on real servers: an existing one may
+      # never change (add a new format version instead), and every one must be
+      # checked by e2eVectors.test.ts. See the script for the rules.
+      - name: Check frozen end-to-end encryption fixtures
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/check-frozen-e2e-fixtures.mjs "$BASE_SHA"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -556,29 +568,25 @@ jobs:
       - name: Start the stack for end-to-end tests
         id: e2e-stack
         if: matrix.platform == 'linux/amd64' && needs.changes.outputs.e2e == 'true'
-        env:
+        run: |
           # docker-compose.yml runs ghcr.io/timvanonckelen/famlin:${FAMLIN_VERSION};
           # the local tag means Compose uses this build and never pulls.
-          FAMLIN_VERSION: e2e
-        run: |
           docker tag famlin-ci:test ghcr.io/timvanonckelen/famlin:e2e
-          docker compose -p famlin-e2e -f docker-compose.yml up -d
-          for i in $(seq 1 90); do
-            if curl -sf http://localhost:3000/health > /dev/null; then
-              echo "healthy after ${i}x2s"
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "::error::Famlin did not become healthy within 180s"
-          docker compose -p famlin-e2e logs famlin-backend
-          exit 1
+          scripts/e2e-compose-up.sh famlin-e2e e2e
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: steps.e2e-stack.outcome == 'success'
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: e2e/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            e2e/package-lock.json
+      # The encrypted-DM tests encrypt and decrypt with @famlin/api-client's
+      # own source (e2e/tests/support/crypto.ts), whose dependencies come
+      # from the root workspace.
+      - name: Install workspace dependencies for the end-to-end tests
+        if: steps.e2e-stack.outcome == 'success'
+        run: npm ci
       - name: Run end-to-end tests
         if: steps.e2e-stack.outcome == 'success'
         working-directory: e2e
@@ -590,6 +598,37 @@ jobs:
       - name: Show server logs
         if: failure() && steps.e2e-stack.outcome == 'success'
         run: docker compose -p famlin-e2e logs --no-color famlin-backend | tail -n 300
+
+      # Upgrade test (e2e/upgrade/, PR #524): what the newest published
+      # release stored must survive this build, both in place (same volumes,
+      # new image, migrations at boot) and through a backup restore into a
+      # fresh instance. Today it covers end-to-end encrypted direct messages,
+      # whose ciphertext nobody can repair once a release breaks it. Until a
+      # release ships them the seed phase finds nothing to test and the three
+      # phases report as skipped.
+      - name: "Upgrade test: seed data on the previous release"
+        id: upgrade-seed
+        if: steps.e2e-stack.outcome == 'success'
+        run: |
+          docker compose -p famlin-e2e -f docker-compose.yml down -v
+          FAMLIN_VERSION=latest docker compose -p famlin-upgrade -f docker-compose.yml pull famlin-backend
+          scripts/e2e-compose-up.sh famlin-upgrade latest
+          cd e2e && npx playwright test -c playwright.upgrade.config.ts --project=seed
+      - name: "Upgrade test: upgrade in place to this build"
+        if: ${{ !cancelled() && steps.upgrade-seed.outcome == 'success' }}
+        run: |
+          scripts/e2e-compose-up.sh famlin-upgrade e2e
+          cd e2e && npx playwright test -c playwright.upgrade.config.ts --project=verify
+      # Runs even when the in-place upgrade failed: the two paths break apart.
+      - name: "Upgrade test: restore the previous release's backup into this build"
+        if: ${{ !cancelled() && steps.upgrade-seed.outcome == 'success' }}
+        run: |
+          docker compose -p famlin-upgrade -f docker-compose.yml down -v
+          scripts/e2e-compose-up.sh famlin-upgrade e2e
+          cd e2e && npx playwright test -c playwright.upgrade.config.ts --project=restore
+      - name: Show upgrade test server logs
+        if: failure() && steps.upgrade-seed.outcome != 'skipped'
+        run: docker compose -p famlin-upgrade -f docker-compose.yml logs --no-color famlin-backend | tail -n 300
       - name: Upload end-to-end report
         if: failure() && steps.e2e-stack.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -598,4 +637,6 @@ jobs:
           path: |
             e2e/playwright-report/
             e2e/test-results/
+            e2e/playwright-report-upgrade/
+            e2e/test-results-upgrade/
           retention-days: 7
