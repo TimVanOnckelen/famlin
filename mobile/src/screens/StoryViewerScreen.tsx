@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
   },
   sheet: {
     maxHeight: '60%',
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
     padding: 16,

@@ -34,6 +34,7 @@ import { areScreensLoaded, prepareBrandingForMainScreens } from '@/branding'
 import { parseConnectQr, isSameServer } from '@/utils/connectQr'
 import { usePendingConnectStore } from '@/stores/pendingConnectStore'
 import { useTranslation } from 'react-i18next'
+import { getThemeScheme } from '@/themes'
 
 const Stack = createNativeStackNavigator()
 const queryClient = new QueryClient({
@@ -226,7 +227,7 @@ function AppContent() {
 
   return (
     <NavigationContainer ref={navigationRef}>
-      <StatusBar style="dark" />
+      <StatusBar style={getThemeScheme() === 'dark' ? 'light' : 'dark'} />
       <Stack.Navigator
         screenOptions={{
           headerShown: false,

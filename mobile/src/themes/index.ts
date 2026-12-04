@@ -1,3 +1,4 @@
+import { Appearance } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { DEFAULT_UI_THEME, resolveUiTheme, type ServerThemes } from '@famlin/api-client'
 import { colors, DEFAULT_COLORS } from '@/constants/colors'
@@ -9,17 +10,20 @@ import { THEME_TOKENS } from './generated'
 // Member themes on mobile (issue #542). Like per-family branding, a theme
 // OVERWRITES `colors`/`radii`/`elevation` in place and so can only apply
 // before any screen module is required (BrandedRoot) — a change a member
-// makes reaches the app on its next cold start, never live.
+// makes reaches the app on its next cold start, never live. The same goes for
+// the device colour scheme: a theme with a dark variant reads it once, when the
+// tokens are applied (cold start), and does not follow a mid-session switch.
 
 // The theme-engine level this app can draw (a theme's minClient.mobile must
 // be <= this). Bump it when the app learns to draw something new.
-export const MOBILE_THEME_LEVEL = 1
+export const MOBILE_THEME_LEVEL = 2
 
 type Shadow = Record<string, unknown>
 type ThemeEntry = {
   id: string
   style: string
   colors: Partial<typeof colors>
+  dark?: Partial<typeof colors> | null
   radii: Partial<typeof radii>
   elevation: Record<string, { y: number; opacity: number; radius: number; elevation: number }>
 }
@@ -35,6 +39,23 @@ export const DEFAULT_ELEVATION: Readonly<Record<keyof typeof elevation, Readonly
 
 let activeId = DEFAULT_UI_THEME
 let activeColors: Partial<typeof colors> = {}
+let activeScheme: ThemeScheme = 'light'
+
+export type ThemeScheme = 'light' | 'dark'
+
+// 'dark' only while a theme with a dark variant is applied under a dark device
+// scheme; drives the status bar and blur tint. Fixed at apply time.
+export function getThemeScheme(): ThemeScheme {
+  return activeScheme
+}
+
+function deviceScheme(): ThemeScheme {
+  try {
+    return Appearance.getColorScheme() === 'dark' ? 'dark' : 'light'
+  } catch {
+    return 'light'
+  }
+}
 
 export function getActiveThemeId(): string {
   return activeId
@@ -55,7 +76,7 @@ export function getThemeTokens(id: string): ThemeEntry | null {
 
 // Restores the defaults, then overlays the theme's tokens. `famlin`, or an id
 // this build has no tokens for, is exactly today's look.
-export function applyThemeTokens(id: string) {
+export function applyThemeTokens(id: string, scheme: ThemeScheme = deviceScheme()) {
   Object.assign(colors, DEFAULT_COLORS)
   Object.assign(radii, DEFAULT_RADII)
   for (const key of Object.keys(DEFAULT_ELEVATION) as (keyof typeof elevation)[]) {
@@ -64,12 +85,15 @@ export function applyThemeTokens(id: string) {
   uiStyle.current = 'flat'
   activeColors = {}
   activeId = DEFAULT_UI_THEME
+  activeScheme = 'light'
 
   const theme = getThemeTokens(id)
   if (!theme || id === DEFAULT_UI_THEME) return
   activeId = id
-  activeColors = { ...theme.colors }
-  Object.assign(colors, theme.colors)
+  const dark = scheme === 'dark' && theme.dark ? theme.dark : null
+  if (dark) activeScheme = 'dark'
+  activeColors = { ...theme.colors, ...dark }
+  Object.assign(colors, activeColors)
   Object.assign(radii, theme.radii)
   for (const [key, shadow] of Object.entries(theme.elevation)) {
     const existing = (elevation as Record<string, Shadow>)[key]

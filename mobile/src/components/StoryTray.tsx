@@ -150,7 +150,7 @@ export function StoryTray({ groupIds, enabled: enabledProp }: { groupIds: string
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radii.card,
     paddingVertical: 12,
     marginBottom: 10,

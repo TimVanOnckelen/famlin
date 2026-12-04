@@ -7,6 +7,8 @@ import { uiStyle } from '@/constants/uiStyle'
 import { applyBrandingToColors } from '@/branding'
 import {
   applyThemeTokens,
+  getThemeScheme,
+  MOBILE_THEME_LEVEL,
   DEFAULT_ELEVATION,
   DEFAULT_RADII,
   forgetThemeAccount,
@@ -87,6 +89,43 @@ describe('applyThemeTokens', () => {
     // Untouched preset stays default; tinted presets never gain a shadowColor.
     expect(elevation.panel).toEqual(DEFAULT_ELEVATION.panel)
     expect('shadowColor' in elevation.fab).toBe(false)
+  })
+})
+
+describe('dark scheme and style themes', () => {
+  it('levels up to 2', () => expect(MOBILE_THEME_LEVEL).toBe(2))
+
+  it('glass overlays its dark colours only under a dark scheme', () => {
+    applyThemeTokens('glass', 'light')
+    expect(colors.bg).toBe('#e9ecfb')
+    expect(getThemeScheme()).toBe('light')
+    expect(uiStyle.current).toBe('glass')
+    applyThemeTokens('glass', 'dark')
+    expect(colors.bg).toBe('#111827')
+    expect(colors.textBody).toBe('#e2e8f0')
+    expect(colors.glassFrom).toBe('#0f172a')
+    expect(getThemeScheme()).toBe('dark')
+    applyThemeTokens('famlin', 'dark')
+    expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
+    expect(getThemeScheme()).toBe('light')
+  })
+
+  it('a theme without a dark variant stays light under a dark scheme', () => {
+    applyThemeTokens('classic95', 'dark')
+    expect(getThemeScheme()).toBe('light')
+    expect(uiStyle.current).toBe('bevel')
+    expect(colors.bevelLight).toBe('#ffffff')
+    expect(radii.pill).toBe(0)
+    expect(elevation.card.shadowOpacity).toBe(0)
+  })
+
+  it('a brand never replaces the glass neutrals or style keys', () => {
+    applyThemeTokens('glass', 'light')
+    applyBrandingToColors(plum)
+    expect(colors.primary).toBe('#7b3f8c')
+    expect(colors.bg).toBe('#e9ecfb')
+    expect(colors.surface).toBe('rgba(255, 255, 255, 0.62)')
+    expect(colors.glassTo).toBe('#f3e3ff')
   })
 })
 

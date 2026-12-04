@@ -1,12 +1,34 @@
 import React from 'react'
 import { BottomTabBar, type BottomTabBarProps } from '@react-navigation/bottom-tabs'
 
+import { colors } from '../../constants/colors'
 import { uiStyle } from '../../constants/uiStyle'
+import { GlassBackdrop } from './GlassBackdrop'
 
-// The tab bar slot for later styles: they hook in here by reading
-// `uiStyle.current`. Today it renders the stock bar with the props unchanged
-// (tabBarStyle etc. still come from the navigator's screenOptions).
+// The tab bar slot for styles: flat renders the stock bar with the props
+// unchanged (tabBarStyle etc. still come from the navigator's screenOptions);
+// bevel adds a raised top edge, glass a blur behind the bar.
 export function StyledTabBar(props: BottomTabBarProps) {
-  void uiStyle.current
-  return <BottomTabBar {...props} />
+  const current = uiStyle.current
+  if (current !== 'bevel' && current !== 'glass') return <BottomTabBar {...props} />
+
+  const descriptors = Object.fromEntries(
+    Object.entries(props.descriptors).map(([key, descriptor]) => [
+      key,
+      {
+        ...descriptor,
+        options: {
+          ...descriptor.options,
+          tabBarStyle: [
+            descriptor.options.tabBarStyle,
+            current === 'bevel'
+              ? { borderTopWidth: 2, borderTopColor: colors.bevelLight }
+              : { borderTopWidth: 1, borderTopColor: colors.glassBorder },
+          ],
+          ...(current === 'glass' ? { tabBarBackground: () => <GlassBackdrop /> } : {}),
+        },
+      },
+    ])
+  ) as BottomTabBarProps['descriptors']
+  return <BottomTabBar {...props} descriptors={descriptors} />
 }

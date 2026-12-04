@@ -48,6 +48,16 @@ export const colors = {
   danger: '#E05A4C',
   dangerBg: '#fdecea',
   white: '#FFFFFF',
+  // Theme style tokens (issue #542); neutral defaults equal existing values so
+  // 'famlin' is unchanged. Neutrals: a brand never replaces them.
+  // Bevel (Classic 95): raised edge highlight / shadow edge / outer dark edge.
+  bevelLight: '#FFFFFF',
+  bevelShadow: '#d9e3e7',
+  bevelDark: '#597784',
+  // Glass: root background gradient endpoints and the 1px glass edge.
+  glassFrom: '#edf7fb',
+  glassTo: '#edf7fb',
+  glassBorder: '#d9e3e7',
 }
 
 // Today's look, untouched — what an unbranded server (or a reset) restores.

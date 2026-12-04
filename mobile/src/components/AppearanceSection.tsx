@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity, Appearance } from 'react-native'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { fetchThemes, localizedThemeText, resolveUiTheme, updateMe, type ThemeSummary } from '@famlin/api-client'
@@ -19,9 +19,62 @@ import { cacheResolvedTheme, getThemeTokens, MOBILE_THEME_LEVEL } from '@/themes
 // load), so a choice is saved and cached and takes effect on the next cold
 // start. Shown only when the server offers more than one theme this app can
 // draw.
+// The theme's own tokens (its dark overlay under a dark device scheme), so the
+// swatch is drawn in the theme's style: bevel edges, or translucent glass over
+// a gradient (two halves; expo-linear-gradient isn't a dependency).
 function previewColors(id: string) {
-  const own = getThemeTokens(id)?.colors
-  return { ...DEFAULT_COLORS, ...own }
+  const theme = getThemeTokens(id)
+  const dark = Appearance.getColorScheme() === 'dark' ? theme?.dark : null
+  return { ...DEFAULT_COLORS, ...theme?.colors, ...dark }
+}
+
+function previewStyle(id: string): string {
+  return getThemeTokens(id)?.style ?? 'flat'
+}
+
+function previewRadius(id: string, key: 'card' | 's' | 'xsm' | 'pill', fallback: number): number {
+  const r = getThemeTokens(id)?.radii as Record<string, number> | undefined
+  return r && typeof r[key] === 'number' ? r[key] : fallback
+}
+
+function Swatch({ id }: { id: string }) {
+  const preview = previewColors(id)
+  const style = previewStyle(id)
+  const outer = previewRadius(id, 's', radii.s)
+  const inner = previewRadius(id, 'card', radii.xsm) > 0 ? radii.xsm : 0
+  const pill = previewRadius(id, 'pill', radii.pill)
+  const bevel = style === 'bevel'
+  const glass = style === 'glass'
+  const edge = bevel
+    ? {
+        borderWidth: 2,
+        borderTopColor: preview.bevelLight,
+        borderLeftColor: preview.bevelLight,
+        borderBottomColor: preview.bevelDark,
+        borderRightColor: preview.bevelDark,
+      }
+    : glass
+      ? { borderWidth: 1, borderColor: preview.glassBorder }
+      : null
+  return (
+    <View
+      testID={`theme-swatch-${id}`}
+      style={[styles.swatch, { backgroundColor: preview.bg, borderColor: preview.border, borderRadius: outer }]}
+    >
+      {glass && (
+        <View style={[StyleSheet.absoluteFill, { borderRadius: outer, overflow: 'hidden', flexDirection: 'row' }]}>
+          <View style={{ flex: 1, backgroundColor: preview.glassFrom }} />
+          <View style={{ flex: 1, backgroundColor: preview.glassTo }} />
+        </View>
+      )}
+      <View
+        testID={`theme-swatch-card-${id}`}
+        style={[styles.swatchCard, { backgroundColor: preview.surface, borderRadius: inner }, edge]}
+      >
+        <View style={[styles.swatchPill, { backgroundColor: preview.primary, borderRadius: Math.min(pill, 4) }]} />
+      </View>
+    </View>
+  )
 }
 
 export function AppearanceSection() {
@@ -83,7 +136,6 @@ export function AppearanceSection() {
       <View accessibilityRole="radiogroup">
         {options.map((option) => {
           const selected = option.value === ownPick
-          const preview = previewColors(option.previewId)
           return (
             <TouchableOpacity
               key={option.key}
@@ -94,11 +146,7 @@ export function AppearanceSection() {
               onPress={() => save.mutate(option.value)}
               disabled={save.isPending}
             >
-              <View style={[styles.swatch, { backgroundColor: preview.bg, borderColor: preview.border }]}>
-                <View style={[styles.swatchCard, { backgroundColor: preview.surface }]}>
-                  <View style={[styles.swatchPill, { backgroundColor: preview.primary }]} />
-                </View>
-              </View>
+              <Swatch id={option.previewId} />
               <View style={styles.optionText}>
                 <Text style={styles.optionName}>{option.name}</Text>
                 {option.description ? <Text style={styles.optionDescription}>{option.description}</Text> : null}

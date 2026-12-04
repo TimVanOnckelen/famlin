@@ -22,6 +22,7 @@ import { useCursorPagination } from '@/hooks/useCursorPagination'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { Group, Post } from '@/types'
+import { getThemeScheme } from '@/themes'
 import {
   fetchGroups,
   fetchUnreadNotificationCount,
@@ -147,7 +148,7 @@ export function FeedScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={getThemeScheme() === 'dark' ? 'light-content' : 'dark-content'} />
       <View style={styles.header}>
         <BrandLogo size={36} />
 
@@ -342,7 +343,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingVertical: 10,
     paddingLeft: 16,
     borderBottomWidth: 1,
@@ -408,7 +409,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     // The filter row sits on the feed background, so chips are white cards
     // (they used to be bg-tinted inside the white header).
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -463,7 +464,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radii.card,
     padding: 14,
     marginBottom: 10,

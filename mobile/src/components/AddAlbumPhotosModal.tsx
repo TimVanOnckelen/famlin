@@ -169,7 +169,7 @@ export function AddAlbumPhotosModal({ visible, albumTitle, submitting, onCancel,
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   header: {
     paddingTop: 12,
