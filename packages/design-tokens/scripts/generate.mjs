@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { loadThemes, renderThemeCss, renderThemeTs, renderThemeIndex } from './themes.mjs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { findOrphans, loadThemes, renderThemeCss, renderThemeTs, renderThemeIndex } from './themes.mjs'
 import { resolveTokens, renderCss, renderTypeScript } from './transform.mjs'
 
 const source = JSON.parse(readFileSync(new URL('../src/tokens.json', import.meta.url), 'utf8'))
@@ -16,6 +16,21 @@ const outputs = [
 ]
 mkdirSync(new URL('../themes/', import.meta.url), { recursive: true })
 mkdirSync(new URL('../../../mobile/src/themes/generated/', import.meta.url), { recursive: true })
+const cssDir = new URL('../themes/', import.meta.url)
+const tsDir = new URL('../../../mobile/src/themes/generated/', import.meta.url)
+const orphans = findOrphans(
+  themes.map((t) => t.id),
+  readdirSync(cssDir),
+  readdirSync(tsDir)
+)
+const orphanUrls = [
+  ...orphans.css.map((f) => [`themes/${f}`, new URL(f, cssDir)]),
+  ...orphans.ts.map((f) => [`mobile/src/themes/generated/${f}`, new URL(f, tsDir)]),
+]
+for (const [label, url] of orphanUrls) {
+  if (process.argv.includes('--check')) throw new Error(`Orphaned ${label}: run npm run generate`)
+  unlinkSync(url)
+}
 for (const [path, content] of outputs) {
   const target = new URL(path, import.meta.url)
   if (process.argv.includes('--check')) {

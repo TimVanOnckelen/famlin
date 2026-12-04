@@ -265,7 +265,8 @@
       "description": "Escolhe o aspeto do Famlin para ti.",
       "serverDefault": "Predefinição do servidor",
       "serverDefaultDescription": "Usa o tema do servidor: {{theme}}",
-      "fellBack": "O tema que escolheste já não está disponível, por isso é mostrado o predefinido."
+      "fellBack": "O tema que escolheste já não está disponível, por isso é mostrado o predefinido.",
+      "saveError": "Não foi possível guardar o teu tema. Tenta novamente."
     }
   },
   "apiTokens": {

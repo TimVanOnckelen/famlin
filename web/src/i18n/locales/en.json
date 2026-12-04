@@ -265,7 +265,8 @@
       "description": "Choose how Famlin looks for you.",
       "serverDefault": "Server default",
       "serverDefaultDescription": "Uses the server's theme: {{theme}}",
-      "fellBack": "The theme you chose isn't available any more, so the default is shown."
+      "fellBack": "The theme you chose isn't available any more, so the default is shown.",
+      "saveError": "Couldn't save your theme. Please try again."
     }
   },
   "apiTokens": {
