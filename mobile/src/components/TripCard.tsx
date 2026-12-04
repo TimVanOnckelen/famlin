@@ -13,6 +13,9 @@ import { mediaTileProps } from '@/utils/media'
 import { formatTripDateRange, formatTime } from '@/i18n/utils'
 import { useReactToPost } from '@/hooks/usePostMutations'
 import { CircleTag } from './CircleTag'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
 
 // The feed card for a TRIP post (design 6a active / 6b closed) — different
 // enough from the generic UPDATE/MILESTONE card (gradient frame, its own
@@ -187,28 +190,20 @@ function ClosedCollage({ photoUrls, photoCount }: { photoUrls: string[]; photoCo
 
 const styles = StyleSheet.create({
   activeCard: {
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     overflow: 'hidden',
     backgroundColor: colors.tripTint,
     borderWidth: 1.5,
     borderColor: colors.tripBorder,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    ...elevation.feature,
   },
   closedCard: {
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     overflow: 'hidden',
     backgroundColor: colors.white,
     borderWidth: 1.5,
     borderColor: colors.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    ...elevation.cardSubtle,
   },
   heroImage: {
     width: '100%',
@@ -229,10 +224,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.trip,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   activeBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 12.5,
     color: colors.white,
     letterSpacing: 0.2,
@@ -268,7 +263,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   collageMoreText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.white,
   },
@@ -288,36 +283,36 @@ const styles = StyleSheet.create({
     gap: 5,
     borderWidth: 1.5,
     borderColor: colors.tripBorder,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 3,
   },
   closedBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.tripDark,
   },
   groupTag: {
     backgroundColor: colors.primaryTint,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
     maxWidth: 130,
   },
   groupTagText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.primaryDark,
   },
   title: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 18,
     color: colors.textTitle,
     letterSpacing: -0.3,
     marginTop: 8,
   },
   destination: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.tripDark,
     marginTop: 2,
@@ -329,16 +324,16 @@ const styles = StyleSheet.create({
     marginTop: 9,
   },
   lastStopText: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 14.5,
     color: colors.textBody,
     flexShrink: 1,
   },
   lastStopPlace: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
   },
   subtitleMuted: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -359,10 +354,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.tripTint,
     paddingHorizontal: 15,
     paddingVertical: 7,
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   likeButtonActiveText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.tripDark,
   },
@@ -373,21 +368,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
     paddingHorizontal: 15,
     paddingVertical: 7,
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   likeButtonClosedText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textBody,
   },
   ctaTextActive: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.tripDark,
     marginLeft: 'auto',
   },
   ctaTextClosed: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textMuted,
     marginLeft: 'auto',

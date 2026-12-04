@@ -162,7 +162,9 @@
     "webhookUrlInvalid": "Webhook 网址必须是有效的 http:// 或 https:// 地址",
     "webhookUrlBlocked": "不允许使用此 Webhook 地址（回环地址、链路本地地址和服务器自身均被屏蔽）",
     "unknownWebhookEvent": "未知的 Webhook 事件",
-    "webhookDisabled": "此 Webhook 已被停用"
+    "webhookDisabled": "此 Webhook 已被停用",
+    "themeNotOffered": "此服务器未提供该主题",
+    "unknownTheme": "未知主题"
   },
   "notifications": {
     "newPost": "{{author}} 在 {{group}} 发布了动态：“{{excerpt}}”",

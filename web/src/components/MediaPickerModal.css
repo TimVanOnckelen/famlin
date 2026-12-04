@@ -109,7 +109,7 @@
   aspect-ratio: 1;
   border: none;
   padding: 0;
-  border-radius: 12px;
+  border-radius: var(--r-input);
   overflow: hidden;
   cursor: pointer;
   background: var(--fam-primary-tint);

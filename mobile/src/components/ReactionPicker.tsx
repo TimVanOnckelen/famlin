@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity, StyleSheet, Modal, Pressable } from 'reac
 import { colors } from '@/constants/colors'
 import { REACTION_EMOJI } from '@/constants/reactions'
 import { REACTION_TYPES, ReactionType } from '@famlin/api-client'
+import { radii } from '../constants/radii'
+import { elevation } from '../constants/elevation'
 
 // A row of emoji reactions shown in a transparent full-screen modal so a tap
 // anywhere else dismisses it — used from both the post and comment "like"
@@ -48,15 +50,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     backgroundColor: colors.white,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 14,
     paddingVertical: 12,
     gap: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 8,
+    ...elevation.popover,
   },
   button: {
     padding: 2,

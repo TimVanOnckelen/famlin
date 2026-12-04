@@ -17,6 +17,8 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, runOnJS } from 'react-native-reanimated'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
@@ -452,12 +454,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerGroupName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
   headerMemberCount: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 1,
@@ -486,11 +488,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.milestone,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     maxWidth: '85%',
   },
   milestonePillText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.milestoneText,
   },
@@ -533,47 +535,47 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   messageAuthor: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.textMuted,
     marginBottom: 3,
     marginLeft: 4,
   },
   bubble: {
-    borderRadius: 4,
+    borderRadius: radii.xs,
     paddingHorizontal: 13,
     paddingVertical: 10,
     overflow: 'hidden',
   },
   bubbleOwn: {
     backgroundColor: colors.primary,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 4,
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
+    borderBottomLeftRadius: radii.card,
+    borderBottomRightRadius: radii.xs,
   },
   bubbleOther: {
     backgroundColor: colors.white,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 16,
-    borderBottomLeftRadius: 4,
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
+    borderBottomRightRadius: radii.card,
+    borderBottomLeftRadius: radii.xs,
   },
   attachmentImage: {
     width: 200,
     height: 200,
-    borderRadius: 12,
+    borderRadius: radii.input,
     marginBottom: 6,
   },
   replyQuote: {
     flexDirection: 'row',
     marginBottom: 6,
-    borderRadius: 6,
+    borderRadius: radii.xsm,
     overflow: 'hidden',
   },
   replyQuoteBar: {
     width: 3,
-    borderRadius: 2,
+    borderRadius: radii.xxs,
     marginRight: 6,
   },
   replyQuoteBarOwn: {
@@ -587,7 +589,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   replyQuoteAuthor: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
   },
   replyQuoteAuthorOwn: {
@@ -597,7 +599,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   replyQuoteSnippet: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 12,
     marginTop: 1,
   },
@@ -608,7 +610,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   messageText: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 15,
     lineHeight: 21,
   },
@@ -619,7 +621,7 @@ const styles = StyleSheet.create({
     color: colors.textBody,
   },
   messageTime: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 11,
     color: colors.textMuted,
     marginTop: 3,
@@ -638,7 +640,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   readReceiptLabel: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 11,
     color: colors.textMuted,
   },
@@ -654,19 +656,19 @@ const styles = StyleSheet.create({
   replyPreviewBar: {
     width: 3,
     alignSelf: 'stretch',
-    borderRadius: 2,
+    borderRadius: radii.xxs,
     backgroundColor: colors.primary,
   },
   replyPreviewTextWrap: {
     flex: 1,
   },
   replyPreviewAuthor: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.primary,
   },
   replyPreviewSnippet: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 1,
@@ -685,7 +687,7 @@ const styles = StyleSheet.create({
   attachmentPreview: {
     width: 64,
     height: 64,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -732,10 +734,10 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     backgroundColor: colors.bg,
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     borderWidth: 1,

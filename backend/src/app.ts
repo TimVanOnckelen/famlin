@@ -20,6 +20,8 @@ import { resolveMissingThumbnail } from './services/thumbnailBackfill.js'
 import { uploadSourceKey } from './services/uploadSources.js'
 import { BRANDING_DIR_NAME, BRANDING_FILE_RE, brandingDir, getBranding } from './services/branding/index.js'
 import { injectBrandingIntoHtml } from './services/branding/css.js'
+import { getThemeConfig, injectThemeIntoHtml } from './services/themes.js'
+import themeRoutes from './routes/themes.js'
 import authPlugin, { authenticateMediaRequest } from './plugins/auth.js'
 import readOnlyPlugin from './plugins/readOnly.js'
 import restoreMaintenancePlugin from './plugins/restoreMaintenance.js'
@@ -412,6 +414,7 @@ export async function buildApp() {
   await fastify.register(favoriteRoutes, { prefix: '/api' })
   await fastify.register(chatRoutes, { prefix: '/api/chat' })
   await fastify.register(storyRoutes, { prefix: '/api/stories' })
+  await fastify.register(themeRoutes, { prefix: '/api/themes' })
   await fastify.register(pushTokenRoutes, { prefix: '/api/push-tokens' })
   await fastify.register(deviceRoutes, { prefix: '/api/devices' })
   await fastify.register(diagnosticsRoutes, { prefix: '/api/diagnostics' })
@@ -470,7 +473,7 @@ export async function buildApp() {
     return reply
       .type('text/html; charset=utf-8')
       .header('cache-control', 'no-cache')
-      .send(injectBrandingIntoHtml(html, await getBranding()))
+      .send(injectThemeIntoHtml(injectBrandingIntoHtml(html, await getBranding()), await getThemeConfig()))
   }
   try {
     // Check for index.html, not just the directory: the dev compose overlay

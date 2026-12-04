@@ -288,6 +288,9 @@ export interface User {
   pushOnStory?: boolean
   // Push for gift lists (added, draw, recipient's new wishes). Missing = older server.
   pushOnGiftList?: boolean
+  // The member's chosen theme id (issue #542); null = the server default.
+  // Missing = older server. Draw with resolveUiTheme() (./themes), never as-is.
+  uiTheme?: string | null
 }
 
 export interface Group {

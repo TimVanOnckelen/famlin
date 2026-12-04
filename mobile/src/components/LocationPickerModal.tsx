@@ -8,6 +8,9 @@ import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { LeafletMap } from '@/components/LeafletMap'
 import { reverseGeocode } from '@/utils/geocode'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
 
 const DEFAULT_CENTER = { latitude: 50.8503, longitude: 4.3517 } // Brussels — used when no GPS fix is available yet
 
@@ -129,16 +132,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerButton: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textMuted,
   },
   headerButtonPrimary: {
     color: colors.primary,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
   },
   headerTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -158,11 +161,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
+    ...elevation.floating,
   },
   footer: {
     padding: 16,
@@ -171,7 +170,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   label: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textTitle,
   },
@@ -182,18 +181,18 @@ const styles = StyleSheet.create({
   },
   nameInput: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
     backgroundColor: colors.bg,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   hint: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
   },

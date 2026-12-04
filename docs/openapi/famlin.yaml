@@ -38,6 +38,15 @@ tags:
       only as a SHA-256 hash. Creating a token requires an interactive login
       session — a request authenticated with another API token gets a `403`,
       so a leaked token can't mint replacements for itself.
+  - name: Themes
+    description: |
+      Opt-in member themes (server feature `uiThemes`). A member picks a
+      theme with `PATCH /api/auth/me` (`uiTheme`); `null` means the server
+      default. The admin decides which themes are offered and which is the
+      default; `famlin` (today's look) is always offered. Clients draw the
+      member's theme only if it is still offered and the client can draw it
+      (`minClient`), else the server default, else `famlin`. The server
+      never rewrites a member's choice when a theme stops being offered.
   - name: Calendar
     description: |
       A personal iCalendar subscription URL with the events (`EVENT` posts)
@@ -364,6 +373,16 @@ paths:
                 pushOnGiftList:
                   type: boolean
                   description: Push for gift lists — being added, the Secret Santa draw, and wishes added by the person you're buying for (push only, on by default).
+                uiTheme:
+                  type: string
+                  nullable: true
+                  maxLength: 100
+                  description: |
+                    A theme id this server currently offers (see `GET
+                    /api/themes`), or `null` for the server default. An id
+                    that isn't offered is a 400 with `code`
+                    `themeNotOffered`. Server feature `uiThemes`.
+                  example: famlin
       responses:
         '200':
           description: Updated user
@@ -748,8 +767,28 @@ paths:
                       /api/diagnostics/reports`), `giftListGuests` (guest
                       wishlists on gift lists), `paginatedComments`,
                       `configurableLimits` (`limits` below),
-                      `calendarFeed` (`/api/auth/me/calendar-feed`).
-                    example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed]
+                      `calendarFeed` (`/api/auth/me/calendar-feed`),
+                      `directMessages`, `familyAdmins`, `uiThemes`
+                      (`themes` below, `/api/themes`).
+                    example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes]
+                  themes:
+                    type: object
+                    description: >-
+                      The themes members may pick and the server default
+                      (server feature `uiThemes`), public so signed-out
+                      pages can draw the default. Absent on older servers;
+                      clients then draw `famlin`.
+                    required: [default, offered]
+                    properties:
+                      default:
+                        type: string
+                        description: Always one of `offered`.
+                        example: famlin
+                      offered:
+                        type: array
+                        description: Always includes `famlin`.
+                        items:
+                          $ref: '#/components/schemas/ThemeOption'
                   limits:
                     type: object
                     description: >-
@@ -4645,6 +4684,84 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /api/themes:
+    get:
+      operationId: listThemes
+      tags: [Themes]
+      summary: List the themes members can pick
+      description: The theme store's list. Server feature `uiThemes`.
+      responses:
+        '200':
+          description: The offered themes and the server default
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [default, offered]
+                properties:
+                  default: { type: string, example: famlin }
+                  offered:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ThemeSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/admin/themes:
+    get:
+      operationId: getAdminThemes
+      tags: [Themes]
+      summary: Read which themes are offered (admin only)
+      responses:
+        '200':
+          description: Every theme this server has, plus the current choice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminThemes'
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+    put:
+      operationId: updateAdminThemes
+      tags: [Themes]
+      summary: Choose the offered themes and the server default (admin only)
+      description: >-
+        `famlin` is always offered, listed or not. Members whose chosen theme
+        is no longer offered keep their choice; their clients fall back to
+        the default. A theme added in a later release is not offered until
+        the admin ticks it (before the first save, every built-in theme is
+        offered).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [offered, default]
+              properties:
+                offered:
+                  type: array
+                  maxItems: 100
+                  items: { type: string }
+                  example: [famlin]
+                default:
+                  type: string
+                  description: Must be offered, else a 400 with `code` `themeNotOffered`.
+                  example: famlin
+      responses:
+        '200':
+          description: The saved choice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminThemes'
+        '400':
+          description: >-
+            Validation error, or `code` `unknownTheme` (an id this server
+            doesn't have) or `themeNotOffered` (the default isn't offered).
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+
   /api/admin/settings:
     patch:
       operationId: updateAdminBackupSettings
@@ -5857,6 +5974,21 @@ components:
             type:
               $ref: '#/components/schemas/ReactionType'
 
+    AdminThemes:
+      type: object
+      required: [available, offered, default]
+      properties:
+        available:
+          type: array
+          description: Every theme this server has.
+          items:
+            $ref: '#/components/schemas/ThemeSummary'
+        offered:
+          type: array
+          items: { type: string }
+          example: [famlin]
+        default: { type: string, example: famlin }
+
     UserSummary:
       type: object
       properties:
@@ -5898,6 +6030,62 @@ components:
           description: |
             Push notifications for gift lists (`gift_list_invite`, `gift_draw`,
             `gift_list_updated`) — on by default (email variant not supported).
+        uiTheme:
+          type: string
+          nullable: true
+          description: |
+            The member's chosen theme id, `null` for the server default
+            (server feature `uiThemes`). May name a theme that is no longer
+            offered: clients then fall back, the value is never rewritten.
+
+    ThemeOption:
+      type: object
+      description: What a client needs to decide whether, and how, it can draw a theme.
+      required: [id, style, minClient, hasDark]
+      properties:
+        id:
+          type: string
+          description: Stable id, never renamed.
+          example: famlin
+        style:
+          type: string
+          description: >-
+            The built-in style the theme draws with: `flat`, `bevel`, `gloss`
+            or `glass`. A newer server may name a style an older client
+            doesn't know; `minClient` then hides the theme there.
+          example: flat
+        minClient:
+          type: object
+          description: >-
+            The lowest theme-engine level of each client that can draw the
+            theme. A client hides themes above its own level.
+          required: [web, mobile]
+          properties:
+            web: { type: integer, example: 1 }
+            mobile: { type: integer, example: 1 }
+        hasDark:
+          type: boolean
+          description: Whether the theme has a dark variant, drawn when the device prefers dark.
+
+    ThemeSummary:
+      allOf:
+        - $ref: '#/components/schemas/ThemeOption'
+        - type: object
+          required: [version, name, description, tags]
+          properties:
+            version: { type: integer, example: 1 }
+            name:
+              type: object
+              description: Localised name keyed by language code; `en` is always present.
+              additionalProperties: { type: string }
+              example: { en: Famlin, nl: Famlin }
+            description:
+              type: object
+              description: Localised description keyed by language code; `en` is always present.
+              additionalProperties: { type: string }
+            tags:
+              type: array
+              items: { type: string, enum: [modern, retro] }
 
     Group:
       type: object

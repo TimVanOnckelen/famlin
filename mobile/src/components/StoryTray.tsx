@@ -15,6 +15,8 @@ import { isNotFoundError } from '@famlin/api-client'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { firstUnseenIndex, traySequences } from '@/utils/stories'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 // Story fetchers that remember a 404 for the server (issue #380), so later
 // mounts on a server without stories don't ask again.
@@ -149,7 +151,7 @@ export function StoryTray({ groupIds, enabled: enabledProp }: { groupIds: string
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: radii.card,
     paddingVertical: 12,
     marginBottom: 10,
     gap: 10,
@@ -191,7 +193,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   name: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.textBody,
     maxWidth: 70,
@@ -200,7 +202,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   highlightsTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 12,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
@@ -210,7 +212,7 @@ const styles = StyleSheet.create({
   highlight: {
     width: 64,
     height: 96,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     overflow: 'hidden',
     backgroundColor: colors.primaryTint,
   },
@@ -223,7 +225,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   highlightMoreText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.primary,
   },

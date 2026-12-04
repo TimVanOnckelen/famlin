@@ -35,6 +35,8 @@ import {
 } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { SwipeToDismiss } from '@/components/SwipeToDismiss'
 import { REACTION_EMOJI } from '@/constants/reactions'
 import { Avatar } from '@/components/Avatar'
@@ -468,7 +470,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   goneText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.white,
   },
@@ -500,7 +502,7 @@ const styles = StyleSheet.create({
   progressTrack: {
     flex: 1,
     height: 3,
-    borderRadius: 2,
+    borderRadius: radii.xxs,
     backgroundColor: 'rgba(255,255,255,0.35)',
     overflow: 'hidden',
   },
@@ -519,12 +521,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   authorName: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.white,
   },
   meta: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: 'rgba(255,255,255,0.85)',
   },
@@ -543,12 +545,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: 'rgba(255,255,255,0.16)',
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
   pillText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.white,
   },
@@ -585,19 +587,19 @@ const styles = StyleSheet.create({
   },
   replyInput: {
     flex: 1,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.6)',
     backgroundColor: 'rgba(0,0,0,0.25)',
     color: colors.white,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
   },
   replied: {
     textAlign: 'center',
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.white,
   },
@@ -608,8 +610,8 @@ const styles = StyleSheet.create({
   sheet: {
     maxHeight: '60%',
     backgroundColor: colors.white,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
     padding: 16,
     paddingBottom: 32,
     gap: 10,
@@ -621,13 +623,13 @@ const styles = StyleSheet.create({
   sheetTab: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   sheetTabActive: {
     backgroundColor: colors.primaryTint,
   },
   sheetTabText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textMuted,
   },
@@ -641,28 +643,28 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   sheetName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },
   sheetReply: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textBody,
   },
   sheetDetail: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
   sheetEmpty: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
     paddingVertical: 12,
   },
   sheetPrivacy: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 12,
     color: colors.textMuted,
   },

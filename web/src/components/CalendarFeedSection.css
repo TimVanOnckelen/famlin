@@ -27,7 +27,7 @@
   flex: 1;
   min-width: 0;
   height: 44px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--fam-font-mono);
   font-size: 13px;
 }
 

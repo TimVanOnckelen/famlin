@@ -53,7 +53,8 @@
     "demoBanner": "Demo mode — this admin panel is read-only. You can look around, but changes are not saved.",
     "diagnostics": "Diagnostics",
     "backups": "Backups",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "themes": "Themes"
   },
   "devices": {
     "title": "Mobile devices",
@@ -1142,6 +1143,20 @@
         "connection_failed": "Could not connect",
         "webhook_disabled": "Webhook was disabled before sending"
       }
+    }
+  },
+  "themes": {
+    "title": "Themes",
+    "description": "Themes decide how the Famlin web and mobile apps look for your members. Choose which themes members can pick in their profile, and which one new and signed-out visitors see by default. This admin interface is never themed.",
+    "availableTitle": "Available themes",
+    "offeredLabel": "Offered to members",
+    "alwaysOffered": "Always offered to members.",
+    "defaultTitle": "Default theme",
+    "defaultLabel": "Default theme",
+    "defaultHint": "Used for members who have not chosen a theme, and on the sign-in page. Only offered themes can be the default.",
+    "errors": {
+      "unknownTheme": "The theme is not known to this server.",
+      "themeNotOffered": "The default theme must be one of the offered themes."
     }
   }
 }

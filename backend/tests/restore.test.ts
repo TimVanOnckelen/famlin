@@ -354,7 +354,7 @@ describe('POST /api/auth/setup/restore', () => {
     // Stories: a pinned Highlight (restored, with its reaction) and a live
     // story (deliberately not exported — nor are views or private replies).
     await prisma.group.update({ where: { id: group.id }, data: { storiesEnabled: false } })
-    await prisma.user.update({ where: { id: member.id }, data: { pushOnStory: true } })
+    await prisma.user.update({ where: { id: member.id }, data: { pushOnStory: true, uiTheme: 'famlin' } })
     const highlightKey = crypto.randomUUID()
     const liveKey = crypto.randomUUID()
     fs.writeFileSync(path.join(uploadsDir, `${highlightKey}.jpg`), 'highlight-bytes')
@@ -395,6 +395,9 @@ describe('POST /api/auth/setup/restore', () => {
         { key: 'smtpPass', value: 'secret' },
         { key: 'smtpHost', value: 'smtp.example.com' },
         { key: 'defaultLanguage', value: 'nl' },
+        // Theme choice (issue #542) is server config that restores.
+        { key: 'themesOffered', value: 'famlin' },
+        { key: 'themeDefault', value: 'famlin' },
       ],
     })
     fs.mkdirSync(path.join(uploadsDir, 'branding'), { recursive: true })
@@ -480,7 +483,7 @@ describe('POST /api/auth/setup/restore', () => {
       uploads: 5,
       highlights: 1,
       branding: 3,
-      settings: 2,
+      settings: 4,
       giftListGuests: 1,
       giftListItems: 2,
       giftDrawAssignments: 2,
@@ -494,6 +497,9 @@ describe('POST /api/auth/setup/restore', () => {
     expect(await prisma.setting.findUnique({ where: { key: 'smtpPass' } })).toBeNull()
     expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'smtpHost' } })).value).toBe('smtp.example.com')
     expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'defaultLanguage' } })).value).toBe('nl')
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'themesOffered' } })).value).toBe('famlin')
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'themeDefault' } })).value).toBe('famlin')
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: member.id } })).uiTheme).toBe('famlin')
     expect(fs.readFileSync(path.join(uploadsDir, 'branding', 'logo-0123456789abcdef.png'), 'utf8')).toBe('logo-bytes')
     fs.rmSync(path.join(uploadsDir, 'branding'), { recursive: true })
     expect(after).toEqual({

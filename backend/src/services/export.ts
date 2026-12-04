@@ -127,6 +127,7 @@ export async function buildExportArchive(
         pushOnChitchat: true,
         pushOnStory: true,
         pushOnGiftList: true,
+        uiTheme: true,
       },
     }),
     prisma.group.findMany({

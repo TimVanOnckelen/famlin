@@ -22,6 +22,7 @@ import {
   ScrollReport,
 } from '@/utils/scrollDiagnostics'
 import { MAX_RECORDED_FRAMES, startScrollRecording, stopScrollRecording } from '@/utils/scrollRecorder'
+import { radii } from '../constants/radii'
 
 const RATING_COLORS: Record<ScrollRating, string> = {
   good: colors.primary,
@@ -232,7 +233,7 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 14,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
   },

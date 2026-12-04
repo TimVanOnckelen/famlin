@@ -259,7 +259,15 @@
     "cropPreview": "Aperçu de la photo de profil",
     "cropZoomIn": "Zoomer",
     "cropZoomOut": "Dézoomer",
-    "cropSave": "Enregistrer"
+    "cropSave": "Enregistrer",
+    "appearance": {
+      "title": "Apparence",
+      "description": "Choisis l'apparence de Famlin pour toi.",
+      "serverDefault": "Défaut du serveur",
+      "serverDefaultDescription": "Utilise le thème du serveur : {{theme}}",
+      "fellBack": "Le thème choisi n'est plus disponible, le thème par défaut est affiché.",
+      "saveError": "Impossible d'enregistrer votre thème. Veuillez réessayer."
+    }
   },
   "apiTokens": {
     "menuItem": "Jetons d'API",

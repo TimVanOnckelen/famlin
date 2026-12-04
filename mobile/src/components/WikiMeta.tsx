@@ -6,6 +6,8 @@ import type { WikiPageSummary } from '@famlin/api-client'
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { formatRelativeDate } from '@/i18n/utils'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 // A wiki page's category/circle/locked badges and "updated by … when" line,
 // shared by the overview's rows and the page view (web's WikiMeta).
@@ -52,11 +54,11 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.primaryTint,
   },
   badgeText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.primary,
   },
@@ -67,7 +69,7 @@ const styles = StyleSheet.create({
     color: colors.circleDark,
   },
   updated: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
   },

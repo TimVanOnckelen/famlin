@@ -1,4 +1,5 @@
 import i18n from '../i18n'
+import type { ThemeSummary } from '@famlin/api-client'
 import {
   User,
   Group,
@@ -150,6 +151,13 @@ export interface BackupsOverview {
   // What to type to confirm a restore: the family's name.
   confirmName: string
   encryption: BackupEncryption
+}
+
+// GET/PUT /api/admin/themes (backend services/themes.ts adminThemes()).
+export interface AdminThemes {
+  available: ThemeSummary[]
+  offered: string[]
+  default: string
 }
 
 export class ApiError extends Error {
@@ -571,6 +579,11 @@ export const api = {
   getSystemAlerts: () => request<{ alerts: ActiveAlert[]; update: UpdateNotice | null }>('/api/admin/status/alerts'),
 
   runBackup: () => request<{ started: true }>('/api/admin/backups/run', { method: 'POST' }),
+
+  getThemes: () => request<AdminThemes>('/api/admin/themes'),
+
+  updateThemes: (data: { offered: string[]; default: string }) =>
+    request<AdminThemes>('/api/admin/themes', { method: 'PUT', body: data }),
 
   getBranding: () => request<AdminBranding>('/api/admin/branding'),
 

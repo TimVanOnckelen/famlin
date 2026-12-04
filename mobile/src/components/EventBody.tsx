@@ -10,6 +10,8 @@ import { Post } from '@/types'
 import { RSVP_RESPONSES, RsvpResponse, rsvpEvent } from '@famlin/api-client'
 import { patchPostInCaches } from '@/utils/postCache'
 import { formatEventDeadline, formatEventWhen } from '@/utils/event'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 const MAX_GUEST_AVATARS = 5
 
@@ -130,12 +132,12 @@ const styles = StyleSheet.create({
   },
   detailText: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
   },
   detailTextMuted: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     color: colors.textMuted,
   },
   rsvpRow: {
@@ -150,7 +152,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingVertical: 10,
     paddingHorizontal: 6,
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.bg,
@@ -164,7 +166,7 @@ const styles = StyleSheet.create({
   },
   rsvpText: {
     flexShrink: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -172,7 +174,7 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   rsvpCount: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 13,
     color: colors.textMuted,
   },
@@ -183,7 +185,7 @@ const styles = StyleSheet.create({
   },
   guestLabel: {
     width: 72,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.textMuted,
   },
@@ -201,17 +203,17 @@ const styles = StyleSheet.create({
   },
   guestNames: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textBody,
   },
   error: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.danger,
   },
   closed: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
   },

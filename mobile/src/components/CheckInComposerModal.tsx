@@ -21,6 +21,8 @@ import { getUploadUrl } from '@/api/uploads'
 import { isVideoUrl } from '@/utils/media'
 import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
 import { useServerLimits } from '@/hooks/useServerInfo'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 interface CheckInComposerModalProps {
   visible: boolean
@@ -207,19 +209,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerButton: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textMuted,
   },
   headerButtonPrimary: {
     color: colors.trip,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
   },
   headerButtonDisabled: {
     opacity: 0.4,
   },
   headerTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -228,12 +230,12 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   contextLine: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.tripDark,
   },
   label: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textMuted,
     marginBottom: 6,
@@ -245,7 +247,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.tripBg,
     borderWidth: 1.5,
     borderColor: colors.tripBorder,
-    borderRadius: 16,
+    borderRadius: radii.card,
     paddingHorizontal: 16,
     paddingVertical: 13,
   },
@@ -254,12 +256,12 @@ const styles = StyleSheet.create({
   },
   placeInput: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 18,
     color: colors.textTitle,
   },
   textInput: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.textTitle,
     lineHeight: 24,
@@ -276,7 +278,7 @@ const styles = StyleSheet.create({
   photoTile: {
     width: '48%',
     height: 100,
-    borderRadius: 14,
+    borderRadius: radii.md,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -287,7 +289,7 @@ const styles = StyleSheet.create({
   },
   pendingProgressText: {
     marginTop: 4,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.white,
   },
@@ -320,7 +322,7 @@ const styles = StyleSheet.create({
   addPhotoTile: {
     width: '48%',
     height: 100,
-    borderRadius: 14,
+    borderRadius: radii.md,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.tripBorder,
@@ -330,7 +332,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   addPhotoLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12.5,
     color: colors.tripDark,
   },

@@ -7,6 +7,9 @@ import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { Post } from '@/types'
 import { formatDayMonth } from '@/i18n/utils'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
 
 // The feed card for a GIFT_LIST post (issue #307): title, occasion date,
 // participants, draw status and — once drawn — who YOU are buying for. The
@@ -66,17 +69,13 @@ export function GiftListCard({ post, showGroup = false }: { post: Post; showGrou
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.primaryTint,
     padding: 16,
     gap: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    ...elevation.feature,
   },
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   badge: {
@@ -84,14 +83,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: colors.primary,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 3,
   },
-  badgeText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 11, color: colors.white },
-  group: { fontFamily: 'Nunito_700Bold', fontSize: 12, color: colors.textMuted, flexShrink: 1 },
-  title: { fontFamily: 'Nunito_900Black', fontSize: 19, color: colors.textTitle },
-  muted: { fontFamily: 'Nunito_600SemiBold', fontSize: 13, color: colors.textMuted },
+  badgeText: { fontFamily: fonts.extrabold, fontSize: 11, color: colors.white },
+  group: { fontFamily: fonts.bold, fontSize: 12, color: colors.textMuted, flexShrink: 1 },
+  title: { fontFamily: fonts.black, fontSize: 19, color: colors.textTitle },
+  muted: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textMuted },
   faces: { flexDirection: 'row' },
   faceOverlap: { marginLeft: -8 },
   recipient: {
@@ -99,9 +98,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 10,
-    borderRadius: 14,
+    borderRadius: radii.md,
     backgroundColor: colors.primaryTint,
   },
-  recipientText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 14, color: colors.primaryDark },
-  cta: { fontFamily: 'Nunito_800ExtraBold', fontSize: 14, color: colors.primary, alignSelf: 'flex-end' },
+  recipientText: { fontFamily: fonts.extrabold, fontSize: 14, color: colors.primaryDark },
+  cta: { fontFamily: fonts.extrabold, fontSize: 14, color: colors.primary, alignSelf: 'flex-end' },
 })

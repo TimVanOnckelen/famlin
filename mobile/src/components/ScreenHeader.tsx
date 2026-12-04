@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
+import { fonts } from '../constants/fonts'
+import { Bar } from '@/components/style/Bar'
 
 interface ScreenHeaderProps {
   title: string
@@ -24,7 +26,7 @@ export function ScreenHeader({ title, onBack, centered = false, right }: ScreenH
   const { t } = useTranslation()
 
   return (
-    <View style={styles.header}>
+    <Bar variant="header" style={styles.header}>
       <TouchableOpacity onPress={onBack} style={[styles.backButton, centered && styles.backButtonCentered]}>
         <Icon name="arrow-left" size={18} color={colors.primary} />
         <Text style={styles.backButtonText}>{t('common.back')}</Text>
@@ -33,7 +35,7 @@ export function ScreenHeader({ title, onBack, centered = false, right }: ScreenH
         {title}
       </Text>
       {right !== undefined ? right : <View style={[styles.headerRight, centered && styles.headerRightCentered]} />}
-    </View>
+    </Bar>
   )
 }
 
@@ -59,12 +61,12 @@ const styles = StyleSheet.create({
     width: 90,
   },
   backButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.primary,
   },
   headerTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },

@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal, Pressable, ActivityInd
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 interface CloseTripSheetProps {
   visible: boolean
@@ -55,8 +57,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.white,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderTopLeftRadius: radii.xxl,
+    borderTopRightRadius: radii.xxl,
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 40,
@@ -70,13 +72,13 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   title: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 20,
     color: colors.textTitle,
     textAlign: 'center',
   },
   description: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 15,
     color: colors.textMuted,
     lineHeight: 22,
@@ -89,7 +91,7 @@ const styles = StyleSheet.create({
   },
   confirmButton: {
     height: 50,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.trip,
     alignItems: 'center',
     justifyContent: 'center',
@@ -98,13 +100,13 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   confirmButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15.5,
     color: colors.white,
   },
   cancelButton: {
     height: 50,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.white,
@@ -112,12 +114,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15.5,
     color: colors.textMuted,
   },
   footnote: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12.5,
     color: colors.textMuted,
     textAlign: 'center',

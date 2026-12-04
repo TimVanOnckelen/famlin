@@ -259,7 +259,15 @@
     "cropPreview": "头像预览",
     "cropZoomIn": "放大",
     "cropZoomOut": "缩小",
-    "cropSave": "保存"
+    "cropSave": "保存",
+    "appearance": {
+      "title": "外观",
+      "description": "选择 Famlin 对你的显示方式。",
+      "serverDefault": "服务器默认",
+      "serverDefaultDescription": "使用服务器主题：{{theme}}",
+      "fellBack": "你选择的主题已不可用，因此显示默认主题。",
+      "saveError": "无法保存你的主题，请重试。"
+    }
   },
   "apiTokens": {
     "menuItem": "API 令牌",

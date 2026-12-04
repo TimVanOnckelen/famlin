@@ -9,6 +9,7 @@ import { FeedScreen } from '@/screens/FeedScreen'
 import { PhotosScreen } from '@/screens/PhotosScreen'
 import { ProfileScreen } from '@/screens/ProfileScreen'
 import { Icon } from '@/components/Icon'
+import { StyledTabBar } from '@/components/style/StyledTabBar'
 import { colors } from '@/constants/colors'
 import { Group } from '@/types'
 import {
@@ -19,6 +20,8 @@ import {
 } from '@famlin/api-client'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { chatEntryTarget, chatUnreadTotal } from '@/utils/chatNavigation'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
 
 const Tab = createBottomTabNavigator()
 
@@ -87,6 +90,7 @@ export function MainTabs() {
   return (
     <View style={styles.container}>
       <Tab.Navigator
+        tabBar={(props) => <StyledTabBar {...props} />}
         screenOptions={{
           headerShown: false,
           tabBarShowLabel: true,
@@ -174,7 +178,7 @@ const styles = StyleSheet.create({
     height: 84,
   },
   tabLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
   },
   fab: {
@@ -190,9 +194,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
-    elevation: 6,
+    ...elevation.fab,
   },
 })

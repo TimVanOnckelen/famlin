@@ -24,10 +24,14 @@ import { File, Paths } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
+import { elevation } from '@/constants/elevation'
 import { Logo } from '@/components/Logo'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
+import { AppearanceSection } from '@/components/AppearanceSection'
 import { profileSectionStyles } from '@/components/profileSectionStyles'
 import { useAuthStore } from '@/stores/authStore'
 import { useScrollDiagnosticsStore } from '@/stores/scrollDiagnosticsStore'
@@ -45,6 +49,7 @@ import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { setLanguage } from '@/utils/storage'
 import { formatDayMonth } from '@/i18n/utils'
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from '@/i18n'
+import { Surface } from '@/components/style/Surface'
 
 export function ProfileScreen() {
   const { t, i18n: i18nInstance } = useTranslation()
@@ -270,7 +275,7 @@ export function ProfileScreen() {
         </View>
 
         {giftLists.length > 0 && (
-          <View style={styles.section}>
+          <Surface variant="section" style={styles.section}>
             <Text style={styles.sectionTitle}>{t('profile.myGiftLists')}</Text>
             {giftLists.map((post) => (
               <TouchableOpacity
@@ -294,11 +299,11 @@ export function ProfileScreen() {
                 <Icon name="chevron-right" size={18} color={colors.textMuted} />
               </TouchableOpacity>
             ))}
-          </View>
+          </Surface>
         )}
 
         {(showPush || showEmail) && (
-          <View style={styles.section}>
+          <Surface variant="section" style={styles.section}>
             <Text style={styles.sectionTitle}>{t('profile.notifications')}</Text>
 
             <View style={styles.notificationHeaderRow}>
@@ -333,11 +338,11 @@ export function ProfileScreen() {
                   )}
                 </View>
               ))}
-          </View>
+          </Surface>
         )}
 
         {showDevices && (
-          <View style={styles.section}>
+          <Surface variant="section" style={styles.section}>
             <Text style={styles.sectionTitle}>{t('profile.devices.title')}</Text>
             <Text style={styles.settingDescription}>{t('profile.devices.description')}</Text>
             {devicesLoading ? (
@@ -367,10 +372,12 @@ export function ProfileScreen() {
                 </View>
               ))
             )}
-          </View>
+          </Surface>
         )}
 
-        <View style={styles.section}>
+        <AppearanceSection />
+
+        <Surface variant="section" style={styles.section}>
           <Text style={styles.sectionTitle}>{t('profile.settings')}</Text>
 
           <View style={styles.settingItem}>
@@ -384,10 +391,10 @@ export function ProfileScreen() {
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </Surface>
 
         {user?.hasPassword && (
-          <View style={styles.section}>
+          <Surface variant="section" style={styles.section}>
             <Text style={styles.sectionTitle}>{t('profile.security')}</Text>
 
             <View style={styles.inputGroup}>
@@ -438,11 +445,11 @@ export function ProfileScreen() {
                 {updatePassword.isPending ? t('common.loading') : t('profile.changePassword')}
               </Text>
             </TouchableOpacity>
-          </View>
+          </Surface>
         )}
 
         {showExport && (
-          <View style={styles.section}>
+          <Surface variant="section" style={styles.section}>
             <Text style={styles.sectionTitle}>{t('profile.yourData')}</Text>
             <Text style={styles.exportDescription}>{t('profile.exportDescription')}</Text>
             <TouchableOpacity
@@ -460,12 +467,12 @@ export function ProfileScreen() {
                 {exportData.isPending ? t('profile.exportPreparing') : t('profile.exportButton')}
               </Text>
             </TouchableOpacity>
-          </View>
+          </Surface>
         )}
 
         <CalendarFeedSection />
 
-        <View style={styles.section}>
+        <Surface variant="section" style={styles.section}>
           <Text style={styles.sectionTitle}>{t('profile.server')}</Text>
           <View style={styles.serverInfo}>
             <View style={[styles.serverIcon, { backgroundColor: colors.primaryDark }]}>
@@ -481,9 +488,9 @@ export function ProfileScreen() {
               )}
             </View>
           </View>
-        </View>
+        </Surface>
 
-        <View style={styles.section}>
+        <Surface variant="section" style={styles.section}>
           <Text style={styles.sectionTitle}>{t('profile.app')}</Text>
           {/* Long-pressing the version row switches the hidden feed scroll
               diagnostics on and off (issue #357) — for testers, so there is
@@ -504,9 +511,9 @@ export function ProfileScreen() {
               {scrollDiagnostics && <Text style={styles.appVersion}>{t('scrollDiagnostics.enabled')}</Text>}
             </View>
           </TouchableOpacity>
-        </View>
+        </Surface>
 
-        <View style={styles.section}>
+        <Surface variant="section" style={styles.section}>
           <Text style={styles.sectionTitle}>{t('profile.advanced')}</Text>
           {/* Feed scroll diagnostics (issue #357): a visible, explained
               setting in every build rather than a hidden tester gesture. */}
@@ -524,7 +531,7 @@ export function ProfileScreen() {
               thumbColor={colors.white}
             />
           </View>
-        </View>
+        </Surface>
 
         <TouchableOpacity style={styles.logoutButton} onPress={logout}>
           <Text style={styles.logoutButtonText}>{t('profile.logout')}</Text>
@@ -678,7 +685,7 @@ function DeleteAccountModal({
 
 const modalStyles = StyleSheet.create({
   body: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     lineHeight: 20,
     color: colors.textBody,
@@ -686,18 +693,18 @@ const modalStyles = StyleSheet.create({
   },
   confirmInput: {
     height: 48,
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.white,
     paddingHorizontal: 14,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
     marginBottom: 12,
   },
   error: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.danger,
     marginBottom: 12,
@@ -705,14 +712,14 @@ const modalStyles = StyleSheet.create({
   confirmButton: {
     backgroundColor: colors.danger,
     paddingVertical: 16,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     alignItems: 'center',
   },
   confirmButtonDisabled: {
     opacity: 0.5,
   },
   confirmButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 16,
     color: colors.white,
   },
@@ -723,8 +730,8 @@ const modalStyles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radii.xxxl,
+    borderTopRightRadius: radii.xxxl,
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 40,
@@ -738,7 +745,7 @@ const modalStyles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 18,
     color: colors.textTitle,
     marginBottom: 16,
@@ -750,19 +757,19 @@ const modalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: radii.input,
     marginBottom: 8,
   },
   optionSelected: {
     backgroundColor: colors.bg,
   },
   optionText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
   },
   optionTextSelected: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     color: colors.primary,
   },
   checkmark: {
@@ -777,7 +784,7 @@ const modalStyles = StyleSheet.create({
     alignItems: 'center',
   },
   closeButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textMuted,
   },
@@ -797,20 +804,16 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   headerTitle: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 27,
     color: colors.primary,
   },
   profileCard: {
     backgroundColor: colors.white,
-    borderRadius: 20,
+    borderRadius: radii.xl,
     padding: 24,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
+    ...elevation.raised,
     marginBottom: 20,
   },
   avatarWrapper: {
@@ -830,12 +833,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   name: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 22,
     color: colors.textTitle,
   },
   email: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textMuted,
     marginTop: 4,
@@ -845,10 +848,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.milestone,
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   adminBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 12,
     color: colors.white,
   },
@@ -880,14 +883,14 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   deviceFieldLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textMuted,
   },
   deviceFieldValue: {
     flex: 1,
     textAlign: 'right',
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textTitle,
   },
@@ -915,7 +918,7 @@ const styles = StyleSheet.create({
   notificationColumnLabel: {
     width: 56,
     textAlign: 'center',
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.textMuted,
     textTransform: 'uppercase',
@@ -934,7 +937,7 @@ const styles = StyleSheet.create({
     width: 51,
   },
   languageValue: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.primary,
   },
@@ -942,7 +945,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   inputLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textTitle,
     marginBottom: 6,
@@ -950,23 +953,23 @@ const styles = StyleSheet.create({
   input: {
     width: '100%',
     height: 46,
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.white,
     paddingHorizontal: 14,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
   },
   passwordError: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.accent,
     marginBottom: 10,
   },
   passwordSuccess: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
     marginBottom: 10,
@@ -974,24 +977,24 @@ const styles = StyleSheet.create({
   passwordButton: {
     backgroundColor: colors.primary,
     paddingVertical: 16,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     alignItems: 'center',
   },
   passwordButtonDisabled: {
     opacity: 0.6,
   },
   passwordButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 16,
     color: colors.white,
   },
   settingLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
   },
   settingDescription: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -1004,7 +1007,7 @@ const styles = StyleSheet.create({
   serverIcon: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1013,17 +1016,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   serverLabel: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
   serverUrl: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },
   serverVersion: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
   },
@@ -1036,12 +1039,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   appName: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 18,
     color: colors.textTitle,
   },
   appVersion: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
@@ -1054,14 +1057,14 @@ const styles = StyleSheet.create({
   dangerSection: {
     marginTop: 28,
     padding: 18,
-    borderRadius: 18,
+    borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.danger,
     backgroundColor: colors.dangerBg,
     gap: 10,
   },
   dangerDescription: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     lineHeight: 19,
     color: colors.textBody,
@@ -1072,25 +1075,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 14,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.danger,
     backgroundColor: colors.white,
   },
   deleteAccountButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.danger,
   },
   logoutButton: {
     backgroundColor: colors.primary,
     paddingVertical: 16,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     alignItems: 'center',
     marginTop: 8,
   },
   logoutButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 16,
     color: colors.white,
   },

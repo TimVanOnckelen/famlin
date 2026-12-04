@@ -24,6 +24,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ConnectAppQr } from '@/components/ConnectAppQr'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
+import { ThemePicker } from '@/components/ThemePicker'
 import { formatDayMonth } from '@/utils/time'
 import { useAuthStore } from '@/stores/authStore'
 import { SUPPORTED_LANGUAGES, SupportedLanguage, storeLanguage } from '@/i18n'
@@ -316,6 +317,8 @@ export function ProfilePage({
               ))}
           </section>
         )}
+
+        <ThemePicker user={user} serverInfo={serverInfo} />
 
         <section className="profile-section">
           <h2 className="profile-section-title">{t('profile.settings')}</h2>

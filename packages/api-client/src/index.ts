@@ -344,3 +344,15 @@ export { fetchMyCircles, fetchCircleMembers, leaveCircle } from './circles'
 export type { UploadProcessing } from './uploads'
 
 export type { UploadResult, UploadSessionMedia } from './uploads'
+
+// Opt-in member themes (issue #542).
+export type {
+  ThemePlatform,
+  ThemeMinClient,
+  ThemeOption,
+  ServerThemes,
+  ThemeSummary,
+  ThemeCatalog,
+  ResolvedTheme,
+} from './themes'
+export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText } from './themes'

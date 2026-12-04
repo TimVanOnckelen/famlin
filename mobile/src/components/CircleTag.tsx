@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { Post } from '@famlin/api-client'
 import { colors } from '../constants/colors'
 import { CircleMembersModal } from './CircleMembersModal'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 // "Shared in Grandparents" — marks a post that went to a Circle rather than
 // the whole family.
@@ -42,7 +44,7 @@ const styles = StyleSheet.create({
   wrapper: { alignSelf: 'flex-start' },
   circleTag: {
     backgroundColor: colors.circleTint,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
     maxWidth: 160,
@@ -50,7 +52,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   circleTagText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.circleDark,
   },

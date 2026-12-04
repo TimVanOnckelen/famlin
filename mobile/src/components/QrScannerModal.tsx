@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/Icon'
 import { colors } from '@/constants/colors'
 import { parseConnectQr } from '@/utils/connectQr'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 interface QrScannerModalProps {
   visible: boolean
@@ -109,18 +111,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
   },
-  title: { fontFamily: 'Nunito_800ExtraBold', fontSize: 20, color: colors.white },
+  title: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.white },
   cameraWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   frame: {
     width: 240,
     height: 240,
-    borderRadius: 24,
+    borderRadius: radii.xxxl,
     borderWidth: 3,
     borderColor: colors.white,
   },
   message: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 16 },
   messageText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.white,
     textAlign: 'center',
@@ -129,12 +131,12 @@ const styles = StyleSheet.create({
   button: {
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.primary,
   },
-  buttonText: { fontFamily: 'Nunito_700Bold', fontSize: 16, color: colors.white },
+  buttonText: { fontFamily: fonts.bold, fontSize: 16, color: colors.white },
   hint: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.white,
     textAlign: 'center',

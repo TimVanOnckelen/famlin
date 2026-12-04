@@ -394,6 +394,9 @@ export const updateUserBodySchema = notificationPrefsSchema.extend({
   name: z.string().trim().min(1).max(100).optional(),
   email: z.string().trim().email().max(254).toLowerCase().optional(),
   avatarUrl: uploadPathSchema.optional().nullable(),
+  // A theme id the server offers (checked in the route), or null for the
+  // server default (issue #542).
+  uiTheme: z.string().min(1).max(100).nullable().optional(),
 })
 
 export const adminUpdateUserBodySchema = notificationPrefsSchema.extend({
@@ -526,6 +529,13 @@ export const updateServerSettingsBodySchema = z.object({
   maxAttachments: z.number().int().min(10).max(MAX_ATTACHMENTS_CEILING).optional(),
   maxVideoDurationSeconds: z.number().int().min(10).max(1800).optional(),
   maxUploadSizeMb: z.number().int().min(10).max(2048).optional(),
+})
+
+// Opt-in member themes (issue #542). Ids are checked against the registry
+// in the route; famlin is always offered whether or not it's listed.
+export const updateThemesBodySchema = z.object({
+  offered: z.array(z.string().min(1).max(100)).max(100),
+  default: z.string().min(1).max(100),
 })
 
 // Per-family branding (issue #164, services/branding/). `color` is only

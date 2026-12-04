@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { adminThemes, DEFAULT_THEME_ID, getThemeConfig, isKnownTheme } from '../services/themes.js'
 import { storageStatus, startStorageMigration, StorageMigrationError } from '../services/storage/migration.js'
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../db.js'
@@ -54,6 +55,7 @@ import {
   adminStoriesQuerySchema,
   brandingPreviewBodySchema,
   updateBrandingBodySchema,
+  updateThemesBodySchema,
 } from '../types.js'
 import {
   BRAND_PRESETS,
@@ -990,6 +992,31 @@ export default async function adminRoutes(fastify: FastifyInstance) {
   await fastify.register(adminMediaMirrorRoutes)
   // Outbound webhooks per family (issue #500).
   await fastify.register(adminWebhookRoutes)
+
+  // Opt-in member themes (issue #542, services/themes.ts): which themes
+  // members may pick and the server default. famlin is always offered.
+  fastify.get('/themes', async (request, reply) => {
+    if (requireAdmin(request, reply)) return
+    return adminThemes(await getThemeConfig())
+  })
+
+  fastify.put('/themes', async (request, reply) => {
+    if (requireAdmin(request, reply)) return
+    const body = updateThemesBodySchema.parse(request.body)
+    const unknown = [...body.offered, body.default].find((id) => !isKnownTheme(id))
+    if (unknown) {
+      return reply.status(400).send({ error: getT(request)('errors.unknownTheme'), code: 'unknownTheme' })
+    }
+    const offered = [...new Set([DEFAULT_THEME_ID, ...body.offered])]
+    if (!offered.includes(body.default)) {
+      return reply.status(400).send({ error: getT(request)('errors.themeNotOffered'), code: 'themeNotOffered' })
+    }
+    // Stored explicitly, so a theme added in a later release isn't offered
+    // until the admin ticks it. User rows are left alone: a member whose
+    // theme is no longer offered falls back on their next load.
+    await updateSettings({ themesOffered: offered, themeDefault: body.default })
+    return adminThemes(await getThemeConfig())
+  })
 
   // Per-family branding (issue #164, services/branding/). One brand per
   // server; the palette is derived server-side so mobile and web can't drift.

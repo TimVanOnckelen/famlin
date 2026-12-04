@@ -17,6 +17,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
+import { elevation } from '@/constants/elevation'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
@@ -657,13 +660,9 @@ const styles = StyleSheet.create({
     marginTop: -28,
     marginHorizontal: 12,
     backgroundColor: colors.white,
-    borderRadius: 18,
+    borderRadius: radii.lg,
     padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 4,
+    ...elevation.sheet,
   },
   activeBadge: {
     flexDirection: 'row',
@@ -671,12 +670,12 @@ const styles = StyleSheet.create({
     gap: 5,
     alignSelf: 'flex-start',
     backgroundColor: colors.trip,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
   activeBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.white,
   },
@@ -687,24 +686,24 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderWidth: 1.5,
     borderColor: colors.tripBorder,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
   closedBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.tripDark,
   },
   title: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 22,
     color: colors.textTitle,
     letterSpacing: -0.3,
     marginTop: 8,
   },
   destination: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14.5,
     color: colors.tripDark,
     marginTop: 2,
@@ -716,7 +715,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   authorRowText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
   },
@@ -732,12 +731,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statNumber: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 18,
     color: colors.textTitle,
   },
   statLabel: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 11.5,
     color: colors.textMuted,
     marginTop: 2,
@@ -755,14 +754,14 @@ const styles = StyleSheet.create({
   travelerFace: {
     borderWidth: 2,
     borderColor: colors.white,
-    borderRadius: 14,
+    borderRadius: radii.md,
   },
   travelerFaceOverlap: {
     marginLeft: -8,
   },
   travelersText: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
@@ -770,7 +769,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     marginHorizontal: 12,
     backgroundColor: colors.bg,
-    borderRadius: 14,
+    borderRadius: radii.md,
     padding: 12,
   },
   tripCommentsHeader: {
@@ -784,12 +783,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   tripCommentsTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13.5,
     color: colors.textMuted,
   },
   tripCommentsEmpty: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 8,
@@ -803,13 +802,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tripCommentText: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textBody,
     lineHeight: 20,
   },
   tripCommentAuthor: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     color: colors.textTitle,
   },
   tripCommentActions: {
@@ -823,7 +822,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tripCommentAction: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.textMuted,
   },
@@ -839,24 +838,21 @@ const styles = StyleSheet.create({
   },
   addCheckinButton: {
     height: 48,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.trip,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: colors.trip,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    elevation: 3,
+    ...elevation.tripGlow,
     paddingHorizontal: 28,
   },
   addCheckinButtonText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.white,
   },
   timelineLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 12,
     color: colors.textMuted,
     letterSpacing: 0.5,
@@ -892,12 +888,12 @@ const styles = StyleSheet.create({
     paddingBottom: 22,
   },
   timelineDayLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.tripDark,
   },
   timelinePlace: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 17,
     color: colors.textTitle,
     marginTop: 2,
@@ -909,13 +905,13 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   timelineAuthorName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textMuted,
     flexShrink: 1,
   },
   timelineText: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 15,
     color: colors.textBody,
     lineHeight: 22,
@@ -930,7 +926,7 @@ const styles = StyleSheet.create({
   timelinePhotoTile: {
     width: '48%',
     height: 90,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     overflow: 'hidden',
   },
   timelinePhotoSingle: {
@@ -939,7 +935,7 @@ const styles = StyleSheet.create({
   timelinePhotoTileSingle: {
     width: '100%',
     height: 130,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     overflow: 'hidden',
   },
   timelinePhotoImage: {
@@ -958,12 +954,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   timelineLikeText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13.5,
     color: colors.textMuted,
   },
   timelineRepliesButton: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13.5,
     color: colors.textMuted,
   },
@@ -978,19 +974,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   timelineReplyAction: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12.5,
     color: colors.trip,
   },
   closingLine: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     textAlign: 'center',
     backgroundColor: colors.bg,
     marginHorizontal: 16,
     marginTop: 4,
-    borderRadius: 12,
+    borderRadius: radii.input,
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
@@ -1010,13 +1006,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 17,
     color: colors.textTitle,
     textAlign: 'center',
   },
   emptyDescription: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 15,
     color: colors.textMuted,
     lineHeight: 22,
@@ -1032,11 +1028,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 5,
+    ...elevation.sticky,
   },
   floatingMenu: {
     position: 'absolute',
@@ -1048,11 +1040,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 5,
+    ...elevation.sticky,
   },
   replyingBar: {
     flexDirection: 'row',
@@ -1065,12 +1053,12 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   replyingBarText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
   replyingBarCancel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
   },
@@ -1088,10 +1076,10 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     backgroundColor: colors.bg,
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     borderWidth: 1,

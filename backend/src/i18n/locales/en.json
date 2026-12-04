@@ -162,7 +162,9 @@
     "webhookUrlInvalid": "The webhook URL must be a valid http:// or https:// address",
     "webhookUrlBlocked": "This webhook address is not allowed (loopback, link-local and the server itself are blocked)",
     "unknownWebhookEvent": "Unknown webhook event",
-    "webhookDisabled": "This webhook is disabled"
+    "webhookDisabled": "This webhook is disabled",
+    "themeNotOffered": "This theme isn't offered on this server",
+    "unknownTheme": "Unknown theme"
   },
   "notifications": {
     "newPost": "{{author}} posted in {{group}}: \"{{excerpt}}\"",
