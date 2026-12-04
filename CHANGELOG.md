@@ -1,5 +1,65 @@
 # Changelog
 
+## [0.11.0](https://github.com/TimVanOnckelen/famlin/compare/v0.10.1...v0.11.0) (2026-12-04)
+
+
+### Features
+
+* **admin:** webhooks management page ([#500](https://github.com/TimVanOnckelen/famlin/issues/500)) ([3f9e4ac](https://github.com/TimVanOnckelen/famlin/commit/3f9e4aca2c4b208a545a0aea60d58ac1db0d2d4c))
+* **backend:** family admin role and member-facing management routes ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([f5be3ea](https://github.com/TimVanOnckelen/famlin/commit/f5be3ea83678d3a5fb68e18fda32e5092dd5cdc2))
+* family admins — per-family management role ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([e1c8104](https://github.com/TimVanOnckelen/famlin/commit/e1c8104c72fd33be4f88bf02ae1bfd6592d8389c))
+* **mobile:** add direct message experience ([bdc9c57](https://github.com/TimVanOnckelen/famlin/commit/bdc9c57ac12c8f6497d9b43c157700a1508abdb9))
+* **mobile:** family admin management ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([a9a2dd3](https://github.com/TimVanOnckelen/famlin/commit/a9a2dd3da2b564087174d0be8833451e79bc173d))
+* **mobile:** search chat conversations ([1cf7980](https://github.com/TimVanOnckelen/famlin/commit/1cf79809bece151a63fb31212fa8e0f07d477789))
+* **mobile:** update chat description and instructions ([5d1898a](https://github.com/TimVanOnckelen/famlin/commit/5d1898aa7a3df5883291838f146b021b93bd55ab))
+* outbound webhooks per family ([3766e5f](https://github.com/TimVanOnckelen/famlin/commit/3766e5f77dc1674eede2d40782be2022372e3123))
+* outbound webhooks per family ([#500](https://github.com/TimVanOnckelen/famlin/issues/500)) ([6e023a2](https://github.com/TimVanOnckelen/famlin/commit/6e023a2e0f9bbc50759acfa22a6dfde69d15caf3))
+* **web:** family admin management on the Members page ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([b192135](https://github.com/TimVanOnckelen/famlin/commit/b1921355840acaa62e91737f583d7cc34756656b))
+
+
+### Bug Fixes
+
+* **api-client:** use literal paths in family-admin calls ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([e4dd57d](https://github.com/TimVanOnckelen/famlin/commit/e4dd57deed6228126b75085e361f6e536310267d))
+* **chat:** accept empty optional reply ids ([3170dcb](https://github.com/TimVanOnckelen/famlin/commit/3170dcb28af40ad7bae26900c6aed909f555a7fe))
+* **chat:** increase conversation access cache TTL to improve performance ([daf0295](https://github.com/TimVanOnckelen/famlin/commit/daf0295c654850b7fae956bde50d0f97cfca1aca))
+* **chat:** preserve unread state for inactive clients ([e2bde28](https://github.com/TimVanOnckelen/famlin/commit/e2bde28e109fdd08c0980d062bda255d7a5a13c1))
+* **chat:** unify conversation message sends ([670b8c9](https://github.com/TimVanOnckelen/famlin/commit/670b8c93fb251d7cf63c979a2174f886abdf2d56))
+* **deps:** patch high-severity transitive vulnerabilities ([fa9d042](https://github.com/TimVanOnckelen/famlin/commit/fa9d0428aeb66cad7da90db2fc71fa28e18067cb))
+* **deps:** patch high-severity transitive vulnerabilities ([4811121](https://github.com/TimVanOnckelen/famlin/commit/481112182cbc11a741792e8cf005afaa23c461d2))
+* **docs:** align direct message documentation ([7836f45](https://github.com/TimVanOnckelen/famlin/commit/7836f4508f034faaccf740f86287cb579380602f))
+* **i18n:** clarify chat notification scope ([ceee158](https://github.com/TimVanOnckelen/famlin/commit/ceee158e4027869402b2db74c24681cd4881c133))
+* **i18n:** simplify chat notification wording ([28c457c](https://github.com/TimVanOnckelen/famlin/commit/28c457c77e1022e40320a2e6def37d672fa9b214))
+* **i18n:** sync chat setting wording ([331e306](https://github.com/TimVanOnckelen/famlin/commit/331e3063505f6513920926216b9fe6474075e47b))
+* **mobile:** align chat compose action ([4409fbe](https://github.com/TimVanOnckelen/famlin/commit/4409fbe41cebc6d560c49b21413a53ca6e6bf8ef))
+* **mobile:** align Expo modules with SDK 58.1.1 and mock family settings screen ([d826a46](https://github.com/TimVanOnckelen/famlin/commit/d826a4645074dabeb053eb1c7dd4fffdddd4c628))
+* **mobile:** counter Android chat list rotation ([cc1edb3](https://github.com/TimVanOnckelen/famlin/commit/cc1edb3038cd6acef17338ee8f5bf190006540eb))
+* **mobile:** forward inverted list styles to empty state ([7467337](https://github.com/TimVanOnckelen/famlin/commit/746733734341a485e1fe59d2d784457c2f7d82c8))
+* **mobile:** guard chat polling without ids ([3d732d9](https://github.com/TimVanOnckelen/famlin/commit/3d732d944aed503204bc19434de4c2e393a31d28))
+* **mobile:** keep chat composer flush with keyboard ([fb4ce25](https://github.com/TimVanOnckelen/famlin/commit/fb4ce2505edfd7b9b2bb2fce290173fb5c79a1e4))
+* **mobile:** keep empty chat state upright ([4c85e3c](https://github.com/TimVanOnckelen/famlin/commit/4c85e3cef843ee900e237ce5d7e6ec12cf8d0f22))
+* **mobile:** label the family role as "Family admin", not "Admin" ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([151fd6f](https://github.com/TimVanOnckelen/famlin/commit/151fd6f419ef990491772dd648eb8cc34380ce91))
+* **mobile:** pin chat composer to screen bottom ([f9fc0d6](https://github.com/TimVanOnckelen/famlin/commit/f9fc0d654ea4496bc21a305c6d700a5348b694a4))
+* **mobile:** prevent iOS chat draft clipping ([681e92f](https://github.com/TimVanOnckelen/famlin/commit/681e92f289bd9b2b6cd0cb3452ff3a4fe11de71e))
+* **mobile:** refresh visible chat inbox ([5b9a5b0](https://github.com/TimVanOnckelen/famlin/commit/5b9a5b03d1665e8e73c6dfb5d29b2b26634a4ab1))
+* **mobile:** scroll new chat messages into view ([2932cef](https://github.com/TimVanOnckelen/famlin/commit/2932cef0b421b7f00c6f2760ec080862a583168f))
+* **mobile:** size chat replies from quoted text ([e6d63c0](https://github.com/TimVanOnckelen/famlin/commit/e6d63c08b8392c29a87039c4d9f8c1452b752d2e))
+* **mobile:** stabilize direct message CI test ([f267c25](https://github.com/TimVanOnckelen/famlin/commit/f267c25d409f33c9392e71fd7e8a7527ea7cf8f3))
+* **web:** conditionally render inbox sections based on conversation availability ([cb7f479](https://github.com/TimVanOnckelen/famlin/commit/cb7f4792ec6637d799f2f6877be86113dc0cdd74))
+* **webhooks:** address review findings ([#500](https://github.com/TimVanOnckelen/famlin/issues/500)) ([660b2c4](https://github.com/TimVanOnckelen/famlin/commit/660b2c43ecad7aad2e7b3bd553fbb8f890168bd2))
+* **webhooks:** satisfy prefer-const in sender ([#500](https://github.com/TimVanOnckelen/famlin/issues/500)) ([553657a](https://github.com/TimVanOnckelen/famlin/commit/553657ac71d3038f47d54e1844d6e4bbaf8d3d53))
+* **web:** improve accessibility and styling for new message button and modal header ([5dc1b8e](https://github.com/TimVanOnckelen/famlin/commit/5dc1b8e5381637a02e99f0fa12098b99291af04b))
+* **web:** refresh chat inbox while open ([2fbcd6b](https://github.com/TimVanOnckelen/famlin/commit/2fbcd6bb498445e5fe71bf89c89b5385013a87f6))
+* **web:** select a usable chat destination ([101c084](https://github.com/TimVanOnckelen/famlin/commit/101c0843dd27068c24df8cf5bb93e61f3c231ced))
+* **web:** simple fix for reply-to and delete-message action buttons ([a243ca0](https://github.com/TimVanOnckelen/famlin/commit/a243ca02f8f5f85521146d6ae4de430035fdf152))
+* **web:** simplify conversation selection logic in DirectMessagesChatPage ([2d06f47](https://github.com/TimVanOnckelen/famlin/commit/2d06f472ebce8e35139650b3fd7dc7f42866fb49))
+* **web:** update recipient picker styles and add close button ([eecd4f5](https://github.com/TimVanOnckelen/famlin/commit/eecd4f59886e3483a6a0a9ab76bc77d5e3e9641e))
+
+
+### Performance Improvements
+
+* **chat:** cache upload conversation access ([472f9c6](https://github.com/TimVanOnckelen/famlin/commit/472f9c60c78b0bb3c082833458ed4c04f343551c))
+* **chat:** narrow conversation summary queries ([d233edf](https://github.com/TimVanOnckelen/famlin/commit/d233edf062bae5cbbcb794fb80d6c927c54b6efb))
+
 ## [0.10.1](https://github.com/TimVanOnckelen/famlin/compare/v0.10.0...v0.10.1) (2026-11-28)
 
 
