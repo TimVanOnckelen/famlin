@@ -44,6 +44,16 @@ function onSchemeChange() {
   applyThemeAttributes(current)
 }
 
+// Drops the remembered theme (logout), so public/theme-boot.js falls back to
+// the server default on the next load.
+export function forgetTheme() {
+  try {
+    window.localStorage.removeItem(THEME_STORAGE_KEY)
+  } catch {
+    // Storage unavailable: nothing was remembered.
+  }
+}
+
 // Draws `theme` now and, while a member is signed in, remembers it so the
 // next load draws it before paint. Pass `remember: false` when signed out:
 // the page then follows the server default the backend injected.
@@ -57,7 +67,7 @@ export function applyTheme(theme: ResolvedTheme, { remember }: { remember: boole
     if (remember) {
       window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(current))
     } else {
-      window.localStorage.removeItem(THEME_STORAGE_KEY)
+      forgetTheme()
     }
   } catch {
     // Storage unavailable (private mode): the theme still applies, it just

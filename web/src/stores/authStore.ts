@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { forgetTheme } from '@/utils/theme'
 import { User, getStorageAdapter, TOKEN_KEY, setMediaToken, refreshMediaToken } from '@famlin/api-client'
 
 // Web counterpart of mobile's authStore — smaller on purpose: no server URL
@@ -32,6 +33,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     await getStorageAdapter().removeItem(TOKEN_KEY)
+    // The next person on this browser mustn't get this member's theme before
+    // paint, even if server-info never loads to redraw the default.
+    forgetTheme()
     setMediaToken(null)
     set({ user: null, token: null, isLoading: false })
   },

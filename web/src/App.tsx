@@ -48,7 +48,7 @@ import { applyBranding } from '@/utils/branding'
 import { paths, useAppNavigation, rememberReturnPath } from '@/utils/routes'
 
 export default function App() {
-  const { user, setAuth, clearSession, loadToken, isLoading } = useAuthStore()
+  const { user, token, setAuth, clearSession, loadToken, isLoading } = useAuthStore()
   const [initializing, setInitializing] = useState(true)
   const { t } = useTranslation()
   const branding = useBranding()
@@ -62,7 +62,9 @@ export default function App() {
   }, [branding, t])
 
   // The member's theme (issue #542), or the server default while signed out.
-  useUiTheme(user, !initializing && !isLoading)
+  // A stored token without a user means /me couldn't be reached (offline):
+  // keep the theme theme-boot.js drew rather than treating it as signed out.
+  useUiTheme(user, !initializing && !isLoading && !(token && !user))
 
   // A session *ending* (logout or 401) shouldn't land the next login back on
   // whatever page it ended on — e.g. the profile page. Only the transition

@@ -94,3 +94,12 @@ describe('theme-boot.js', () => {
     expect(attrs()).toEqual({ theme: null, style: null, scheme: null })
   })
 })
+
+describe('forgetTheme', () => {
+  it('drops the remembered theme so the next load uses the server default', async () => {
+    const { forgetTheme } = await import('../theme')
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ id: 'social', style: 'flat', dark: false }))
+    forgetTheme()
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
+  })
+})
