@@ -13,7 +13,9 @@ const client_1 = require("./client");
 // The theme that is today's Famlin look. Always offered, always drawable,
 // and the last fallback everywhere — never renamed.
 exports.DEFAULT_UI_THEME = 'famlin';
+// Only on servers that list `uiThemes`: check serverSupports() first.
 async function fetchThemes() {
+    // requires-feature: uiThemes
     const response = await client_1.api.get('/themes');
     return response.data;
 }

@@ -50,7 +50,9 @@ export interface ThemeCatalog {
   offered: ThemeSummary[]
 }
 
+// Only on servers that list `uiThemes`: check serverSupports() first.
 export async function fetchThemes(): Promise<ThemeCatalog> {
+  // requires-feature: uiThemes
   const response = await api.get<ThemeCatalog>('/themes')
   return response.data
 }
