@@ -9,7 +9,12 @@ import { LocalStorageBackend } from '../src/services/storage/local.js'
 import { S3StorageBackend } from '../src/services/storage/s3.js'
 import { readStorageConfig, assertDisjoint, type StorageConfiguration } from '../src/services/storage/config.js'
 import * as registry from '../src/services/storage/registry.js'
-import { hashObject, startStorageMigration, resumeStorageMigration } from '../src/services/storage/migration.js'
+import {
+  hashObject,
+  startStorageMigration,
+  resumeStorageMigration,
+  storageMigrationSettled,
+} from '../src/services/storage/migration.js'
 
 let dir: string
 let primary: StorageConfiguration
@@ -18,6 +23,11 @@ function location(backend: LocalStorageBackend): StorageConfiguration {
   return { backend, location: { driver: 'local', directory: backend.rootDir }, fingerprint: backend.rootDir }
 }
 async function waitForJob() {
+  // startStorageMigration() returns before the pass has taken its advisory lock
+  // or flipped the status from the previous pass's 'verified'. Polling the row
+  // alone could see that stale status, and the lock below could then beat the
+  // pass to pg_try_advisory_xact_lock, making it silently skip (flaky failure).
+  await storageMigrationSettled()
   await vi.waitFor(
     async () => {
       const job = await prisma.storageMigration.findUnique({
