@@ -93,4 +93,23 @@ describe('ThemePicker', () => {
     container.querySelectorAll<HTMLElement>('.theme-preview').forEach((p) => expect(p.getAttribute('style')).toBeNull())
     document.documentElement.style.removeProperty('--fam-primary')
   })
+
+  it('marks each preview with its built-in style, none for flat', async () => {
+    const themed: ThemeSummary[] = [
+      { ...summary('famlin', 'Famlin'), style: 'flat' },
+      { ...summary('classic95', 'Classic 95'), style: 'bevel', minClient: { web: 2, mobile: 2 } },
+      { ...summary('glass', 'Glass'), style: 'glass', minClient: { web: 2, mobile: 2 }, hasDark: true },
+    ]
+    vi.mocked(fetchThemes).mockResolvedValue({ default: 'famlin', offered: themed })
+    const { container } = renderWithQueryClient(
+      <ThemePicker
+        user={makeUser({ uiTheme: null })}
+        serverInfo={{ ...serverInfo, themes: { default: 'famlin', offered: themed } }}
+      />
+    )
+    await screen.findAllByRole('radio')
+    const previews = [...container.querySelectorAll<HTMLElement>('.theme-preview')]
+    expect(previews.map((p) => p.getAttribute('data-style'))).toEqual([null, null, 'bevel', 'glass'])
+    expect(previews.map((p) => p.getAttribute('data-theme'))).toEqual([null, null, 'classic95', 'glass'])
+  })
 })
