@@ -17,6 +17,7 @@ export const socialTokens = {
     textBody: '#1f2329',
     textTitle: '#0d1117',
   },
+  dark: null,
   radii: {
     s: 6,
     sm: 6,

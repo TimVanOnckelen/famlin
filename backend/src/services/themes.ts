@@ -71,6 +71,48 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
       es: 'Un aspecto familiar de red social: fondo gris frío, tarjetas blancas nítidas, esquinas cuadradas.',
     },
   },
+  {
+    id: 'classic95',
+    version: 1,
+    style: 'bevel',
+    tags: ['retro'],
+    minClient: { web: 2, mobile: 2 },
+    hasDark: false,
+    name: {
+      en: 'Classic 95',
+      nl: 'Classic 95',
+      zh: 'Classic 95',
+      'pt-PT': 'Classic 95',
+      fr: 'Classic 95',
+      es: 'Classic 95',
+    },
+    description: {
+      en: 'A retro desktop look: grey bevelled panels, square corners, navy accents.',
+      nl: 'Een retro bureaubladlook: grijze afgeschuinde panelen, vierkante hoeken, marineblauwe accenten.',
+      zh: '复古桌面外观：灰色斜面面板、方正的边角、海军蓝点缀。',
+      'pt-PT':
+        'Um visual retro de ambiente de trabalho: painéis cinzentos com relevo, cantos quadrados, detalhes em azul-marinho.',
+      fr: 'Un style de bureau rétro : panneaux gris biseautés, coins carrés, accents bleu marine.',
+      es: 'Un aspecto retro de escritorio: paneles grises biselados, esquinas cuadradas, acentos azul marino.',
+    },
+  },
+  {
+    id: 'glass',
+    version: 1,
+    style: 'glass',
+    tags: ['modern'],
+    minClient: { web: 2, mobile: 2 },
+    hasDark: true,
+    name: { en: 'Glass', nl: 'Glas', zh: '玻璃', 'pt-PT': 'Vidro', fr: 'Verre', es: 'Cristal' },
+    description: {
+      en: 'Frosted translucent panels over a soft gradient, with a dark variant.',
+      nl: 'Matte, doorschijnende panelen op een zachte kleurverloop, met een donkere variant.',
+      zh: '柔和渐变背景上的磨砂半透明面板，并提供深色版本。',
+      'pt-PT': 'Painéis translúcidos foscos sobre um gradiente suave, com uma variante escura.',
+      fr: 'Des panneaux translucides givrés sur un dégradé doux, avec une variante sombre.',
+      es: 'Paneles translúcidos esmerilados sobre un degradado suave, con una variante oscura.',
+    },
+  },
 ]
 
 const byId = new Map(BUILTIN_THEMES.map((theme) => [theme.id, theme]))
