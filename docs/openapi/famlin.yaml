@@ -3645,7 +3645,9 @@ paths:
       description: |
         `version` must be your latest version plus one (1 for the first). A
         higher version is a key reset: older versions stay so earlier
-        signatures still verify. Session-only.
+        signatures still verify. Session-only. 403 when the administrator
+        turned off direct messages (`errors.directMessagesDisabled`) or
+        end-to-end encryption (`errors.e2eDirectMessagesDisabled`).
       requestBody:
         required: true
         content:
@@ -3678,7 +3680,10 @@ paths:
       operationId: setE2eRecoveryBackup
       tags: [End-to-end encryption]
       summary: Set or clear the recovery backup
-      description: Only on your latest version. Session-only.
+      description: |
+        Only on your latest version. Session-only. Still allowed while
+        end-to-end encryption is off, so existing keys can be backed up; 403
+        (`errors.directMessagesDisabled`) while direct messages are off.
       parameters:
         - name: version
           in: path
@@ -3748,7 +3753,10 @@ paths:
         The signed-in device encrypts the identity for the ephemeral key shown
         by the new device and stores it under the QR's `sessionId`
         (16-64 chars of `A-Za-z0-9_-`). Held in memory for 10 minutes, one
-        put per session. Session-only.
+        put per session, at most 3 pending per account and 20 puts per 10
+        minutes. Session-only. Still allowed while end-to-end encryption is
+        off (existing keys stay movable); 403 (`errors.directMessagesDisabled`)
+        while direct messages are off.
       parameters:
         - name: sessionId
           in: path
@@ -3780,7 +3788,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '429':
-          description: Too many pending transfers.
+          description: |
+            Too many pending transfers for this account or the server, or the
+            rate limit was hit.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -3867,7 +3877,9 @@ paths:
         `/uploads/<uuid>.bin` with no decoding, thumbnail or other
         processing. Usable only as the `attachmentUrl` of an encrypted
         (`v1`) direct message; the same message claims it for the
-        conversation.
+        conversation. 403 while the administrator has direct messages
+        (`errors.directMessagesDisabled`) or end-to-end encryption
+        (`errors.e2eDirectMessagesDisabled`) turned off.
       requestBody:
         required: true
         content:
@@ -3886,6 +3898,7 @@ paths:
                 properties:
                   url: { type: string, example: /uploads/0b5c0f3e-0000-4000-8000-000000000000.bin }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '413':
           description: File too large
           content:

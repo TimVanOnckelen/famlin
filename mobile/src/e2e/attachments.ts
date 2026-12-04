@@ -76,17 +76,29 @@ export async function encryptAndUploadPhoto(photo: LocalPhoto): Promise<E2eAttac
 const inFlight = new Map<string, Promise<string>>()
 
 /**
+ * The decrypted file's name. Derived from the blob and its key (which come
+ * from verified message content), never from the server-chosen message id
+ * alone: otherwise a server reusing an id would get another message's photo
+ * shown from cache without any decryption.
+ */
+function decryptedFileName(attachment: E2eAttachmentV1): string {
+  const blob = attachment.url.replace(/^.*\//, '').replace(/\.bin$/, '')
+  return `${blob}-${attachment.key}`.replace(/[^A-Za-z0-9_-]/g, '_')
+}
+
+/**
  * Download + decrypt an encrypted photo into the cache directory (once per
- * message) and return its file uri. Throws if the blob is missing or doesn't
+ * blob) and return its file uri. Throws if the blob is missing or doesn't
  * authenticate; the caller keeps the inline thumbnail and offers a retry.
  */
-export function loadEncryptedPhoto(messageId: string, attachment: E2eAttachmentV1): Promise<string> {
-  const existing = inFlight.get(messageId)
+export function loadEncryptedPhoto(attachment: E2eAttachmentV1): Promise<string> {
+  const name = decryptedFileName(attachment)
+  const existing = inFlight.get(name)
   if (existing) return existing
   const task = (async () => {
     const directory = new Directory(Paths.cache, E2E_PHOTO_DIR)
     directory.create({ idempotent: true, intermediates: true })
-    const target = new File(directory, `${messageId.replace(/[^A-Za-z0-9_-]/g, '_')}.jpg`)
+    const target = new File(directory, `${name}.jpg`)
     if (target.exists) return target.uri
     const download = tempFile(`e2e-download-${Date.now()}.bin`)
     try {
@@ -102,8 +114,8 @@ export function loadEncryptedPhoto(messageId: string, attachment: E2eAttachmentV
         // Cache cleanup only.
       }
     }
-  })().finally(() => inFlight.delete(messageId))
-  inFlight.set(messageId, task)
+  })().finally(() => inFlight.delete(name))
+  inFlight.set(name, task)
   return task
 }
 

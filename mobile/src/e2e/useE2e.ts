@@ -16,6 +16,7 @@ import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { useE2eKeysStore } from '@/e2e/keysStore'
 import { mirrorOnce, restoreFromSyncOnce } from '@/e2e/syncRestore'
 import { computeE2eStatus, type E2eStatus } from '@/e2e/status'
+import { reconcilePendingOnce } from '@/e2e/actions'
 
 const FEATURE = 'e2eDirectMessages' as const
 
@@ -66,6 +67,13 @@ export function useE2e(): E2eState {
   })
   const latestServerVersion = query.data?.[0]?.version
   const latestIdentity = query.data?.[0]
+
+  // Keys or a recovery code saved before a server call whose answer never
+  // arrived: adopt or drop them now that the server's view is known.
+  useEffect(() => {
+    if (!loaded || !userId || !serverUrl || !query.data) return
+    reconcilePendingOnce({ serverUrl, userId }, query.data)
+  }, [loaded, userId, serverUrl, query.data])
 
   // Keys missing for the latest identity: look in the synced store first, so a
   // new phone just works. Once keys are here, keep the synced copy current.

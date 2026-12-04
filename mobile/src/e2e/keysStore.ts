@@ -24,12 +24,22 @@ interface E2eKeysState {
   recovery: StoredRecoveryCode | null
   meta: E2eMeta
   loadForScope: (scope: E2eScope) => Promise<void>
-  /** Stores keys on this device and, when they are the newest version, mirrors them to the synced store. */
-  addKeys: (keys: E2eIdentityKeys, recovery?: StoredRecoveryCode, opts?: { skipSync?: boolean }) => Promise<void>
+  /**
+   * Stores keys on this device and, when they are the newest version, mirrors
+   * them to the synced store. `opts.scope` is the account the work STARTED
+   * for (default: the loaded one); keys are only ever written to their own
+   * account, and the in-memory state only changes if that account is still
+   * the loaded one.
+   */
+  addKeys: (
+    keys: E2eIdentityKeys,
+    recovery?: StoredRecoveryCode,
+    opts?: { skipSync?: boolean; scope?: E2eScope }
+  ) => Promise<void>
   /** The latest server identity version the synced store was already tried for. */
   syncCheckedVersion: number | null
   markSyncChecked: (version: number) => void
-  setRecovery: (recovery: StoredRecoveryCode) => Promise<void>
+  setRecovery: (recovery: StoredRecoveryCode, scope?: E2eScope) => Promise<void>
   setContactPin: (contactId: string, pin: E2eContactPin) => Promise<void>
   noteEncryptedSend: () => Promise<void>
   dismissBackupReminder: () => Promise<void>
@@ -63,10 +73,18 @@ export const useE2eKeysStore = create<E2eKeysState>((set, get) => ({
   markSyncChecked: (version) => set({ syncCheckedVersion: version }),
 
   addKeys: async (keys, recovery, opts) => {
-    const { scope } = get()
+    const scope = opts?.scope ?? get().scope
     if (!scope) throw new Error('e2e: no scope')
+    if (keys.userId !== scope.userId) throw new Error('e2e: keys belong to another account')
     await saveKeys(scope, keys)
     if (recovery) await saveRecoveryCode(scope, recovery)
+    const current = get().scopeKey === scopeId(scope)
+    if (!current) {
+      // The account changed while this was in flight: the keys are safely
+      // stored for their own account and load (and get mirrored to the
+      // synced store by useE2e) when it signs in again.
+      return
+    }
     const newest = Math.max(0, ...get().keys.map((existing) => existing.version)) <= keys.version
     if (newest && !opts?.skipSync) void syncKeysToCloud(scope, keys)
     set((state) => ({
@@ -77,11 +95,11 @@ export const useE2eKeysStore = create<E2eKeysState>((set, get) => ({
     }))
   },
 
-  setRecovery: async (recovery) => {
-    const { scope } = get()
+  setRecovery: async (recovery, target) => {
+    const scope = target ?? get().scope
     if (!scope) throw new Error('e2e: no scope')
     await saveRecoveryCode(scope, recovery)
-    set({ recovery })
+    if (get().scopeKey === scopeId(scope)) set({ recovery })
   },
 
   setContactPin: async (contactId, pin) => {

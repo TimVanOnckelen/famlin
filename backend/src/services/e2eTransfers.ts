@@ -8,6 +8,9 @@ import type { transferPayloadSchema } from '../types.js'
 // ciphertext, briefly. In-memory and single-instance, like oidcHandoff.ts.
 const TRANSFER_TTL_MS = 10 * 60 * 1000
 const MAX_TRANSFERS = 1000
+// One person links a device or two at a time; without a per-account cap a
+// single member could fill the whole relay and block everyone else's.
+const MAX_TRANSFERS_PER_USER = 3
 
 export type TransferPayload = z.infer<typeof transferPayloadSchema>
 
@@ -32,6 +35,9 @@ export function putTransfer(sessionId: string, userId: string, payload: Transfer
   sweepExpired()
   if (transfers.has(sessionId)) return 'exists'
   if (transfers.size >= MAX_TRANSFERS) return 'full'
+  let mine = 0
+  for (const entry of transfers.values()) if (entry.userId === userId) mine++
+  if (mine >= MAX_TRANSFERS_PER_USER) return 'full'
   transfers.set(sessionId, { userId, payload, expiresAt: Date.now() + TRANSFER_TTL_MS })
   return 'stored'
 }

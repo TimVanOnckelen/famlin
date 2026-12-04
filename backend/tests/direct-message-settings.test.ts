@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { prisma } from '../src/db.js'
-import { RESTORABLE_SETTING_KEYS } from '../src/services/settings.js'
+import { RESTORABLE_SETTING_KEYS, getAllSettings, invalidateSettingsCache } from '../src/services/settings.js'
 import { buildTestApp, createUser, createGroup, addMember, authHeader } from './helpers.js'
 
 let app: FastifyInstance
@@ -51,6 +51,60 @@ describe('direct message settings', () => {
     expect(res.json()).toMatchObject({ directMessagesEnabled: true, directMessagesOnWeb: true })
     const read = await app.inject({ method: 'GET', url: '/api/admin/settings', headers: authHeader(admin) })
     expect(read.json()).toMatchObject({ directMessagesOnWeb: true, e2eDirectMessagesEnabled: false })
+  })
+
+  it('only an explicit "true" row turns end-to-end encryption on', async () => {
+    for (const value of ['', 'yes', '1']) {
+      await prisma.setting.upsert({
+        where: { key: 'e2eDirectMessagesEnabled' },
+        create: { key: 'e2eDirectMessagesEnabled', value },
+        update: { value },
+      })
+      invalidateSettingsCache()
+      expect((await getAllSettings()).e2eDirectMessagesEnabled).toBe(false)
+    }
+  })
+
+  it('refuses new keys and encrypted uploads unless both settings are on, but keeps hand-overs while encryption is off', async () => {
+    const identity = () =>
+      app.inject({
+        method: 'POST',
+        url: '/api/e2e/identity',
+        headers: authHeader(alice),
+        payload: { version: 1, signPublicKey: b64(32), boxPublicKey: b64(32) },
+      })
+    const boundary = '----FamlinSettingsBoundary'
+    const upload = () =>
+      app.inject({
+        method: 'POST',
+        url: '/api/uploads/encrypted',
+        headers: { ...authHeader(alice), 'content-type': `multipart/form-data; boundary=${boundary}` },
+        payload: Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="x.bin"\r\n` +
+            `Content-Type: application/octet-stream\r\n\r\nopaque\r\n--${boundary}--\r\n`
+        ),
+      })
+    const transfer = () =>
+      app.inject({
+        method: 'PUT',
+        url: `/api/e2e/transfers/settings-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        headers: authHeader(alice),
+        payload: { payload: { v: 1, epk: b64(32), nonce: b64(24), ct: b64(48) } },
+      })
+
+    // Encryption off (the default): nothing new, but existing keys can still move.
+    expect((await identity()).statusCode).toBe(403)
+    expect((await upload()).statusCode).toBe(403)
+    expect((await transfer()).statusCode).toBe(200)
+
+    await patch({ directMessagesEnabled: false, e2eDirectMessagesEnabled: true })
+    expect((await identity()).statusCode).toBe(403)
+    expect((await upload()).statusCode).toBe(403)
+    expect((await transfer()).statusCode).toBe(403)
+
+    await patch({ directMessagesEnabled: true })
+    expect((await identity()).statusCode).toBe(201)
+    expect((await upload()).statusCode).toBe(201)
   })
 
   it('survives export/restore', () => {

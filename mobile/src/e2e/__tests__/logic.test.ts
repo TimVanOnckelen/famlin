@@ -105,11 +105,29 @@ describe('decrypting messages', () => {
 
   beforeEach(() => clearE2eCache())
 
-  it('opens a message and caches it by id', () => {
+  it('opens a message and caches it for that id, conversation, author and signature', () => {
     const payload = seal({ mid: 'a', text: 'hello' })
     expect(decryptChatPayload(input(payload))).toEqual({ status: 'ok', content: { mid: 'a', text: 'hello' } })
-    // Served from the cache even when nothing else is available.
-    expect(decryptChatPayload(input(null, { myKeys: [], senderIdentities: undefined })).status).toBe('ok')
+    // The same message again is served from the cache, even with no keys at hand.
+    expect(decryptChatPayload(input(payload, { myKeys: [], senderIdentities: undefined })).status).toBe('ok')
+  })
+
+  it('never serves cached plaintext for a reused id in another conversation, author or payload', () => {
+    const payload = seal({ mid: 'a', text: 'hello' })
+    expect(decryptChatPayload(input(payload)).status).toBe('ok')
+    const noKeys = { myKeys: [], senderIdentities: [publicIdentity(ana)] }
+    // Moved to another conversation: verified (and rejected) again, not taken from the cache.
+    expect(decryptChatPayload(input(payload, { ...noKeys, conversationId: 'c2' }))).toEqual({
+      status: 'error',
+      code: 'bad_signature',
+    })
+    // Re-attributed to another author.
+    expect(decryptChatPayload(input(payload, { ...noKeys, authorId: 'eve' })).status).toBe('error')
+    // A different payload under the same id.
+    expect(decryptChatPayload(input(seal({ mid: 'b', text: 'other' }), noKeys))).toEqual({
+      status: 'error',
+      code: 'no_key_for_me',
+    })
   })
 
   it('reports why a message cannot be read, never an empty bubble', () => {
@@ -203,32 +221,57 @@ describe('inbox preview of encrypted messages', () => {
 })
 
 describe('contact key pinning', () => {
-  const latest = { version: 1, signPublicKey: 'sign-1' }
+  const latest = { version: 1, signPublicKey: 'sign-1', boxPublicKey: 'box-1' }
 
   it('trusts the first identity it sees without a notice', () => {
     expect(evaluateContactPin(undefined, latest)).toEqual({
-      pin: { version: 1, signPublicKey: 'sign-1', acknowledged: true },
+      pin: { version: 1, signPublicKey: 'sign-1', boxPublicKey: 'box-1', acknowledged: true },
       changed: false,
       write: true,
     })
   })
 
   it('stays quiet while nothing changed', () => {
-    const pin = { version: 1, signPublicKey: 'sign-1', acknowledged: true }
+    const pin = { version: 1, signPublicKey: 'sign-1', boxPublicKey: 'box-1', acknowledged: true }
     expect(evaluateContactPin(pin, latest)).toEqual({ pin, changed: false, write: false })
   })
 
   it('flags a new version or a different key until dismissed', () => {
-    const pin = { version: 1, signPublicKey: 'sign-1', acknowledged: true }
-    const bumped = evaluateContactPin(pin, { version: 2, signPublicKey: 'sign-2' })
+    const pin = { version: 1, signPublicKey: 'sign-1', boxPublicKey: 'box-1', acknowledged: true }
+    const next = { version: 2, signPublicKey: 'sign-2', boxPublicKey: 'box-2' }
+    const bumped = evaluateContactPin(pin, next)
     expect(bumped).toMatchObject({ changed: true, write: true, pin: { version: 2, acknowledged: false } })
     // Same version, swapped key: the server is lying about an identity.
-    expect(evaluateContactPin(pin, { version: 1, signPublicKey: 'other' }).changed).toBe(true)
+    expect(evaluateContactPin(pin, { ...latest, signPublicKey: 'other' }).changed).toBe(true)
     // Until the user dismisses it.
-    expect(evaluateContactPin(bumped.pin, { version: 2, signPublicKey: 'sign-2' }).changed).toBe(true)
-    expect(
-      evaluateContactPin({ ...bumped.pin, acknowledged: true }, { version: 2, signPublicKey: 'sign-2' }).changed
-    ).toBe(false)
+    expect(evaluateContactPin(bumped.pin, next).changed).toBe(true)
+    expect(evaluateContactPin({ ...bumped.pin, acknowledged: true }, next).changed).toBe(false)
+  })
+
+  it('flags a swapped box key even when the signing key is unchanged', () => {
+    const pin = { version: 1, signPublicKey: 'sign-1', boxPublicKey: 'box-1', acknowledged: true }
+    const swapped = evaluateContactPin(pin, { ...latest, boxPublicKey: 'attacker' })
+    expect(swapped).toMatchObject({
+      changed: true,
+      write: true,
+      pin: { boxPublicKey: 'attacker', acknowledged: false },
+    })
+  })
+
+  it('adopts the box key quietly for a pin saved before it was pinned', () => {
+    const legacy = { version: 1, signPublicKey: 'sign-1', acknowledged: true }
+    expect(evaluateContactPin(legacy, latest)).toEqual({
+      pin: { ...legacy, boxPublicKey: 'box-1' },
+      changed: false,
+      write: true,
+    })
+  })
+
+  it('never re-pins an older version, even after the notice is dismissed', () => {
+    const pin = { version: 2, signPublicKey: 'sign-2', boxPublicKey: 'box-2', acknowledged: true }
+    const rolledBack = evaluateContactPin(pin, latest)
+    expect(rolledBack).toEqual({ pin: { ...pin, acknowledged: false }, changed: true, write: false })
+    expect(evaluateContactPin({ ...rolledBack.pin, acknowledged: true }, latest).changed).toBe(true)
   })
 
   it('drops verification when the safety code changes', () => {

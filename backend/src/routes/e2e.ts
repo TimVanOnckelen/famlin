@@ -11,6 +11,7 @@ import {
 import { usersShareFamily } from '../services/chatConversations.js'
 import { putTransfer, takeTransfer } from '../services/e2eTransfers.js'
 import { isUniqueConstraintViolation } from '../utils/prismaErrors.js'
+import { getAllSettings } from '../services/settings.js'
 
 // End-to-end encrypted direct messages (issue #506): key directory + the QR
 // transfer relay. The server stores PUBLIC keys and ciphertext only.
@@ -19,6 +20,27 @@ import { isUniqueConstraintViolation } from '../utils/prismaErrors.js'
 function requireSession(request: FastifyRequest, reply: FastifyReply): boolean {
   if (request.authMethod !== 'session') {
     reply.status(403).send({ error: getT(request)('errors.sessionRequired') })
+    return true
+  }
+  return false
+}
+
+// Returns true (after sending a 403) when the admin turned direct messages
+// off, or, with `encryption`, end-to-end encryption. Only routes that create
+// something new are gated: restoring or handing over existing keys keeps
+// working while encryption is off, so old encrypted messages stay readable.
+async function rejectWhenDisabled(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  opts: { encryption: boolean }
+): Promise<boolean> {
+  const settings = await getAllSettings()
+  if (!settings.directMessagesEnabled) {
+    reply.status(403).send({ error: getT(request)('errors.directMessagesDisabled') })
+    return true
+  }
+  if (opts.encryption && !settings.e2eDirectMessagesEnabled) {
+    reply.status(403).send({ error: getT(request)('errors.e2eDirectMessagesDisabled') })
     return true
   }
   return false
@@ -44,6 +66,7 @@ export default async function e2eRoutes(fastify: FastifyInstance) {
 
   fastify.post('/identity', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     if (requireSession(request, reply)) return
+    if (await rejectWhenDisabled(request, reply, { encryption: true })) return
     const t = getT(request)
     const body = createE2eIdentityBodySchema.parse(request.body)
     const userId = request.user!.id
@@ -77,6 +100,7 @@ export default async function e2eRoutes(fastify: FastifyInstance) {
 
   fastify.put('/identity/:version/recovery', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     if (requireSession(request, reply)) return
+    if (await rejectWhenDisabled(request, reply, { encryption: false })) return
     const t = getT(request)
     const { version } = request.params as { version: string }
     const body = updateE2eRecoveryBodySchema.parse(request.body)
@@ -107,16 +131,21 @@ export default async function e2eRoutes(fastify: FastifyInstance) {
     return { userId, identities: rows.map(publicIdentity) }
   })
 
-  fastify.put('/transfers/:sessionId', { preHandler: [fastify.authenticate] }, async (request, reply) => {
-    if (requireSession(request, reply)) return
-    const t = getT(request)
-    const { sessionId } = e2eTransferParamsSchema.parse(request.params)
-    const body = putE2eTransferBodySchema.parse(request.body)
-    const result = putTransfer(sessionId, request.user!.id, body.payload)
-    if (result === 'exists') return reply.status(409).send({ error: t('errors.e2eTransferExists') })
-    if (result === 'full') return reply.status(429).send({ error: t('errors.e2eTransferExists') })
-    return { success: true }
-  })
+  fastify.put(
+    '/transfers/:sessionId',
+    { preHandler: [fastify.authenticate], config: { rateLimit: { max: 20, timeWindow: '10 minutes' } } },
+    async (request, reply) => {
+      if (requireSession(request, reply)) return
+      if (await rejectWhenDisabled(request, reply, { encryption: false })) return
+      const t = getT(request)
+      const { sessionId } = e2eTransferParamsSchema.parse(request.params)
+      const body = putE2eTransferBodySchema.parse(request.body)
+      const result = putTransfer(sessionId, request.user!.id, body.payload)
+      if (result === 'exists') return reply.status(409).send({ error: t('errors.e2eTransferExists') })
+      if (result === 'full') return reply.status(429).send({ error: t('errors.e2eTransferExists') })
+      return { success: true }
+    }
+  )
 
   fastify.get('/transfers/:sessionId', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     if (requireSession(request, reply)) return

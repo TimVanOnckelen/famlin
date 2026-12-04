@@ -218,7 +218,10 @@ export default async function uploadRoutes(fastify: FastifyInstance) {
     { preHandler: [fastify.authenticate], config: { rateLimit: { max: 60, timeWindow: '10 minutes' } } },
     async (request, reply) => {
       const t = getT(request)
-      const { maxUploadSizeMb } = await getAllSettings()
+      const { maxUploadSizeMb, directMessagesEnabled, e2eDirectMessagesEnabled } = await getAllSettings()
+      // Only an encrypted direct message can ever claim one of these blobs.
+      if (!directMessagesEnabled) return reply.status(403).send({ error: t('errors.directMessagesDisabled') })
+      if (!e2eDirectMessagesEnabled) return reply.status(403).send({ error: t('errors.e2eDirectMessagesDisabled') })
       const parts = request.parts({ limits: { fileSize: maxUploadSizeMb * 1024 * 1024, files: 1 } })
       const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'famlin-upload-'))
       const storage = getStorage()

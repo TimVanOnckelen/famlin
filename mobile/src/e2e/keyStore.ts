@@ -20,9 +20,11 @@ export interface StoredRecoveryCode {
 }
 
 export interface E2eContactPin {
-  /** Latest identity version and signing key we have seen for this contact. */
+  /** Latest identity version and public keys we have seen for this contact. */
   version: number
   signPublicKey: string
+  /** The box key messages are sealed to; absent on pins saved before it was pinned. */
+  boxPublicKey?: string
   /** The user dismissed the "security code changed" notice for this pin. */
   acknowledged: boolean
   /** The safety code the user confirmed matches, if any. */
@@ -118,6 +120,63 @@ export async function saveRecoveryCode(scope: E2eScope, value: StoredRecoveryCod
   await secureSet(keyOf(scope, 'rc'), JSON.stringify(value))
 }
 
+// Keys generated but not yet confirmed published, and a recovery code whose
+// backup upload hasn't been confirmed. Written BEFORE the server call, so a
+// crash or a lost response between the server accepting it and this device
+// storing it can never leave a published identity (or backup) nobody holds:
+// reconcilePending() in actions.ts adopts or drops them against the server.
+const MAX_PENDING_KEYS = 5
+
+export interface PendingRecoveryCode {
+  version: number
+  code: string
+}
+
+export async function loadPendingKeys(scope: E2eScope): Promise<E2eIdentityKeys[]> {
+  const raw = await secureGet(keyOf(scope, 'pk'))
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw) as E2eIdentityKeys[]
+    return Array.isArray(parsed) ? parsed.filter((keys) => keys?.userId === scope.userId) : []
+  } catch {
+    return []
+  }
+}
+
+async function writePendingKeys(scope: E2eScope, pending: E2eIdentityKeys[]): Promise<void> {
+  if (pending.length === 0) return secureDelete(keyOf(scope, 'pk'))
+  return secureSet(keyOf(scope, 'pk'), JSON.stringify(pending.slice(-MAX_PENDING_KEYS)))
+}
+
+export async function addPendingKeys(scope: E2eScope, keys: E2eIdentityKeys): Promise<void> {
+  await writePendingKeys(scope, [...(await loadPendingKeys(scope)), keys])
+}
+
+export async function removePendingKeys(scope: E2eScope, drop: (keys: E2eIdentityKeys) => boolean): Promise<void> {
+  const pending = await loadPendingKeys(scope)
+  const kept = pending.filter((keys) => !drop(keys))
+  if (kept.length !== pending.length) await writePendingKeys(scope, kept)
+}
+
+export async function loadPendingRecovery(scope: E2eScope): Promise<PendingRecoveryCode | null> {
+  const raw = await secureGet(keyOf(scope, 'rcp'))
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw) as PendingRecoveryCode
+    return typeof parsed.code === 'string' && Number.isInteger(parsed.version) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+export async function savePendingRecovery(scope: E2eScope, value: PendingRecoveryCode): Promise<void> {
+  await secureSet(keyOf(scope, 'rcp'), JSON.stringify(value))
+}
+
+export async function clearPendingRecovery(scope: E2eScope): Promise<void> {
+  await secureDelete(keyOf(scope, 'rcp'))
+}
+
 export async function loadMeta(scope: E2eScope): Promise<E2eMeta> {
   const raw = await AsyncStorage.getItem(keyOf(scope, 'meta'))
   if (!raw) return { contacts: {} }
@@ -133,13 +192,15 @@ export async function saveMeta(scope: E2eScope, meta: E2eMeta): Promise<void> {
   await AsyncStorage.setItem(keyOf(scope, 'meta'), JSON.stringify(meta))
 }
 
-/** Forget everything this device holds for the account: keys, recovery code, pins. */
+/** Forget everything this device holds for the account: keys (pending ones too), recovery code, pins. */
 export async function wipeScope(scope: E2eScope): Promise<void> {
   const versions = await readVersions(scope)
   await Promise.all([
     ...versions.map((version) => secureDelete(keyOf(scope, `k${version}`)).catch(() => {})),
     secureDelete(keyOf(scope, 'idx')).catch(() => {}),
     secureDelete(keyOf(scope, 'rc')).catch(() => {}),
+    secureDelete(keyOf(scope, 'pk')).catch(() => {}),
+    secureDelete(keyOf(scope, 'rcp')).catch(() => {}),
     AsyncStorage.removeItem(keyOf(scope, 'meta')).catch(() => {}),
   ])
 }

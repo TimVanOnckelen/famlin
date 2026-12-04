@@ -43,10 +43,11 @@ export interface DecryptInput {
 }
 
 export function decryptChatPayload(input: DecryptInput): DecryptResult {
-  const cached = getCachedContent(input.messageId)
-  if (cached) return { status: 'ok', content: cached }
   try {
     const payload = parseMessagePayload(input.payload)
+    const context = { conversationId: input.conversationId, authorId: input.authorId, sig: payload.sig }
+    const cached = getCachedContent(input.messageId, context)
+    if (cached) return { status: 'ok', content: cached }
     if (!input.senderIdentities) return { status: 'pending' }
     const senderIdentity = input.senderIdentities.find((identity) => identity.version === payload.senderKeyVersion)
     if (!senderIdentity) return { status: 'error', code: 'missing_identity' }
@@ -57,7 +58,7 @@ export function decryptChatPayload(input: DecryptInput): DecryptResult {
       senderIdentity,
       myKeys: input.myKeys,
     })
-    setCachedContent(input.messageId, content)
+    setCachedContent(input.messageId, context, content)
     return { status: 'ok', content }
   } catch (error) {
     return { status: 'error', code: error instanceof E2eError ? error.code : 'corrupt' }

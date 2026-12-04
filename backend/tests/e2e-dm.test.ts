@@ -7,6 +7,7 @@ import { prisma } from '../src/db.js'
 import { uploadsDir } from '../src/config.js'
 import { canReadUpload } from '../src/services/uploads.js'
 import { invalidateSettingsCache } from '../src/services/settings.js'
+import { resetTransfersForTests } from '../src/services/e2eTransfers.js'
 import { buildTestApp, createUser, createGroup, addMember, authHeader } from './helpers.js'
 
 const b64 = (n: number, fill = 1) => Buffer.alloc(n, fill).toString('base64')
@@ -223,6 +224,23 @@ describe('E2E transfer relay', () => {
     expect(got.json().payload).toEqual(payload)
     const gone = await app.inject({ method: 'GET', url: `/api/e2e/transfers/${sessionId}`, headers: h(alice) })
     expect(gone.statusCode).toBe(404)
+  })
+
+  it('caps open transfers per account, without blocking anyone else', async () => {
+    const put = (user: typeof alice) =>
+      app.inject({
+        method: 'PUT',
+        url: `/api/e2e/transfers/cap-${randomUUID()}`,
+        headers: h(user),
+        payload: { payload },
+      })
+    try {
+      for (let i = 0; i < 3; i++) expect((await put(carol)).statusCode).toBe(200)
+      expect((await put(carol)).statusCode).toBe(429)
+      expect((await put(bob)).statusCode).toBe(200)
+    } finally {
+      resetTransfersForTests()
+    }
   })
 
   it('rejects malformed session ids and payloads', async () => {

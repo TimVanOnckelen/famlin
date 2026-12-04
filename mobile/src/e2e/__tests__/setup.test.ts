@@ -86,3 +86,98 @@ describe('silent identity setup', () => {
     ).toBe('needsRestore')
   })
 })
+
+describe('keys and recovery codes saved before the server call', () => {
+  const published = (keys: any, recoveryBackup: any = null) => ({
+    version: keys.version,
+    signPublicKey: keys.signPublicKey,
+    boxPublicKey: keys.boxPublicKey,
+    createdAt: '',
+    recoveryBackup,
+  })
+
+  beforeEach(() => {
+    jest.resetModules()
+    mockPublish.mockReset()
+    installMemoryStores()
+  })
+
+  it('adopts keys whose publish landed although the answer never arrived', async () => {
+    mockPublish.mockRejectedValue(new Error('network'))
+    const { useE2eKeysStore, createIdentity } = await load()
+    await expect(createIdentity({ userId: 'alice', serverIdentities: [], queryClient })).rejects.toThrow('network')
+    expect(useE2eKeysStore.getState().keys).toEqual([])
+
+    const { loadPendingKeys } = require('../keyStore')
+    const [pending] = await loadPendingKeys(scope)
+    expect(pending.version).toBe(1)
+
+    const { reconcilePending } = require('../actions')
+    await reconcilePending(scope, [published(pending)])
+    expect(useE2eKeysStore.getState().keys.map((k: any) => k.signPublicKey)).toEqual([pending.signPublicKey])
+    expect(await loadPendingKeys(scope)).toEqual([])
+  })
+
+  it('drops pending keys when another device published that version, keeps them while unknown', async () => {
+    mockPublish.mockRejectedValue(new Error('network'))
+    const { useE2eKeysStore, createIdentity } = await load()
+    await expect(createIdentity({ userId: 'alice', serverIdentities: [], queryClient })).rejects.toThrow()
+    const { loadPendingKeys } = require('../keyStore')
+    const { reconcilePending } = require('../actions')
+    const { generateIdentity } = require('@famlin/api-client')
+
+    await reconcilePending(scope, [])
+    expect(await loadPendingKeys(scope)).toHaveLength(1)
+
+    await reconcilePending(scope, [published(generateIdentity('alice', 1))])
+    expect(await loadPendingKeys(scope)).toEqual([])
+    expect(useE2eKeysStore.getState().keys).toEqual([])
+  })
+
+  it('keeps the new recovery code when the backup upload landed but the answer was lost', async () => {
+    mockPublish.mockResolvedValue({})
+    const mockUpdate = jest.fn().mockRejectedValue(new Error('network'))
+    jest.doMock('@famlin/api-client', () => ({
+      ...jest.requireActual('@famlin/api-client'),
+      publishE2eIdentity: (...args: unknown[]) => mockPublish(...args),
+      updateE2eRecoveryBackup: (...args: unknown[]) => mockUpdate(...args),
+    }))
+    const { useE2eKeysStore, createIdentity } = await load()
+    const { createBackup, reconcilePending } = require('../actions')
+    await createIdentity({ userId: 'alice', serverIdentities: [], queryClient })
+    await expect(createBackup('recoveryCode', { latestVersion: 1, queryClient })).rejects.toThrow('network')
+    expect(useE2eKeysStore.getState().recovery).toBeNull()
+
+    const [, backup] = mockUpdate.mock.calls[0]
+    const keys = useE2eKeysStore.getState().keys[0]
+    await reconcilePending(scope, [published(keys, backup)])
+    expect(useE2eKeysStore.getState().recovery).toMatchObject({ confirmed: false })
+    const { loadPendingRecovery } = require('../keyStore')
+    expect(await loadPendingRecovery(scope)).toBeNull()
+  })
+})
+
+describe('switching accounts while keys are on their way', () => {
+  beforeEach(() => {
+    jest.resetModules()
+    mockPublish.mockReset()
+    installMemoryStores()
+  })
+
+  it('stores the keys for the account the setup started for, not the one now loaded', async () => {
+    let release!: () => void
+    mockPublish.mockReturnValue(new Promise<void>((resolve) => (release = resolve)))
+    const { useE2eKeysStore, createIdentity } = await load()
+    const setup = createIdentity({ userId: 'alice', serverIdentities: [], queryClient })
+
+    const bob = { serverUrl: scope.serverUrl, userId: 'bob' }
+    await useE2eKeysStore.getState().loadForScope(bob)
+    release()
+    await setup
+
+    expect(useE2eKeysStore.getState().keys).toEqual([])
+    const { loadKeys } = require('../keyStore')
+    expect(await loadKeys(bob)).toEqual([])
+    expect((await loadKeys(scope)).map((k: any) => k.userId)).toEqual(['alice'])
+  })
+})

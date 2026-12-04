@@ -332,7 +332,10 @@ export function DirectMessageScreen() {
 
 function replySnippetOf(message: ChatConversationMessage, t: (key: string) => string): string {
   if (message.encryption !== 'none') {
-    const content = getCachedContent(message.id)
+    const content = getCachedContent(message.id, {
+      conversationId: message.conversationId,
+      authorId: message.authorId,
+    })
     if (content?.text) return content.text
     return content?.attachment ? t('chat.attachmentPhoto') : t('e2e.encryptedMessage')
   }
@@ -428,7 +431,10 @@ function DirectMessageRow({
   const quoteSnippet = (() => {
     if (!replyTo) return ''
     if (replyTo.encryption && replyTo.encryption !== 'none') {
-      const content = getCachedContent(replyTo.id)
+      const content = getCachedContent(replyTo.id, {
+        conversationId: message.conversationId,
+        authorId: replyTo.authorId,
+      })
       if (content?.text) return content.text
       return content?.attachment ? t('chat.attachmentPhoto') : t('e2e.encryptedMessage')
     }
@@ -502,7 +508,6 @@ function DirectMessageRow({
                 )}
                 {!!content?.attachment && (
                   <EncryptedPhoto
-                    messageId={message.id}
                     attachment={content.attachment}
                     style={styles.attachment}
                     onPress={(uri) => onPressAttachment(uri)}

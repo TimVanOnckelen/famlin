@@ -74,11 +74,26 @@ export function useChatMessageComposer({
   async function submit() {
     const content = textRef.current.trim()
     const current = attachmentRef.current
-    const uploadedUrl = current?.uploadedUrl
     const localPhoto = encrypted && current ? current : undefined
-    if ((!content && !uploadedUrl && !localPhoto) || upload.uploading || sending || disabled) return false
+    // A photo picked while the conversation was encrypted is only on the
+    // device; if encryption has since been turned off it still has to go up.
+    const needsUpload = !encrypted && !!current && !current.uploadedUrl
+    if ((!content && !current) || upload.uploading || sending || disabled) return false
     setSending(true)
     try {
+      let uploadedUrl = current?.uploadedUrl
+      if (needsUpload && current) {
+        const result = await upload.upload([
+          { uri: current.uri, isVideo: current.isVideo, width: current.width, height: current.height },
+        ])
+        uploadedUrl = result?.urls[0]
+        // The upload already explained the failure; keep the photo for a retry.
+        if (!uploadedUrl) {
+          setAttachment(current)
+          return false
+        }
+        setAttachment({ ...current, uploadedUrl })
+      }
       await send({
         ...(content ? { content } : {}),
         ...(uploadedUrl && !encrypted ? { attachmentUrl: uploadedUrl } : {}),
@@ -97,7 +112,8 @@ export function useChatMessageComposer({
     }
   }
 
-  const hasAttachment = encrypted ? !!attachment : !!attachment?.uploadedUrl
+  // A local-only photo still counts after encryption is switched off: submit uploads it first.
+  const hasAttachment = !!attachment
   const canSend = (!!textValue.trim() || hasAttachment) && !upload.uploading && !sending && !disabled
 
   return {

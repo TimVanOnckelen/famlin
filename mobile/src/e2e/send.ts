@@ -57,18 +57,25 @@ export async function sendEncryptedMessage(opts: {
 
   const attempt = async (peer: E2ePublicIdentity, me: E2eIdentityKeys) => {
     const encryptedPayload = encryptMessage({ conversationId, sender: me, recipients: [peer], content })
-    return sendEncryptedChatMessage(conversationId, {
+    const created = await sendEncryptedChatMessage(conversationId, {
       encryption: 'v1',
       encryptedPayload,
       ...(content.attachment ? { attachmentUrl: content.attachment.url } : {}),
       ...(opts.replyToMessageId ? { replyToMessageId: opts.replyToMessageId } : {}),
     })
+    return { created, sig: encryptedPayload.sig }
   }
+
+  // Cached under what WE sent (this conversation, this author, this
+  // signature), not merely the id the server answered with: a reused id for
+  // someone else's message or another conversation then misses the cache.
+  const cacheSent = (created: ChatConversationMessage, sig: string) =>
+    setCachedContent(created.id, { conversationId, authorId: sender.userId, sig }, content)
 
   const peer = await freshPeerIdentity(queryClient, peerId)
   try {
-    const created = await attempt(peer, sender)
-    setCachedContent(created.id, content)
+    const { created, sig } = await attempt(peer, sender)
+    cacheSent(created, sig)
     return created
   } catch (error) {
     if (statusOf(error) !== 409) throw error
@@ -80,8 +87,8 @@ export async function sendEncryptedMessage(opts: {
     // My own identity moved on (a reset elsewhere): this device can't seal as the new one.
     if (mine[0]?.version !== sender.version) throw error
     if (freshPeer.version === peer.version) throw error
-    const created = await attempt(freshPeer, sender)
-    setCachedContent(created.id, content)
+    const { created, sig } = await attempt(freshPeer, sender)
+    cacheSent(created, sig)
     return created
   }
 }

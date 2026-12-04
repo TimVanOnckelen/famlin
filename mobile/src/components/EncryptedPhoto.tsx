@@ -18,12 +18,10 @@ import { loadEncryptedPhoto, thumbnailDataUri } from '@/e2e/attachments'
 // An end-to-end encrypted photo: shows the tiny inline preview while the blob
 // downloads and decrypts into the cache, then the real picture.
 export function EncryptedPhoto({
-  messageId,
   attachment,
   style,
   onPress,
 }: {
-  messageId: string
   attachment: E2eAttachmentV1
   style?: StyleProp<ViewStyle>
   onPress?: (fileUri: string) => void
@@ -36,13 +34,13 @@ export function EncryptedPhoto({
   useEffect(() => {
     let active = true
     setFailed(false)
-    loadEncryptedPhoto(messageId, attachment)
+    loadEncryptedPhoto(attachment)
       .then((fileUri) => active && setUri(fileUri))
       .catch(() => active && setFailed(true))
     return () => {
       active = false
     }
-  }, [messageId, attachment, attempt])
+  }, [attachment, attempt])
 
   const preview = thumbnailDataUri(attachment)
   return (

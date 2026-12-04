@@ -166,12 +166,18 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
     key === 'pushNotificationsEnabled' ||
     key === 'emailNotificationsEnabled' ||
     key === 'updateCheckEnabled' ||
-    key === 'directMessagesEnabled' ||
-    key === 'e2eDirectMessagesEnabled'
+    key === 'directMessagesEnabled'
   ) {
     return value !== 'false'
   }
-  if (key === 'backupEnabled' || key === 'backupIncludeMedia' || key === 'directMessagesOnWeb') {
+  // Off by default: only an explicit 'true' turns these on (end-to-end
+  // encryption needs the admin's confirmation, never a blank or garbled row).
+  if (
+    key === 'backupEnabled' ||
+    key === 'backupIncludeMedia' ||
+    key === 'directMessagesOnWeb' ||
+    key === 'e2eDirectMessagesEnabled'
+  ) {
     return value === 'true'
   }
   if (key === 'backupSchedule') {
