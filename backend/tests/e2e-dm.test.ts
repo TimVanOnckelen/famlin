@@ -446,3 +446,114 @@ describe('encryption toggle and listings', () => {
     expect(reply.json().replyTo.encryption).toBe('v1')
   })
 })
+
+// What leaves the server for an encrypted message (PR #524). The server only
+// ever holds ciphertext, so the risk isn't that it decrypts anything: it's
+// that a later change copies the envelope (or a field derived from it) into
+// a place that isn't end-to-end encrypted, or loses it on the way to the
+// places that must carry it unchanged. The full-stack version with real
+// crypto, which also decrypts what comes back, is e2e/tests/dm-encrypted.spec.ts.
+describe('an encrypted message stays opaque and intact everywhere it goes', () => {
+  // Recognisable ciphertext: any surface that leaks or keeps it is found by
+  // searching for this exact base64 string.
+  const marker = Buffer.from(`opaque-ciphertext-${randomUUID()}`).toString('base64')
+  let messageId: string
+
+  beforeAll(async () => {
+    const familyConversation = await prisma.chatConversation.findUniqueOrThrow({
+      where: { id: familyConversationId },
+    })
+    // A webhook subscribed to every event of the family the participants share.
+    const { WEBHOOK_EVENTS } = await import('../src/services/webhooks/events.js')
+    await prisma.webhook.create({
+      data: {
+        groupId: familyConversation.groupId!,
+        url: 'https://hooks.example.test/famlin',
+        secret: 'whsec_test',
+        events: [...WEBHOOK_EVENTS],
+      },
+    })
+    // Encryption may have been switched off by an earlier test.
+    await app.inject({
+      method: 'PUT',
+      url: `/api/chat/conversations/${conversationId}/encryption`,
+      headers: h(alice),
+      payload: { enabled: true },
+    })
+    const payload = {
+      ...envelope(
+        [
+          { userId: alice.id, keyVersion: 2 },
+          { userId: bob.id, keyVersion: 1 },
+        ],
+        2
+      ),
+      ct: marker,
+    }
+    const sent = await send(alice, { encryption: 'v1', encryptedPayload: payload })
+    expect(sent.statusCode).toBe(200)
+    messageId = sent.json().id
+  })
+
+  it('returns the envelope unchanged to both participants', async () => {
+    for (const user of [alice, bob]) {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/api/chat/conversations/${conversationId}/messages`,
+        headers: h(user),
+      })
+      const message = res.json().items.find((m: { id: string }) => m.id === messageId)
+      expect(message.content).toBeNull()
+      expect(message.encryption).toBe('v1')
+      expect(message.encryptedPayload.ct).toBe(marker)
+      expect(message.encryptedPayload.keys).toHaveLength(2)
+    }
+  })
+
+  it('notifies the recipient without any of the message', async () => {
+    await expect
+      .poll(async () =>
+        prisma.notification.count({
+          where: { userId: bob.id, type: 'new_direct_message', relatedChatConversationId: conversationId },
+        })
+      )
+      .toBeGreaterThan(0)
+    const notifications = await prisma.notification.findMany({ where: { relatedChatConversationId: conversationId } })
+    for (const notification of notifications) expect(notification.message).not.toContain(marker)
+    const pushLogs = await prisma.pushDeliveryLog.findMany()
+    expect(JSON.stringify(pushLogs)).not.toContain(marker)
+  })
+
+  it('never hands a private message to a webhook', async () => {
+    // Webhook deliveries are queued asynchronously by the event subscriber.
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    const deliveries = await prisma.webhookDelivery.findMany()
+    expect(JSON.stringify(deliveries)).not.toContain(marker)
+    expect(JSON.stringify(deliveries)).not.toContain(messageId)
+  })
+
+  it('keeps the envelope in the member export of each participant, and only theirs', async () => {
+    const exportOf = async (user: typeof alice) => {
+      const res = await app.inject({ method: 'GET', url: '/api/auth/me/export', headers: h(user) })
+      expect(res.statusCode).toBe(200)
+      // Store-mode zip: the JSON is readable in the raw bytes.
+      return res.rawPayload.toString('latin1')
+    }
+    expect(await exportOf(alice)).toContain(marker)
+    expect(await exportOf(bob)).toContain(marker)
+    expect(await exportOf(carol)).not.toContain(marker)
+  })
+
+  it('keeps the envelope in the admin backup, which a restore needs', async () => {
+    const admin = await createUser({ name: 'Admin', isAdmin: true })
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/admin/export?includeMedia=false',
+      headers: h(admin),
+    })
+    expect(res.statusCode).toBe(200)
+    const body = res.rawPayload.toString('latin1')
+    expect(body).toContain(marker)
+    expect(body).toContain(messageId)
+  })
+})
