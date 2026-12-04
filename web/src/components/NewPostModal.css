@@ -49,7 +49,7 @@
 .modal-textarea:focus {
   outline: none;
   border-color: var(--fam-primary);
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 /* ── Group multi-select chips (mirrors the feed's family filter) ───────── */
@@ -138,7 +138,7 @@
 .poll-option-input:focus {
   outline: none;
   border-color: var(--fam-primary);
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 .poll-option-remove {
@@ -177,7 +177,7 @@
   position: relative;
   width: 92px;
   height: 92px;
-  border-radius: 12px;
+  border-radius: var(--r-input);
   overflow: hidden;
   background: var(--fam-primary-tint);
 }

@@ -1,0 +1,149 @@
+import { getAllSettings } from './settings.js'
+
+// Opt-in member themes (issue #542, server feature `uiThemes`).
+//
+// A member's choice is `User.uiTheme` (null = the server default); the admin
+// picks which themes are offered (`themesOffered`) and the default
+// (`themeDefault`). Clients resolve what to draw with resolveUiTheme() in
+// @famlin/api-client: the member's theme if it's offered and the device can
+// draw it, else the server default, else `famlin`. The server never rewrites
+// a user row when a theme stops being offered.
+//
+// Themes are data only (tokens plus one built-in style), never code or CSS.
+// v1 ships them built in, listed below; ids are stable and never renamed
+// once released, since they're stored on user rows.
+
+export const DEFAULT_THEME_ID = 'famlin'
+
+// The built-in styles a theme can draw with. A client that doesn't know a
+// style hides the theme via `minClient`.
+export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass'] as const
+export type ThemeStyle = (typeof THEME_STYLES)[number]
+
+export interface ThemeDefinition {
+  id: string
+  version: number
+  style: ThemeStyle
+  tags: ('modern' | 'retro')[]
+  // Lowest theme-engine level of each client that can draw it
+  // (WEB_THEME_LEVEL in web/src/utils/theme.ts; mobile's own constant).
+  minClient: { web: number; mobile: number }
+  hasDark: boolean
+  // Localised, keyed by language code (`en` required).
+  name: Record<string, string>
+  description: Record<string, string>
+}
+
+// `famlin` is today's look exactly: its tokens are the defaults in
+// web/src/index.css and mobile/src/constants, so it overrides nothing.
+export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
+  {
+    id: DEFAULT_THEME_ID,
+    version: 1,
+    style: 'flat',
+    tags: ['modern'],
+    minClient: { web: 1, mobile: 1 },
+    hasDark: false,
+    name: { en: 'Famlin', nl: 'Famlin', zh: 'Famlin', 'pt-PT': 'Famlin', fr: 'Famlin', es: 'Famlin' },
+    description: {
+      en: 'The Famlin look: calm teal and soft, rounded cards.',
+      nl: 'De look van Famlin: rustig petrol en zachte, afgeronde kaarten.',
+      zh: 'Famlin 原本的外观：沉稳的青色和柔和的圆角卡片。',
+      'pt-PT': 'O visual do Famlin: azul-petróleo calmo e cartões suaves e arredondados.',
+      fr: 'Le style Famlin : un bleu canard apaisant et des cartes douces et arrondies.',
+      es: 'El estilo de Famlin: verde azulado sereno y tarjetas suaves y redondeadas.',
+    },
+  },
+]
+
+const byId = new Map(BUILTIN_THEMES.map((theme) => [theme.id, theme]))
+
+export function isKnownTheme(id: string): boolean {
+  return byId.has(id)
+}
+
+export interface ThemeConfig {
+  // Ids in registry order, `famlin` always first.
+  offered: string[]
+  default: string
+}
+
+// The admin's choice, made safe to use: unknown ids dropped (a theme removed
+// from a later release), `famlin` always offered so a member can always go
+// back, and a default that isn't offered replaced by `famlin`. An empty
+// `themesOffered` (never configured) offers every built-in theme; members
+// still see no change until they pick one, since the default stays famlin.
+// `registry` is a parameter only so tests can use themes that haven't shipped.
+export function themeConfigFrom(
+  settings: { themesOffered: string[]; themeDefault: string },
+  registry: readonly ThemeDefinition[] = BUILTIN_THEMES
+): ThemeConfig {
+  const wanted = settings.themesOffered.length ? new Set(settings.themesOffered) : null
+  const offered = registry
+    .filter((theme) => theme.id === DEFAULT_THEME_ID || !wanted || wanted.has(theme.id))
+    .map((theme) => theme.id)
+  const fallback = offered.includes(settings.themeDefault) ? settings.themeDefault : DEFAULT_THEME_ID
+  return { offered, default: fallback }
+}
+
+export async function getThemeConfig(): Promise<ThemeConfig> {
+  return themeConfigFrom(await getAllSettings())
+}
+
+const option = (theme: ThemeDefinition) => ({
+  id: theme.id,
+  style: theme.style,
+  minClient: theme.minClient,
+  hasDark: theme.hasDark,
+})
+
+const summary = (theme: ThemeDefinition) => ({
+  ...option(theme),
+  version: theme.version,
+  name: theme.name,
+  description: theme.description,
+  tags: theme.tags,
+})
+
+const definitions = (ids: string[]) => ids.map((id) => byId.get(id)!).filter(Boolean)
+
+// GET /api/auth/server-info's `themes` (public): just what a client needs to
+// draw the default, including on signed-out pages.
+export function publicThemes(config: ThemeConfig) {
+  return { default: config.default, offered: definitions(config.offered).map(option) }
+}
+
+// GET /api/themes: the store's list.
+export function themeCatalog(config: ThemeConfig) {
+  return { default: config.default, offered: definitions(config.offered).map(summary) }
+}
+
+// GET /api/admin/themes: every theme this server has, plus the raw choice.
+export function adminThemes(config: ThemeConfig) {
+  return { available: BUILTIN_THEMES.map(summary), offered: config.offered, default: config.default }
+}
+
+const escapeAttr = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+// Puts the server default on the web SPA's <html> as data-theme/data-style
+// (and data-theme-dark when it has a dark variant), so signed-out pages draw
+// it with no flash; web/public/theme-boot.js then lets a signed-in member's
+// remembered theme take over. `famlin` adds nothing: the page stays
+// byte-identical to an install without themes.
+export function injectThemeIntoHtml(
+  html: string,
+  config: ThemeConfig,
+  registry: readonly ThemeDefinition[] = BUILTIN_THEMES
+): string {
+  const theme = registry.find((t) => t.id === config.default)
+  if (!theme || theme.id === DEFAULT_THEME_ID) return html
+  const attrs = [
+    `data-theme="${escapeAttr(theme.id)}"`,
+    theme.style !== 'flat' ? `data-style="${escapeAttr(theme.style)}"` : '',
+    theme.hasDark ? 'data-theme-dark=""' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return html.replace(/<html\b([^>]*)>/i, `<html$1 ${attrs}>`)
+}

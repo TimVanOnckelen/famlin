@@ -36,7 +36,7 @@
 
 .profile-avatar-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 .profile-avatar-badge {
@@ -170,7 +170,7 @@
 .profile-language-select:focus {
   outline: none;
   border-color: var(--fam-primary);
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 /* ── Password ────────────────────────────────────────────────────────────── */

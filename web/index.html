@@ -10,6 +10,8 @@
     <meta name="apple-mobile-web-app-title" content="Famlin" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Draws the member's theme before first paint (issue #542). Not a module, so it runs synchronously here. -->
+    <script src="/theme-boot.js"></script>
   </head>
   <body>
     <div id="root"></div>

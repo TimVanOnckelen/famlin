@@ -1,0 +1,50 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.DEFAULT_UI_THEME = void 0;
+exports.fetchThemes = fetchThemes;
+exports.resolveUiTheme = resolveUiTheme;
+exports.localizedThemeText = localizedThemeText;
+const client_1 = require("./client");
+// Opt-in member themes (issue #542, server feature `uiThemes`). A member's
+// choice lives on their account (`User.uiTheme`, `null` = the server
+// default); the admin decides which themes are offered and which one is the
+// default. Every client resolves the theme to draw with resolveUiTheme(), so
+// web and mobile fall back in exactly the same way.
+// The theme that is today's Famlin look. Always offered, always drawable,
+// and the last fallback everywhere — never renamed.
+exports.DEFAULT_UI_THEME = 'famlin';
+async function fetchThemes() {
+    const response = await client_1.api.get('/themes');
+    return response.data;
+}
+const FAMLIN = { id: exports.DEFAULT_UI_THEME, style: 'flat', hasDark: false, fellBack: false };
+// The theme to draw: the member's own choice if it is still offered and this
+// client can draw it, otherwise the server default, otherwise `famlin`.
+// `themes` is server-info's `themes` (absent on a server without the
+// feature); `userTheme` is `User.uiTheme` (`null`/`undefined` when signed out
+// or never chosen). Never rewrites anything: a removed theme just falls back.
+function resolveUiTheme(options) {
+    const { themes, userTheme, platform, level } = options;
+    const pick = (id) => {
+        if (!id)
+            return null;
+        const theme = themes?.offered.find((t) => t.id === id);
+        if (!theme || (theme.minClient?.[platform] ?? Infinity) > level)
+            return null;
+        return theme;
+    };
+    const chosen = pick(userTheme) ?? pick(themes?.default);
+    const fellBack = !!userTheme && chosen?.id !== userTheme && userTheme !== exports.DEFAULT_UI_THEME;
+    if (!chosen)
+        return { ...FAMLIN, fellBack };
+    return { id: chosen.id, style: chosen.style, hasDark: chosen.hasDark, fellBack };
+}
+// A theme's name or description in `language`, matched like the apps'
+// i18n: exact tag, then the primary subtag, then English.
+function localizedThemeText(text, language) {
+    if (text[language])
+        return text[language];
+    const primary = language.split('-')[0];
+    const match = Object.keys(text).find((key) => key.split('-')[0] === primary);
+    return (match && text[match]) || text.en || Object.values(text)[0] || '';
+}

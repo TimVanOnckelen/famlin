@@ -190,7 +190,7 @@
 
 .chat-recipient-search:focus-within {
   border-color: var(--fam-primary);
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 .chat-recipient-search input {
@@ -686,7 +686,7 @@
 .chat-attachment-preview video {
   width: 72px;
   height: 72px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   object-fit: cover;
   display: block;
 }
@@ -753,7 +753,7 @@
 .chat-input:focus {
   outline: none;
   border-color: var(--fam-primary);
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 .chat-send-button {

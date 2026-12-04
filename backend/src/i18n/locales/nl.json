@@ -162,7 +162,9 @@
     "webhookUrlInvalid": "De webhook-URL moet een geldig http://- of https://-adres zijn",
     "webhookUrlBlocked": "Dit webhook-adres is niet toegestaan (loopback, link-local en de server zelf worden geblokkeerd)",
     "unknownWebhookEvent": "Onbekende webhook-gebeurtenis",
-    "webhookDisabled": "Deze webhook is uitgeschakeld"
+    "webhookDisabled": "Deze webhook is uitgeschakeld",
+    "themeNotOffered": "Dit thema wordt niet aangeboden op deze server",
+    "unknownTheme": "Onbekend thema"
   },
   "notifications": {
     "newPost": "{{author}} heeft geplaatst in {{group}}: \"{{excerpt}}\"",

@@ -43,6 +43,7 @@ import { PostDetailModal } from '@/components/PostDetailModal'
 import { ReadOnlyBanner } from '@/components/ReadOnlyBanner'
 import { useTranslation } from 'react-i18next'
 import { useBranding } from '@/hooks/useBranding'
+import { useUiTheme } from '@/hooks/useUiTheme'
 import { applyBranding } from '@/utils/branding'
 import { paths, useAppNavigation, rememberReturnPath } from '@/utils/routes'
 
@@ -59,6 +60,9 @@ export default function App() {
   useEffect(() => {
     applyBranding(branding, t('common.appName'))
   }, [branding, t])
+
+  // The member's theme (issue #542), or the server default while signed out.
+  useUiTheme(user, !initializing && !isLoading)
 
   // A session *ending* (logout or 401) shouldn't land the next login back on
   // whatever page it ended on — e.g. the profile page. Only the transition

@@ -96,6 +96,7 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
         pushOnNewComment: true,
         pushOnNewLike: true,
         pushOnChitchat: true,
+        uiTheme: true,
       },
     }),
     prisma.device.findMany({
