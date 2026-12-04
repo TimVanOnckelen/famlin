@@ -257,14 +257,19 @@ The invite page that invite links open also shows the family name, logo and colo
 
 ## Themes
 
-Famlin is preparing opt-in **themes** that members will be able to pick for the web app. Only the server side exists so far; there is no admin page and no picker for members yet, and the only theme is the standard Famlin look.
+**Themes** change how the Famlin web and mobile apps look for your members; members pick one in **Profile → Appearance** (see [Appearance and themes](./notifications-and-profile.mdx#appearance-and-themes)). Open **Themes** in the admin sidebar (`/admin/themes`). The admin interface itself is never themed.
 
-- `GET /api/admin/themes` shows the themes available, the ones offered and the server default. `PUT /api/admin/themes` with `{"offered": [...], "default": "..."}` changes them (admin sign-in required; an unknown theme or a default that isn't offered is rejected).
-- The standard `famlin` theme is always offered and is the default until you change it.
+![The Themes admin page](./img/admin-themes.png)
+
+- **Available themes** has a checkbox per theme: tick the ones members may choose. The standard **Famlin** theme is always offered and can't be unticked. If only Famlin is offered, members don't see an Appearance section at all.
+- **Default theme** is what members see until they pick one, and on the sign-in page. Only an offered theme can be the default. If you untick the theme that is currently the default, the default goes back to Famlin.
+- Press **Save** to apply. The web app picks changes up on the next page load; the mobile app on its next start from scratch.
+- Until you save the page for the first time, every built-in theme is offered. Once a list has been saved, a theme added in a later Famlin release is **not** offered automatically: come back here and tick it.
 - A member's own choice is never changed by you changing what is offered: if a theme they picked stops being offered, they simply see the server default instead, and their choice comes back if you offer it again.
+- A family's [brand colour](#branding) stays the accent colour in every theme.
 - The choice is part of the [data export](./managing-users-and-content.md) and comes back with a restore.
 
-An admin page for this will come in a later release.
+For scripts, `GET /api/admin/themes` shows the themes available, the ones offered and the default, and `PUT /api/admin/themes` with `{"offered": [...], "default": "..."}` changes them (signed-in admin; an unknown theme or a default that isn't offered is rejected).
 
 ## Next steps
 
