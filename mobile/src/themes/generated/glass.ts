@@ -45,6 +45,7 @@ export const glassTokens = {
     md: 16,
     card: 20,
     lg: 22,
+    feedBlock: 22,
     xl: 24,
     xxl: 26,
     xxxl: 28,

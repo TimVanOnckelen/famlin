@@ -17,7 +17,7 @@ export const DEFAULT_THEME_ID = 'famlin'
 
 // The built-in styles a theme can draw with. A client that doesn't know a
 // style hides the theme via `minClient`.
-export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass'] as const
+export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass', 'social'] as const
 export type ThemeStyle = (typeof THEME_STYLES)[number]
 
 export interface ThemeDefinition {
@@ -57,7 +57,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
   {
     id: 'social',
     version: 1,
-    style: 'flat',
+    style: 'social',
     tags: ['modern'],
     minClient: { web: 1, mobile: 1 },
     hasDark: false,

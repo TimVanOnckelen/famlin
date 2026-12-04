@@ -70,19 +70,24 @@ describe('applyThemeTokens', () => {
     applyThemeTokens('does-not-exist')
     expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
     expect(uiStyle.current).toBe('flat')
+    expect(colors.feedGap).toBe(DEFAULT_COLORS.bg)
   })
 
   it('social overlays colours, radii and elevation, keeping shadowColor and tinted presets', () => {
     applyThemeTokens('social')
-    expect(colors.primary).toBe('#2563d9')
-    expect(colors.bg).toBe('#eff1f4')
+    expect(colors.primary).toBe('#1a6fe8')
+    expect(colors.bg).toBe('#f0f2f5')
     expect(colors.danger).toBe(DEFAULT_COLORS.danger)
     expect(radii.card).toBe(8)
     expect(radii.pill).toBe(100)
+    expect(uiStyle.current).toBe('social')
+    expect(radii.feedBlock).toBe(0)
+    expect(colors.feedGap).toBe('#c9ccd1')
+    expect(colors.iconButtonBg).toBe('#e4e6eb')
     expect(elevation.card).toEqual({
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.2,
       shadowRadius: 2,
       elevation: 1,
     })
@@ -135,13 +140,13 @@ describe('branding under a theme', () => {
     applyBrandingToColors(plum)
     expect(colors.primary).toBe('#7b3f8c')
     expect(colors.trip).toBe('#1f7fa3')
-    expect(colors.bg).toBe('#eff1f4')
-    expect(colors.loginBgTo).toBe('#eff1f4')
-    expect(colors.border).toBe('#dcdfe4')
-    expect(colors.textBody).toBe('#1f2329')
+    expect(colors.bg).toBe('#f0f2f5')
+    expect(colors.loginBgTo).toBe('#f0f2f5')
+    expect(colors.border).toBe('#ced0d4')
+    expect(colors.textBody).toBe('#050505')
     applyBrandingToColors(null)
-    expect(colors.primary).toBe('#2563d9') // back to the theme base
-    expect(colors.bg).toBe('#eff1f4')
+    expect(colors.primary).toBe('#1a6fe8') // back to the theme base
+    expect(colors.bg).toBe('#f0f2f5')
   })
 
   it('under famlin, the brand still replaces bg as before', () => {
@@ -169,6 +174,6 @@ describe('theme cache', () => {
     await loadCachedTheme(null)
     expect(colors.primary).toBe(DEFAULT_COLORS.primary)
     await loadCachedTheme(SERVER)
-    expect(colors.primary).toBe('#2563d9')
+    expect(colors.primary).toBe('#1a6fe8')
   })
 })

@@ -118,7 +118,7 @@ describe('theme routes', () => {
       default: 'famlin',
       offered: [
         { id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false },
-        { id: 'social', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false },
+        { id: 'social', style: 'social', minClient: { web: 1, mobile: 1 }, hasDark: false },
         { id: 'classic95', style: 'bevel', minClient: { web: 2, mobile: 2 }, hasDark: false },
         { id: 'glass', style: 'glass', minClient: { web: 2, mobile: 2 }, hasDark: true },
       ],

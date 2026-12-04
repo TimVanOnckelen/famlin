@@ -1,40 +1,80 @@
 {
   "id": "social",
-  "style": "flat",
+  "style": "social",
   "light": {
     "color": {
-      "primary": "#2563d9",
-      "primaryDark": "#1b4fb3",
-      "primaryLight": "#4a83e8",
-      "primaryTint": "#e3edfc",
-      "primaryBorder": "#b9cff5",
-      "bg": "#eff1f4",
-      "loginBgFrom": "#eff1f4",
-      "loginBgTo": "#eff1f4",
+      "primary": "#1a6fe8",
+      "primaryDark": "#1558bd",
+      "primaryLight": "#4a8ff0",
+      "primaryTint": "#e7f0fd",
+      "primaryBorder": "#b9d3f8",
+      "bg": "#f0f2f5",
+      "loginBgFrom": "#f0f2f5",
+      "loginBgTo": "#f0f2f5",
       "surface": "#ffffff",
-      "border": "#dcdfe4",
-      "textMuted": "#62676f",
-      "textBody": "#1f2329",
-      "textTitle": "#0d1117"
+      "border": "#ced0d4",
+      "textMuted": "#65676b",
+      "textBody": "#050505",
+      "textTitle": "#050505",
+      "feedGap": "#c9ccd1",
+      "iconButtonBg": "#e4e6eb"
     }
   },
   "shape": {
-    "web": { "sm": 6, "input": 8, "md": 8, "lg": 8 },
-    "mobile": { "s": 6, "sm": 6, "input": 8, "md": 8, "card": 8, "lg": 8, "xl": 10, "xxl": 10, "xxxl": 12 }
+    "web": {
+      "sm": 6,
+      "input": 8,
+      "md": 8,
+      "lg": 8
+    },
+    "mobile": {
+      "s": 6,
+      "sm": 6,
+      "input": 8,
+      "md": 8,
+      "card": 8,
+      "lg": 8,
+      "xl": 10,
+      "xxl": 10,
+      "xxxl": 12,
+      "feedBlock": 0
+    }
   },
   "elevation": {
     "web": {
-      "card": "0 1px 2px rgba(0, 0, 0, 0.1)",
-      "raised": "0 2px 8px rgba(0, 0, 0, 0.1)"
+      "card": "0 1px 2px rgba(0, 0, 0, 0.2)",
+      "raised": "0 2px 8px rgba(0, 0, 0, 0.15)"
     },
     "mobile": {
-      "card": { "y": 1, "opacity": 0.1, "radius": 2, "elevation": 1 },
-      "cardSubtle": { "y": 1, "opacity": 0.08, "radius": 2, "elevation": 1 },
-      "feature": { "y": 1, "opacity": 0.1, "radius": 2, "elevation": 1 },
-      "section": { "y": 1, "opacity": 0.08, "radius": 2, "elevation": 1 }
+      "card": {
+        "y": 1,
+        "opacity": 0.2,
+        "radius": 2,
+        "elevation": 1
+      },
+      "cardSubtle": {
+        "y": 1,
+        "opacity": 0.08,
+        "radius": 2,
+        "elevation": 1
+      },
+      "feature": {
+        "y": 1,
+        "opacity": 0.1,
+        "radius": 2,
+        "elevation": 1
+      },
+      "section": {
+        "y": 1,
+        "opacity": 0.08,
+        "radius": 2,
+        "elevation": 1
+      }
     }
   },
   "type": {
-    "web": { "body": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }
+    "web": {
+      "body": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Helvetica, Arial, sans-serif"
+    }
   }
 }

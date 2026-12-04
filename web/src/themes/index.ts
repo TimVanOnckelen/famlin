@@ -8,3 +8,4 @@ import '@famlin/design-tokens/themes/glass.css'
 // Built-in styles (data-style): shape/effects beyond what tokens express.
 import './styles/bevel.css'
 import './styles/glass.css'
+import './styles/social.css'

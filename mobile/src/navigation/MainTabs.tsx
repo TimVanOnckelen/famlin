@@ -22,6 +22,7 @@ import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { chatEntryTarget, chatUnreadTotal } from '@/utils/chatNavigation'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
+import { uiStyle } from '../constants/uiStyle'
 
 const Tab = createBottomTabNavigator()
 
@@ -53,6 +54,8 @@ function NoopScreen() {
 const FAB_TABS = ['Feed', 'Photos']
 
 export function MainTabs() {
+  // Social draws the tab row along the top instead of the bottom.
+  const social = uiStyle.current === 'social'
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
   const [activeTab, setActiveTab] = useState('Feed')
@@ -93,8 +96,9 @@ export function MainTabs() {
         tabBar={(props) => <StyledTabBar {...props} />}
         screenOptions={{
           headerShown: false,
-          tabBarShowLabel: true,
-          tabBarStyle: styles.tabBar,
+          tabBarShowLabel: !social,
+          tabBarStyle: social ? styles.tabBarTop : styles.tabBar,
+          ...(social ? { tabBarPosition: 'top' as const, tabBarItemStyle: styles.tabItemTop } : {}),
           tabBarActiveTintColor: colors.primary,
           tabBarInactiveTintColor: colors.textMuted,
           tabBarLabelStyle: styles.tabLabel,
@@ -152,7 +156,7 @@ export function MainTabs() {
 
       {FAB_TABS.includes(activeTab) && (
         <TouchableOpacity
-          style={styles.fab}
+          style={[styles.fab, social && styles.fabTopTabs]}
           onPress={() => navigation.navigate('NewPost')}
           accessibilityLabel={t('newPost.title')}
           accessibilityRole="button"
@@ -176,6 +180,22 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 24,
     height: 84,
+  },
+  // Social's top row: white, 48px items, hairline under it. The navigator adds
+  // the safe-area top padding itself.
+  tabBarTop: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  tabItemTop: {
+    height: 48,
+    paddingVertical: 0,
+  },
+  fabTopTabs: {
+    // No bottom bar to clear.
+    bottom: 28,
   },
   tabLabel: {
     fontFamily: fonts.bold,

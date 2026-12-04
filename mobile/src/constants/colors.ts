@@ -58,6 +58,10 @@ export const colors = {
   glassFrom: '#edf7fb',
   glassTo: '#edf7fb',
   glassBorder: '#d9e3e7',
+  // Social: the page colour showing between full-width feed blocks, and the
+  // fill of round header buttons. Default = today's feed background / none.
+  feedGap: '#edf7fb',
+  iconButtonBg: 'transparent',
 }
 
 // Today's look, untouched — what an unbranded server (or a reset) restores.

@@ -28,6 +28,7 @@ export const classic95Tokens = {
     md: 0,
     card: 0,
     lg: 0,
+    feedBlock: 0,
     xl: 0,
     xxl: 0,
     xxxl: 0,

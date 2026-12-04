@@ -10,6 +10,28 @@ import { GlassBackdrop } from './GlassBackdrop'
 // bevel adds a raised top edge, glass a blur behind the bar.
 export function StyledTabBar(props: BottomTabBarProps) {
   const current = uiStyle.current
+  if (current === 'social') {
+    // Top tab row: each item carries a 3px bottom edge, the accent while
+    // focused. The row's own look (white, border-bottom, no labels) comes
+    // from MainTabs' screenOptions.
+    const focusedKey = props.state.routes[props.state.index]?.key
+    const descriptors = Object.fromEntries(
+      Object.entries(props.descriptors).map(([key, descriptor]) => [
+        key,
+        {
+          ...descriptor,
+          options: {
+            ...descriptor.options,
+            tabBarItemStyle: [
+              descriptor.options.tabBarItemStyle,
+              { borderBottomWidth: 3, borderBottomColor: key === focusedKey ? colors.primary : 'transparent' },
+            ],
+          },
+        },
+      ])
+    ) as BottomTabBarProps['descriptors']
+    return <BottomTabBar {...props} descriptors={descriptors} />
+  }
   if (current !== 'bevel' && current !== 'glass') return <BottomTabBar {...props} />
 
   const descriptors = Object.fromEntries(

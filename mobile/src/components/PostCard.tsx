@@ -440,7 +440,7 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
 const styles = StyleSheet.create({
   postCard: {
     backgroundColor: colors.surface,
-    borderRadius: radii.lg,
+    borderRadius: radii.feedBlock,
     overflow: 'hidden',
     ...elevation.card,
   },

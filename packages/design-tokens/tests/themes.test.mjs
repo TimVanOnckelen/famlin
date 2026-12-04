@@ -35,7 +35,7 @@ test('social CSS scopes by attribute, with !important only on neutrals', () => {
   const css = renderThemeCss(social)
   assert.equal(css, readFileSync(new URL('../themes/social.css', import.meta.url), 'utf8'))
   assert.match(css, /^:root\[data-theme='social'\],\n\[data-theme='social'\] \{/m)
-  assert.match(css, /--fam-primary-rgb: 37, 99, 217;/)
+  assert.match(css, /--fam-primary-rgb: 26, 111, 232;/)
   const important = [...css.matchAll(/--([\w-]+): [^;]*!important;/g)].map((m) => m[1])
   assert.deepEqual(important, [
     'fam-bg',
