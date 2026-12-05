@@ -24,8 +24,16 @@ const hexToRgb = (hex) => {
   return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`
 }
 
-export function renderThemeCss(theme) {
-  const c = theme.light.color
+const STYLE_VARS = [
+  ['fam-bevel-light', 'bevelLight'],
+  ['fam-bevel-shadow', 'bevelShadow'],
+  ['fam-bevel-dark', 'bevelDark'],
+  ['fam-glass-from', 'glassFrom'],
+  ['fam-glass-to', 'glassTo'],
+  ['fam-glass-border', 'glassBorder'],
+]
+
+function renderBlock(theme, c, scheme) {
   const lines = [
     ['fam-bg', c.bg, true],
     ['fam-login-bg', c.loginBgFrom, true],
@@ -41,14 +49,25 @@ export function renderThemeCss(theme) {
     ['fam-primary-rgb', hexToRgb(c.primary)],
     ['fam-grad', `linear-gradient(150deg, ${c.primaryLight}, ${c.primaryDark})`],
   ]
-  for (const key of ['sm', 'input', 'md', 'lg']) lines.push([`r-${key}`, `${theme.shape.web[key]}px`])
-  lines.push(['shadow-card', theme.elevation.web.card], ['shadow-raised', theme.elevation.web.raised])
-  lines.push(['fam-font-body', theme.type.web.body])
+  for (const [name, key] of STYLE_VARS) if (c[key] !== undefined) lines.push([name, c[key]])
+  if (scheme === 'light') {
+    for (const key of ['sm', 'input', 'md', 'lg', 'pill'])
+      if (theme.shape.web[key] !== undefined) lines.push([`r-${key}`, `${theme.shape.web[key]}px`])
+    lines.push(['shadow-card', theme.elevation.web.card], ['shadow-raised', theme.elevation.web.raised])
+    lines.push(['fam-font-body', theme.type.web.body])
+  }
   const body = lines.map(([name, value, important]) => `  --${name}: ${value}${important ? ' !important' : ''};`)
   // :root[...] beats index.css's :root by specificity when set on <html>; the
   // bare attribute selector still styles preview elements.
-  const selector = `:root[data-theme='${theme.id}'],\n[data-theme='${theme.id}'] {`
-  return `/* ${HEADER}/${theme.id}.json. Do not edit. */\n${selector}\n${body.join('\n')}\n}\n`
+  const attr = scheme === 'dark' ? `[data-theme='${theme.id}'][data-scheme='dark']` : `[data-theme='${theme.id}']`
+  const selector = `:root${attr},\n${attr} {`
+  return `${selector}\n${body.join('\n')}\n}\n`
+}
+
+export function renderThemeCss(theme) {
+  const blocks = [renderBlock(theme, theme.light.color, 'light')]
+  if (theme.dark?.color) blocks.push(renderBlock(theme, theme.dark.color, 'dark'))
+  return `/* ${HEADER}/${theme.id}.json. Do not edit. */\n${blocks.join('\n')}`
 }
 
 const entries = (obj, fn) => Object.entries(obj).map(fn).join('\n')
@@ -62,6 +81,7 @@ export const ${theme.id}Tokens = {
   colors: {
 ${entries(theme.light.color, ([k, v]) => `    ${k}: '${v}',`)}
   },
+  dark: ${theme.dark?.color ? `{\n${entries(theme.dark.color, ([k, v]) => `    ${k}: '${v}',`)}\n  }` : 'null'},
   radii: {
 ${entries(theme.shape.mobile, ([k, v]) => `    ${k}: ${v},`)}
   },

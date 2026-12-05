@@ -30,6 +30,7 @@ import { useCursorPagination } from '@/hooks/useCursorPagination'
 import { PhotoItem, Post } from '@/types'
 import { fetchAlbumPosts, fetchGroups, getGroupPhotoTimeline, getGroupMediaPeople } from '@famlin/api-client'
 import { getUploadUrl } from '@/api/uploads'
+import { getThemeScheme } from '@/themes'
 
 const PhotoRow = React.memo(function PhotoRow({
   row,
@@ -291,7 +292,7 @@ export function PhotosScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={getThemeScheme() === 'dark' ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
       <View style={styles.header}>
@@ -414,7 +415,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingVertical: 10,
     paddingLeft: 16,
     paddingRight: 12,
@@ -446,7 +447,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -471,7 +472,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },

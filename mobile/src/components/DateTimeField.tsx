@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   clear: { padding: 10 },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
   sheet: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: radii.xxxl,
     borderTopRightRadius: radii.xxxl,
     padding: 20,

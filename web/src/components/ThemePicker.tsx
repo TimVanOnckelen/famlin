@@ -36,11 +36,12 @@ function brandPreviewStyle(): CSSProperties {
   return style as CSSProperties
 }
 
-function ThemePreview({ id, branded }: { id: string; branded: boolean }) {
+function ThemePreview({ id, style, branded }: { id: string; style?: string; branded: boolean }) {
   return (
     <span
       className="theme-preview"
       data-theme={id === DEFAULT_UI_THEME ? undefined : id}
+      data-style={style && style !== 'flat' ? style : undefined}
       style={branded ? brandPreviewStyle() : undefined}
       aria-hidden="true"
     >
@@ -138,7 +139,7 @@ export function ThemePicker({ user, serverInfo }: { user: User; serverInfo: Serv
               aria-disabled={choose.isPending || undefined}
               onClick={() => !checked && !choose.isPending && choose.mutate(option.value)}
             >
-              <ThemePreview id={option.theme.id} branded={!!serverInfo?.branding} />
+              <ThemePreview id={option.theme.id} style={option.theme.style} branded={!!serverInfo?.branding} />
               <span className="theme-option-title">{option.title}</span>
               <span className="theme-option-desc">{option.description}</span>
             </button>

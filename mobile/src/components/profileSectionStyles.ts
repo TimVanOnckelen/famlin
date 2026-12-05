@@ -11,7 +11,7 @@ import { elevation } from '../constants/elevation'
 // already carries the server's branding when this module is evaluated.
 export const profileSectionStyles = {
   section: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: 16,
     marginBottom: 16,
@@ -41,7 +41,7 @@ export const profileSectionStyles = {
     borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.primary,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   } satisfies ViewStyle,
   outlineButtonText: {
     fontFamily: fonts.extrabold,

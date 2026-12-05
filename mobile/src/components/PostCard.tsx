@@ -439,8 +439,8 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
 
 const styles = StyleSheet.create({
   postCard: {
-    backgroundColor: colors.white,
-    borderRadius: radii.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radii.feedBlock,
     overflow: 'hidden',
     ...elevation.card,
   },
@@ -701,7 +701,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radii.pill,
     paddingVertical: 4,
     paddingLeft: 4,

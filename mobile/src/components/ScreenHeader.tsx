@@ -41,7 +41,7 @@ export function ScreenHeader({ title, onBack, centered = false, right }: ScreenH
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingTop: 12,
     paddingHorizontal: 16,
     paddingBottom: 13,

@@ -196,7 +196,7 @@ export function CheckInComposerModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   header: {
     paddingTop: 12,

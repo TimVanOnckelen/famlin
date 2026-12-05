@@ -3,13 +3,27 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { findOrphans, loadThemes, renderThemeCss } from '../scripts/themes.mjs'
 
-const lum = (hex) => {
-  const n = parseInt(hex.slice(1), 16)
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+const parse = (value) => {
+  const m = value.match(/^rgba?\(([^)]+)\)$/)
+  if (m) {
+    const [r, g, b, a = '1'] = m[1].split(',').map((v) => parseFloat(v))
+    return { r, g, b, a }
+  }
+  const n = parseInt(value.slice(1), 16)
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 1 }
+}
+// Composite a (possibly translucent) colour over an opaque hex backdrop.
+const over = (fg, backdrop) => {
+  const f = parse(fg)
+  const b = parse(backdrop)
+  return { r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a) }
+}
+const lum = ({ r, g, b }) => {
+  const [lr, lg, lb] = [r, g, b].map((v) => {
     const s = v / 255
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
   })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
 }
 const contrast = (a, b) => {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
@@ -21,7 +35,7 @@ test('social CSS scopes by attribute, with !important only on neutrals', () => {
   const css = renderThemeCss(social)
   assert.equal(css, readFileSync(new URL('../themes/social.css', import.meta.url), 'utf8'))
   assert.match(css, /^:root\[data-theme='social'\],\n\[data-theme='social'\] \{/m)
-  assert.match(css, /--fam-primary-rgb: 37, 99, 217;/)
+  assert.match(css, /--fam-primary-rgb: 26, 111, 232;/)
   const important = [...css.matchAll(/--([\w-]+): [^;]*!important;/g)].map((m) => m[1])
   assert.deepEqual(important, [
     'fam-bg',
@@ -35,13 +49,58 @@ test('social CSS scopes by attribute, with !important only on neutrals', () => {
 })
 
 for (const theme of loadThemes()) {
-  test(`${theme.id}: WCAG AA contrast`, () => {
-    const c = theme.light.color
-    for (const text of ['textBody', 'textTitle', 'textMuted'])
-      for (const bg of ['bg', 'surface']) assert.ok(contrast(c[text], c[bg]) >= 4.5, `${text} on ${bg}`)
-    assert.ok(contrast('#ffffff', c.primary) >= 4.5, 'white on primary')
-  })
+  for (const scheme of ['light', 'dark']) {
+    const c = theme[scheme]?.color
+    if (!c) continue
+    test(`${theme.id} (${scheme}): WCAG AA contrast`, () => {
+      const backdrops = { bg: parse(c.bg) }
+      for (const key of ['glassFrom', 'glassTo']) if (c[key]) backdrops[key] = c[key]
+      const surfaces = {
+        bg: c.bg,
+        ...Object.fromEntries(['glassFrom', 'glassTo'].filter((k) => c[k]).map((k) => [k, c[k]])),
+      }
+      for (const text of ['textBody', 'textTitle', 'textMuted']) {
+        const fg = parse(c[text])
+        for (const [name, backdrop] of Object.entries(surfaces)) {
+          assert.ok(contrast(fg, parse(backdrop)) >= 4.5, `${text} on ${name}`)
+          assert.ok(contrast(fg, over(c.surface, backdrop)) >= 4.5, `${text} on surface over ${name}`)
+        }
+      }
+      assert.ok(contrast(parse('#ffffff'), parse(c.primary)) >= 4.5, 'white on primary')
+    })
+  }
 }
+
+test('classic95 emits bevel vars as style vars, with square radii and no shadows', () => {
+  const css = renderThemeCss(loadThemes().find((t) => t.id === 'classic95'))
+  assert.match(css, /^ {2}--fam-bevel-light: #ffffff;$/m)
+  assert.match(css, /^ {2}--fam-bevel-shadow: #808080;$/m)
+  assert.match(css, /^ {2}--fam-bevel-dark: #404040;$/m)
+  assert.match(css, /^ {2}--r-pill: 0px;$/m)
+  assert.match(css, /^ {2}--shadow-card: none;$/m)
+  assert.doesNotMatch(css, /bevel[\w-]*: [^;]*!important/)
+  assert.doesNotMatch(css, /data-scheme/)
+})
+
+test('glass emits a dark block with !important neutrals and glass style vars', () => {
+  const glass = loadThemes().find((t) => t.id === 'glass')
+  const css = renderThemeCss(glass)
+  assert.equal(css, readFileSync(new URL('../themes/glass.css', import.meta.url), 'utf8'))
+  assert.match(
+    css,
+    /^:root\[data-theme='glass'\]\[data-scheme='dark'\],\n\[data-theme='glass'\]\[data-scheme='dark'\] \{/m
+  )
+  const [light, dark] = css.split(/^:root\[data-theme='glass'\]\[data-scheme='dark'\]/m)
+  assert.match(light, /--fam-glass-from: #dbe7ff;/)
+  assert.match(light, /--fam-glass-border: rgba\(255, 255, 255, 0.75\);/)
+  assert.match(dark, /--fam-glass-from: #0f172a;/)
+  assert.match(dark, /--fam-glass-to: #2e1065;/)
+  assert.match(dark, /--fam-bg: #111827 !important;/)
+  assert.match(dark, /--fam-surface: rgba\(30, 41, 59, 0.6\) !important;/)
+  assert.doesNotMatch(dark, /--fam-primary: [^;]*!important/)
+  assert.doesNotMatch(dark, /--fam-glass[\w-]*: [^;]*!important/)
+  assert.doesNotMatch(dark, /--r-/)
+})
 
 test('findOrphans flags generated files without a theme JSON, never index.ts', () => {
   assert.deepEqual(findOrphans(['social'], ['social.css', 'old.css'], ['social.ts', 'old.ts', 'index.ts']), {

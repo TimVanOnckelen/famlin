@@ -58,7 +58,7 @@ it('renders nothing with a single offered theme or without the feature', async (
 })
 
 it('hides themes this app is too old to draw', async () => {
-  await renderSection({ default: 'famlin', offered: [offered('famlin'), offered('social', 2)] })
+  await renderSection({ default: 'famlin', offered: [offered('famlin'), offered('social', 3)] })
   expect(screen.queryByText('profile.appearance.title')).toBeNull()
 })
 

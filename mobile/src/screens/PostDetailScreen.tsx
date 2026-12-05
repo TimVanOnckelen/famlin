@@ -1174,14 +1174,14 @@ function CommentBody({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   flex: {
     flex: 1,
   },
   postContainer: {
     padding: 14,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1.5,
     borderBottomColor: colors.border,
     marginBottom: 14,
@@ -1601,7 +1601,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   attachmentPreviewRow: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingHorizontal: 14,
     paddingTop: 10,
     flexDirection: 'row',
@@ -1672,7 +1672,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   inputContainer: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: 14,
@@ -1714,7 +1714,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   mentionList: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingVertical: 6,

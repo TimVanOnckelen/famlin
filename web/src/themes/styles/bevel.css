@@ -1,0 +1,183 @@
+/* "Bevel" built-in style (issue #542) — the Classic 95 theme: square panels
+   with raised 3D edges, sunken fields, navy title bars. Everything is
+   scoped under [data-style='bevel'] (set on <html> by utils/theme.ts, or on
+   a ThemePicker preview) and uses only theme variables, so it never touches
+   another theme. Corner radii and shadows already come from the theme's
+   --r-* / --shadow-* tokens; this file adds the edges. Mirrors the shape of
+   mobile's constants/uiStyle.ts bevel style. */
+
+/* ── Raised (panels, cards, buttons) ────────────────────────────────────── */
+[data-style='bevel'] .post-card-inner,
+[data-style='bevel'] .side-panel-section,
+[data-style='bevel'] .profile-section,
+[data-style='bevel'] .modal-card,
+[data-style='bevel'] .post-detail-modal,
+[data-style='bevel'] .user-menu-dropdown,
+[data-style='bevel'] .mobile-header,
+[data-style='bevel'] .theme-option,
+[data-style='bevel'] .btn,
+[data-style='bevel'] .filter-chip,
+[data-style='bevel'] .screen-header-back,
+[data-style='bevel'] .post-card-milestone {
+  border-color: var(--fam-bevel-light) var(--fam-bevel-dark) var(--fam-bevel-dark) var(--fam-bevel-light);
+}
+
+/* Buttons: navy face for the primary action, grey for the rest. */
+[data-style='bevel'] .btn {
+  height: 40px;
+  font-weight: 700;
+}
+[data-style='bevel'] .btn-primary {
+  background: var(--fam-primary);
+  color: var(--fam-bevel-light);
+  box-shadow:
+    inset -1px -1px var(--fam-primary-dark),
+    inset 1px 1px var(--fam-primary-light);
+}
+[data-style='bevel'] .btn-secondary {
+  background: var(--fam-surface);
+  color: var(--fam-text-title);
+}
+[data-style='bevel'] .btn:hover:not(:disabled),
+[data-style='bevel'] .filter-chip:hover {
+  filter: none;
+  background: var(--fam-surface);
+}
+[data-style='bevel'] .btn-primary:hover:not(:disabled) {
+  background: var(--fam-primary-dark);
+}
+
+/* ── Sunken (pressed buttons, selected chips/tabs, text fields) ─────────── */
+[data-style='bevel'] .btn:active:not(:disabled),
+[data-style='bevel'] .filter-chip-active,
+[data-style='bevel'] .filter-chip-active:hover,
+[data-style='bevel'] .sidebar-item-active,
+[data-style='bevel'] .theme-option-selected,
+[data-style='bevel'] .screen-header-back:active,
+[data-style='bevel'] .field-input,
+[data-style='bevel'] .modal-textarea,
+[data-style='bevel']
+  :is(input[type='text'], input[type='email'], input[type='password'], input[type='search'], textarea, select) {
+  border: 2px solid;
+  border-color: var(--fam-bevel-shadow) var(--fam-bevel-light) var(--fam-bevel-light) var(--fam-bevel-shadow);
+  box-shadow:
+    inset 1px 1px var(--fam-bevel-dark),
+    inset -1px -1px var(--fam-surface);
+}
+[data-style='bevel'] .field-input,
+[data-style='bevel'] .modal-textarea,
+[data-style='bevel']
+  :is(input[type='text'], input[type='email'], input[type='password'], input[type='search'], textarea, select) {
+  background: var(--fam-bevel-light);
+  color: var(--fam-text-title);
+}
+[data-style='bevel'] .field-input:focus,
+[data-style='bevel'] .modal-textarea:focus {
+  border-color: var(--fam-bevel-shadow) var(--fam-bevel-light) var(--fam-bevel-light) var(--fam-bevel-shadow);
+  box-shadow:
+    inset 1px 1px var(--fam-bevel-dark),
+    inset -1px -1px var(--fam-surface),
+    0 0 0 2px var(--fam-primary);
+}
+[data-style='bevel'] .filter-chip-active {
+  background: var(--fam-surface);
+  color: var(--fam-text-title);
+  font-weight: 800;
+}
+[data-style='bevel'] .btn-primary:active:not(:disabled) {
+  box-shadow:
+    inset 1px 1px var(--fam-primary-dark),
+    inset -1px -1px var(--fam-primary-light);
+}
+
+/* ── Navigation ─────────────────────────────────────────────────────────── */
+[data-style='bevel'] .sidebar,
+[data-style='bevel'] .bottom-nav {
+  background: var(--fam-surface);
+  border-color: var(--fam-bevel-dark);
+  box-shadow: inset -1px 0 var(--fam-bevel-shadow);
+}
+[data-style='bevel'] .bottom-nav {
+  border-top: 2px solid var(--fam-bevel-light);
+  box-shadow: none;
+}
+[data-style='bevel'] .sidebar-item {
+  border-radius: 0;
+  border: 2px solid transparent;
+  transition: none;
+}
+[data-style='bevel'] .sidebar-item:hover {
+  background: var(--fam-surface);
+  color: var(--fam-text-title);
+  border-color: var(--fam-bevel-light) var(--fam-bevel-dark) var(--fam-bevel-dark) var(--fam-bevel-light);
+}
+[data-style='bevel'] .sidebar-item-active,
+[data-style='bevel'] .sidebar-item-active:hover {
+  background: var(--fam-bevel-light);
+  color: var(--fam-primary);
+  border-color: var(--fam-bevel-shadow) var(--fam-bevel-light) var(--fam-bevel-light) var(--fam-bevel-shadow);
+}
+[data-style='bevel'] .sidebar-wordmark,
+[data-style='bevel'] .mobile-header-wordmark {
+  color: var(--fam-primary);
+}
+
+/* ── Title bars (modals, drill-in headers, side panel) ──────────────────── */
+[data-style='bevel'] .modal-card > .modal-title:first-child,
+[data-style='bevel'] .modal-card > :first-child > .modal-title:first-child {
+  margin: -28px -28px 4px;
+  padding: 5px 10px;
+  background: var(--fam-primary);
+  color: var(--fam-bevel-light);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+[data-style='bevel'] .screen-header {
+  background: var(--fam-primary);
+  padding: 3px 4px;
+  gap: 8px;
+  min-height: 0;
+  margin-bottom: 12px;
+}
+[data-style='bevel'] .screen-header-back {
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  background: var(--fam-surface);
+  color: var(--fam-text-title);
+}
+[data-style='bevel'] .screen-header-title {
+  color: var(--fam-bevel-light);
+  font-size: 15px;
+  font-weight: 800;
+}
+[data-style='bevel'] .side-panel-title {
+  margin: -16px -16px 12px;
+  padding: 4px 10px;
+  background: var(--fam-primary);
+  color: var(--fam-bevel-light);
+}
+
+/* ── Details ────────────────────────────────────────────────────────────── */
+[data-style='bevel'] .post-actions,
+[data-style='bevel'] .comments-section {
+  border-top-color: var(--fam-bevel-shadow);
+}
+[data-style='bevel'] .modal-overlay {
+  background: rgba(0, 0, 0, 0.35);
+}
+/* ThemePicker's own mock — scoped to the preview wrapper itself so a
+   preview of another theme isn't restyled by the page's own style. */
+.theme-preview[data-style='bevel'] .theme-preview-card {
+  border: 2px solid;
+  border-color: var(--fam-bevel-light) var(--fam-bevel-dark) var(--fam-bevel-dark) var(--fam-bevel-light);
+  box-shadow: inset -1px -1px var(--fam-bevel-shadow);
+}
+.theme-preview[data-style='bevel'] .theme-preview-button {
+  border: 1px solid;
+  border-color: var(--fam-bevel-light) var(--fam-bevel-dark) var(--fam-bevel-dark) var(--fam-bevel-light);
+}
+.theme-preview[data-style='bevel'] .theme-preview-title {
+  background: var(--fam-primary);
+}

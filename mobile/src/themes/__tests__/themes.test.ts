@@ -7,6 +7,8 @@ import { uiStyle } from '@/constants/uiStyle'
 import { applyBrandingToColors } from '@/branding'
 import {
   applyThemeTokens,
+  getThemeScheme,
+  MOBILE_THEME_LEVEL,
   DEFAULT_ELEVATION,
   DEFAULT_RADII,
   forgetThemeAccount,
@@ -68,19 +70,24 @@ describe('applyThemeTokens', () => {
     applyThemeTokens('does-not-exist')
     expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
     expect(uiStyle.current).toBe('flat')
+    expect(colors.feedGap).toBe(DEFAULT_COLORS.bg)
   })
 
   it('social overlays colours, radii and elevation, keeping shadowColor and tinted presets', () => {
     applyThemeTokens('social')
-    expect(colors.primary).toBe('#2563d9')
-    expect(colors.bg).toBe('#eff1f4')
+    expect(colors.primary).toBe('#1a6fe8')
+    expect(colors.bg).toBe('#f0f2f5')
     expect(colors.danger).toBe(DEFAULT_COLORS.danger)
     expect(radii.card).toBe(8)
     expect(radii.pill).toBe(100)
+    expect(uiStyle.current).toBe('social')
+    expect(radii.feedBlock).toBe(0)
+    expect(colors.feedGap).toBe('#c9ccd1')
+    expect(colors.iconButtonBg).toBe('#e4e6eb')
     expect(elevation.card).toEqual({
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.2,
       shadowRadius: 2,
       elevation: 1,
     })
@@ -90,19 +97,56 @@ describe('applyThemeTokens', () => {
   })
 })
 
+describe('dark scheme and style themes', () => {
+  it('levels up to 2', () => expect(MOBILE_THEME_LEVEL).toBe(2))
+
+  it('glass overlays its dark colours only under a dark scheme', () => {
+    applyThemeTokens('glass', 'light')
+    expect(colors.bg).toBe('#e9ecfb')
+    expect(getThemeScheme()).toBe('light')
+    expect(uiStyle.current).toBe('glass')
+    applyThemeTokens('glass', 'dark')
+    expect(colors.bg).toBe('#111827')
+    expect(colors.textBody).toBe('#e2e8f0')
+    expect(colors.glassFrom).toBe('#0f172a')
+    expect(getThemeScheme()).toBe('dark')
+    applyThemeTokens('famlin', 'dark')
+    expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
+    expect(getThemeScheme()).toBe('light')
+  })
+
+  it('a theme without a dark variant stays light under a dark scheme', () => {
+    applyThemeTokens('classic95', 'dark')
+    expect(getThemeScheme()).toBe('light')
+    expect(uiStyle.current).toBe('bevel')
+    expect(colors.bevelLight).toBe('#ffffff')
+    expect(radii.pill).toBe(0)
+    expect(elevation.card.shadowOpacity).toBe(0)
+  })
+
+  it('a brand never replaces the glass neutrals or style keys', () => {
+    applyThemeTokens('glass', 'light')
+    applyBrandingToColors(plum)
+    expect(colors.primary).toBe('#7b3f8c')
+    expect(colors.bg).toBe('#e9ecfb')
+    expect(colors.surface).toBe('rgba(255, 255, 255, 0.62)')
+    expect(colors.glassTo).toBe('#f3e3ff')
+  })
+})
+
 describe('branding under a theme', () => {
   it('under social, a brand replaces the primary family but not the neutrals', () => {
     applyThemeTokens('social')
     applyBrandingToColors(plum)
     expect(colors.primary).toBe('#7b3f8c')
     expect(colors.trip).toBe('#1f7fa3')
-    expect(colors.bg).toBe('#eff1f4')
-    expect(colors.loginBgTo).toBe('#eff1f4')
-    expect(colors.border).toBe('#dcdfe4')
-    expect(colors.textBody).toBe('#1f2329')
+    expect(colors.bg).toBe('#f0f2f5')
+    expect(colors.loginBgTo).toBe('#f0f2f5')
+    expect(colors.border).toBe('#ced0d4')
+    expect(colors.textBody).toBe('#050505')
     applyBrandingToColors(null)
-    expect(colors.primary).toBe('#2563d9') // back to the theme base
-    expect(colors.bg).toBe('#eff1f4')
+    expect(colors.primary).toBe('#1a6fe8') // back to the theme base
+    expect(colors.bg).toBe('#f0f2f5')
   })
 
   it('under famlin, the brand still replaces bg as before', () => {
@@ -130,6 +174,6 @@ describe('theme cache', () => {
     await loadCachedTheme(null)
     expect(colors.primary).toBe(DEFAULT_COLORS.primary)
     await loadCachedTheme(SERVER)
-    expect(colors.primary).toBe('#2563d9')
+    expect(colors.primary).toBe('#1a6fe8')
   })
 })

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { fetchStoryHighlights, fetchStoryTray } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
+import { uiStyle } from '@/constants/uiStyle'
 import { Avatar } from '@/components/Avatar'
 import { Icon } from '@/components/Icon'
 import { getUploadUrl } from '@/api/uploads'
@@ -150,10 +151,10 @@ export function StoryTray({ groupIds, enabled: enabledProp }: { groupIds: string
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.white,
-    borderRadius: radii.card,
+    backgroundColor: colors.surface,
+    borderRadius: uiStyle.current === 'social' ? radii.feedBlock : radii.card,
     paddingVertical: 12,
-    marginBottom: 10,
+    marginBottom: uiStyle.current === 'social' ? 8 : 10,
     gap: 10,
   },
   row: {

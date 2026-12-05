@@ -1,0 +1,253 @@
+/* "Social" built-in style (issue #542) — the Social theme: a familiar
+   social-network layout. Wide screens swap the left sidebar for a 56px top
+   bar (brand left, icon tabs centred with an accent underline on the active
+   one, round action buttons and the avatar right) over a #f0f2f5 page with
+   flat white cards; narrow screens move the bottom tab bar to the top as an
+   icon row. Everything is scoped under [data-style='social'] (on <html>, or on
+   a ThemePicker preview) and uses the theme's variables; the one literal is
+   the round-button grey below. Palette, radii, shadow and font come from the
+   generated theme CSS. Not done on web: the left link column with tinted
+   icon dots, the composer pill and the in-card comment preview, which need
+   new markup rather than styling. */
+
+[data-style='social'] {
+  --social-round: #e4e6eb;
+  --social-hover: #f2f2f2;
+  --social-bar-height: 56px;
+}
+
+/* ── Wide screens: the sidebar becomes a top bar ────────────────────────── */
+@media (min-width: 721px) {
+  [data-style='social'] .app-shell {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  [data-style='social'] .sidebar {
+    flex-direction: row;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: var(--social-bar-height);
+    padding: 0 16px;
+    gap: 8px;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    overflow: visible;
+  }
+
+  [data-style='social'] .sidebar-brand {
+    order: 0;
+  }
+  [data-style='social'] .sidebar-wordmark {
+    display: inline;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  [data-style='social'] .sidebar-nav {
+    order: 1;
+    flex: 1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 60px;
+    height: 100%;
+  }
+  [data-style='social'] .sidebar-nav > li {
+    flex: 1;
+    max-width: 112px;
+    display: flex;
+  }
+  [data-style='social'] .sidebar-item {
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    padding: 0;
+    border-radius: var(--r-md);
+    border-bottom: 3px solid transparent;
+    color: var(--fam-text-muted);
+  }
+  [data-style='social'] .sidebar-item:hover {
+    background: var(--social-hover);
+    color: var(--fam-text-muted);
+  }
+  [data-style='social'] .sidebar-item-active,
+  [data-style='social'] .sidebar-item-active:hover {
+    background: none;
+    color: var(--fam-primary);
+    border-bottom-color: var(--fam-primary);
+    border-radius: 0;
+  }
+  [data-style='social'] .sidebar-item .sidebar-label {
+    display: none;
+  }
+  [data-style='social'] .sidebar-item-badge {
+    left: auto;
+    right: calc(50% - 20px);
+    top: 12px;
+    background: var(--fam-accent);
+  }
+
+  [data-style='social'] .btn.sidebar-new-post {
+    order: 2;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--social-round);
+    box-shadow: none;
+  }
+  [data-style='social'] .btn.sidebar-new-post svg {
+    stroke: var(--fam-text-title);
+  }
+  [data-style='social'] .btn.sidebar-new-post .sidebar-label {
+    display: none;
+  }
+
+  [data-style='social'] .sidebar-shortcuts-hint {
+    display: none;
+  }
+
+  [data-style='social'] .sidebar-footer {
+    order: 3;
+    border-top: none;
+    padding-top: 0;
+  }
+  [data-style='social'] .user-menu-sidebar .user-menu-trigger {
+    width: auto;
+    padding: 0;
+  }
+  [data-style='social'] .user-menu-name-inline {
+    display: none;
+  }
+  /* The menu now opens downwards from the top bar. */
+  [data-style='social'] .user-menu-sidebar .user-menu-dropdown {
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: auto;
+    right: 0;
+  }
+
+  [data-style='social'] .app-shell-main {
+    min-height: calc(100vh - var(--social-bar-height));
+  }
+
+  /* Centred ~590px feed, 32px from the right column. */
+  [data-style='social'] .feed-layout {
+    padding-top: 16px;
+  }
+  [data-style='social'] .feed-column {
+    max-width: 590px;
+  }
+  [data-style='social'] .feed-side-panel {
+    top: calc(var(--social-bar-height) + 16px);
+  }
+}
+
+/* ── Cards: flat white, 8px, 1px shadow, no border ──────────────────────── */
+[data-style='social'] .post-card-inner,
+[data-style='social'] .side-panel-section,
+[data-style='social'] .profile-section {
+  border-color: transparent;
+  box-shadow: var(--shadow-card);
+}
+[data-style='social'] .post-card:hover .post-card-inner,
+[data-style='social'] .feed-card:focus-visible .post-card-inner {
+  box-shadow: var(--shadow-card);
+}
+[data-style='social'] .post-card-milestone {
+  border-color: var(--fam-milestone);
+}
+
+/* Post action row: hairline above, equal-width buttons, grey hover. */
+[data-style='social'] .post-actions {
+  border-top-color: var(--fam-border);
+  padding-top: 4px;
+  gap: 0;
+}
+[data-style='social'] .post-actions .action-btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 40px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+[data-style='social'] .post-actions .action-btn:hover {
+  background: var(--social-hover);
+  color: var(--fam-text-muted);
+}
+[data-style='social'] .post-actions .action-btn-active,
+[data-style='social'] .post-actions .action-btn-active:hover {
+  color: var(--fam-primary);
+}
+
+/* ── Narrow screens: the tab bar moves to the top ───────────────────────── */
+@media (max-width: 720px) {
+  [data-style='social'] body {
+    background: #c9ccd1;
+  }
+  [data-style='social'] .mobile-header {
+    border-bottom: none;
+  }
+  [data-style='social'] .mobile-header-wordmark {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  [data-style='social'] .mobile-header-action {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--social-round);
+    color: var(--fam-text-title);
+  }
+  [data-style='social'] .mobile-header-actions {
+    gap: 8px;
+  }
+
+  [data-style='social'] .bottom-nav {
+    top: 61px;
+    bottom: auto;
+    padding: 0;
+    justify-content: stretch;
+    border-top: none;
+    border-bottom: 1px solid var(--fam-border);
+  }
+  [data-style='social'] .bottom-nav-item {
+    flex: 1;
+    min-height: 48px;
+    padding: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+  }
+  [data-style='social'] .bottom-nav-item > span:not(.bottom-nav-icon-wrap) {
+    display: none;
+  }
+  [data-style='social'] .bottom-nav-item-active {
+    border-bottom-color: var(--fam-primary);
+  }
+  [data-style='social'] .bottom-nav-fab {
+    position: fixed;
+    top: auto;
+    bottom: 24px;
+  }
+  [data-style='social'] .app-shell-main {
+    padding-top: 49px;
+    padding-bottom: 24px;
+  }
+  /* Full-width blocks with 8px of page colour between them. */
+  [data-style='social'] .feed-layout {
+    padding: 0 0 80px;
+  }
+  [data-style='social'] .feed-grid {
+    gap: 8px;
+  }
+  [data-style='social'] .post-card-inner {
+    border-radius: 0;
+  }
+}

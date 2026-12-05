@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { uiStyle } from '@/constants/uiStyle'
 import { radii } from '@/constants/radii'
 import { fonts } from '@/constants/fonts'
 import { BrandLogo } from '@/components/Logo'
@@ -22,6 +23,7 @@ import { useCursorPagination } from '@/hooks/useCursorPagination'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { Group, Post } from '@/types'
+import { getThemeScheme } from '@/themes'
 import {
   fetchGroups,
   fetchUnreadNotificationCount,
@@ -35,6 +37,7 @@ const postKeyExtractor = (item: Post) => item.id
 export function FeedScreen() {
   const { t } = useTranslation()
   const brandName = getBranding()?.name ?? null
+  const social = uiStyle.current === 'social'
   const navigation = useNavigation<any>()
   // The feed is a filter over the user's families: empty selection = all of
   // them (the backend scopes to memberships), one or more = just those.
@@ -146,27 +149,35 @@ export function FeedScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-      <View style={styles.header}>
-        <BrandLogo size={36} />
+    <SafeAreaView style={[styles.container, social && styles.containerSocial]}>
+      <StatusBar barStyle={getThemeScheme() === 'dark' ? 'light-content' : 'dark-content'} />
+      <View style={[styles.header, social && styles.headerSocial]}>
+        {social ? (
+          <Text style={styles.wordmark} numberOfLines={1} accessibilityRole="header">
+            {brandName ?? 'famlin'}
+          </Text>
+        ) : (
+          <BrandLogo size={36} />
+        )}
 
         {/* Single family: show its name so the context stays clear — the
             filter row below only appears with more than one family. */}
-        <View style={styles.headerTitleWrapper}>
-          {hasGroups && groups!.length === 1 ? (
-            <Text style={styles.headerGroupName} numberOfLines={1}>
-              {groups![0].name}
-            </Text>
-          ) : (
-            // Otherwise the family's name from the server's branding, if set.
-            !!brandName && (
+        {social ? null : (
+          <View style={styles.headerTitleWrapper}>
+            {hasGroups && groups!.length === 1 ? (
               <Text style={styles.headerGroupName} numberOfLines={1}>
-                {brandName}
+                {groups![0].name}
               </Text>
-            )
-          )}
-        </View>
+            ) : (
+              // Otherwise the family's name from the server's branding, if set.
+              !!brandName && (
+                <Text style={styles.headerGroupName} numberOfLines={1}>
+                  {brandName}
+                </Text>
+              )
+            )}
+          </View>
+        )}
 
         {!!singleActiveGroup && (
           <TouchableOpacity
@@ -342,7 +353,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingVertical: 10,
     paddingLeft: 16,
     borderBottomWidth: 1,
@@ -377,10 +388,29 @@ const styles = StyleSheet.create({
     marginRight: 8,
     marginLeft: 4,
   },
+  // Social: a "famlin" wordmark and round grey icon buttons, 8px apart.
+  wordmark: {
+    flex: 1,
+    fontFamily: fonts.bold,
+    fontSize: 28,
+    letterSpacing: -0.56,
+    color: colors.primary,
+  },
+  headerSocial: {
+    gap: 8,
+    paddingVertical: 8,
+    paddingRight: 12,
+    paddingLeft: 12,
+    borderBottomWidth: 0,
+  },
+  containerSocial: {
+    backgroundColor: colors.feedGap,
+  },
   notificationsButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
+    backgroundColor: colors.iconButtonBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -408,7 +438,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     // The filter row sits on the feed background, so chips are white cards
     // (they used to be bg-tinted inside the white header).
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -447,15 +477,20 @@ const styles = StyleSheet.create({
   groupChipTextActive: {
     color: colors.white,
   },
-  feedList: {
-    padding: 12,
-    paddingBottom: 110,
-    gap: 10,
-  },
+  // Social: blocks run edge to edge with an 8px gap of page colour between.
+  feedList:
+    uiStyle.current === 'social'
+      ? { paddingBottom: 40, gap: 8 }
+      : {
+          padding: 12,
+          paddingBottom: 110,
+          gap: 10,
+        },
   favoritesButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
+    backgroundColor: colors.iconButtonBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -463,10 +498,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.white,
-    borderRadius: radii.card,
+    backgroundColor: colors.surface,
+    borderRadius: uiStyle.current === 'social' ? radii.feedBlock : radii.card,
     padding: 14,
-    marginBottom: 10,
+    marginBottom: uiStyle.current === 'social' ? 8 : 10,
     borderWidth: 1,
     borderColor: 'rgba(217, 106, 94, 0.2)',
   },

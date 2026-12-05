@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { THEME_STORAGE_KEY, applyTheme } from '../theme'
+import { THEME_STORAGE_KEY, WEB_THEME_LEVEL, applyTheme } from '../theme'
 
 const root = document.documentElement
 const attrs = () => ({
@@ -101,5 +101,11 @@ describe('forgetTheme', () => {
     localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ id: 'social', style: 'flat', dark: false }))
     forgetTheme()
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
+  })
+})
+
+describe('theme engine level', () => {
+  it('is high enough for the bevel and glass styles (minClient web 2)', () => {
+    expect(WEB_THEME_LEVEL).toBeGreaterThanOrEqual(2)
   })
 })

@@ -632,7 +632,7 @@ function CheckinTimelineItem({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   flex: {
     flex: 1,
@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
   card: {
     marginTop: -28,
     marginHorizontal: 12,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: 16,
     ...elevation.sheet,
@@ -1063,7 +1063,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   inputContainer: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: 14,
