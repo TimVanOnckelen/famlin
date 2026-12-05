@@ -299,7 +299,7 @@ For scripts, the catalogs live under `/api/admin/theme-catalogs` and the install
 ![The Navigation links admin page](./img/admin-nav-links.png)
 
 - **Add link** adds a link. Give it a **Name** (up to 40 characters), an **Address** starting with `https://` or `http://`, and an **Icon**. Other kinds of address, such as `javascript:`, are refused.
-- **Opens in** decides where the link opens. **Browser** opens a new tab on the web and the phone's own browser in the mobile app. **Inside Famlin** opens it in the same tab on the web and in a browser sheet on top of the mobile app, so members come straight back to Famlin when they close it.
+- **Opens in** decides where the link opens. **New tab** opens a new browser tab on the web and the phone's own browser in the mobile app. **Same tab** replaces Famlin in the current tab on the web, and opens a browser sheet on top of the mobile app, so members come straight back to Famlin when they close it.
 - **Visible to** limits a link to members of some families. Leave every family unticked to show the link to everyone. Members never receive links they aren't allowed to see. If you delete every family a link was limited to, the link stays hidden until you change it.
 - Use the arrows to change the order and the bin to remove a link. You can add up to 12 links. Press **Save** to apply.
 
