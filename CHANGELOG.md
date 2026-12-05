@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.12.0](https://github.com/TimVanOnckelen/famlin/compare/v0.11.0...v0.12.0) (2026-12-05)
+
+
+### Features
+
+* **mobile:** draw Classic 95 and Glass themes ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([b873cd4](https://github.com/TimVanOnckelen/famlin/commit/b873cd465f1b1c0b1ce6cde16a9c656e891901d2))
+* theme store with the Social theme ([#542](https://github.com/TimVanOnckelen/famlin/issues/542) phases 1–4) ([8481935](https://github.com/TimVanOnckelen/famlin/commit/84819355a182f3fb49ecde00e3368f74ad9f754b))
+* theme store with the Social theme ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([356fede](https://github.com/TimVanOnckelen/famlin/commit/356fede9aae0595d88f188c80c2aec4c4da3933d))
+* **themes:** Classic 95 and Glass theme tokens ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([898de6c](https://github.com/TimVanOnckelen/famlin/commit/898de6c31880c07e0b499c5080062da3dba5f74d))
+* **themes:** Social theme follows the design ([8a9e321](https://github.com/TimVanOnckelen/famlin/commit/8a9e3219d1169b1ae335b30ed04854278ecf8cca))
+* **web:** draw Classic 95 and Glass themes ([70e10ee](https://github.com/TimVanOnckelen/famlin/commit/70e10eef8c2df067d1a4dfe7fd21d930a405e110))
+* **website:** give the native apps more prominence on the landing page ([612057d](https://github.com/TimVanOnckelen/famlin/commit/612057df0661ee6ddc7960412d2b3d6d0c6591f0))
+* **website:** give the native apps more prominence on the landing page ([718c6da](https://github.com/TimVanOnckelen/famlin/commit/718c6da2c927245a5699662bc5abe2f8dd97d0d6))
+
+
+### Bug Fixes
+
+* **themes:** keep generated Social CSS stable under Prettier ([82241d4](https://github.com/TimVanOnckelen/famlin/commit/82241d4e67e23dfe2ded7f558675c18246e98fcc))
+* **web:** theme picker errors, keyboard and brand previews ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([5e1fa65](https://github.com/TimVanOnckelen/famlin/commit/5e1fa65afa15424fd583fbc2afe40ea79a34e261))
+
 ## [0.11.0](https://github.com/TimVanOnckelen/famlin/compare/v0.10.1...v0.11.0) (2026-12-04)
 
 
