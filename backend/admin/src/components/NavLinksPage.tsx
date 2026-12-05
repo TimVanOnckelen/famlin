@@ -1,6 +1,30 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  Bookmark,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  Camera,
+  ExternalLink,
+  Folder,
+  Gift,
+  Globe,
+  Heart,
+  House,
+  Image,
+  Link,
+  Lock,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Server,
+  User,
+  Users,
+  Video,
+  type LucideIcon,
+} from 'lucide-react'
 import { Button } from '@famlin/ui/button'
 import { Input } from '@famlin/ui/input'
 import { PageHeader } from '@famlin/ui/common/page-header'
@@ -14,6 +38,31 @@ import type { Group } from '../types'
 import { CheckboxField } from './CheckboxField'
 import { Icon } from './Icon'
 import { MAX_NAV_LINKS, NAV_LINK_ICONS, isWebUrl, linksValid, moveLink, newLink, sameLinks } from '../lib/navLinks'
+
+// Lucide draws Feather's shapes, so the preview matches what members see.
+const ICON_PREVIEWS: Record<(typeof NAV_LINK_ICONS)[number], LucideIcon> = {
+  'external-link': ExternalLink,
+  link: Link,
+  mail: Mail,
+  globe: Globe,
+  folder: Folder,
+  'book-open': BookOpen,
+  calendar: Calendar,
+  image: Image,
+  camera: Camera,
+  video: Video,
+  users: Users,
+  user: User,
+  home: House,
+  'map-pin': MapPin,
+  gift: Gift,
+  briefcase: Briefcase,
+  server: Server,
+  lock: Lock,
+  heart: Heart,
+  bookmark: Bookmark,
+  'message-square': MessageSquare,
+}
 
 // Links to the family's other services (webmail, a family tree, ...), shown
 // in the member web and mobile apps (issue #582).
@@ -94,7 +143,18 @@ export function NavLinksPage() {
     }
   }
 
-  const iconItems = NAV_LINK_ICONS.map((name) => ({ value: name, label: name }))
+  const iconItems = NAV_LINK_ICONS.map((name) => {
+    const Preview = ICON_PREVIEWS[name]
+    return {
+      value: name,
+      label: (
+        <span className="flex items-center gap-2">
+          <Preview size={16} aria-hidden="true" />
+          {name}
+        </span>
+      ),
+    }
+  })
   const openInItems = [
     { value: 'browser', label: t('navLinks.openInBrowser') },
     { value: 'app', label: t('navLinks.openInApp') },
