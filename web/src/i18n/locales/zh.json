@@ -890,5 +890,8 @@
     },
     "community": "社区",
     "by": "作者：{{name}}"
+  },
+  "navLinks": {
+    "title": "家庭链接"
   }
 }

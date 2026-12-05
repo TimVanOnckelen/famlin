@@ -1,3 +1,4 @@
+import type { AdminNavLink } from '../lib/navLinks'
 import i18n from '../i18n'
 import { themeScreenshotPath } from '../lib/themes'
 import type { ThemeAuthor, ThemeSummary } from '@famlin/api-client'
@@ -153,6 +154,9 @@ export interface BackupsOverview {
   confirmName: string
   encryption: BackupEncryption
 }
+
+// GET/PUT /api/admin/nav-links (backend services/navLinks.ts).
+export type { AdminNavLink }
 
 // GET/PUT /api/admin/themes (backend services/themes.ts adminThemes()).
 export interface AdminThemes {
@@ -651,6 +655,11 @@ export const api = {
   removeInstalledTheme: async (themeId: string) => {
     await send(`/api/admin/installed-themes/${encodeURIComponent(themeId)}`, { method: 'DELETE' })
   },
+
+  getNavLinks: () => request<{ links: AdminNavLink[] }>('/api/admin/nav-links'),
+
+  updateNavLinks: (links: AdminNavLink[]) =>
+    request<{ links: AdminNavLink[] }>('/api/admin/nav-links', { method: 'PUT', body: { links } }),
 
   getBranding: () => request<AdminBranding>('/api/admin/branding'),
 

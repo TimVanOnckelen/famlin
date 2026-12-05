@@ -54,7 +54,8 @@
     "diagnostics": "诊断",
     "backups": "备份",
     "webhooks": "Webhook",
-    "themes": "主题"
+    "themes": "主题",
+    "navLinks": "导航链接"
   },
   "devices": {
     "title": "移动设备",
@@ -1210,5 +1211,25 @@
       "addOfficial": "添加 Famlin 官方目录",
       "officialHint": "官方目录包含 Social、Classic 95、Glass 和 Glossy '07 主题。只有在你点击此按钮后，Famlin 才会联系 GitHub。"
     }
+  },
+  "navLinks": {
+    "title": "导航链接",
+    "description": "添加指向家庭其他服务的链接，例如网页邮箱、家谱或共享文档。成员会在 Famlin 网页版和手机应用中看到它们。链接按此顺序显示。",
+    "empty": "还没有链接。",
+    "untitled": "新链接",
+    "label": "名称",
+    "icon": "图标",
+    "url": "地址",
+    "urlInvalid": "请输入以 https:// 或 http:// 开头的地址",
+    "openIn": "打开方式",
+    "openInBrowser": "浏览器（新标签页）",
+    "openInApp": "在 Famlin 内",
+    "visibleTo": "可见范围",
+    "visibleToHint": "不勾选任何家庭即对所有成员显示此链接。",
+    "add": "添加链接",
+    "remove": "删除链接",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "max": "最多可添加 {{max}} 个链接。"
   }
 }

@@ -1,0 +1,25 @@
+---
+id: navigation-links
+title: "Navigation links"
+description: "Navigation links"
+custom_edit_url: null
+---
+
+
+
+Admin-configured links to the family's other services (server feature
+`customNavLinks`, issue #582), such as webmail or a family tree. Each
+link may be limited to members of some families; members only ever
+receive the links they may see. Only `http`/`https` addresses are
+accepted.
+
+
+
+
+```mdx-code-block
+import DocCardList from '@theme/DocCardList';
+import {useCurrentSidebarCategory} from '@docusaurus/theme-common';
+
+<DocCardList items={useCurrentSidebarCategory().items}/>
+```
+      

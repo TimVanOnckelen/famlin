@@ -292,6 +292,21 @@ Apart from the standard Famlin theme, all themes are **community themes**, insta
 
 For scripts, the catalogs live under `/api/admin/theme-catalogs` and the installed themes under `/api/admin/installed-themes` (signed-in admin only; an API token is refused).
 
+## Navigation links
+
+**Navigation links** put your family's other services, such as webmail, a family tree, shared documents or an account portal, one click away inside Famlin. Open **Navigation links** in the admin sidebar (`/admin/nav-links`).
+
+![The Navigation links admin page](./img/admin-nav-links.png)
+
+- **Add link** adds a link. Give it a **Name** (up to 40 characters), an **Address** starting with `https://` or `http://`, and an **Icon**. Other kinds of address, such as `javascript:`, are refused.
+- **Opens in** decides where the link opens. **Browser** opens a new tab on the web and the phone's own browser in the mobile app. **Inside Famlin** opens it in the same tab on the web and in a browser sheet on top of the mobile app, so members come straight back to Famlin when they close it.
+- **Visible to** limits a link to members of some families. Leave every family unticked to show the link to everyone. Members never receive links they aren't allowed to see. If you delete every family a link was limited to, the link stays hidden until you change it.
+- Use the arrows to change the order and the bin to remove a link. You can add up to 12 links. Press **Save** to apply.
+
+Members see the links in the web app's sidebar and under **Family links** on their profile in the web and mobile apps (see [Family links](./notifications-and-profile.mdx#family-links)). The links are part of the [data export](./managing-users-and-content.md) and come back with a restore.
+
+For scripts, `GET /api/admin/nav-links` returns every link and `PUT /api/admin/nav-links` with `{"links": [...]}` replaces the list (signed-in admin; see the API reference).
+
 ## Next steps
 
 Once your admin account and login method are set up, [invite family members](./inviting-family.md) to start using Famlin.

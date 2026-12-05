@@ -54,7 +54,8 @@
     "diagnostics": "Diagnóstico",
     "backups": "Copias de seguridad",
     "webhooks": "Webhooks",
-    "themes": "Temas"
+    "themes": "Temas",
+    "navLinks": "Enlaces de navegación"
   },
   "devices": {
     "title": "Dispositivos móviles",
@@ -1210,5 +1211,25 @@
       "addOfficial": "Añadir el catálogo oficial de Famlin",
       "officialHint": "El catálogo oficial incluye los temas Social, Classic 95, Glass y Glossy '07. Famlin solo contacta con GitHub después de que pulses este botón."
     }
+  },
+  "navLinks": {
+    "title": "Enlaces de navegación",
+    "description": "Añade enlaces a los otros servicios de tu familia, como el correo web, un árbol genealógico o documentos compartidos. Los miembros los ven en las aplicaciones web y móvil de Famlin. Los enlaces se muestran en este orden.",
+    "empty": "Aún no hay enlaces.",
+    "untitled": "Nuevo enlace",
+    "label": "Nombre",
+    "icon": "Icono",
+    "url": "Dirección",
+    "urlInvalid": "Introduce una dirección que empiece por https:// o http://",
+    "openIn": "Se abre en",
+    "openInBrowser": "Navegador (pestaña nueva)",
+    "openInApp": "Dentro de Famlin",
+    "visibleTo": "Visible para",
+    "visibleToHint": "No marques ninguna familia para mostrar este enlace a todos los miembros.",
+    "add": "Añadir enlace",
+    "remove": "Quitar enlace",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "max": "Puedes añadir hasta {{max}} enlaces."
   }
 }

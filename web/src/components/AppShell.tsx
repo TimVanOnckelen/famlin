@@ -20,6 +20,8 @@ import { BottomNav } from '@/components/BottomNav'
 import { useThemeStyle } from '@/hooks/useThemeStyle'
 import { useThemeLayout } from '@/hooks/useThemeLayout'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { useNavLinks } from '@/hooks/useNavLinks'
+import { NavLinkAnchor } from '@/components/NavLinkAnchor'
 import './AppShell.css'
 
 export type NavView =
@@ -156,6 +158,7 @@ export function AppShell({
   const themeStyle = useThemeStyle()
   // The search pill belongs to the top bar layout, whatever the style.
   const hasTopBar = useThemeLayout().webNav === 'topbar'
+  const navLinks = useNavLinks()
 
   const navItems: {
     view: NavView
@@ -247,6 +250,16 @@ export function AppShell({
               </li>
             ))}
         </ul>
+
+        {navLinks.length > 0 && (
+          <ul className="sidebar-nav sidebar-links" aria-label={t('navLinks.title')}>
+            {navLinks.map((link) => (
+              <li key={link.id}>
+                <NavLinkAnchor link={link} className="sidebar-item" labelClassName="sidebar-label" />
+              </li>
+            ))}
+          </ul>
+        )}
 
         {onNewPost && (
           <button

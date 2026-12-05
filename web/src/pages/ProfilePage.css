@@ -294,6 +294,11 @@
 }
 
 /* "My gift lists" rows. */
+a.profile-nav-link {
+  color: inherit;
+  text-decoration: none;
+}
+
 .profile-gift-list-row {
   display: flex;
   align-items: center;

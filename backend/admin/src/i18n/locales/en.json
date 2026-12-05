@@ -54,7 +54,8 @@
     "diagnostics": "Diagnostics",
     "backups": "Backups",
     "webhooks": "Webhooks",
-    "themes": "Themes"
+    "themes": "Themes",
+    "navLinks": "Navigation links"
   },
   "devices": {
     "title": "Mobile devices",
@@ -1210,5 +1211,25 @@
       "addOfficial": "Add the official Famlin catalog",
       "officialHint": "The official catalog holds the Social, Classic 95, Glass and Glossy '07 themes. Famlin contacts GitHub only after you click this button."
     }
+  },
+  "navLinks": {
+    "title": "Navigation links",
+    "description": "Add links to your family's other services, such as webmail, a family tree or shared documents. Members see them in the Famlin web and mobile apps. Links are shown in this order.",
+    "empty": "No links yet.",
+    "untitled": "New link",
+    "label": "Name",
+    "icon": "Icon",
+    "url": "Address",
+    "urlInvalid": "Enter an address that starts with https:// or http://",
+    "openIn": "Opens in",
+    "openInBrowser": "Browser (new tab)",
+    "openInApp": "Inside Famlin",
+    "visibleTo": "Visible to",
+    "visibleToHint": "Tick no families to show this link to every member.",
+    "add": "Add link",
+    "remove": "Remove link",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "max": "You can add up to {{max}} links."
   }
 }

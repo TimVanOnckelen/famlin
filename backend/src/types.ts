@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { SUPPORTED_LANGUAGES } from './i18n/index.js'
+import { MAX_NAV_LINKS, navLinkSchema } from './services/navLinks.js'
 
 // Matches exactly what routes/uploads.ts writes: /uploads/<uuid>.<allowed-ext>.
 // Rejects arbitrary external URLs so a post/comment can't point at a
@@ -536,6 +537,11 @@ export const updateServerSettingsBodySchema = z.object({
 export const updateThemesBodySchema = z.object({
   offered: z.array(z.string().min(1).max(100)).max(100),
   default: z.string().min(1).max(100),
+})
+
+// Custom navigation links (issue #582), in display order.
+export const updateNavLinksBodySchema = z.object({
+  links: z.array(navLinkSchema).max(MAX_NAV_LINKS),
 })
 
 // Per-family branding (issue #164, services/branding/). `color` is only

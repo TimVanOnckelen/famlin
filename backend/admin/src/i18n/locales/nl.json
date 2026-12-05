@@ -54,7 +54,8 @@
     "diagnostics": "Diagnose",
     "backups": "Back-ups",
     "webhooks": "Webhooks",
-    "themes": "Thema's"
+    "themes": "Thema's",
+    "navLinks": "Navigatielinks"
   },
   "devices": {
     "title": "Mobiele apparaten",
@@ -1210,5 +1211,25 @@
       "addOfficial": "Voeg de officiële Famlin-catalogus toe",
       "officialHint": "De officiële catalogus bevat de thema's Social, Classic 95, Glas en Glossy '07. Famlin neemt pas contact op met GitHub nadat je op deze knop klikt."
     }
+  },
+  "navLinks": {
+    "title": "Navigatielinks",
+    "description": "Voeg links toe naar de andere diensten van je familie, zoals webmail, een stamboom of gedeelde documenten. Leden zien ze in de Famlin-web- en mobiele app. Links worden in deze volgorde getoond.",
+    "empty": "Nog geen links.",
+    "untitled": "Nieuwe link",
+    "label": "Naam",
+    "icon": "Pictogram",
+    "url": "Adres",
+    "urlInvalid": "Vul een adres in dat begint met https:// of http://",
+    "openIn": "Opent in",
+    "openInBrowser": "Browser (nieuw tabblad)",
+    "openInApp": "Binnen Famlin",
+    "visibleTo": "Zichtbaar voor",
+    "visibleToHint": "Vink geen families aan om deze link aan elk lid te tonen.",
+    "add": "Link toevoegen",
+    "remove": "Link verwijderen",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "max": "Je kunt tot {{max}} links toevoegen."
   }
 }

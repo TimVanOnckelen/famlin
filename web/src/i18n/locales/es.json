@@ -890,5 +890,8 @@
     },
     "community": "Comunidad",
     "by": "por {{name}}"
+  },
+  "navLinks": {
+    "title": "Enlaces de la familia"
   }
 }

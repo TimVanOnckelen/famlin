@@ -369,3 +369,6 @@ export {
   STYLE_LAYOUT_DEFAULTS,
   THEME_LAYOUT_KEYS,
 } from './themes'
+// Admin-configured navigation links (issue #582).
+export type { NavLink } from './navLinks'
+export { fetchNavLinks } from './navLinks'
