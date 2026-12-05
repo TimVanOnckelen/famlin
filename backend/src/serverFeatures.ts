@@ -43,6 +43,7 @@ export const SERVER_FEATURES = [
   'themeCatalogs', // unreleased after 0.10.1 — installed community themes in /api/themes + server-info, /api/admin/theme-catalogs (issue #542)
   'themeLayouts', // unreleased after 0.10.1 — `layout` (menu placement) on theme options in /api/themes + server-info (issue #542)
   'uiThemes', // unreleased after 0.10.1 — User.uiTheme, server-info `themes`, /api/themes (issue #542)
+  'customNavLinks', // unreleased after 0.11.0 — /api/nav-links, admin /api/admin/nav-links (issue #582)
 ] as const
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number]

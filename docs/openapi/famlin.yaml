@@ -38,6 +38,13 @@ tags:
       only as a SHA-256 hash. Creating a token requires an interactive login
       session — a request authenticated with another API token gets a `403`,
       so a leaked token can't mint replacements for itself.
+  - name: Navigation links
+    description: |
+      Admin-configured links to the family's other services (server feature
+      `customNavLinks`, issue #582), such as webmail or a family tree. Each
+      link may be limited to members of some families; members only ever
+      receive the links they may see. Only `http`/`https` addresses are
+      accepted.
   - name: Themes
     description: |
       Opt-in member themes (server feature `uiThemes`). A member picks a
@@ -772,7 +779,8 @@ paths:
                       (`themes` below, `/api/themes`), `themeCatalogs`
                       (installed community themes: a `ThemeOption`'s
                       `source`, `version` and `cssUrl`), `themeLayouts`
-                      (a `ThemeOption`'s `layout`).
+                      (a `ThemeOption`'s `layout`), `customNavLinks`
+                      (`/api/nav-links`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes]
                   themes:
                     type: object
@@ -4852,6 +4860,90 @@ paths:
         '401': { description: Authentication required }
         '403': { description: Administrator required }
 
+  /api/nav-links:
+    get:
+      operationId: listNavLinks
+      tags: [Navigation links]
+      summary: List the navigation links the caller may see
+      description: >-
+        In display order. A link limited to some families is included only
+        for their members. Server feature `customNavLinks`.
+      responses:
+        '200':
+          description: The caller's links
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NavLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/admin/nav-links:
+    get:
+      operationId: getAdminNavLinks
+      tags: [Navigation links]
+      summary: Read every navigation link (admin only)
+      responses:
+        '200':
+          description: Every link, in display order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminNavLink'
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+    put:
+      operationId: updateAdminNavLinks
+      tags: [Navigation links]
+      summary: Replace the navigation links (admin only)
+      description: >-
+        Replaces the whole list; its order is the display order. A link sent
+        without an `id` gets a new one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [links]
+              properties:
+                links:
+                  type: array
+                  maxItems: 12
+                  items:
+                    $ref: '#/components/schemas/AdminNavLinkInput'
+      responses:
+        '200':
+          description: The saved list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminNavLink'
+        '400':
+          description: >-
+            Validation error (for example an address that isn't `http`/`https`),
+            or `code` `unknownGroup` (a family in `groupIds` doesn't exist).
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+
   /api/admin/settings:
     patch:
       operationId: updateAdminBackupSettings
@@ -6064,6 +6156,43 @@ components:
             type:
               $ref: '#/components/schemas/ReactionType'
 
+    NavLink:
+      type: object
+      required: [id, label, url, icon, openIn]
+      properties:
+        id: { type: string }
+        label: { type: string, maxLength: 40, example: Webmail }
+        url: { type: string, format: uri, example: 'https://mail.example.com' }
+        icon:
+          type: string
+          description: A Feather icon name; clients draw a generic link icon for one they lack.
+          example: mail
+        openIn:
+          type: string
+          enum: [browser, app]
+          description: >-
+            `browser` opens the system browser (a new tab on web); `app` opens
+            an in-app browser on mobile and the same tab on web.
+    AdminNavLink:
+      allOf:
+        - $ref: '#/components/schemas/NavLink'
+        - type: object
+          required: [groupIds]
+          properties:
+            groupIds:
+              type: array
+              description: Families whose members see the link; empty means every member.
+              items: { type: string }
+    AdminNavLinkInput:
+      type: object
+      required: [label, url]
+      properties:
+        id: { type: string, maxLength: 64 }
+        label: { type: string, minLength: 1, maxLength: 40 }
+        url: { type: string, maxLength: 2000, description: Must start with `http://` or `https://`. }
+        icon: { type: string, pattern: '^[a-z0-9-]{1,40}$', default: external-link }
+        groupIds: { type: array, maxItems: 100, items: { type: string }, default: [] }
+        openIn: { type: string, enum: [browser, app], default: browser }
     AdminThemes:
       type: object
       required: [available, offered, default]

@@ -23,6 +23,8 @@ import { AppShell } from '@/components/AppShell'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ConnectAppQr } from '@/components/ConnectAppQr'
+import { NavLinkAnchor } from '@/components/NavLinkAnchor'
+import { useNavLinks } from '@/hooks/useNavLinks'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
 import { AppearanceSummary } from '@/components/AppearanceSummary'
 import { formatDayMonth } from '@/utils/time'
@@ -88,6 +90,7 @@ export function ProfilePage({
 
   // "My gift lists" (issue #307): every gift list the user takes part in.
   const { data: giftLists = [] } = useQuery({ queryKey: ['gift-lists'], queryFn: fetchMyGiftLists })
+  const navLinks = useNavLinks()
 
   const { data: serverInfo } = useQuery({
     queryKey: ['server-info'],
@@ -279,6 +282,21 @@ export function ProfilePage({
                 </span>
                 <Icon name="chevron-right" size={18} />
               </button>
+            ))}
+          </section>
+        )}
+
+        {navLinks.length > 0 && (
+          <section className="profile-section">
+            <h2 className="profile-section-title">{t('navLinks.title')}</h2>
+            {navLinks.map((link) => (
+              <NavLinkAnchor
+                key={link.id}
+                link={link}
+                className="profile-gift-list-row profile-nav-link"
+                labelClassName="profile-setting-label"
+                iconSize={18}
+              />
             ))}
           </section>
         )}

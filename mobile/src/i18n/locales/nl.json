@@ -909,5 +909,8 @@
     "footer": "De kleuren van je familie blijven in elk thema behouden. Je serverbeheerder bepaalt welke thema's hier beschikbaar zijn.",
     "community": "Community",
     "by": "door {{name}}"
+  },
+  "navLinks": {
+    "title": "Familielinks"
   }
 }

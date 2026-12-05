@@ -18,6 +18,7 @@ import { WebhooksPage } from './components/WebhooksPage'
 import { DevicesPage } from './components/DevicesPage'
 import { DiagnosticsPage } from './components/DiagnosticsPage'
 import { ThemesPage } from './components/ThemesPage'
+import { NavLinksPage } from './components/NavLinksPage'
 import { BackupsPage, LOGIN_NOTICE_KEY } from './components/BackupsPage'
 import { api, User } from './api/client'
 import { StateMessage } from '@famlin/ui/common/state-message'
@@ -121,6 +122,7 @@ function App() {
         <Route path="/storage" element={<Navigate to="/integrations/storage" replace />} />
         <Route path="/status" element={<SystemStatusPage />} />
         <Route path="/themes" element={<ThemesPage />} />
+        <Route path="/nav-links" element={<NavLinksPage />} />
         <Route path="/backups" element={<BackupsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

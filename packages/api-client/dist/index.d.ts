@@ -53,3 +53,5 @@ export type { UploadProcessing } from './uploads';
 export type { UploadResult, UploadSessionMedia } from './uploads';
 export type { ThemePlatform, ThemeMinClient, ThemeAuthor, ThemeOption, ServerThemes, ThemeSummary, ThemeTokens, ThemeCatalog, ResolvedTheme, ThemeLayout, } from './themes';
 export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText, isCommunityTheme, themeAuthorUrl, resolveThemeLayout, STYLE_LAYOUT_DEFAULTS, THEME_LAYOUT_KEYS, } from './themes';
+export type { NavLink } from './navLinks';
+export { fetchNavLinks } from './navLinks';

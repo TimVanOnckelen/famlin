@@ -1,4 +1,5 @@
 import { prisma } from '../db.js'
+import { parseNavLinks, type NavLink } from './navLinks.js'
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, SupportedLanguage } from '../i18n/index.js'
 
 // The official pre-built apps — used as the default `playStoreUrl`/`appStoreUrl`
@@ -81,6 +82,10 @@ export interface ServerSettings {
   // getThemeConfig(), which drops unknown ids and always offers famlin.
   themesOffered: string[]
   themeDefault: string
+  // Admin-configured navigation links to the family's other services
+  // (issue #582, services/navLinks.ts). Stored as JSON; written only by
+  // PUT /api/admin/nav-links, never the generic settings PATCH.
+  navLinks: NavLink[]
 }
 
 // Allowed range and default of each upload limit. maxAttachments never goes
@@ -130,9 +135,11 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'brandLogo',
   'themesOffered',
   'themeDefault',
+  'navLinks',
 ]
 
 function serializeValue(key: keyof ServerSettings, value: unknown): string {
+  if (key === 'navLinks') return JSON.stringify(value ?? [])
   if (key === 'themesOffered') {
     return Array.isArray(value) ? value.map((v) => String(v).trim()).join(',') : String(value ?? '')
   }
@@ -161,6 +168,7 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
   if (key === 'publicUrl') {
     return value.trim().replace(/\/+$/, '')
   }
+  if (key === 'navLinks') return parseNavLinks(value)
   if (key === 'smtpPort') {
     const n = parseInt(value, 10)
     return isNaN(n) ? 587 : n
@@ -249,6 +257,7 @@ async function loadAllSettings(): Promise<ServerSettings> {
     brandLogo: parseValue('brandLogo', map.get('brandLogo') || ''),
     themesOffered: parseValue('themesOffered', map.get('themesOffered') || ''),
     themeDefault: parseValue('themeDefault', map.get('themeDefault') || ''),
+    navLinks: parseValue('navLinks', map.get('navLinks') || ''),
   }
 }
 

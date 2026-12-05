@@ -890,5 +890,8 @@
     },
     "community": "Community",
     "by": "door {{name}}"
+  },
+  "navLinks": {
+    "title": "Familielinks"
   }
 }

@@ -909,5 +909,8 @@
     "footer": "Your family's colours are kept in every theme. Your server admin chooses which themes are offered here.",
     "community": "Community",
     "by": "by {{name}}"
+  },
+  "navLinks": {
+    "title": "Family links"
   }
 }

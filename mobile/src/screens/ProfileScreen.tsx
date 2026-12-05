@@ -31,6 +31,7 @@ import { Logo } from '@/components/Logo'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
+import { FamilyLinksSection } from '@/components/FamilyLinksSection'
 import { AppearanceSection } from '@/components/AppearanceSection'
 import { profileSectionStyles } from '@/components/profileSectionStyles'
 import { useAuthStore } from '@/stores/authStore'
@@ -301,6 +302,8 @@ export function ProfileScreen() {
             ))}
           </Surface>
         )}
+
+        <FamilyLinksSection />
 
         {(showPush || showEmail) && (
           <Surface variant="section" style={styles.section}>

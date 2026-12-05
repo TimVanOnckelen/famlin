@@ -23,6 +23,7 @@ import { injectBrandingIntoHtml } from './services/branding/css.js'
 import { getRegistry, getThemeConfig, injectThemeIntoHtml } from './services/themes.js'
 import { THEMES_DIR_NAME } from './services/themeCatalogs/index.js'
 import themeRoutes from './routes/themes.js'
+import navLinkRoutes from './routes/navLinks.js'
 import authPlugin, { authenticateMediaRequest } from './plugins/auth.js'
 import readOnlyPlugin from './plugins/readOnly.js'
 import restoreMaintenancePlugin from './plugins/restoreMaintenance.js'
@@ -418,6 +419,7 @@ export async function buildApp() {
   await fastify.register(chatRoutes, { prefix: '/api/chat' })
   await fastify.register(storyRoutes, { prefix: '/api/stories' })
   await fastify.register(themeRoutes, { prefix: '/api/themes' })
+  await fastify.register(navLinkRoutes, { prefix: '/api/nav-links' })
   await fastify.register(pushTokenRoutes, { prefix: '/api/push-tokens' })
   await fastify.register(deviceRoutes, { prefix: '/api/devices' })
   await fastify.register(diagnosticsRoutes, { prefix: '/api/diagnostics' })

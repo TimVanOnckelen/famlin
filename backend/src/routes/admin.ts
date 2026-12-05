@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { withIds } from '../services/navLinks.js'
 import { adminThemes, DEFAULT_THEME_ID, getRegistry, getThemeConfig, isKnownTheme } from '../services/themes.js'
 import { storageStatus, startStorageMigration, StorageMigrationError } from '../services/storage/migration.js'
 import { FastifyInstance } from 'fastify'
@@ -56,6 +57,7 @@ import {
   brandingPreviewBodySchema,
   updateBrandingBodySchema,
   updateThemesBodySchema,
+  updateNavLinksBodySchema,
 } from '../types.js'
 import {
   BRAND_PRESETS,
@@ -1021,6 +1023,28 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     // theme is no longer offered falls back on their next load.
     await updateSettings({ themesOffered: offered, themeDefault: body.default })
     return adminThemes(await getThemeConfig(registry), registry)
+  })
+
+  // Custom navigation links (issue #582, services/navLinks.ts). The whole
+  // list is replaced at once, in display order.
+  fastify.get('/nav-links', async (request, reply) => {
+    if (requireAdmin(request, reply)) return
+    return { links: (await getAllSettings()).navLinks }
+  })
+
+  fastify.put('/nav-links', async (request, reply) => {
+    if (requireAdmin(request, reply)) return
+    const body = updateNavLinksBodySchema.parse(request.body)
+    // An unknown id is refused, never dropped: dropping the last one would
+    // turn a restricted link into one every member sees.
+    const requested = [...new Set(body.links.flatMap((link) => link.groupIds))]
+    const found = await prisma.group.count({ where: { id: { in: requested } } })
+    if (found !== requested.length) {
+      return reply.status(400).send({ error: getT(request)('errors.unknownGroup'), code: 'unknownGroup' })
+    }
+    const links = withIds(body.links)
+    const updated = await updateSettings({ navLinks: links })
+    return { links: updated.navLinks }
   })
 
   // Per-family branding (issue #164, services/branding/). One brand per
