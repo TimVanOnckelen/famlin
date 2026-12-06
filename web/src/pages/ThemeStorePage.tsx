@@ -60,7 +60,9 @@ export function ThemeStorePage({
   // Restoring must use the *latest* member and server info, also from the
   // unmount cleanup, so it reads them through a ref.
   const latest = useRef({ themes: serverInfo?.themes, userTheme: user.uiTheme ?? null })
-  latest.current = { themes: serverInfo?.themes, userTheme: user.uiTheme ?? null }
+  useEffect(() => {
+    latest.current = { themes: serverInfo?.themes, userTheme: user.uiTheme ?? null }
+  }, [serverInfo?.themes, user.uiTheme])
   const previewing = useRef(false)
 
   const restoreCurrent = () => {
