@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react'
+import { type CSSProperties, ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -152,7 +152,8 @@ export function AppShell({
   })
 
   const brandName = branding?.name ?? t('common.appName')
-  const isSocial = useThemeStyle() === 'social'
+  const themeStyle = useThemeStyle()
+  const isSocial = themeStyle === 'social'
 
   const navItems: {
     view: NavView
@@ -197,7 +198,13 @@ export function AppShell({
   ]
 
   return (
-    <div className="app-shell">
+    <div
+      className="app-shell"
+      // Famlin 95's title bar caption (bevel.css) is the server's brand name.
+      style={
+        themeStyle === 'bevel' ? ({ '--shell-brand-name': JSON.stringify(brandName) } as CSSProperties) : undefined
+      }
+    >
       <a className="skip-link" href="#main-content">
         {t('a11y.skipToContent')}
       </a>

@@ -200,7 +200,7 @@
   /* Title bar: navy fade, app icon, caption, and window buttons that are
      purely decorative (drawn into the background, never interactive). */
   [data-style='bevel'] .app-shell::before {
-    content: 'Famlin' / '';
+    content: var(--shell-brand-name, 'Famlin') / '';
     flex: 0 0 100%;
     position: sticky;
     top: 0;
