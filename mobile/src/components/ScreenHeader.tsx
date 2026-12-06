@@ -6,6 +6,8 @@ import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { fonts } from '../constants/fonts'
 import { Bar } from '@/components/style/Bar'
+import { TitleBar } from '@/components/style/TitleBar'
+import { uiStyle } from '@/constants/uiStyle'
 
 interface ScreenHeaderProps {
   title: string
@@ -25,6 +27,25 @@ interface ScreenHeaderProps {
 export function ScreenHeader({ title, onBack, centered = false, right }: ScreenHeaderProps) {
   const { t } = useTranslation()
 
+  // Famlin 95: the header is a window title bar, white text on the gradient.
+  if (uiStyle.current === 'bevel') {
+    return (
+      <TitleBar style={styles.titleBar} testID="screen-title-bar">
+        <TouchableOpacity onPress={onBack} style={[styles.backButton, centered && styles.backButtonCentered]}>
+          <Icon name="arrow-left" size={18} color={colors.titleBarText} />
+          <Text style={[styles.backButtonText, styles.onTitleBar]}>{t('common.back')}</Text>
+        </TouchableOpacity>
+        <Text
+          style={[styles.headerTitle, styles.onTitleBar, styles.titleBarTitle, centered && styles.headerTitleCentered]}
+          numberOfLines={1}
+        >
+          {title}
+        </Text>
+        {right !== undefined ? right : <View style={[styles.headerRight, centered && styles.headerRightCentered]} />}
+      </TitleBar>
+    )
+  }
+
   return (
     <Bar variant="header" style={styles.header}>
       <TouchableOpacity onPress={onBack} style={[styles.backButton, centered && styles.backButtonCentered]}>
@@ -40,6 +61,9 @@ export function ScreenHeader({ title, onBack, centered = false, right }: ScreenH
 }
 
 const styles = StyleSheet.create({
+  titleBar: { minHeight: 44, paddingHorizontal: 8, justifyContent: 'space-between' },
+  onTitleBar: { color: colors.titleBarText },
+  titleBarTitle: { flexShrink: 1 },
   header: {
     backgroundColor: colors.surface,
     paddingTop: 12,

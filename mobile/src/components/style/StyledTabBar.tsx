@@ -1,39 +1,22 @@
 import React from 'react'
+import { View } from 'react-native'
 import { BottomTabBar, type BottomTabBarProps } from '@react-navigation/bottom-tabs'
 
 import { colors } from '../../constants/colors'
 import { uiStyle } from '../../constants/uiStyle'
-import { GlassBackdrop } from './GlassBackdrop'
+import { FloatingTabBar } from './FloatingTabBar'
+import { SocialHeader } from './SocialHeader'
+import { TaskbarTabBar } from './TaskbarTabBar'
 
-// The tab bar slot for styles: flat renders the stock bar with the props
-// unchanged (tabBarStyle etc. still come from the navigator's screenOptions);
-// bevel adds a raised top edge, glass a blur behind the bar.
-export function StyledTabBar(props: BottomTabBarProps) {
-  const current = uiStyle.current
-  if (current === 'social') {
-    // Top tab row: each item carries a 3px bottom edge, the accent while
-    // focused. The row's own look (white, border-bottom, no labels) comes
-    // from MainTabs' screenOptions.
-    const focusedKey = props.state.routes[props.state.index]?.key
-    const descriptors = Object.fromEntries(
-      Object.entries(props.descriptors).map(([key, descriptor]) => [
-        key,
-        {
-          ...descriptor,
-          options: {
-            ...descriptor.options,
-            tabBarItemStyle: [
-              descriptor.options.tabBarItemStyle,
-              { borderBottomWidth: 3, borderBottomColor: key === focusedKey ? colors.primary : 'transparent' },
-            ],
-          },
-        },
-      ])
-    ) as BottomTabBarProps['descriptors']
-    return <BottomTabBar {...props} descriptors={descriptors} />
-  }
-  if (current !== 'bevel' && current !== 'glass') return <BottomTabBar {...props} />
-
+// Social's top tab row: each item carries a 3px bottom edge, the accent while
+// focused. The row's own look (white, border-bottom, no labels) comes from
+// MainTabs' screenOptions. On the Feed tab the feed's header (SocialHeader)
+// is drawn above the row, as in the design, so the row's own top safe-area
+// padding moves to that header.
+function SocialTabBar(props: BottomTabBarProps) {
+  const focusedRoute = props.state.routes[props.state.index]
+  const focusedKey = focusedRoute?.key
+  const showHeader = focusedRoute?.name === 'Feed'
   const descriptors = Object.fromEntries(
     Object.entries(props.descriptors).map(([key, descriptor]) => [
       key,
@@ -41,16 +24,38 @@ export function StyledTabBar(props: BottomTabBarProps) {
         ...descriptor,
         options: {
           ...descriptor.options,
-          tabBarStyle: [
-            descriptor.options.tabBarStyle,
-            current === 'bevel'
-              ? { borderTopWidth: 2, borderTopColor: colors.bevelLight }
-              : { borderTopWidth: 1, borderTopColor: colors.glassBorder },
+          tabBarItemStyle: [
+            descriptor.options.tabBarItemStyle,
+            { borderBottomWidth: 3, borderBottomColor: key === focusedKey ? colors.primary : 'transparent' },
           ],
-          ...(current === 'glass' ? { tabBarBackground: () => <GlassBackdrop /> } : {}),
         },
       },
     ])
   ) as BottomTabBarProps['descriptors']
-  return <BottomTabBar {...props} descriptors={descriptors} />
+  const bar = (
+    <BottomTabBar
+      {...props}
+      descriptors={descriptors}
+      insets={showHeader ? { ...props.insets, top: 0 } : props.insets}
+    />
+  )
+  if (!showHeader) return bar
+  return (
+    <View>
+      <SocialHeader />
+      {bar}
+    </View>
+  )
+}
+
+// The tab bar slot for styles: flat renders the stock bar with the props
+// unchanged (tabBarStyle etc. still come from the navigator's screenOptions);
+// social draws a top row under the feed header, bevel a taskbar, glass a
+// floating pill with a search button.
+export function StyledTabBar(props: BottomTabBarProps) {
+  const current = uiStyle.current
+  if (current === 'social') return <SocialTabBar {...props} />
+  if (current === 'bevel') return <TaskbarTabBar {...props} />
+  if (current === 'glass') return <FloatingTabBar {...props} />
+  return <BottomTabBar {...props} />
 }

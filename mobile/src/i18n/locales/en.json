@@ -149,7 +149,11 @@
       "contributedBy_other": "Added by {{name}} +{{others}} more",
       "addPhotosCta": "Add photos",
       "openCta": "Open album →"
-    }
+    },
+    "love": "Love",
+    "commentAction": "Comment",
+    "composerPrompt": "What's new with the family?",
+    "addPhoto": "Add photo"
   },
   "search": {
     "title": "Search {{group}}",
@@ -513,7 +517,9 @@
     "feed": "Feed",
     "photos": "Photos",
     "profile": "Profile",
-    "chat": "Chat"
+    "chat": "Chat",
+    "notifications": "Notifications",
+    "search": "Search"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Photo {{index}} of {{total}}",

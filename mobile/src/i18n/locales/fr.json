@@ -149,7 +149,11 @@
       "contributedBy_other": "Ajouté par {{name}} et {{others}} autres",
       "addPhotosCta": "Ajouter des photos",
       "openCta": "Ouvrir l'album →"
-    }
+    },
+    "love": "Adorer",
+    "commentAction": "Commenter",
+    "composerPrompt": "Quoi de neuf dans la famille ?",
+    "addPhoto": "Ajouter une photo"
   },
   "search": {
     "title": "Rechercher dans {{group}}",
@@ -513,7 +517,9 @@
     "feed": "Fil",
     "photos": "Photos",
     "profile": "Profil",
-    "chat": "Discussion"
+    "chat": "Discussion",
+    "notifications": "Notifications",
+    "search": "Rechercher"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Photo {{index}} sur {{total}}",

@@ -1,0 +1,68 @@
+import React from 'react'
+import { render } from '@testing-library/react-native'
+
+import { MainTabs } from '../MainTabs'
+import { applyThemeTokens } from '@/themes'
+
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
+jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }))
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }),
+}))
+jest.mock('@/components/Icon', () => ({ Icon: () => null }))
+jest.mock('@/screens/FeedScreen', () => ({ FeedScreen: () => null }))
+jest.mock('@/screens/PhotosScreen', () => ({ PhotosScreen: () => null }))
+jest.mock('@/screens/ProfileScreen', () => ({ ProfileScreen: () => null }))
+jest.mock('@/components/style/StyledTabBar', () => ({ StyledTabBar: () => null }))
+jest.mock('@/hooks/useChatEntry', () => ({
+  useChatEntry: () => ({ showChat: true, unreadTotal: 0, openChat: jest.fn() }),
+}))
+jest.mock('@famlin/api-client', () => ({ fetchUnreadNotificationCount: jest.fn().mockResolvedValue(0) }))
+jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: 0 }) }))
+
+const mockScreens: { name: string; options: any }[] = []
+jest.mock('@react-navigation/bottom-tabs', () => ({
+  createBottomTabNavigator: () => ({
+    Navigator: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    Screen: (props: { name: string; options: any }) => {
+      mockScreens.push(props)
+      const { Text: RNText } = require('react-native')
+      return <RNText>{props.name}</RNText>
+    },
+  }),
+}))
+
+beforeEach(() => {
+  mockScreens.length = 0
+})
+afterEach(() => applyThemeTokens('famlin', 'light'))
+
+const names = () => [...new Set(mockScreens.map((s) => s.name))]
+
+it('famlin: Feed, Photos, Chat, Profile and the new-post FAB on the feed', async () => {
+  const { queryByLabelText } = await render(<MainTabs />)
+  expect(names()).toEqual(['Feed', 'Photos', 'Chat', 'Profile'])
+  expect(queryByLabelText('newPost.title')).toBeTruthy()
+  expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toBeUndefined()
+})
+
+it('social: chat moves to the header, Notifications takes its tab, no FAB on the feed', async () => {
+  applyThemeTokens('social', 'light')
+  const { queryByLabelText } = await render(<MainTabs />)
+  expect(names()).toEqual(['Feed', 'Photos', 'Notifications', 'Profile'])
+  expect(queryByLabelText('newPost.title')).toBeNull()
+})
+
+it('bevel: the taskbar carries "+", so there is no FAB', async () => {
+  applyThemeTokens('classic95', 'light')
+  const { queryByLabelText } = await render(<MainTabs />)
+  expect(names()).toEqual(['Feed', 'Photos', 'Chat', 'Profile'])
+  expect(queryByLabelText('newPost.title')).toBeNull()
+})
+
+it('glass: other tabs end above the floating bar', async () => {
+  applyThemeTokens('glass', 'light')
+  await render(<MainTabs />)
+  expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
+  expect(mockScreens.find((s) => s.name === 'Profile')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
+})

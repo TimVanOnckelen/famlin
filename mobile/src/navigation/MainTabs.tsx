@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { View, TouchableOpacity, StyleSheet } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -10,16 +11,10 @@ import { PhotosScreen } from '@/screens/PhotosScreen'
 import { ProfileScreen } from '@/screens/ProfileScreen'
 import { Icon } from '@/components/Icon'
 import { StyledTabBar } from '@/components/style/StyledTabBar'
+import { FLOATING_BAR_CLEARANCE } from '@/components/style/FloatingTabBar'
 import { colors } from '@/constants/colors'
-import { Group } from '@/types'
-import {
-  chatUnreadConversationsQueryKey,
-  fetchChatConversationUnreadCounts,
-  fetchChatUnreadCounts,
-  fetchGroups,
-} from '@famlin/api-client'
-import { useServerFeatureSupport } from '@/hooks/useServerInfo'
-import { chatEntryTarget, chatUnreadTotal } from '@/utils/chatNavigation'
+import { fetchUnreadNotificationCount } from '@famlin/api-client'
+import { useChatEntry } from '@/hooks/useChatEntry'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
 import { uiStyle } from '../constants/uiStyle'
@@ -52,43 +47,36 @@ function NoopScreen() {
 // The new-post FAB is shown while one of these tabs is focused — creating a
 // post makes sense from the feed and the photo timeline, not from the profile.
 const FAB_TABS = ['Feed', 'Photos']
+// Social and Glass put "new post" in the feed's own header/controls, and
+// Famlin 95's taskbar carries it on every tab, so the FAB is only needed on
+// Photos (Social, Glass) or nowhere (Famlin 95).
+function fabTabs(): string[] {
+  const current = uiStyle.current
+  if (current === 'bevel') return []
+  return current === 'social' || current === 'glass' ? ['Photos'] : FAB_TABS
+}
 
 export function MainTabs() {
   // Social draws the tab row along the top instead of the bottom.
   const social = uiStyle.current === 'social'
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
+  const insets = useSafeAreaInsets()
+  // Glass's tab bar floats over the screens: Feed pads its own list so posts
+  // scroll under it, the other tabs just end above it.
+  const glassSceneStyle =
+    uiStyle.current === 'glass' ? { paddingBottom: FLOATING_BAR_CLEARANCE + insets.bottom } : undefined
   const [activeTab, setActiveTab] = useState('Feed')
-  const directMessagesSupport = useServerFeatureSupport('directMessages')
-
-  // Shares the ['groups']/['chat-unread'] cache FeedScreen already populates.
-  const { data: groups } = useQuery({ queryKey: ['groups'], queryFn: fetchGroups })
-  const { data: legacyChatUnreadCounts } = useQuery({
-    queryKey: ['chat-unread'],
-    queryFn: fetchChatUnreadCounts,
+  const { showChat: chatAvailable, unreadTotal, openChat } = useChatEntry()
+  // Social offers chat from the feed header (as in its design), so its tab row
+  // trades the Chat tab for Notifications.
+  const showChat = chatAvailable && !social
+  const { data: unreadNotifications } = useQuery({
+    queryKey: ['unread-count'],
+    queryFn: fetchUnreadNotificationCount,
     refetchInterval: 30000,
-    enabled: directMessagesSupport === 'unsupported',
+    enabled: social,
   })
-  const { data: conversationUnreadCounts } = useQuery({
-    queryKey: chatUnreadConversationsQueryKey(),
-    queryFn: fetchChatConversationUnreadCounts,
-    refetchInterval: 30000,
-    enabled: directMessagesSupport === 'supported',
-  })
-  const chatGroups = (groups ?? []).filter((g: Group) => g.chitchatEnabled)
-  const unreadTotal = chatUnreadTotal(directMessagesSupport, conversationUnreadCounts, legacyChatUnreadCounts)
-  const showChat = directMessagesSupport === 'supported' || chatGroups.length > 0
-
-  // The chat tab has no screen of its own inside this navigator — Chat/
-  // ChatGroupPicker are sibling stack screens (see App.tsx), same precedent
-  // as FeedScreen's own openChat(): a single chat-enabled group jumps
-  // straight in, more than one goes through the picker.
-  function openChat() {
-    const target = chatEntryTarget(directMessagesSupport, chatGroups)
-    if (!target) return
-    if (target.route === 'Chat') navigation.navigate(target.route, target.params)
-    else navigation.navigate(target.route)
-  }
 
   return (
     <View style={styles.container}>
@@ -125,6 +113,7 @@ export function MainTabs() {
           options={{
             tabBarIcon: ({ color }) => <PhotosIcon color={color} />,
             tabBarLabel: t('tabs.photos'),
+            ...(glassSceneStyle ? { sceneStyle: glassSceneStyle } : {}),
           }}
         />
         {showChat && (
@@ -144,17 +133,35 @@ export function MainTabs() {
             }}
           />
         )}
+        {social && (
+          <Tab.Screen
+            name="Notifications"
+            component={NoopScreen}
+            options={{
+              tabBarIcon: ({ color }) => <Icon name="bell" size={22} color={color} />,
+              tabBarLabel: t('tabs.notifications'),
+              tabBarBadge: unreadNotifications ? (unreadNotifications > 9 ? '9+' : unreadNotifications) : undefined,
+            }}
+            listeners={{
+              tabPress: (e) => {
+                e.preventDefault()
+                navigation.navigate('Notifications')
+              },
+            }}
+          />
+        )}
         <Tab.Screen
           name="Profile"
           component={ProfileScreen}
           options={{
             tabBarIcon: ({ color }) => <ProfileIcon color={color} />,
             tabBarLabel: t('tabs.profile'),
+            ...(glassSceneStyle ? { sceneStyle: glassSceneStyle } : {}),
           }}
         />
       </Tab.Navigator>
 
-      {FAB_TABS.includes(activeTab) && (
+      {fabTabs().includes(activeTab) && (
         <TouchableOpacity
           style={[styles.fab, social && styles.fabTopTabs]}
           onPress={() => navigation.navigate('NewPost')}

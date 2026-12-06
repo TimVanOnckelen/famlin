@@ -28,6 +28,8 @@ import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
 import { Surface } from '@/components/style/Surface'
+import { StyledPostActions } from '@/components/StyledPostActions'
+import { uiStyle } from '@/constants/uiStyle'
 
 const AVATAR_COLORS = [colors.primary, colors.primaryLight, '#4b8b5a', colors.primaryDark, colors.accent]
 
@@ -228,6 +230,9 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
   }
 
   const hasPhotos = allPhotoUrls.length > 0
+  // Social, Famlin 95 and Glass draw their own action row (see the phone designs).
+  const styledActions = uiStyle.current === 'social' || uiStyle.current === 'bevel' || uiStyle.current === 'glass'
+  const glassCard = uiStyle.current === 'glass'
   const reactors = post.recentReactors ?? []
   const TypeCardBody = postTypeRenderers[post.type]?.CardBody
   // Both context tags travel together: which family this post belongs to
@@ -248,9 +253,12 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
   )
 
   return (
-    <Surface variant="card" style={[styles.postCard, isMilestone && !hasPhotos && styles.milestoneCard]}>
+    <Surface
+      variant="card"
+      style={[styles.postCard, isMilestone && !hasPhotos && styles.milestoneCard, glassCard && styles.postCardGlass]}
+    >
       {hasPhotos && (
-        <View>
+        <View style={glassCard ? styles.heroGlass : undefined}>
           {allPhotoUrls.length > 1 ? (
             <PhotoCollage photos={tilePhotos} onPressPhoto={openFullscreen} />
           ) : (
@@ -292,20 +300,22 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
                 <Text style={styles.photoCountText}>{allPhotoUrls.length}</Text>
               </View>
             )}
-            <TouchableOpacity
-              style={styles.heroBookmark}
-              onPress={() => favoriteMutation.mutate()}
-              disabled={favoriteMutation.isPending}
-              accessibilityLabel={t('feed.favorite')}
-              accessibilityState={{ selected: !!post.favoritedByMe }}
-            >
-              <Icon
-                name="bookmark"
-                size={16}
-                filled={!!post.favoritedByMe}
-                color={post.favoritedByMe ? colors.primary : colors.textMuted}
-              />
-            </TouchableOpacity>
+            {!styledActions && (
+              <TouchableOpacity
+                style={styles.heroBookmark}
+                onPress={() => favoriteMutation.mutate()}
+                disabled={favoriteMutation.isPending}
+                accessibilityLabel={t('feed.favorite')}
+                accessibilityState={{ selected: !!post.favoritedByMe }}
+              >
+                <Icon
+                  name="bookmark"
+                  size={16}
+                  filled={!!post.favoritedByMe}
+                  color={post.favoritedByMe ? colors.primary : colors.textMuted}
+                />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       )}
@@ -402,30 +412,43 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
         )}
       </TouchableOpacity>
 
-      <View style={[styles.actionsRow, isMilestone && !hasPhotos && styles.actionsRowMilestone]}>
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => likeMutation.mutate(post.myReaction ?? 'LOVE')}
-          onLongPress={() => setReactionPickerOpen(true)}
-          disabled={likeMutation.isPending}
-        >
-          {post.myReaction ? (
-            <Text style={styles.reactionEmoji}>{REACTION_EMOJI[post.myReaction]}</Text>
-          ) : (
-            <Icon name="heart" size={18} color={colors.textMuted} />
+      {styledActions ? (
+        <StyledPostActions
+          post={post}
+          onLike={() => likeMutation.mutate(post.myReaction ?? 'LOVE')}
+          onLikeLong={() => setReactionPickerOpen(true)}
+          onComments={openDetail}
+          onFavorite={() => favoriteMutation.mutate()}
+          onShowReactors={() => setReactionsModalOpen(true)}
+          likeDisabled={likeMutation.isPending}
+          favoriteDisabled={favoriteMutation.isPending}
+        />
+      ) : (
+        <View style={[styles.actionsRow, isMilestone && !hasPhotos && styles.actionsRowMilestone]}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => likeMutation.mutate(post.myReaction ?? 'LOVE')}
+            onLongPress={() => setReactionPickerOpen(true)}
+            disabled={likeMutation.isPending}
+          >
+            {post.myReaction ? (
+              <Text style={styles.reactionEmoji}>{REACTION_EMOJI[post.myReaction]}</Text>
+            ) : (
+              <Icon name="heart" size={18} color={colors.textMuted} />
+            )}
+            <Text style={[styles.actionText, post.myReaction && styles.actionTextActive]}>{post.likeCount}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionButton} onPress={openDetail}>
+            <Icon name="message-circle" size={18} color={colors.textMuted} />
+            <Text style={styles.actionText}>{t('feed.comments', { count: post.commentCount })}</Text>
+          </TouchableOpacity>
+          {reactors.length > 0 && (
+            <View style={styles.reactorArea}>
+              <ReactorStack reactors={reactors} onPress={() => setReactionsModalOpen(true)} />
+            </View>
           )}
-          <Text style={[styles.actionText, post.myReaction && styles.actionTextActive]}>{post.likeCount}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={openDetail}>
-          <Icon name="message-circle" size={18} color={colors.textMuted} />
-          <Text style={styles.actionText}>{t('feed.comments', { count: post.commentCount })}</Text>
-        </TouchableOpacity>
-        {reactors.length > 0 && (
-          <View style={styles.reactorArea}>
-            <ReactorStack reactors={reactors} onPress={() => setReactionsModalOpen(true)} />
-          </View>
-        )}
-      </View>
+        </View>
+      )}
 
       <ReactionPicker
         visible={reactionPickerOpen}
@@ -444,6 +467,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...elevation.card,
   },
+  // Glass: 6px of card around a 20px-rounded photo.
+  postCardGlass: { padding: 6 },
+  heroGlass: { borderRadius: 20, overflow: 'hidden' },
   milestoneCard: {
     backgroundColor: colors.milestoneBg,
     borderWidth: 1.5,

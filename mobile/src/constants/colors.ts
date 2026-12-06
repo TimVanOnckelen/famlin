@@ -62,6 +62,26 @@ export const colors = {
   // fill of round header buttons. Default = today's feed background / none.
   feedGap: '#edf7fb',
   iconButtonBg: 'transparent',
+  // Social: unread badge, the active love colour and the composer's photo icon.
+  badge: '#E05A4C',
+  love: '#E05A4C',
+  photoGreen: '#45bd62',
+  // Bevel (Famlin 95): the inner highlight of a raised edge, the grey face of
+  // a button/window, the white sunken well, and the window title bar gradient.
+  bevelSoft: '#d9e3e7',
+  bevelFace: '#ffffff',
+  bevelWell: '#ffffff',
+  titleBarFrom: '#006e94',
+  titleBarTo: '#006e94',
+  titleBarText: '#ffffff',
+  // Glass: grey pill fill (chips, reactions), the tinted active reaction, the
+  // active tab pill and the floating bar/button fill.
+  chipBg: '#edf7fb',
+  loveBg: '#fdecea',
+  tabPillBg: '#ffffff',
+  floatBg: '#ffffff',
+  // Glass: feed cards are solid (only floating bars blur).
+  glassCard: '#ffffff',
 }
 
 // Today's look, untouched — what an unbranded server (or a reset) restores.

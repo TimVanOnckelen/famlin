@@ -149,7 +149,11 @@
       "contributedBy_other": "由 {{name}} 等 {{others}} 人添加",
       "addPhotosCta": "添加照片",
       "openCta": "打开相册 →"
-    }
+    },
+    "love": "喜爱",
+    "commentAction": "评论",
+    "composerPrompt": "家里有什么新鲜事？",
+    "addPhoto": "添加照片"
   },
   "search": {
     "title": "搜索 {{group}}",
@@ -513,7 +517,9 @@
     "feed": "动态",
     "photos": "照片",
     "profile": "我的",
-    "chat": "聊天"
+    "chat": "聊天",
+    "notifications": "通知",
+    "search": "搜索"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "第 {{index}} 张照片，共 {{total}} 张",

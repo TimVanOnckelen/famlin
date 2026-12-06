@@ -149,7 +149,11 @@
       "contributedBy_other": "Toegevoegd door {{name}} +{{others}} meer",
       "addPhotosCta": "Foto's toevoegen",
       "openCta": "Album openen →"
-    }
+    },
+    "love": "Liefde",
+    "commentAction": "Reageer",
+    "composerPrompt": "Wat is er nieuw in de familie?",
+    "addPhoto": "Foto toevoegen"
   },
   "search": {
     "title": "Zoeken in {{group}}",
@@ -513,7 +517,9 @@
     "feed": "Feed",
     "photos": "Foto's",
     "profile": "Profiel",
-    "chat": "Chat"
+    "chat": "Chat",
+    "notifications": "Meldingen",
+    "search": "Zoeken"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Foto {{index}} van {{total}}",
