@@ -9,7 +9,7 @@ import { DEFAULT_UI_THEME, type ResolvedTheme } from '@famlin/api-client'
 // The theme-engine level of this web build: themes whose `minClient.web` is
 // higher are hidden and fall back (resolveUiTheme). Raise it only when the
 // web app learns to draw something older builds can't.
-export const WEB_THEME_LEVEL = 2
+export const WEB_THEME_LEVEL = 3
 
 // Read by public/theme-boot.js before first paint — keep the key and the
 // stored shape in step with it.

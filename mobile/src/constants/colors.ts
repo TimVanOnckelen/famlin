@@ -82,6 +82,22 @@ export const colors = {
   floatBg: '#ffffff',
   // Glass: feed cards are solid (only floating bars blur).
   glassCard: '#ffffff',
+  // Glossy: the four stops of a glossy bar (top half fades top→mid, bottom
+  // half mid2→bottom), its bottom edge, the bar button face/edge, and the
+  // black tab bar's stops plus its inactive and active icon colours.
+  glossBarTop: '#b0bccd',
+  glossBarMid: '#889bb3',
+  glossBarMid2: '#8195af',
+  glossBarBottom: '#6d84a2',
+  glossBarEdge: '#2d3642',
+  glossButtonFace: '#5877a2',
+  glossButtonEdge: '#375073',
+  glossTabTop: '#3e3e3e',
+  glossTabMid: '#262626',
+  glossTabMid2: '#0f0f0f',
+  glossTabBottom: '#000000',
+  glossTabInactive: '#a6a6a6',
+  glossTabActive: '#5fc0ff',
 }
 
 // Today's look, untouched — what an unbranded server (or a reset) restores.

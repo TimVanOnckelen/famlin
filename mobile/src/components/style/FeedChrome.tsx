@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { colors } from '../../constants/colors'
 import { elevation } from '../../constants/elevation'
+import { radii } from '../../constants/radii'
 import { fonts } from '../../constants/fonts'
 import { uiStyle } from '../../constants/uiStyle'
 import { useAuthStore } from '../../stores/authStore'
@@ -12,6 +13,7 @@ import { Avatar } from '../Avatar'
 import { Icon, type IconName } from '../Icon'
 import { Button } from './Button'
 import { GlassBackdrop } from './GlassBackdrop'
+import { GlossBar } from './GlossBar'
 import { TitleBar } from './TitleBar'
 
 // Style-specific pieces of the feed screen (issue #542): Famlin 95's window
@@ -55,7 +57,54 @@ export function BevelFeedHeader({ title, tools }: { title: string; tools: FeedTo
   )
 }
 
-/** A family/circle filter chip for Famlin 95 (raised button, pressed while on) and Glass (grey pill). */
+/**
+ * Glossy '07: the feed's glossy navigation bar — search at the left, the brand
+ * name centred, the accent "+" (new post) at the right, like the phone design.
+ * The other tools are drawn as QuickLinks under it.
+ */
+export function GlossyFeedHeader({
+  title,
+  search,
+  onNewPost,
+}: {
+  title: string
+  search: FeedTool | null
+  onNewPost: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <GlossBar style={styles.glossyBar} testID="glossy-nav-bar">
+      <View style={styles.glossySide}>
+        {search && (
+          <Button
+            style={styles.glossyBtn}
+            onPress={search.onPress}
+            accessibilityRole="button"
+            accessibilityLabel={search.label}
+          >
+            <Icon name={search.icon} size={16} color={colors.white} />
+          </Button>
+        )}
+      </View>
+      <Text style={styles.glossyTitle} numberOfLines={1} accessibilityRole="header">
+        {title}
+      </Text>
+      <View style={[styles.glossySide, styles.glossySideEnd]}>
+        <Button
+          variant="primary"
+          style={[styles.glossyBtn, styles.glossyAccent]}
+          onPress={onNewPost}
+          accessibilityRole="button"
+          accessibilityLabel={t('newPost.title')}
+        >
+          <Icon name="plus" size={16} color={colors.white} />
+        </Button>
+      </View>
+    </GlossBar>
+  )
+}
+
+/** A family/circle filter chip for Famlin 95 (raised button, pressed while on), Glossy '07 (glossy pill) and Glass (grey pill). */
 export function FilterChip({
   label,
   active,
@@ -71,6 +120,17 @@ export function FilterChip({
     return (
       <Button active={active} style={styles.bevelChip} onPress={onPress} accessibilityState={{ selected: active }}>
         <Text style={[styles.bevelChipText, active && styles.bevelChipTextOn]}>{label}</Text>
+      </Button>
+    )
+  }
+  if (uiStyle.current === 'glossy') {
+    return (
+      <Button
+        style={[styles.glossyChip, active && (circle ? styles.glossyChipCircleOn : styles.glossyChipOn)]}
+        onPress={onPress}
+        accessibilityState={{ selected: active }}
+      >
+        <Text style={[styles.glossyChipText, active && styles.glossyChipTextOn]}>{label}</Text>
       </Button>
     )
   }
@@ -190,6 +250,47 @@ export function SocialComposer({ onCompose, links }: { onCompose: () => void; li
 }
 
 const styles = StyleSheet.create({
+  glossyBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 44,
+    paddingHorizontal: 7,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.glossBarEdge,
+  },
+  glossySide: { width: 64, flexDirection: 'row', alignItems: 'center' },
+  glossySideEnd: { justifyContent: 'flex-end' },
+  glossyTitle: {
+    flex: 1,
+    textAlign: 'center',
+    fontFamily: fonts.bold,
+    fontSize: 20,
+    color: colors.titleBarText,
+    textShadowColor: 'rgba(0, 0, 0, 0.35)',
+    textShadowOffset: { width: 0, height: -1 },
+    textShadowRadius: 0,
+  },
+  glossyBtn: {
+    minWidth: 44,
+    height: 30,
+    borderRadius: 5,
+    backgroundColor: colors.glossButtonFace,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glossyAccent: { backgroundColor: colors.primary },
+  glossyChip: {
+    height: 34,
+    paddingHorizontal: 14,
+    borderRadius: radii.pill,
+    backgroundColor: colors.chipBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glossyChipOn: { backgroundColor: colors.primary },
+  glossyChipCircleOn: { backgroundColor: colors.circle },
+  glossyChipText: { fontFamily: fonts.bold, fontSize: 14, color: colors.textTitle },
+  glossyChipTextOn: { color: colors.white },
   bevelBar: {
     height: 44,
     gap: 8,

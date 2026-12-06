@@ -231,7 +231,11 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
 
   const hasPhotos = allPhotoUrls.length > 0
   // Social, Famlin 95 and Glass draw their own action row (see the phone designs).
-  const styledActions = uiStyle.current === 'social' || uiStyle.current === 'bevel' || uiStyle.current === 'glass'
+  const styledActions =
+    uiStyle.current === 'social' ||
+    uiStyle.current === 'bevel' ||
+    uiStyle.current === 'glass' ||
+    uiStyle.current === 'glossy'
   const glassCard = uiStyle.current === 'glass'
   const reactors = post.recentReactors ?? []
   const TypeCardBody = postTypeRenderers[post.type]?.CardBody

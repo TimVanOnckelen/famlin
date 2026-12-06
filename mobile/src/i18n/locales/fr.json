@@ -506,11 +506,11 @@
     },
     "appearance": {
       "title": "Apparence",
-      "serverDefault": "Valeur par défaut du serveur",
-      "serverDefaultDescription": "Utiliser le thème choisi par le serveur de votre famille.",
       "appliesNextTime": "S'applique à la prochaine ouverture de Famlin.",
       "fellBack": "Le thème choisi n'est pas disponible sur cet appareil ; le thème par défaut du serveur est utilisé.",
-      "saveFailed": "Impossible d'enregistrer votre choix. Réessayez."
+      "saveFailed": "Impossible d'enregistrer votre choix. Réessayez.",
+      "currentTheme": "Thème : {{name}}",
+      "change": "Modifier"
     }
   },
   "tabs": {
@@ -893,5 +893,19 @@
     "circleNotEmpty_one": "Ce cercle contient encore {{count}} publication ou page wiki. La suppression les supprime aussi.",
     "circleNotEmpty_other": "Ce cercle contient encore {{count}} publications ou pages wiki. La suppression les supprime aussi.",
     "deleteWithContent": "Supprimer avec le contenu"
+  },
+  "themeStore": {
+    "title": "Thèmes",
+    "subtitle": "Changez l'apparence de Famlin sur ce téléphone. Vos publications et vos familles restent les mêmes.",
+    "thumbLabel": "Aperçu du thème {{name}}",
+    "sheetTitle": "Utiliser le thème {{name}}",
+    "sheetBody": "Famlin doit redémarrer pour changer d'apparence. Tout ce que vous étiez en train d'écrire est enregistré.",
+    "restartAndApply": "Redémarrer et appliquer",
+    "nextTime": "La prochaine fois que j'ouvre Famlin",
+    "savedTitle": "Thème enregistré",
+    "closeAndReopen": "Fermez Famlin et rouvrez-le pour voir sa nouvelle apparence.",
+    "done": "Terminé",
+    "useServerDefault": "Utiliser le thème par défaut du serveur ({{theme}})",
+    "footer": "Les couleurs de votre famille sont conservées dans chaque thème. L'administrateur du serveur choisit les thèmes proposés ici."
   }
 }

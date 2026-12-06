@@ -263,10 +263,10 @@
     "appearance": {
       "title": "Apparence",
       "description": "Choisis l'apparence de Famlin pour toi.",
-      "serverDefault": "Défaut du serveur",
-      "serverDefaultDescription": "Utilise le thème du serveur : {{theme}}",
       "fellBack": "Le thème choisi n'est plus disponible, le thème par défaut est affiché.",
-      "saveError": "Impossible d'enregistrer votre thème. Veuillez réessayer."
+      "saveError": "Impossible d'enregistrer votre thème. Veuillez réessayer.",
+      "currentTheme": "Thème : {{name}}",
+      "change": "Modifier"
     }
   },
   "apiTokens": {
@@ -862,6 +862,31 @@
     },
     "search": {
       "placeholder": "Rechercher dans {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "Thèmes",
+    "breadcrumb": "Profil / Apparence",
+    "back": "Retour au profil",
+    "subtitle": "Changez l'apparence de Famlin pour vous. Vos publications, vos familles et vos réglages restent exactement les mêmes.",
+    "filterLabel": "Filtrer les thèmes",
+    "thumbLabel": "Aperçu du thème {{name}}",
+    "inUse": "Utilisé",
+    "apply": "Appliquer",
+    "applyNamed": "Appliquer {{name}}",
+    "preview": "Aperçu",
+    "previewNamed": "Aperçu de {{name}}",
+    "previewing": "Aperçu de {{name}}",
+    "cancel": "Annuler",
+    "useServerDefault": "Utiliser le thème par défaut du serveur ({{theme}})",
+    "followingServerDefault": "Vous suivez le thème par défaut du serveur ({{theme}}).",
+    "none": "Il n'y a pas d'autre thème au choix.",
+    "footer": "Les couleurs de votre famille sont conservées dans chaque thème. L'administrateur du serveur choisit les thèmes proposés ici.",
+    "tags": {
+      "all": "Tous",
+      "modern": "Moderne",
+      "retro": "Rétro",
+      "default": "Par défaut"
     }
   }
 }

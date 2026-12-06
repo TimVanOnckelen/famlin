@@ -24,7 +24,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ConnectAppQr } from '@/components/ConnectAppQr'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
-import { ThemePicker } from '@/components/ThemePicker'
+import { AppearanceSummary } from '@/components/AppearanceSummary'
 import { formatDayMonth } from '@/utils/time'
 import { useAuthStore } from '@/stores/authStore'
 import { SUPPORTED_LANGUAGES, SupportedLanguage, storeLanguage } from '@/i18n'
@@ -45,6 +45,7 @@ export function ProfilePage({
   onOpenNotifications,
   onOpenSearch,
   onOpenMembers,
+  onOpenThemes,
   onLogout,
 }: {
   user: User
@@ -57,6 +58,7 @@ export function ProfilePage({
   onOpenNotifications?: () => void
   onOpenSearch?: (groupId?: string) => void
   onOpenMembers?: () => void
+  onOpenThemes?: () => void
   onLogout: () => void
 }) {
   const { t, i18n: i18nInstance } = useTranslation()
@@ -318,7 +320,7 @@ export function ProfilePage({
           </section>
         )}
 
-        <ThemePicker user={user} serverInfo={serverInfo} />
+        <AppearanceSummary user={user} serverInfo={serverInfo} onOpenThemes={onOpenThemes} />
 
         <section className="profile-section">
           <h2 className="profile-section-title">{t('profile.settings')}</h2>

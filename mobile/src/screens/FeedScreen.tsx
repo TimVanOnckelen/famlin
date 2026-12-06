@@ -20,6 +20,7 @@ import { FLOATING_BAR_CLEARANCE } from '@/components/style/FloatingTabBar'
 import {
   BevelFeedHeader,
   FilterChip,
+  GlossyFeedHeader,
   GlassFloatingButtons,
   GlassTitle,
   QuickLinks,
@@ -52,6 +53,7 @@ export function FeedScreen() {
   const social = uiStyle.current === 'social'
   const bevel = uiStyle.current === 'bevel'
   const glass = uiStyle.current === 'glass'
+  const glossy = uiStyle.current === 'glossy'
   const insets = useSafeAreaInsets()
   const setFeedFilter = useFeedFilterStore((s) => s.setGroupIds)
   const navigation = useNavigation<any>()
@@ -208,7 +210,7 @@ export function FeedScreen() {
   )
   // Social and Glass headers have no room for these, so they get a quiet row.
   const quickLinks = [favoritesTool, wikiTool, memberTool].filter((tool): tool is FeedTool => !!tool)
-  const styledChips = bevel || glass
+  const styledChips = bevel || glass || glossy
 
   const filterRows = (
     <>
@@ -324,6 +326,7 @@ export function FeedScreen() {
             <SocialComposer onCompose={() => navigation.navigate('NewPost')} links={quickLinks} />
           )}
           {glass && hasGroups && <QuickLinks links={quickLinks} />}
+          {glossy && hasGroups && <QuickLinks links={[...quickLinks, notificationsTool]} />}
           <OldServerBanner />
           <StoryTray groupIds={selectedGroupIds} enabled={hasGroups && storiesEnabled} />
           {hasGroups && onThisDay && onThisDay.length > 0 ? (
@@ -364,6 +367,12 @@ export function FeedScreen() {
       <StatusBar barStyle={getThemeScheme() === 'dark' ? 'light-content' : 'dark-content'} />
       {bevel ? (
         <BevelFeedHeader title={brandName ?? 'Famlin'} tools={headerTools} />
+      ) : glossy ? (
+        <GlossyFeedHeader
+          title={brandName ?? 'Famlin'}
+          search={searchTool}
+          onNewPost={() => navigation.navigate('NewPost')}
+        />
       ) : glass ? null : social ? null : (
         <>
           <View style={styles.header}>

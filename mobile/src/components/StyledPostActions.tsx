@@ -10,6 +10,7 @@ import { ReactorStack } from '@/components/ReactorStack'
 import { Button } from '@/components/style/Button'
 import { Post } from '@/types'
 import { fonts } from '../constants/fonts'
+import { radii } from '../constants/radii'
 
 export interface StyledPostActionsProps {
   post: Post
@@ -22,7 +23,7 @@ export interface StyledPostActionsProps {
   favoriteDisabled?: boolean
 }
 
-// The action row of a post card in Social, Famlin 95 and Glass, following
+// The action row of a post card in Social, Famlin 95, Glossy '07 and Glass, following
 // each phone design: Social's three equal text buttons under a counts line,
 // Famlin 95's three raised buttons ("Love 7", pressed while on), Glass's grey
 // pills with the favorite button at the end. Flat keeps PostCard's own row.
@@ -30,6 +31,7 @@ export function StyledPostActions(props: StyledPostActionsProps) {
   const current = uiStyle.current
   if (current === 'bevel') return <BevelActions {...props} />
   if (current === 'glass') return <GlassActions {...props} />
+  if (current === 'glossy') return <GlossyActions {...props} />
   return <SocialActions {...props} />
 }
 
@@ -143,6 +145,52 @@ function BevelActions({
   )
 }
 
+// Glossy '07: three equal glossy pills ("Love 7", "Comment 4", "Favorite"),
+// the toggled ones in the accent with white text.
+function GlossyActions({
+  post,
+  onLike,
+  onLikeLong,
+  onComments,
+  onFavorite,
+  likeDisabled,
+  favoriteDisabled,
+}: StyledPostActionsProps) {
+  const { t } = useTranslation()
+  const loved = !!post.myReaction
+  const favorited = !!post.favoritedByMe
+  return (
+    <View style={styles.glossyRow}>
+      <Button
+        style={[styles.glossyPill, loved && styles.glossyPillOn]}
+        onPress={onLike}
+        onLongPress={onLikeLong}
+        disabled={likeDisabled}
+        accessibilityState={{ selected: loved }}
+      >
+        <Text style={[styles.glossyText, loved && styles.glossyTextOn]} numberOfLines={1}>
+          {`${t('feed.love')} ${post.likeCount}`}
+        </Text>
+      </Button>
+      <Button style={styles.glossyPill} onPress={onComments}>
+        <Text style={styles.glossyText} numberOfLines={1}>
+          {`${t('feed.commentAction')} ${post.commentCount}`}
+        </Text>
+      </Button>
+      <Button
+        style={[styles.glossyPill, favorited && styles.glossyPillOn]}
+        onPress={onFavorite}
+        disabled={favoriteDisabled}
+        accessibilityState={{ selected: favorited }}
+      >
+        <Text style={[styles.glossyText, favorited && styles.glossyTextOn]} numberOfLines={1}>
+          {t('feed.favorite')}
+        </Text>
+      </Button>
+    </View>
+  )
+}
+
 function GlassActions({
   post,
   onLike,
@@ -194,6 +242,20 @@ function GlassActions({
 }
 
 const styles = StyleSheet.create({
+  glossyRow: { flexDirection: 'row', gap: 6, padding: 10 },
+  glossyPill: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 44,
+    paddingHorizontal: 8,
+    borderRadius: radii.pill,
+    backgroundColor: colors.chipBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glossyPillOn: { backgroundColor: colors.primary },
+  glossyText: { fontFamily: fonts.bold, fontSize: 14, color: colors.textTitle },
+  glossyTextOn: { color: colors.white },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8 },
   summaryText: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
   summaryGrow: { flexGrow: 1 },

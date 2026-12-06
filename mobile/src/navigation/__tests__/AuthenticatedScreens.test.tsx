@@ -14,6 +14,7 @@ jest.mock('@/screens/FamilySettingsScreen', () => ({
 }))
 jest.mock('@/screens/GroupMembersScreen', () => ({ GroupMembersScreen: function GroupMembersScreen() {} }))
 jest.mock('@/screens/SearchScreen', () => ({ SearchScreen: function SearchScreen() {} }))
+jest.mock('@/screens/ThemesScreen', () => ({ ThemesScreen: function ThemesScreen() {} }))
 jest.mock('@/screens/WikiScreen', () => ({ WikiScreen: function WikiScreen() {} }))
 jest.mock('@/screens/WikiPageScreen', () => ({ WikiPageScreen: function WikiPageScreen() {} }))
 jest.mock('@/screens/WikiEditorScreen', () => ({ WikiEditorScreen: function WikiEditorScreen() {} }))

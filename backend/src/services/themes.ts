@@ -17,7 +17,7 @@ export const DEFAULT_THEME_ID = 'famlin'
 
 // The built-in styles a theme can draw with. A client that doesn't know a
 // style hides the theme via `minClient`.
-export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass', 'social'] as const
+export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass', 'glossy', 'social'] as const
 export type ThemeStyle = (typeof THEME_STYLES)[number]
 
 export interface ThemeDefinition {
@@ -111,6 +111,32 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
       'pt-PT': 'Painéis translúcidos foscos sobre um gradiente suave, com uma variante escura.',
       fr: 'Des panneaux translucides givrés sur un dégradé doux, avec une variante sombre.',
       es: 'Paneles translúcidos esmerilados sobre un degradado suave, con una variante oscura.',
+    },
+  },
+  {
+    id: 'glossy07',
+    version: 1,
+    style: 'glossy',
+    tags: ['retro'],
+    // Level 3: clients below it have no `glossy` style sheet, so they would
+    // show this theme's blue tokens in the stock layout.
+    minClient: { web: 3, mobile: 3 },
+    hasDark: false,
+    name: {
+      en: "Glossy '07",
+      nl: "Glossy '07",
+      zh: "Glossy '07",
+      'pt-PT': "Glossy '07",
+      fr: "Glossy '07",
+      es: "Glossy '07",
+    },
+    description: {
+      en: 'Shiny buttons, pinstripes and a black tab bar from the first smartphones.',
+      nl: 'Glanzende knoppen, krijtstrepen en een zwarte tabbalk, zoals op de eerste smartphones.',
+      zh: '闪亮的按钮、细条纹背景和黑色标签栏，来自第一批智能手机的外观。',
+      'pt-PT': 'Botões brilhantes, riscas finas e uma barra de separadores preta, como nos primeiros smartphones.',
+      fr: 'Des boutons brillants, des rayures fines et une barre d’onglets noire, comme sur les premiers smartphones.',
+      es: 'Botones brillantes, rayas finas y una barra de pestañas negra, como en los primeros smartphones.',
     },
   },
 ]

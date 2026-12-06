@@ -46,13 +46,19 @@ export function ScreenHeader({ title, onBack, centered = false, right }: ScreenH
     )
   }
 
+  // Glossy '07: Bar draws the glossy navigation bar; the texts turn white
+  // with the design's dark emboss.
+  const glossy = uiStyle.current === 'glossy'
   return (
     <Bar variant="header" style={styles.header}>
       <TouchableOpacity onPress={onBack} style={[styles.backButton, centered && styles.backButtonCentered]}>
-        <Icon name="arrow-left" size={18} color={colors.primary} />
-        <Text style={styles.backButtonText}>{t('common.back')}</Text>
+        <Icon name="arrow-left" size={18} color={glossy ? colors.titleBarText : colors.primary} />
+        <Text style={[styles.backButtonText, glossy && styles.onGloss]}>{t('common.back')}</Text>
       </TouchableOpacity>
-      <Text style={[styles.headerTitle, centered && styles.headerTitleCentered]} numberOfLines={1}>
+      <Text
+        style={[styles.headerTitle, glossy && styles.onGloss, centered && styles.headerTitleCentered]}
+        numberOfLines={1}
+      >
         {title}
       </Text>
       {right !== undefined ? right : <View style={[styles.headerRight, centered && styles.headerRightCentered]} />}
@@ -64,6 +70,12 @@ const styles = StyleSheet.create({
   titleBar: { minHeight: 44, paddingHorizontal: 8, justifyContent: 'space-between' },
   onTitleBar: { color: colors.titleBarText },
   titleBarTitle: { flexShrink: 1 },
+  onGloss: {
+    color: colors.titleBarText,
+    textShadowColor: 'rgba(0, 0, 0, 0.35)',
+    textShadowOffset: { width: 0, height: -1 },
+    textShadowRadius: 0,
+  },
   header: {
     backgroundColor: colors.surface,
     paddingTop: 12,

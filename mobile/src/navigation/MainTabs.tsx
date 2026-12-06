@@ -49,10 +49,10 @@ function NoopScreen() {
 const FAB_TABS = ['Feed', 'Photos']
 // Social and Glass put "new post" in the feed's own header/controls, and
 // Famlin 95's taskbar carries it on every tab, so the FAB is only needed on
-// Photos (Social, Glass) or nowhere (Famlin 95).
+// Photos (Social, Glass) or nowhere (Famlin 95; Glossy '07 has the header's "+").
 function fabTabs(): string[] {
   const current = uiStyle.current
-  if (current === 'bevel') return []
+  if (current === 'bevel' || current === 'glossy') return []
   return current === 'social' || current === 'glass' ? ['Photos'] : FAB_TABS
 }
 

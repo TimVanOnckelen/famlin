@@ -200,9 +200,12 @@ export function AppShell({
   return (
     <div
       className="app-shell"
-      // Famlin 95's title bar caption (bevel.css) is the server's brand name.
+      // Famlin 95's title bar caption (bevel.css) and Glossy '07's navigation
+      // bar title (glossy.css) are the server's brand name.
       style={
-        themeStyle === 'bevel' ? ({ '--shell-brand-name': JSON.stringify(brandName) } as CSSProperties) : undefined
+        themeStyle === 'bevel' || themeStyle === 'glossy'
+          ? ({ '--shell-brand-name': JSON.stringify(brandName) } as CSSProperties)
+          : undefined
       }
     >
       <a className="skip-link" href="#main-content">

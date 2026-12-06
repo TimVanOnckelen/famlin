@@ -16,7 +16,7 @@ import { THEME_TOKENS } from './generated'
 
 // The theme-engine level this app can draw (a theme's minClient.mobile must
 // be <= this). Bump it when the app learns to draw something new.
-export const MOBILE_THEME_LEVEL = 2
+export const MOBILE_THEME_LEVEL = 3
 
 type Shadow = Record<string, unknown>
 type ThemeEntry = {
@@ -56,6 +56,15 @@ export const MOBILE_STYLE_OVERLAYS: Record<string, StyleOverlay> = {
   },
   social: {
     colors: { badge: '#e41e3f', love: '#f33e58', photoGreen: '#45bd62' },
+  },
+  glossy07: {
+    colors: {
+      titleBarText: '#ffffff',
+      chipBg: '#e9ecf0',
+      loveBg: '#dbe5f8',
+      love: '#d70015',
+      badge: '#e0201a',
+    },
   },
   glass: {
     colors: {

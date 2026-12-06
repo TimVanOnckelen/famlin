@@ -122,7 +122,7 @@ export function StoryTray({ groupIds, enabled: enabledProp }: { groupIds: string
         current === 'bevel' && styles.containerBevel,
       ]}
     >
-      {current === 'flat' || current === 'gloss' ? (
+      {current === 'flat' || current === 'gloss' || current === 'glossy' ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
           <View style={styles.bubble}>
             <TouchableOpacity

@@ -38,6 +38,15 @@ export const Surface = forwardRef<React.ComponentRef<typeof View>, SurfaceProps>
       </View>
     )
   }
+  if (current === 'glossy') {
+    // White grouped-list cards with a grey hairline; the radius is the
+    // caller's own (from the theme's radii).
+    return (
+      <View ref={ref} {...props} style={[style, { borderWidth: 1, borderColor: colors.border }]}>
+        {children}
+      </View>
+    )
+  }
   if (current === 'glass' && variant === 'card') {
     return (
       <View ref={ref} {...props} style={[style, { backgroundColor: colors.glassCard }]}>

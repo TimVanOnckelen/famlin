@@ -98,7 +98,14 @@ describe('applyThemeTokens', () => {
 })
 
 describe('dark scheme and style themes', () => {
-  it('levels up to 2', () => expect(MOBILE_THEME_LEVEL).toBe(2))
+  it('levels up to 3', () => expect(MOBILE_THEME_LEVEL).toBe(3))
+
+  it('glossy07 draws the glossy style from the shared tokens', () => {
+    applyThemeTokens('glossy07', 'light')
+    expect(uiStyle.current).toBe('glossy')
+    expect(colors.primary).toBe('#2c68d9')
+    expect(getThemeScheme()).toBe('light')
+  })
 
   it('glass overlays its dark colours only under a dark scheme', () => {
     applyThemeTokens('glass', 'light')

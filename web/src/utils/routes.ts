@@ -9,6 +9,7 @@ export const paths = {
   photos: '/photos',
   chat: '/chat',
   profile: '/profile',
+  themes: '/profile/themes',
   favorites: '/favorites',
   notifications: '/notifications',
   search: '/search',
@@ -72,6 +73,7 @@ export function useAppNavigation() {
         navigate({ pathname: paths.chat, search: search.toString() })
       },
       toProfile: () => navigate(paths.profile),
+      toThemes: () => navigate(paths.themes),
       toFavorites: () => navigate(paths.favorites),
       toNotifications: () => navigate(paths.notifications),
       toMembers: (groupId?: string) =>

@@ -5,6 +5,7 @@ import { BottomTabBar, type BottomTabBarProps } from '@react-navigation/bottom-t
 import { colors } from '../../constants/colors'
 import { uiStyle } from '../../constants/uiStyle'
 import { FloatingTabBar } from './FloatingTabBar'
+import { GlossyTabBar } from './GlossyTabBar'
 import { SocialHeader } from './SocialHeader'
 import { TaskbarTabBar } from './TaskbarTabBar'
 
@@ -51,11 +52,12 @@ function SocialTabBar(props: BottomTabBarProps) {
 // The tab bar slot for styles: flat renders the stock bar with the props
 // unchanged (tabBarStyle etc. still come from the navigator's screenOptions);
 // social draws a top row under the feed header, bevel a taskbar, glass a
-// floating pill with a search button.
+// floating pill with a search button, glossy a black glossy bar.
 export function StyledTabBar(props: BottomTabBarProps) {
   const current = uiStyle.current
   if (current === 'social') return <SocialTabBar {...props} />
   if (current === 'bevel') return <TaskbarTabBar {...props} />
   if (current === 'glass') return <FloatingTabBar {...props} />
+  if (current === 'glossy') return <GlossyTabBar {...props} />
   return <BottomTabBar {...props} />
 }

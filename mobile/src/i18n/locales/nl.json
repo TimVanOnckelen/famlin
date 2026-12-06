@@ -506,11 +506,11 @@
     },
     "appearance": {
       "title": "Weergave",
-      "serverDefault": "Serverstandaard",
-      "serverDefaultDescription": "Gebruik het thema dat de server van je familie heeft gekozen.",
       "appliesNextTime": "Wordt toegepast de volgende keer dat je Famlin opent.",
       "fellBack": "Je gekozen thema is niet beschikbaar op dit toestel, dus de serverstandaard wordt gebruikt.",
-      "saveFailed": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw."
+      "saveFailed": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw.",
+      "currentTheme": "Thema: {{name}}",
+      "change": "Wijzigen"
     }
   },
   "tabs": {
@@ -893,5 +893,19 @@
     "circleNotEmpty_one": "Deze kring bevat nog {{count}} bericht of wikipagina. Verwijderen verwijdert die ook.",
     "circleNotEmpty_other": "Deze kring bevat nog {{count}} berichten of wikipagina's. Verwijderen verwijdert die ook.",
     "deleteWithContent": "Verwijderen met inhoud"
+  },
+  "themeStore": {
+    "title": "Thema's",
+    "subtitle": "Wijzig hoe Famlin er op deze telefoon uitziet. Je berichten en families blijven hetzelfde.",
+    "thumbLabel": "Voorbeeld van het thema {{name}}",
+    "sheetTitle": "Het thema {{name}} gebruiken",
+    "sheetBody": "Famlin moet opnieuw starten om het uiterlijk te wijzigen. Alles wat je aan het schrijven was, is bewaard.",
+    "restartAndApply": "Herstarten en toepassen",
+    "nextTime": "Bij de volgende keer dat ik Famlin open",
+    "savedTitle": "Thema opgeslagen",
+    "closeAndReopen": "Sluit Famlin en open het opnieuw om je nieuwe uiterlijk te zien.",
+    "done": "Klaar",
+    "useServerDefault": "Standaard van de server gebruiken ({{theme}})",
+    "footer": "De kleuren van je familie blijven in elk thema behouden. Je serverbeheerder bepaalt welke thema's hier beschikbaar zijn."
   }
 }

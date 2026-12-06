@@ -506,11 +506,11 @@
     },
     "appearance": {
       "title": "Appearance",
-      "serverDefault": "Server default",
-      "serverDefaultDescription": "Use the theme your family's server picked.",
       "appliesNextTime": "Applies the next time you open Famlin.",
       "fellBack": "Your chosen theme isn't available on this device, so the server default is used.",
-      "saveFailed": "Couldn't save your choice. Try again."
+      "saveFailed": "Couldn't save your choice. Try again.",
+      "currentTheme": "Theme: {{name}}",
+      "change": "Change"
     }
   },
   "tabs": {
@@ -893,5 +893,19 @@
     "circleNotEmpty_one": "This circle still has {{count}} post or wiki page. Deleting it deletes them too.",
     "circleNotEmpty_other": "This circle still has {{count}} posts or wiki pages. Deleting it deletes them too.",
     "deleteWithContent": "Delete with content"
+  },
+  "themeStore": {
+    "title": "Themes",
+    "subtitle": "Change how Famlin looks on this phone. Your posts and families stay the same.",
+    "thumbLabel": "Preview of the {{name}} theme",
+    "sheetTitle": "Use the {{name}} theme",
+    "sheetBody": "Famlin needs to restart to change its look. Anything you were writing is saved.",
+    "restartAndApply": "Restart and apply",
+    "nextTime": "Next time I open Famlin",
+    "savedTitle": "Theme saved",
+    "closeAndReopen": "Close Famlin and open it again to see your new look.",
+    "done": "Done",
+    "useServerDefault": "Use the server default ({{theme}})",
+    "footer": "Your family's colours are kept in every theme. Your server admin chooses which themes are offered here."
   }
 }
