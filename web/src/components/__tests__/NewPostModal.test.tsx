@@ -774,3 +774,14 @@ describe('NewPostModal', () => {
     })
   })
 })
+
+describe('initialType', () => {
+  it('opens with the requested post type selected', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.0.0', readOnly: false, branding: null })
+    localStorage.clear()
+    renderWithQueryClient(
+      <NewPostModal groups={groups} defaultGroupId="group-1" initialType="POLL" onClose={() => {}} />
+    )
+    expect(await screen.findByPlaceholderText(/option 1/i)).toBeInTheDocument()
+  })
+})

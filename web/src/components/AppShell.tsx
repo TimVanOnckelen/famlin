@@ -17,6 +17,7 @@ import { UserMenu } from '@/components/UserMenu'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ShortcutsDialog } from '@/components/ShortcutsDialog'
 import { BottomNav } from '@/components/BottomNav'
+import { useThemeStyle } from '@/hooks/useThemeStyle'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import './AppShell.css'
 
@@ -151,6 +152,7 @@ export function AppShell({
   })
 
   const brandName = branding?.name ?? t('common.appName')
+  const isSocial = useThemeStyle() === 'social'
 
   const navItems: {
     view: NavView
@@ -206,11 +208,18 @@ export function AppShell({
           <span className="sidebar-wordmark">{brandName}</span>
         </div>
 
+        {isSocial && searchNav && (
+          <button type="button" className="social-search" onClick={searchNav}>
+            <Icon name="search" size={16} />
+            <span className="social-search-label">{t('social.search.placeholder', { name: brandName })}</span>
+          </button>
+        )}
+
         <ul className="sidebar-nav">
           {navItems
             .filter((item) => item.show)
             .map((item) => (
-              <li key={item.view}>
+              <li key={item.view} className={item.view === 'search' ? 'sidebar-nav-search' : undefined}>
                 <button
                   type="button"
                   className={`sidebar-item${active === item.view ? ' sidebar-item-active' : ''}`}

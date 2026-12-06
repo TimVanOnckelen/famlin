@@ -843,5 +843,25 @@
       "addMember": "Lid toevoegen",
       "add": "Toevoegen"
     }
+  },
+  "social": {
+    "nav": {
+      "label": "Secties",
+      "members": "Leden",
+      "onThisDay": "Op deze dag",
+      "wiki": "Familiewiki",
+      "giftLists": "Verlanglijsten",
+      "families": "Jouw families"
+    },
+    "composer": {
+      "label": "Iets delen",
+      "prompt": "Wat is er nieuw in de familie, {{name}}?",
+      "photo": "Foto",
+      "milestone": "Mijlpaal",
+      "poll": "Peiling"
+    },
+    "search": {
+      "placeholder": "Zoek in {{name}}"
+    }
   }
 }

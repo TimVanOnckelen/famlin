@@ -66,6 +66,24 @@ function renderShell(overrides: Partial<Parameters<typeof AppShell>[0]> = {}, se
   return { ...utils, onFeed, onPhotos, onChat, onFavorites, onProfile, onNewPost, onLogout }
 }
 
+describe('AppShell search pill (Social style)', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-style'))
+
+  it('renders only under the Social style and opens search', async () => {
+    const onSearch = vi.fn()
+    const first = renderShell({ onSearch })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    expect(document.querySelector('.social-search')).toBeNull()
+    first.unmount()
+
+    document.documentElement.setAttribute('data-style', 'social')
+    renderShell({ onSearch })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    await userEvent.click(document.querySelector('.social-search')!)
+    expect(onSearch).toHaveBeenCalled()
+  })
+})
+
 describe('AppShell navigation', () => {
   it('marks the active tab with aria-current and styles it active', async () => {
     renderShell({ active: 'photos' })

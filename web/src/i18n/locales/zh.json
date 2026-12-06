@@ -843,5 +843,25 @@
       "addMember": "添加成员",
       "add": "添加"
     }
+  },
+  "social": {
+    "nav": {
+      "label": "栏目",
+      "members": "成员",
+      "onThisDay": "往年今日",
+      "wiki": "家庭百科",
+      "giftLists": "礼物清单",
+      "families": "你的家庭"
+    },
+    "composer": {
+      "label": "分享动态",
+      "prompt": "{{name}},家里有什么新鲜事?",
+      "photo": "照片",
+      "milestone": "里程碑",
+      "poll": "投票"
+    },
+    "search": {
+      "placeholder": "搜索 {{name}}"
+    }
   }
 }

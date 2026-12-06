@@ -843,5 +843,25 @@
       "addMember": "Ajouter un membre",
       "add": "Ajouter"
     }
+  },
+  "social": {
+    "nav": {
+      "label": "Sections",
+      "members": "Membres",
+      "onThisDay": "Ce jour-là",
+      "wiki": "Wiki familial",
+      "giftLists": "Listes de cadeaux",
+      "families": "Vos familles"
+    },
+    "composer": {
+      "label": "Partager quelque chose",
+      "prompt": "Quoi de neuf dans la famille, {{name}} ?",
+      "photo": "Photo",
+      "milestone": "Étape clé",
+      "poll": "Sondage"
+    },
+    "search": {
+      "placeholder": "Rechercher dans {{name}}"
+    }
   }
 }
