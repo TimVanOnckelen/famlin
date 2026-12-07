@@ -45,14 +45,14 @@ describe('built-in theme registry', () => {
 describe('themeConfigFrom', () => {
   it('offers every theme and defaults to famlin when never configured', () => {
     expect(themeConfigFrom({ themesOffered: [], themeDefault: '' }, registry)).toEqual({
-      offered: ['famlin', 'social', 'classic95', 'glass', 'unshipped'],
+      offered: ['famlin', 'social', 'classic95', 'glass', 'glossy07', 'unshipped'],
       default: 'famlin',
     })
   })
 
   it('offers every built-in by default, with famlin first', () => {
     const config = themeConfigFrom({ themesOffered: [], themeDefault: '' })
-    expect(config.offered).toEqual(['famlin', 'social', 'classic95', 'glass'])
+    expect(config.offered).toEqual(['famlin', 'social', 'classic95', 'glass', 'glossy07'])
     expect(themeConfigFrom({ themesOffered: ['social'], themeDefault: 'social' })).toEqual({
       offered: ['famlin', 'social'],
       default: 'social',
@@ -121,6 +121,7 @@ describe('theme routes', () => {
         { id: 'social', style: 'social', minClient: { web: 1, mobile: 1 }, hasDark: false },
         { id: 'classic95', style: 'bevel', minClient: { web: 2, mobile: 2 }, hasDark: false },
         { id: 'glass', style: 'glass', minClient: { web: 2, mobile: 2 }, hasDark: true },
+        { id: 'glossy07', style: 'glossy', minClient: { web: 3, mobile: 3 }, hasDark: false },
       ],
     })
   })
@@ -132,7 +133,13 @@ describe('theme routes', () => {
     expect(res.json().default).toBe('famlin')
     expect(res.json().offered[0]).toMatchObject({ id: 'famlin', version: 1, tags: ['modern'] })
     expect(res.json().offered[0].name.en).toBe('Famlin')
-    expect(res.json().offered.map((t: { id: string }) => t.id)).toEqual(['famlin', 'social', 'classic95', 'glass'])
+    expect(res.json().offered.map((t: { id: string }) => t.id)).toEqual([
+      'famlin',
+      'social',
+      'classic95',
+      'glass',
+      'glossy07',
+    ])
   })
 
   it('lets a member pick an offered theme and go back to the default', async () => {
@@ -177,8 +184,17 @@ describe('theme routes', () => {
     ).toBe(403)
     const read = await app.inject({ method: 'GET', url: '/api/admin/themes', headers: authHeader(admin) })
     expect(read.statusCode).toBe(200)
-    expect(read.json()).toMatchObject({ offered: ['famlin', 'social', 'classic95', 'glass'], default: 'famlin' })
-    expect(read.json().available.map((t: { id: string }) => t.id)).toEqual(['famlin', 'social', 'classic95', 'glass'])
+    expect(read.json()).toMatchObject({
+      offered: ['famlin', 'social', 'classic95', 'glass', 'glossy07'],
+      default: 'famlin',
+    })
+    expect(read.json().available.map((t: { id: string }) => t.id)).toEqual([
+      'famlin',
+      'social',
+      'classic95',
+      'glass',
+      'glossy07',
+    ])
 
     // famlin is offered even when the list leaves it out.
     const write = await app.inject({

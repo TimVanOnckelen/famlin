@@ -149,7 +149,11 @@
       "contributedBy_other": "由 {{name}} 等 {{others}} 人添加",
       "addPhotosCta": "添加照片",
       "openCta": "打开相册 →"
-    }
+    },
+    "love": "喜爱",
+    "commentAction": "评论",
+    "composerPrompt": "家里有什么新鲜事？",
+    "addPhoto": "添加照片"
   },
   "search": {
     "title": "搜索 {{group}}",
@@ -502,18 +506,20 @@
     },
     "appearance": {
       "title": "外观",
-      "serverDefault": "服务器默认",
-      "serverDefaultDescription": "使用你家庭服务器选择的主题。",
       "appliesNextTime": "下次打开 Famlin 时生效。",
       "fellBack": "你选择的主题在此设备上不可用，因此使用服务器默认主题。",
-      "saveFailed": "无法保存你的选择，请重试。"
+      "saveFailed": "无法保存你的选择，请重试。",
+      "currentTheme": "主题：{{name}}",
+      "change": "更改"
     }
   },
   "tabs": {
     "feed": "动态",
     "photos": "照片",
     "profile": "我的",
-    "chat": "聊天"
+    "chat": "聊天",
+    "notifications": "通知",
+    "search": "搜索"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "第 {{index}} 张照片，共 {{total}} 张",
@@ -887,5 +893,19 @@
     "expiryDays_one": "{{count}} 天",
     "circleMembers_one": "{{count}} 位成员",
     "circleNotEmpty_one": "此圈子仍有 {{count}} 个帖子或维基页面，删除圈子会一并删除。"
+  },
+  "themeStore": {
+    "title": "主题",
+    "subtitle": "更改 Famlin 在这部手机上的外观。你的帖子和家庭保持不变。",
+    "thumbLabel": "{{name}}主题预览",
+    "sheetTitle": "使用{{name}}主题",
+    "sheetBody": "Famlin 需要重启才能更改外观。你正在编写的内容已保存。",
+    "restartAndApply": "重启并应用",
+    "nextTime": "下次打开 Famlin 时",
+    "savedTitle": "主题已保存",
+    "closeAndReopen": "请关闭 Famlin 并重新打开，以查看新的外观。",
+    "done": "完成",
+    "useServerDefault": "使用服务器默认主题（{{theme}}）",
+    "footer": "每个主题都会保留你家庭的配色。此处提供哪些主题由服务器管理员决定。"
   }
 }

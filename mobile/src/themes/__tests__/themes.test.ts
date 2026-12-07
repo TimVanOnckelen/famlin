@@ -98,7 +98,14 @@ describe('applyThemeTokens', () => {
 })
 
 describe('dark scheme and style themes', () => {
-  it('levels up to 2', () => expect(MOBILE_THEME_LEVEL).toBe(2))
+  it('levels up to 3', () => expect(MOBILE_THEME_LEVEL).toBe(3))
+
+  it('glossy07 draws the glossy style from the shared tokens', () => {
+    applyThemeTokens('glossy07', 'light')
+    expect(uiStyle.current).toBe('glossy')
+    expect(colors.primary).toBe('#2c68d9')
+    expect(getThemeScheme()).toBe('light')
+  })
 
   it('glass overlays its dark colours only under a dark scheme', () => {
     applyThemeTokens('glass', 'light')
@@ -175,5 +182,51 @@ describe('theme cache', () => {
     expect(colors.primary).toBe(DEFAULT_COLORS.primary)
     await loadCachedTheme(SERVER)
     expect(colors.primary).toBe('#1a6fe8')
+  })
+})
+
+describe('phone-design overlays (Social, Famlin 95, Glass)', () => {
+  afterEach(() => applyThemeTokens('famlin'))
+
+  it("Famlin 95 follows the design's bevel palette and grey face", () => {
+    applyThemeTokens('classic95', 'light')
+    expect(colors).toMatchObject({
+      surface: '#c0c0c0',
+      bevelFace: '#c0c0c0',
+      bevelLight: '#ffffff',
+      bevelSoft: '#dfdfdf',
+      bevelShadow: '#808080',
+      bevelDark: '#0a0a0a',
+      bevelWell: '#ffffff',
+      titleBarFrom: '#000080',
+      titleBarTo: '#1084d0',
+    })
+    expect(uiStyle.current).toBe('bevel')
+  })
+
+  it("Glass uses the design's grey pill fill, cards of radius 26 and a dark variant", () => {
+    applyThemeTokens('glass', 'light')
+    expect(colors.chipBg).toBe('rgba(118, 118, 128, 0.12)')
+    expect(colors.loveBg).toBe('rgba(255, 59, 48, 0.12)')
+    expect(colors.glassCard).toBe('#ffffff')
+    expect(radii.feedBlock).toBe(26)
+    applyThemeTokens('glass', 'dark')
+    expect(colors.glassCard).not.toBe('#ffffff')
+    expect(colors.chipBg).not.toBe('rgba(118, 118, 128, 0.12)')
+  })
+
+  it('Social gets its red badge and love colour', () => {
+    applyThemeTokens('social', 'light')
+    expect(colors).toMatchObject({ badge: '#e41e3f', love: '#f33e58' })
+  })
+
+  it('a brand reset keeps the theme overlay, and famlin carries none of it', () => {
+    applyThemeTokens('classic95', 'light')
+    applyBrandingToColors(plum)
+    applyBrandingToColors(null)
+    expect(colors.bevelDark).toBe('#0a0a0a')
+    applyThemeTokens('famlin')
+    expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
+    expect({ ...radii }).toEqual({ ...DEFAULT_RADII })
   })
 })

@@ -54,7 +54,7 @@ describe('bevel', () => {
     expect(StyleSheet.flatten(getByTestId('b').props.style).borderTopColor).toBe(colors.bevelLight)
     await fireEvent(getByTestId('b'), 'pressIn')
     const sunken = StyleSheet.flatten(getByTestId('b').props.style)
-    expect(sunken.borderTopColor).toBe(colors.bevelDark)
+    expect(sunken.borderTopColor).toBe(colors.bevelShadow)
     expect(sunken.borderBottomColor).toBe(colors.bevelLight)
     await fireEvent(getByTestId('b'), 'pressOut')
     expect(StyleSheet.flatten(getByTestId('b').props.style).borderTopColor).toBe(colors.bevelLight)
@@ -63,8 +63,66 @@ describe('bevel', () => {
   })
 })
 
+describe("bevel (the design's .raised / .sunken)", () => {
+  beforeEach(() => applyThemeTokens('classic95', 'light'))
+
+  it("uses the design's exact bevel colours", () => {
+    expect(colors).toMatchObject({
+      bevelLight: '#ffffff',
+      bevelSoft: '#dfdfdf',
+      bevelShadow: '#808080',
+      bevelDark: '#0a0a0a',
+      bevelFace: '#c0c0c0',
+    })
+  })
+
+  it('a raised Surface repaints the inner pixel row in the inner colours', async () => {
+    const { getByTestId } = await render(<Surface testID="s" />)
+    const inner = StyleSheet.flatten(getByTestId('bevel-inner').props.style)
+    expect(inner).toMatchObject({
+      top: -1,
+      borderWidth: 1,
+      borderTopColor: colors.bevelSoft,
+      borderLeftColor: colors.bevelSoft,
+      borderBottomColor: colors.bevelShadow,
+      borderRightColor: colors.bevelShadow,
+    })
+  })
+
+  it('a sunken Surface is a white well with the inverted edges', async () => {
+    const { getByTestId } = await render(<Surface testID="s" bevel="sunken" />)
+    const outer = StyleSheet.flatten(getByTestId('s').props.style)
+    expect(outer).toMatchObject({
+      borderWidth: 2,
+      borderTopColor: colors.bevelShadow,
+      borderBottomColor: colors.bevelLight,
+      backgroundColor: colors.bevelWell,
+    })
+    const inner = StyleSheet.flatten(getByTestId('bevel-inner').props.style)
+    expect(inner).toMatchObject({ borderTopColor: colors.bevelDark, borderBottomColor: colors.bevelSoft })
+  })
+
+  it('an active Button is drawn pressed in', async () => {
+    const { getByTestId } = await render(<Button testID="b" active />)
+    expect(StyleSheet.flatten(getByTestId('b').props.style).borderTopColor).toBe(colors.bevelShadow)
+  })
+})
+
 describe('glass', () => {
   beforeEach(() => applyThemeTokens('glass', 'light'))
+
+  it('feed cards are solid, without blur or edge; other surfaces still blur', async () => {
+    mockOptional.mockReturnValue({})
+    const { getByTestId, queryByTestId } = await render(
+      <Surface testID="c" variant="card" style={{ borderRadius: 26 }} />
+    )
+    expect(queryByTestId('blur')).toBeNull()
+    expect(StyleSheet.flatten(getByTestId('c').props.style)).toMatchObject({
+      borderRadius: 26,
+      backgroundColor: colors.glassCard,
+    })
+    expect(StyleSheet.flatten(getByTestId('c').props.style).borderWidth).toBeUndefined()
+  })
 
   it('renders a BlurView behind children with a glass border and the element radius', async () => {
     mockOptional.mockReturnValue({})

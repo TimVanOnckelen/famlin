@@ -1,0 +1,382 @@
+/* "Glossy" built-in style (issue #542) — the Glossy '07 theme: shiny
+   buttons, pinstripes and a black tab bar from the first smartphones, after
+   the owner's designs. A pinstriped page; steel-blue glossy navigation bars
+   (a title bar across wide screens, the compact header on narrow ones) with
+   bar buttons; white rounded "grouped list" cards and sidebar; glossy blue
+   primary buttons and white glossy secondary ones; a black glossy bottom
+   tab bar on narrow screens. Everything is scoped under [data-style='glossy']
+   (set on <html> by utils/theme.ts, or on a ThemePicker preview). Colours
+   that aren't theme neutrals are the exact gradients of the design (the
+   --gl-* values below), so a family's brand colour is not applied to them;
+   the primary family still comes from the theme's --fam-primary tokens.
+   Radii and shadows come from the theme's --r-* / --shadow-* tokens. */
+
+[data-style='glossy'] {
+  --gl-pinstripe: repeating-linear-gradient(90deg, #c5ccd4 0, #c5ccd4 5px, #cbd2d8 5px, #cbd2d8 9px);
+  --gl-bar: linear-gradient(#b0bccd 0%, #889bb3 50%, #8195af 50%, #6d84a2 100%);
+  --gl-bar-edge: #2d3642;
+  --gl-bar-text: #fff;
+  --gl-bar-shadow: 0 -1px 0 #4a5566;
+  --gl-barbtn: linear-gradient(#8ea4c1 0%, #5877a2 50%, #476999 50%, #4a6c9b 100%);
+  --gl-barbtn-edge: #375073;
+  --gl-blue: linear-gradient(#7fa3e6 0%, #3a6fd6 50%, #2560d1 50%, #2c68d9 100%);
+  --gl-blue-edge: #1b3f8c;
+  --gl-light: linear-gradient(#fff 0%, #f1f3f6 50%, #e2e6ec 50%, #eef0f4 100%);
+  --gl-light-edge: #9aa6b8;
+  --gl-light-text: #2f4d7a;
+  --gl-select: linear-gradient(#058cf5, #015fe6);
+  --gl-black: linear-gradient(#3e3e3e 0%, #262626 50%, #0f0f0f 50%, #000 100%);
+  --gl-red: linear-gradient(#f08585 0%, #d93535 50%, #c41a1a 50%, #cc2424 100%);
+  --gl-hi: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --gl-link: #385487;
+  --gl-hdr: #4c566c;
+}
+
+/* ── Page ───────────────────────────────────────────────────────────────── */
+[data-style='glossy'] body {
+  background-color: var(--fam-bg);
+  background-image: var(--gl-pinstripe);
+  min-height: 100vh;
+}
+[data-style='glossy'] a:not([class]) {
+  color: var(--gl-link);
+}
+[data-style='glossy'] :focus-visible {
+  outline: 3px solid var(--fam-primary-light);
+  outline-offset: 2px;
+}
+
+/* ── Grouped cards ──────────────────────────────────────────────────────── */
+[data-style='glossy'] .post-card-inner,
+[data-style='glossy'] .side-panel-section,
+[data-style='glossy'] .profile-section,
+[data-style='glossy'] .modal-card,
+[data-style='glossy'] .post-detail-modal,
+[data-style='glossy'] .user-menu-dropdown,
+[data-style='glossy'] .theme-option {
+  background: var(--fam-surface);
+  border: 1px solid var(--fam-border);
+  box-shadow: var(--shadow-card);
+}
+[data-style='glossy'] .post-card:hover .post-card-inner,
+[data-style='glossy'] .feed-card:focus-visible .post-card-inner {
+  box-shadow: var(--shadow-card);
+}
+[data-style='glossy'] .post-card-milestone {
+  background: linear-gradient(#fffbe8, #fff1c4);
+  border: 1px solid #c9a44a;
+}
+[data-style='glossy'] .post-actions,
+[data-style='glossy'] .comments-section {
+  border-top-color: #e0e0e0;
+}
+[data-style='glossy'] .modal-overlay {
+  background: rgba(0, 0, 0, 0.45);
+}
+[data-style='glossy'] .user-menu-dropdown,
+[data-style='glossy'] .modal-card,
+[data-style='glossy'] .post-detail-modal {
+  box-shadow: var(--shadow-raised);
+}
+
+/* Group labels (the design's .hdr): bold slate with a white emboss. */
+[data-style='glossy'] .side-panel-title {
+  color: var(--gl-hdr);
+  font-weight: 700;
+  text-shadow: 0 1px 0 #fff;
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+[data-style='glossy'] .btn {
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--gl-light-edge);
+  border-radius: var(--r-lg);
+  font-size: 15px;
+  font-weight: 700;
+  transition: none;
+}
+[data-style='glossy'] .btn-primary {
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  border-color: var(--gl-blue-edge);
+  background: var(--gl-blue);
+  box-shadow:
+    var(--gl-hi),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+[data-style='glossy'] .btn-secondary {
+  color: #2b3442;
+  text-shadow: 0 1px 0 #fff;
+  border: 1px solid #8a94a3;
+  background: linear-gradient(#fff 0%, #eef0f3 50%, #dde1e7 50%, #e9ecf0 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+[data-style='glossy'] .btn-primary:hover:not(:disabled),
+[data-style='glossy'] .btn-secondary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+[data-style='glossy'] .btn-secondary:hover:not(:disabled) {
+  background: linear-gradient(#fff 0%, #eef0f3 50%, #dde1e7 50%, #e9ecf0 100%);
+}
+[data-style='glossy'] .btn:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+[data-style='glossy'] .btn:disabled {
+  opacity: 0.5;
+}
+[data-style='glossy'] .btn.btn-danger,
+[data-style='glossy'] .btn-danger {
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+  border-color: #7a0d0d;
+  background: var(--gl-red);
+}
+
+/* Pills: chips and the post action row, white glossy; on = blue glossy. */
+[data-style='glossy'] .filter-chip,
+[data-style='glossy'] .feed-members-button,
+[data-style='glossy'] .action-btn {
+  color: var(--gl-light-text);
+  font-weight: 700;
+  border: 1px solid var(--gl-light-edge);
+  border-radius: var(--r-pill);
+  background: var(--gl-light);
+}
+[data-style='glossy'] .filter-chip:hover,
+[data-style='glossy'] .feed-members-button:hover,
+[data-style='glossy'] .action-btn:hover {
+  background: var(--gl-light);
+  color: var(--gl-light-text);
+  filter: brightness(0.97);
+}
+[data-style='glossy'] .filter-chip-active,
+[data-style='glossy'] .filter-chip-active:hover,
+[data-style='glossy'] .group-select-chips .filter-chip-active,
+[data-style='glossy'] .group-select-chips .filter-chip-active:hover,
+[data-style='glossy'] .action-btn-active,
+[data-style='glossy'] .action-btn-active:hover,
+[data-style='glossy'] .theme-option-selected {
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+  border-color: var(--gl-blue-edge);
+  background: var(--gl-blue);
+}
+[data-style='glossy'] .action-btn {
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+/* ── Fields ─────────────────────────────────────────────────────────────── */
+[data-style='glossy'] .field-input,
+[data-style='glossy'] .modal-textarea,
+[data-style='glossy']
+  :is(input[type='text'], input[type='email'], input[type='password'], input[type='search'], textarea, select) {
+  background: #fff;
+  border: 1px solid #8a94a3;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.18);
+}
+[data-style='glossy'] .field-input:focus,
+[data-style='glossy'] .modal-textarea:focus {
+  border-color: var(--fam-primary-light);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.18),
+    0 0 0 2px var(--fam-primary-tint);
+}
+
+/* ── Sidebar: a pinstriped column holding a white grouped list ──────────── */
+[data-style='glossy'] .sidebar {
+  background: transparent;
+  border-right: 0;
+}
+[data-style='glossy'] .sidebar-wordmark,
+[data-style='glossy'] .mobile-header-wordmark {
+  color: var(--gl-hdr);
+  text-shadow: 0 1px 0 #fff;
+}
+[data-style='glossy'] .sidebar-nav {
+  background: #fff;
+  border: 1px solid var(--fam-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  gap: 0;
+}
+[data-style='glossy'] .sidebar-nav > li + li {
+  border-top: 1px solid #e0e0e0;
+}
+[data-style='glossy'] .sidebar-item {
+  border-radius: 0;
+  min-height: 44px;
+  color: var(--fam-text-title);
+  font-weight: 700;
+  transition: none;
+}
+[data-style='glossy'] .sidebar-item:hover {
+  background: var(--fam-primary-tint);
+  color: var(--fam-text-title);
+}
+[data-style='glossy'] .sidebar-item-active,
+[data-style='glossy'] .sidebar-item-active:hover {
+  color: #fff;
+  background: var(--gl-select);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+[data-style='glossy'] .sidebar-item-badge,
+[data-style='glossy'] .bottom-nav-badge {
+  background: #e0201a;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+[data-style='glossy'] .sidebar-shortcuts-hint {
+  color: var(--gl-hdr);
+  text-shadow: 0 1px 0 #fff;
+}
+[data-style='glossy'] .sidebar-shortcuts-hint:hover {
+  background: transparent;
+  color: var(--fam-text-title);
+}
+[data-style='glossy'] .sidebar-footer {
+  border-top: 1px solid #aeb7c3;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ── Navigation bar (≥721px): across the top of the page ────────────────── */
+@media (min-width: 721px) {
+  [data-style='glossy'] .app-shell {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    column-gap: 0;
+  }
+  [data-style='glossy'] .app-shell::before {
+    content: var(--shell-brand-name, 'Famlin') / '';
+    flex: 0 0 100%;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 44px;
+    line-height: 43px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gl-bar-text);
+    text-shadow: var(--gl-bar-shadow);
+    background: var(--gl-bar);
+    border-bottom: 1px solid var(--gl-bar-edge);
+    box-shadow: inset 0 1px 0 #cdd5df;
+    pointer-events: none;
+  }
+  [data-style='glossy'] .sidebar {
+    top: 44px;
+    height: calc(100vh - 44px);
+  }
+  /* The bar carries the brand name; the sidebar's own copy would repeat it. */
+  [data-style='glossy'] .sidebar-brand {
+    display: none;
+  }
+}
+
+/* ── Compact header + black tab bar (≤720px) ────────────────────────────── */
+[data-style='glossy'] .mobile-header {
+  background: var(--gl-bar);
+  border-bottom: 1px solid var(--gl-bar-edge);
+  box-shadow: inset 0 1px 0 #cdd5df;
+  padding: 7px;
+}
+[data-style='glossy'] .mobile-header-wordmark {
+  color: var(--gl-bar-text);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-shadow: var(--gl-bar-shadow);
+}
+[data-style='glossy'] .mobile-header-brand > :not(.mobile-header-wordmark) {
+  border-radius: 8px !important; /* BrandIcon's own radius is inline */
+}
+[data-style='glossy'] .mobile-header-action {
+  width: auto;
+  min-width: 44px;
+  height: 30px;
+  border-radius: 5px;
+  color: #fff;
+  border: 1px solid var(--gl-barbtn-edge);
+  background: var(--gl-barbtn);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.3);
+}
+[data-style='glossy'] .mobile-header-action:hover {
+  color: #fff;
+  background: var(--gl-barbtn);
+  filter: brightness(1.08);
+}
+[data-style='glossy'] .mobile-header-action[aria-current='page'] {
+  border-color: var(--gl-blue-edge);
+  background: var(--gl-blue);
+}
+[data-style='glossy'] .bottom-nav {
+  background: var(--gl-black);
+  border-top: 1px solid #4d4d4d;
+  padding: 2px 4px max(3px, env(safe-area-inset-bottom));
+  gap: 4px;
+  justify-content: stretch;
+}
+[data-style='glossy'] .bottom-nav-item {
+  flex: 1;
+  min-width: 0;
+  border-radius: 3px;
+  color: #a6a6a6;
+  font-size: 10px;
+}
+[data-style='glossy'] .bottom-nav-item:hover {
+  color: #fff;
+}
+[data-style='glossy'] .bottom-nav-item-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+[data-style='glossy'] .bottom-nav-badge {
+  border-color: #000;
+}
+[data-style='glossy'] .bottom-nav-fab {
+  border: 1px solid var(--gl-blue-edge);
+  background: var(--gl-blue);
+  box-shadow:
+    var(--gl-hi),
+    0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* ── Drill-in headers: a navigation bar with a bar-button back arrow ────── */
+[data-style='glossy'] .screen-header {
+  background: var(--gl-bar);
+  border-bottom: 1px solid var(--gl-bar-edge);
+  box-shadow: inset 0 1px 0 #cdd5df;
+  border-radius: var(--r-lg);
+  padding: 7px;
+  margin-bottom: 12px;
+}
+[data-style='glossy'] .screen-header-title {
+  color: var(--gl-bar-text);
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow: var(--gl-bar-shadow);
+}
+[data-style='glossy'] .screen-header-back {
+  width: 44px;
+  height: 30px;
+  border-radius: 5px;
+  color: #fff;
+  border: 1px solid var(--gl-barbtn-edge);
+  background: var(--gl-barbtn);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* ThemePicker's own mock — scoped to the preview wrapper itself so a
+   preview of another theme isn't restyled by the page's own style. */
+.theme-preview[data-style='glossy'] .theme-preview-title {
+  background: linear-gradient(#b0bccd 0%, #889bb3 50%, #8195af 50%, #6d84a2 100%);
+}
+.theme-preview[data-style='glossy'] .theme-preview-button {
+  background: linear-gradient(#7fa3e6 0%, #3a6fd6 50%, #2560d1 50%, #2c68d9 100%);
+}

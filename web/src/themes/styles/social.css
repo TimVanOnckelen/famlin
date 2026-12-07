@@ -6,14 +6,282 @@
    icon row. Everything is scoped under [data-style='social'] (on <html>, or on
    a ThemePicker preview) and uses the theme's variables; the one literal is
    the round-button grey below. Palette, radii, shadow and font come from the
-   generated theme CSS. Not done on web: the left link column with tinted
-   icon dots, the composer pill and the in-card comment preview, which need
-   new markup rather than styling. */
+   generated theme CSS. The left link column (SocialNav), the composer card
+   (SocialComposer) and the top-bar search pill (AppShell) are real markup
+   that only mounts while this style is active; their rules live below. Not
+   done on web: the in-card comment preview, since a post response carries
+   only a comment count. */
 
 [data-style='social'] {
   --social-round: #e4e6eb;
   --social-hover: #f2f2f2;
   --social-bar-height: 56px;
+  --social-field: #f0f2f5;
+  --social-rule: #ced0d4;
+  /* Tinted icon dots of the left nav: background + glyph colour. */
+  --social-members-bg: #e7f0fd;
+  --social-members-fg: #1a6fe8;
+  --social-photos-bg: #e6f4ea;
+  --social-photos-fg: #34a853;
+  --social-favorites-bg: #fdecef;
+  --social-favorites-fg: #e41e3f;
+  --social-onThisDay-bg: #fff4e0;
+  --social-onThisDay-fg: #f7a400;
+  --social-wiki-bg: #efe7fb;
+  --social-wiki-fg: #8a4fe0;
+  --social-gifts-bg: #fde8e4;
+  --social-gifts-fg: #f0502c;
+  /* Family dots (cycled by position) and the composer's action glyphs. */
+  --social-family-0: #8a4fe0;
+  --social-family-1: #0aa4a4;
+  --social-family-2: #b0703c;
+  --social-family-3: #1a6fe8;
+  --social-family-4: #42b72a;
+  --social-family-5: #e9710f;
+  --social-photo-glyph: #45bd62;
+  --social-milestone-glyph: #f7b928;
+  --social-poll-glyph: #e9710f;
+}
+
+/* ── Markup that exists only in this style ──────────────────────────────── */
+[data-style='social'] .social-nav {
+  display: none;
+}
+[data-style='social'] .social-search {
+  display: none;
+}
+
+.social-composer {
+  background: var(--fam-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  padding: 12px 16px 8px;
+}
+.social-composer-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--social-rule);
+}
+.social-composer-pill {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--social-field);
+  color: var(--fam-text-muted);
+  font: inherit;
+  font-size: 17px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.social-composer-pill:hover {
+  background: var(--social-round);
+}
+.social-composer-actions {
+  display: flex;
+  padding-top: 8px;
+}
+.social-composer-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fam-text-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.social-composer-action:hover {
+  background: var(--social-hover);
+}
+.social-composer-photo {
+  fill: var(--social-photo-glyph);
+}
+.social-composer-milestone {
+  fill: var(--social-milestone-glyph);
+}
+.social-composer-poll rect {
+  fill: var(--social-poll-glyph);
+}
+
+.social-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.social-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fam-text-title);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.social-nav-link:hover {
+  background: var(--social-round);
+}
+.social-nav-link[aria-pressed='true'] {
+  background: var(--fam-primary-tint);
+  color: var(--fam-primary);
+}
+.social-nav-dot,
+.social-nav-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.social-nav-dot-members {
+  background: var(--social-members-bg);
+  color: var(--social-members-fg);
+}
+.social-nav-dot-photos {
+  background: var(--social-photos-bg);
+  color: var(--social-photos-fg);
+}
+.social-nav-dot-favorites {
+  background: var(--social-favorites-bg);
+  color: var(--social-favorites-fg);
+}
+.social-nav-dot-onThisDay {
+  background: var(--social-onThisDay-bg);
+  color: var(--social-onThisDay-fg);
+}
+.social-nav-dot-wiki {
+  background: var(--social-wiki-bg);
+  color: var(--social-wiki-fg);
+}
+.social-nav-dot-gifts {
+  background: var(--social-gifts-bg);
+  color: var(--social-gifts-fg);
+}
+.social-nav-divider {
+  border: 0;
+  border-top: 1px solid var(--social-rule);
+  margin: 10px 8px;
+}
+.social-nav-heading {
+  margin: 0;
+  padding: 4px 8px 6px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fam-text-muted);
+}
+.social-nav-family {
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.social-nav-family-0 {
+  background: var(--social-family-0);
+}
+.social-nav-family-1 {
+  background: var(--social-family-1);
+}
+.social-nav-family-2 {
+  background: var(--social-family-2);
+}
+.social-nav-family-3 {
+  background: var(--social-family-3);
+}
+.social-nav-family-4 {
+  background: var(--social-family-4);
+}
+.social-nav-family-5 {
+  background: var(--social-family-5);
+}
+
+/* Three columns (280 / 590 / 300) once they fit; narrower screens keep the
+   bar, the chips and the side panel as they were. */
+@media (min-width: 1280px) {
+  [data-style='social'] .social-nav {
+    display: block;
+    width: 280px;
+    flex-shrink: 0;
+    position: sticky;
+    top: calc(var(--social-bar-height) + 16px);
+    max-height: calc(100dvh - var(--social-bar-height) - 32px);
+    overflow-y: auto;
+  }
+  /* The nav's Members link and family list replace the heading row; keep the
+     <h1> for screen readers. */
+  [data-style='social'] .feed-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Top-bar search pill: 240px field with the app's search page behind it. It
+   replaces the Search tab. */
+@media (min-width: 721px) {
+  [data-style='social'] .social-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    width: 240px;
+    flex-shrink: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--social-field);
+    color: var(--fam-text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  [data-style='social'] .social-search:hover {
+    background: var(--social-round);
+  }
+  [data-style='social'] .social-search ~ .sidebar-nav .sidebar-nav-search {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 1099px) {
+  /* Too tight for the field: it becomes a round icon button. */
+  [data-style='social'] .social-search {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--social-round);
+  }
+  [data-style='social'] .social-search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* ── Wide screens: the sidebar becomes a top bar ────────────────────────── */
@@ -247,7 +515,8 @@
   [data-style='social'] .feed-grid {
     gap: 8px;
   }
-  [data-style='social'] .post-card-inner {
+  [data-style='social'] .post-card-inner,
+  [data-style='social'] .social-composer {
     border-radius: 0;
   }
 }

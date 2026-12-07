@@ -263,10 +263,10 @@
     "appearance": {
       "title": "Apariencia",
       "description": "Elige cómo se ve Famlin para ti.",
-      "serverDefault": "Predeterminado del servidor",
-      "serverDefaultDescription": "Usa el tema del servidor: {{theme}}",
       "fellBack": "El tema que elegiste ya no está disponible, así que se muestra el predeterminado.",
-      "saveError": "No se pudo guardar tu tema. Inténtalo de nuevo."
+      "saveError": "No se pudo guardar tu tema. Inténtalo de nuevo.",
+      "currentTheme": "Tema: {{name}}",
+      "change": "Cambiar"
     }
   },
   "apiTokens": {
@@ -842,6 +842,51 @@
       "removeMember": "Quitar a {{name}} del círculo",
       "addMember": "Añadir un miembro",
       "add": "Añadir"
+    }
+  },
+  "social": {
+    "nav": {
+      "label": "Secciones",
+      "members": "Miembros",
+      "onThisDay": "Tal día como hoy",
+      "wiki": "Wiki familiar",
+      "giftLists": "Listas de regalos",
+      "families": "Tus familias"
+    },
+    "composer": {
+      "label": "Compartir algo",
+      "prompt": "¿Qué hay de nuevo en la familia, {{name}}?",
+      "photo": "Foto",
+      "milestone": "Hito",
+      "poll": "Encuesta"
+    },
+    "search": {
+      "placeholder": "Buscar en {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "Temas",
+    "breadcrumb": "Perfil / Apariencia",
+    "back": "Volver al perfil",
+    "subtitle": "Cambia el aspecto de Famlin para ti. Tus publicaciones, familias y ajustes siguen exactamente igual.",
+    "filterLabel": "Filtrar temas",
+    "thumbLabel": "Vista previa del tema {{name}}",
+    "inUse": "En uso",
+    "apply": "Aplicar",
+    "applyNamed": "Aplicar {{name}}",
+    "preview": "Vista previa",
+    "previewNamed": "Vista previa de {{name}}",
+    "previewing": "Vista previa de {{name}}",
+    "cancel": "Cancelar",
+    "useServerDefault": "Usar el tema predeterminado del servidor ({{theme}})",
+    "followingServerDefault": "Estás usando el tema predeterminado del servidor ({{theme}}).",
+    "none": "No hay otros temas para elegir.",
+    "footer": "Los colores de tu familia se mantienen en todos los temas. El administrador del servidor elige qué temas se ofrecen aquí.",
+    "tags": {
+      "all": "Todos",
+      "modern": "Moderno",
+      "retro": "Retro",
+      "default": "Predeterminado"
     }
   }
 }

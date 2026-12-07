@@ -25,6 +25,7 @@ import { JoinPage } from '@/pages/JoinPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { FeedPage } from '@/pages/FeedPage'
 import { ProfilePage } from '@/pages/ProfilePage'
+import { ThemeStorePage } from '@/pages/ThemeStorePage'
 import { PhotosPage } from '@/pages/PhotosPage'
 import { ChatPage } from '@/pages/ChatPage'
 import { NotificationsPage } from '@/pages/NotificationsPage'
@@ -263,6 +264,26 @@ function AppRoutes({ user }: { user: User }) {
               onOpenNotifications={nav.toNotifications}
               onOpenMembers={() => nav.toMembers()}
               onOpenSearch={nav.toSearch}
+              onOpenThemes={nav.toThemes}
+              onLogout={() => logout()}
+            />
+          }
+        />
+        <Route
+          path={paths.themes}
+          element={
+            <ThemeStorePage
+              user={user}
+              onBack={nav.toProfile}
+              onFeed={nav.toFeed}
+              onPhotos={nav.toPhotos}
+              onChat={nav.toChat}
+              onFavorites={nav.toFavorites}
+              onWiki={nav.toWiki}
+              onNotifications={nav.toNotifications}
+              onMembers={() => nav.toMembers()}
+              onSearch={nav.toSearch}
+              onProfile={nav.toProfile}
               onLogout={() => logout()}
             />
           }

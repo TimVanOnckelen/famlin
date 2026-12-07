@@ -7,6 +7,9 @@ import { AppShell } from '@/components/AppShell'
 import { PostCard } from '@/components/PostCard'
 import { NewPostModal } from '@/components/NewPostModal'
 import { StoryTray } from '@/components/StoryTray'
+import { SocialNav } from '@/components/SocialNav'
+import { SocialComposer, type SocialComposerType } from '@/components/SocialComposer'
+import { useThemeStyle } from '@/hooks/useThemeStyle'
 import { FeedSidePanel } from '@/components/FeedSidePanel'
 import { useFeedKeyboardNav } from '@/hooks/useFeedKeyboardNav'
 import { useQuickPostActions } from '@/hooks/usePostMutations'
@@ -67,6 +70,8 @@ export function FeedPage({
   // filters mean different things: groups widen the pool, circles narrow it.
   const [selectedCircleIds, setSelectedCircleIds] = useState<string[]>([])
   const [composerOpen, setComposerOpen] = useState(false)
+  const [composerType, setComposerType] = useState<SocialComposerType | undefined>()
+  const isSocial = useThemeStyle() === 'social'
 
   const openPostModal = useOpenPostModal()
   const { likeToggle, favoriteToggle } = useQuickPostActions()
@@ -92,6 +97,17 @@ export function FeedPage({
     // filter is meaningless under another — clear rather than send ids the
     // server would 403.
     setSelectedCircleIds([])
+  }
+
+  // The Social left nav picks one family at a time (again = all families).
+  function selectGroup(groupId: string) {
+    setSelectedGroupIds((prev) => (prev.length === 1 && prev[0] === groupId ? [] : [groupId]))
+    setSelectedCircleIds([])
+  }
+
+  function openComposer(type?: SocialComposerType) {
+    setComposerType(type)
+    setComposerOpen(true)
   }
 
   function toggleCircle(circleId: string) {
@@ -194,6 +210,20 @@ export function FeedPage({
       onLogout={onLogout}
     >
       <div className="feed-layout">
+        {isSocial && hasGroups && (
+          <SocialNav
+            user={user}
+            groups={groups}
+            selectedGroupIds={selectedGroupIds}
+            onOpenProfile={onOpenProfile}
+            onOpenMembers={onOpenMembers ? () => onOpenMembers() : undefined}
+            onOpenPhotos={onOpenPhotos}
+            onOpenFavorites={onOpenFavorites}
+            onOpenWiki={onOpenWiki}
+            onOpenPost={openPostModal}
+            onSelectGroup={selectGroup}
+          />
+        )}
         <div className="feed-column">
           {hasGroups && onOpenMembers && (
             <div className="feed-heading">
@@ -253,6 +283,8 @@ export function FeedPage({
           )}
 
           <StoryTray groupIds={selectedGroupIds} enabled={storiesEnabled} />
+
+          {isSocial && hasGroups && <SocialComposer user={user} onOpen={openComposer} />}
 
           {postsQuery.isLoading && <div className="feed-hint">{t('common.loading')}</div>}
 
@@ -334,7 +366,15 @@ export function FeedPage({
       </div>
 
       {composerOpen && (
-        <NewPostModal groups={groups} defaultGroupId={composerDefaultGroupId} onClose={() => setComposerOpen(false)} />
+        <NewPostModal
+          groups={groups}
+          defaultGroupId={composerDefaultGroupId}
+          initialType={composerType}
+          onClose={() => {
+            setComposerOpen(false)
+            setComposerType(undefined)
+          }}
+        />
       )}
     </AppShell>
   )

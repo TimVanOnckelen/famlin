@@ -186,7 +186,9 @@ describe('ProfilePage appearance', () => {
   function setup(user = makeUser(), features = ['uiThemes'], info = themes) {
     vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features, themes: info })
     vi.mocked(fetchThemes).mockResolvedValue(catalog)
-    return renderWithQueryClient(<ProfilePage user={user} onBack={() => {}} onLogout={() => {}} />)
+    return renderWithQueryClient(
+      <ProfilePage user={user} onBack={() => {}} onLogout={() => {}} onOpenThemes={() => {}} />
+    )
   }
 
   it('is hidden without the uiThemes feature', async () => {
@@ -196,15 +198,31 @@ describe('ProfilePage appearance', () => {
     expect(fetchThemes).not.toHaveBeenCalled()
   })
 
-  it('lists the server default and every drawable theme', async () => {
-    setup()
-    const group = await screen.findByRole('radiogroup', { name: 'Appearance' })
-    const radios = within(group).getAllByRole('radio')
-    expect(radios).toHaveLength(3)
-    expect(radios[0]).toHaveTextContent('Server default')
-    expect(radios[0]).toHaveTextContent("Uses the server's theme: Famlin")
-    expect(radios[0]).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('radio', { name: /Social/ })).toHaveAttribute('aria-checked', 'false')
+  it('shows the current theme and opens the theme store', async () => {
+    const user = userEvent.setup()
+    const onOpenThemes = vi.fn()
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features: ['uiThemes'], themes })
+    vi.mocked(fetchThemes).mockResolvedValue(catalog)
+    renderWithQueryClient(
+      <ProfilePage
+        user={makeUser({ uiTheme: 'social' })}
+        onBack={() => {}}
+        onLogout={() => {}}
+        onOpenThemes={onOpenThemes}
+      />
+    )
+    expect(await screen.findByText('Theme: Social')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Change' }))
+    expect(onOpenThemes).toHaveBeenCalled()
+  })
+
+  it('shows the server default theme when the member has no own pick', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features: ['uiThemes'], themes })
+    vi.mocked(fetchThemes).mockResolvedValue(catalog)
+    renderWithQueryClient(
+      <ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} onOpenThemes={() => {}} />
+    )
+    expect(await screen.findByText('Theme: Famlin')).toBeInTheDocument()
   })
 
   it('hides themes this client cannot draw, and the section when none are left to choose', async () => {
@@ -213,29 +231,11 @@ describe('ProfilePage appearance', () => {
       default: 'famlin',
       offered: [summary('famlin', 'Famlin'), summary('social', 'Social', 99)],
     })
-    renderWithQueryClient(<ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} />)
+    renderWithQueryClient(
+      <ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} onOpenThemes={() => {}} />
+    )
     expect(await screen.findByText('Server version 1.2.3')).toBeInTheDocument()
     await waitFor(() => expect(fetchThemes).toHaveBeenCalled())
     expect(screen.queryByText('Appearance')).not.toBeInTheDocument()
-  })
-
-  it('saves the chosen theme, and null for the server default', async () => {
-    const user = userEvent.setup()
-    const { unmount } = setup()
-    await user.click(await screen.findByRole('radio', { name: /Social/ }))
-    await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ uiTheme: 'social' }))
-    unmount()
-
-    vi.mocked(updateMe).mockClear()
-    setup(makeUser({ uiTheme: 'social' }))
-    const social = await screen.findByRole('radio', { name: /Social/ })
-    expect(social).toHaveAttribute('aria-checked', 'true')
-    await user.click(screen.getByRole('radio', { name: /Server default/ }))
-    await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ uiTheme: null }))
-  })
-
-  it('explains when the chosen theme is no longer available', async () => {
-    setup(makeUser({ uiTheme: 'gone' }))
-    expect(await screen.findByRole('status')).toHaveTextContent("isn't available any more")
   })
 })

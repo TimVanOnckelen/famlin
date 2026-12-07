@@ -149,7 +149,11 @@
       "contributedBy_other": "Añadido por {{name}} y {{others}} más",
       "addPhotosCta": "Añadir fotos",
       "openCta": "Abrir álbum →"
-    }
+    },
+    "love": "Me encanta",
+    "commentAction": "Comentar",
+    "composerPrompt": "¿Qué hay de nuevo en la familia?",
+    "addPhoto": "Añadir foto"
   },
   "search": {
     "title": "Buscar en {{group}}",
@@ -502,18 +506,20 @@
     },
     "appearance": {
       "title": "Apariencia",
-      "serverDefault": "Predeterminado del servidor",
-      "serverDefaultDescription": "Usar el tema elegido por el servidor de tu familia.",
       "appliesNextTime": "Se aplica la próxima vez que abras Famlin.",
       "fellBack": "El tema que elegiste no está disponible en este dispositivo, así que se usa el predeterminado del servidor.",
-      "saveFailed": "No se pudo guardar tu elección. Inténtalo de nuevo."
+      "saveFailed": "No se pudo guardar tu elección. Inténtalo de nuevo.",
+      "currentTheme": "Tema: {{name}}",
+      "change": "Cambiar"
     }
   },
   "tabs": {
     "feed": "Inicio",
     "photos": "Fotos",
     "profile": "Perfil",
-    "chat": "Chat"
+    "chat": "Chat",
+    "notifications": "Notificaciones",
+    "search": "Buscar"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Foto {{index}} de {{total}}",
@@ -887,5 +893,19 @@
     "circleNotEmpty_one": "Este círculo aún tiene {{count}} publicación o página wiki. Al eliminarlo se eliminan también.",
     "circleNotEmpty_other": "Este círculo aún tiene {{count}} publicaciones o páginas wiki. Al eliminarlo se eliminan también.",
     "deleteWithContent": "Eliminar con el contenido"
+  },
+  "themeStore": {
+    "title": "Temas",
+    "subtitle": "Cambia el aspecto de Famlin en este teléfono. Tus publicaciones y familias siguen igual.",
+    "thumbLabel": "Vista previa del tema {{name}}",
+    "sheetTitle": "Usar el tema {{name}}",
+    "sheetBody": "Famlin debe reiniciarse para cambiar su aspecto. Todo lo que estabas escribiendo queda guardado.",
+    "restartAndApply": "Reiniciar y aplicar",
+    "nextTime": "La próxima vez que abra Famlin",
+    "savedTitle": "Tema guardado",
+    "closeAndReopen": "Cierra Famlin y ábrelo de nuevo para ver tu nuevo aspecto.",
+    "done": "Hecho",
+    "useServerDefault": "Usar el tema predeterminado del servidor ({{theme}})",
+    "footer": "Los colores de tu familia se mantienen en todos los temas. El administrador del servidor elige qué temas se ofrecen aquí."
   }
 }

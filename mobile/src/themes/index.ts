@@ -16,7 +16,7 @@ import { THEME_TOKENS } from './generated'
 
 // The theme-engine level this app can draw (a theme's minClient.mobile must
 // be <= this). Bump it when the app learns to draw something new.
-export const MOBILE_THEME_LEVEL = 2
+export const MOBILE_THEME_LEVEL = 3
 
 type Shadow = Record<string, unknown>
 type ThemeEntry = {
@@ -26,6 +26,66 @@ type ThemeEntry = {
   dark?: Partial<typeof colors> | null
   radii: Partial<typeof radii>
   elevation: Record<string, { y: number; opacity: number; radius: number; elevation: number }>
+}
+
+// Phone-only token values per theme id, layered on the shared theme tokens
+// (which also feed web). They follow the owner's phone designs: Famlin 95's
+// #c0c0c0 face and #0a0a0a outer edge, Glass's grey pills, Social's badge.
+// Radii: Glass cards are 26.
+type StyleOverlay = {
+  colors: Partial<typeof colors>
+  dark?: Partial<typeof colors>
+  radii?: Partial<typeof radii>
+}
+export const MOBILE_STYLE_OVERLAYS: Record<string, StyleOverlay> = {
+  classic95: {
+    colors: {
+      surface: '#c0c0c0',
+      textMuted: '#404040',
+      bevelLight: '#ffffff',
+      bevelSoft: '#dfdfdf',
+      bevelShadow: '#808080',
+      bevelDark: '#0a0a0a',
+      bevelFace: '#c0c0c0',
+      bevelWell: '#ffffff',
+      titleBarFrom: '#000080',
+      titleBarTo: '#1084d0',
+      titleBarText: '#ffffff',
+      badge: '#c00000',
+    },
+  },
+  social: {
+    colors: { badge: '#e41e3f', love: '#f33e58', photoGreen: '#45bd62' },
+  },
+  glossy07: {
+    colors: {
+      titleBarText: '#ffffff',
+      chipBg: '#e9ecf0',
+      loveBg: '#dbe5f8',
+      love: '#d70015',
+      badge: '#e0201a',
+    },
+  },
+  glass: {
+    colors: {
+      chipBg: 'rgba(118, 118, 128, 0.12)',
+      loveBg: 'rgba(255, 59, 48, 0.12)',
+      love: '#d70015',
+      tabPillBg: 'rgba(255, 255, 255, 0.8)',
+      floatBg: 'rgba(255, 255, 255, 0.55)',
+      glassCard: '#ffffff',
+      badge: '#ff3b30',
+    },
+    dark: {
+      chipBg: 'rgba(235, 235, 245, 0.16)',
+      loveBg: 'rgba(255, 69, 58, 0.2)',
+      love: '#ff6961',
+      tabPillBg: 'rgba(255, 255, 255, 0.16)',
+      floatBg: 'rgba(30, 41, 59, 0.55)',
+      glassCard: '#1e293b',
+    },
+    radii: { feedBlock: 26 },
+  },
 }
 
 const TOKENS = THEME_TOKENS as unknown as Record<string, ThemeEntry>
@@ -92,9 +152,10 @@ export function applyThemeTokens(id: string, scheme: ThemeScheme = deviceScheme(
   activeId = id
   const dark = scheme === 'dark' && theme.dark ? theme.dark : null
   if (dark) activeScheme = 'dark'
-  activeColors = { ...theme.colors, ...dark }
+  const overlay = MOBILE_STYLE_OVERLAYS[id]
+  activeColors = { ...theme.colors, ...overlay?.colors, ...dark, ...(dark ? overlay?.dark : undefined) }
   Object.assign(colors, activeColors)
-  Object.assign(radii, theme.radii)
+  Object.assign(radii, theme.radii, overlay?.radii)
   for (const [key, shadow] of Object.entries(theme.elevation)) {
     const existing = (elevation as Record<string, Shadow>)[key]
     if (!existing) continue

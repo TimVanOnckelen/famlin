@@ -149,7 +149,11 @@
       "contributedBy_other": "Adicionadas por {{name}} e mais {{others}}",
       "addPhotosCta": "Adicionar fotografias",
       "openCta": "Abrir álbum →"
-    }
+    },
+    "love": "Adorar",
+    "commentAction": "Comentar",
+    "composerPrompt": "Que novidades há na família?",
+    "addPhoto": "Adicionar foto"
   },
   "search": {
     "title": "Pesquisar em {{group}}",
@@ -502,18 +506,20 @@
     },
     "appearance": {
       "title": "Aspeto",
-      "serverDefault": "Predefinição do servidor",
-      "serverDefaultDescription": "Usar o tema escolhido pelo servidor da sua família.",
       "appliesNextTime": "Aplica-se da próxima vez que abrir o Famlin.",
       "fellBack": "O tema que escolheu não está disponível neste dispositivo, por isso é usada a predefinição do servidor.",
-      "saveFailed": "Não foi possível guardar a sua escolha. Tente novamente."
+      "saveFailed": "Não foi possível guardar a sua escolha. Tente novamente.",
+      "currentTheme": "Tema: {{name}}",
+      "change": "Alterar"
     }
   },
   "tabs": {
     "feed": "Feed",
     "photos": "Fotografias",
     "profile": "Perfil",
-    "chat": "Conversa"
+    "chat": "Conversa",
+    "notifications": "Notificações",
+    "search": "Pesquisar"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Fotografia {{index}} de {{total}}",
@@ -887,5 +893,19 @@
     "circleNotEmpty_one": "Este círculo ainda tem {{count}} publicação ou página wiki. Eliminá-lo elimina-as também.",
     "circleNotEmpty_other": "Este círculo ainda tem {{count}} publicações ou páginas wiki. Eliminá-lo elimina-as também.",
     "deleteWithContent": "Eliminar com o conteúdo"
+  },
+  "themeStore": {
+    "title": "Temas",
+    "subtitle": "Altere o aspeto do Famlin neste telemóvel. As suas publicações e famílias mantêm-se iguais.",
+    "thumbLabel": "Pré-visualização do tema {{name}}",
+    "sheetTitle": "Usar o tema {{name}}",
+    "sheetBody": "O Famlin precisa de reiniciar para mudar o aspeto. Tudo o que estava a escrever fica guardado.",
+    "restartAndApply": "Reiniciar e aplicar",
+    "nextTime": "Da próxima vez que abrir o Famlin",
+    "savedTitle": "Tema guardado",
+    "closeAndReopen": "Feche o Famlin e abra-o de novo para ver o novo aspeto.",
+    "done": "Concluído",
+    "useServerDefault": "Usar o predefinido do servidor ({{theme}})",
+    "footer": "As cores da sua família são mantidas em todos os temas. O administrador do servidor escolhe os temas disponíveis aqui."
   }
 }
