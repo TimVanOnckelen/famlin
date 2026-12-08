@@ -1200,7 +1200,12 @@
       "updateTo": "Bijwerken naar {{version}}",
       "removeTheme": "Verwijderen",
       "removeThemeConfirm": "Het thema {{name}} verwijderen? Leden die het gebruiken gaan terug naar het standaardthema.",
-      "community": "Community"
+      "community": "Community",
+      "screenshots": "Schermafbeeldingen van {{name}}",
+      "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
+      "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
+      "screenshotPrevious": "Vorige",
+      "screenshotNext": "Volgende"
     }
   }
 }

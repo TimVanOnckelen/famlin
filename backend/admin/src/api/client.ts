@@ -1,4 +1,5 @@
 import i18n from '../i18n'
+import { themeScreenshotPath } from '../lib/themes'
 import type { ThemeSummary } from '@famlin/api-client'
 import {
   User,
@@ -172,6 +173,8 @@ export interface CatalogTheme {
   hasDark: boolean
   installedVersion: string | null
   availableVersion: string | null
+  // Author-supplied previews the server stored (`n` indexes the image route).
+  screenshots: { n: number; alt: Record<string, string> }[]
 }
 
 export interface AdminThemeCatalog {
@@ -547,6 +550,15 @@ export const api = {
     const res = await fetch(uploadPath, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
     if (!res.ok) return null
     return URL.createObjectURL(await res.blob())
+  },
+
+  // A catalog theme's screenshot is admin-only and needs the bearer token, so
+  // it is fetched and handed back as an object URL (the caller revokes it).
+  fetchThemeScreenshotObjectUrl: async (catalogId: string, themeId: string, n: number): Promise<string | null> => {
+    const res = await fetch(themeScreenshotPath(catalogId, themeId, n), {
+      headers: getToken() ? { Authorization: `Bearer ${getToken()}` } : {},
+    })
+    return res.ok ? URL.createObjectURL(await res.blob()) : null
   },
 
   deletePost: (id: string) => request<void>(`/api/posts/${id}`, { method: 'DELETE' }),

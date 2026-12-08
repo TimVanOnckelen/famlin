@@ -1200,7 +1200,12 @@
       "updateTo": "Mettre à jour vers {{version}}",
       "removeTheme": "Supprimer",
       "removeThemeConfirm": "Supprimer le thème {{name}} ? Les membres qui l'utilisent reviennent au thème par défaut.",
-      "community": "Communauté"
+      "community": "Communauté",
+      "screenshots": "Captures d'écran de {{name}}",
+      "screenshotOpen": "Agrandir la capture d'écran : {{alt}}",
+      "screenshotCaption": "{{alt}} ({{n}} sur {{total}})",
+      "screenshotPrevious": "Précédent",
+      "screenshotNext": "Suivant"
     }
   }
 }

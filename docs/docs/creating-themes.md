@@ -195,7 +195,29 @@ The catalog details live next to the package, in `themes/<id>/meta.json`:
 | `description` | Same shape, each at most 200 characters. |
 | `tags` | A list (no duplicates) from `modern`, `retro`, `dark`, `colourful`, `minimal`; may be empty. |
 
-Only these four keys are allowed. Do not add `hasDark`, `style`, `id` or any digest: the build derives them.
+Only these four keys are allowed, plus the optional `screenshots` list described below. Do not add `hasDark`, `style`, `id` or any digest: the build derives them.
+
+### Screenshots
+
+Every theme in the community repository **must** ship 1 to 3 screenshots, which admins see in the catalog overview before installing it. Put them in `themes/<id>/screenshots/` as `<name>.png` or `<name>.webp`, where `<name>` matches `^[a-z0-9][a-z0-9-]{0,40}$` (for example `feed.png`, `post-detail.webp`).
+
+| Rule | Limit |
+| --- | --- |
+| Count | 1 to 3 (at least 1 is required) |
+| Size | at most 500 KB each |
+| Dimensions | width 600-2400 px, height 400-2400 px (read from the real file header) |
+| Format | real PNG or WebP (magic bytes checked); no symlinks |
+
+For order and alt text add an optional `screenshots` list to `meta.json`; `en` is required in every `alt`:
+
+```json
+"screenshots": [
+  { "file": "feed.png", "alt": { "en": "The feed", "nl": "De tijdlijn" } },
+  { "file": "post-detail.png", "alt": { "en": "A post open in the detail view" } }
+]
+```
+
+Without it the files are taken in name order and the alt text is the theme name. In the release they are attached as `<id>-<version>-<name>.<ext>` assets and listed in `catalog.json` as `screenshots: [{ asset, sha256, alt }]` (up to 3). Famlin downloads them, checks the digest, and re-encodes them to WebP (at most 1200 px wide, metadata removed) for the admin overview; a screenshot it cannot read is left out without failing the catalog. Do not name companies or products in them either. In your own catalog `screenshots` is optional. Famlin ignores `catalog.json` keys it does not know, so a catalog can gain new fields without breaking older servers.
 
 ## Contrast rules
 
@@ -226,6 +248,7 @@ A **catalog** is one GitHub repository whose **latest GitHub Release** has these
 - `catalog.json`
 - one `<themeId>-<version>.json` package per theme (the theme's `theme.json`)
 - optional font files such as `SunsetSans-Regular.woff2`
+- optional screenshot images such as `sunset-1.0.0-feed.png` (see [Screenshots](#screenshots))
 
 In the community catalog you never write these by hand: `npm run build` generates them into `dist/` from `themes/<id>/theme.json` and `meta.json`, sorted by id and byte-for-byte reproducible, and CI attaches them to the release. This is what the generated `catalog.json` looks like:
 
@@ -254,7 +277,7 @@ In the community catalog you never write these by hand: `npm run build` generate
 | `id`, `style` | From `theme.json`. |
 | `version`, `name`, `description`, `tags` | From `meta.json`. |
 | `hasDark` | Derived: `true` when `theme.json` has a `dark` block. |
-| `package`, `fonts` | The release asset names and their sha256 digests, computed by the build. |
+| `package`, `fonts`, `screenshots` | The release asset names and their sha256 digests (and, for screenshots, the alt text from `meta.json`), computed by the build. |
 
 Famlin downloads every asset, compares the digest and rejects the install on a mismatch. A release may contain several themes. The server only ever reads the **latest** release, so every change needs a new release.
 
@@ -338,6 +361,7 @@ When a theme is installed or updated, the server checks all of this. Anything th
 | Integrity | sha256 of the package and every font matches `catalog.json` |
 | Name and description | `en` present (name at most 40, description at most 200 characters); language keys like `en`, `pt-PT` or `es-419` |
 | `meta.json` (community repository) | exactly `version`, `name`, `description`, `tags`; `version` raised when `theme.json` or fonts change |
+| Screenshots | 1-3 per theme in the community repository (optional in other catalogs); PNG or WebP, at most 500 KB, 600-2400 x 400-2400 px; unreadable ones are skipped by Famlin, never fatal |
 | Tags | only `modern`, `retro`, `dark`, `colourful`, `minimal` |
 
 ## Troubleshooting

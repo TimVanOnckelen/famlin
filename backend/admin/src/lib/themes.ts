@@ -132,3 +132,13 @@ export function tokenPatch(token: string | null): { token?: string | null } {
   const trimmed = token.trim()
   return trimmed ? { token: trimmed } : {}
 }
+
+// The admin-only route serving one stored screenshot of a catalog theme.
+export function themeScreenshotPath(catalogId: string, themeId: string, n: number): string {
+  return `/api/admin/theme-catalogs/${encodeURIComponent(catalogId)}/themes/${encodeURIComponent(themeId)}/screenshots/${n}`
+}
+
+// Moves through a screenshot gallery, wrapping at both ends.
+export function stepScreenshot(index: number, total: number, delta: 1 | -1): number {
+  return total <= 0 ? 0 : (index + delta + total) % total
+}

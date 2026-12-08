@@ -1200,7 +1200,12 @@
       "updateTo": "Update to {{version}}",
       "removeTheme": "Remove",
       "removeThemeConfirm": "Remove the theme {{name}}? Members using it go back to the default theme.",
-      "community": "Community"
+      "community": "Community",
+      "screenshots": "Screenshots of {{name}}",
+      "screenshotOpen": "Enlarge screenshot: {{alt}}",
+      "screenshotCaption": "{{alt}} ({{n}} of {{total}})",
+      "screenshotPrevious": "Previous",
+      "screenshotNext": "Next"
     }
   }
 }

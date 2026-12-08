@@ -114,3 +114,13 @@ test('the token is write-only: blank keeps it, null removes it', () => {
   assert.deepEqual(tokenPatch('   '), {})
   assert.deepEqual(tokenPatch(null), { token: null })
 })
+
+test('screenshot helpers build the admin route and wrap the gallery', async () => {
+  const { themeScreenshotPath, stepScreenshot } = await import(
+    `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
+  )
+  assert.equal(themeScreenshotPath('c1', 'sunset', 2), '/api/admin/theme-catalogs/c1/themes/sunset/screenshots/2')
+  assert.equal(stepScreenshot(2, 3, 1), 0)
+  assert.equal(stepScreenshot(0, 3, -1), 2)
+  assert.equal(stepScreenshot(0, 0, 1), 0)
+})

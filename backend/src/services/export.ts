@@ -311,7 +311,11 @@ export async function buildExportArchive(
   if (fs.existsSync(brandingDir)) archive.directory(brandingDir, 'uploads/branding')
   // Installed themes' font files (small; always in the archive, like branding).
   const themesDir = path.join(uploadsDir, 'themes')
-  if (fs.existsSync(themesDir)) archive.directory(themesDir, 'uploads/themes')
+  if (fs.existsSync(themesDir))
+    archive.directory(themesDir, 'uploads/themes', (entry) =>
+      // Catalog screenshots are re-fetched on refresh, never exported.
+      entry.name.split(/[\\/]/)[0] === '_catalogs' ? false : entry
+    )
   archive.append(JSON.stringify(manifest, null, 2), { name: 'manifest.json' })
 
   return archive

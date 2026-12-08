@@ -1200,7 +1200,12 @@
       "updateTo": "更新到 {{version}}",
       "removeTheme": "移除",
       "removeThemeConfirm": "移除主题 {{name}}？正在使用它的成员将恢复为默认主题。",
-      "community": "社区"
+      "community": "社区",
+      "screenshots": "{{name}} 的截图",
+      "screenshotOpen": "放大截图：{{alt}}",
+      "screenshotCaption": "{{alt}}（第 {{n}} 张，共 {{total}} 张）",
+      "screenshotPrevious": "上一张",
+      "screenshotNext": "下一张"
     }
   }
 }

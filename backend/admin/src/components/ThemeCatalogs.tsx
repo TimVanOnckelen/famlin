@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@famlin/ui/badge'
 import { Button } from '@famlin/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@famlin/ui/dialog'
 import { Input } from '@famlin/ui/input'
 import { SectionCard } from '@famlin/ui/common/section-card'
 import { FormField } from '@famlin/ui/common/form-field'
@@ -16,6 +17,7 @@ import {
   catalogUpdateVersion,
   localizedText,
   parseCatalogRepo,
+  stepScreenshot,
   tokenPatch,
 } from '../lib/themes'
 
@@ -49,6 +51,110 @@ function TokenField({
         onChange={(e) => onChange(e.target.value)}
       />
     </FormField>
+  )
+}
+
+// Loads a theme's screenshots with the admin's auth (an <img src> can't send
+// it) as object URLs, revoked when the theme or the component goes away.
+function useScreenshotUrls(catalogId: string, themeId: string, ns: number[]): (string | null)[] {
+  const key = ns.join(',')
+  const [urls, setUrls] = useState<(string | null)[]>([])
+  useEffect(() => {
+    let cancelled = false
+    const made: string[] = []
+    void Promise.all(
+      key
+        ? key.split(',').map((n) =>
+            api
+              .fetchThemeScreenshotObjectUrl(catalogId, themeId, Number(n))
+              .then((url) => {
+                if (url) made.push(url)
+                return url
+              })
+              .catch(() => null)
+          )
+        : []
+    ).then((result) => {
+      if (cancelled) made.forEach((u) => URL.revokeObjectURL(u))
+      else setUrls(result)
+    })
+    return () => {
+      cancelled = true
+      made.forEach((u) => URL.revokeObjectURL(u))
+    }
+  }, [catalogId, themeId, key])
+  return urls
+}
+
+function ScreenshotRow({ catalogId, theme, name }: { catalogId: string; theme: CatalogTheme; name: string }) {
+  const { t, i18n } = useTranslation()
+  const shots = theme.screenshots ?? []
+  const urls = useScreenshotUrls(
+    catalogId,
+    theme.id,
+    shots.map((s) => s.n)
+  )
+  const [open, setOpen] = useState<number | null>(null)
+  if (shots.length === 0) return null
+  const altOf = (i: number) => localizedText(shots[i].alt, i18n.language, name)
+  const current = open === null ? null : open
+  return (
+    <>
+      <ul className="flex basis-full flex-wrap gap-2" aria-label={t('themes.catalogs.screenshots', { name })}>
+        {shots.map((shot, i) => (
+          <li key={shot.n}>
+            {urls[i] ? (
+              <button
+                type="button"
+                className="overflow-hidden rounded-md border"
+                onClick={() => setOpen(i)}
+                aria-label={t('themes.catalogs.screenshotOpen', { alt: altOf(i) })}
+              >
+                <img src={urls[i]!} alt={altOf(i)} className="h-20 w-auto object-cover" />
+              </button>
+            ) : (
+              <div className="h-20 w-32 animate-pulse rounded-md border bg-muted" aria-hidden="true" />
+            )}
+          </li>
+        ))}
+      </ul>
+      <Dialog open={current !== null} onOpenChange={(next) => !next && setOpen(null)}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>{name}</DialogTitle>
+            <DialogDescription>
+              {current !== null &&
+                t('themes.catalogs.screenshotCaption', {
+                  alt: altOf(current),
+                  n: current + 1,
+                  total: shots.length,
+                })}
+            </DialogDescription>
+          </DialogHeader>
+          {current !== null && urls[current] && (
+            <img src={urls[current]!} alt={altOf(current)} className="max-h-[70vh] w-full rounded-md object-contain" />
+          )}
+          {shots.length > 1 && current !== null && (
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setOpen(stepScreenshot(current, shots.length, -1))}
+              >
+                {t('themes.catalogs.screenshotPrevious')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setOpen(stepScreenshot(current, shots.length, 1))}
+              >
+                {t('themes.catalogs.screenshotNext')}
+              </Button>
+            </DialogFooter>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 
@@ -264,6 +370,7 @@ function CatalogCard({
                     {t('themes.catalogs.removeTheme')}
                   </Button>
                 )}
+                <ScreenshotRow catalogId={catalog.id} theme={theme} name={name} />
               </li>
             )
           })}

@@ -1,5 +1,9 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { createReadStream } from 'fs'
+import fsp from 'fs/promises'
+import path from 'path'
 import { z } from 'zod'
+import { prisma } from '../db.js'
 import { requireAdminSession } from '../plugins/auth.js'
 import { getT } from '../i18n/index.js'
 import { OWNER_RE, REPO_RE, TOKEN_RE, ThemeCatalogError } from '../services/themeCatalogs/github.js'
@@ -14,6 +18,7 @@ import {
   updateCatalog,
   updateInstalledTheme,
 } from '../services/themeCatalogs/index.js'
+import { screenshotDir, SCREENSHOT_INDEX_RE } from '../services/themeCatalogs/screenshots.js'
 import { THEME_ID_RE } from '../services/themeCatalogs/tokens.js'
 import { getRegistry } from '../services/themes.js'
 
@@ -25,6 +30,11 @@ import { getRegistry } from '../services/themes.js'
 
 const idParams = z.object({ id: z.string().min(1).max(100) })
 const themeParams = z.object({ themeId: z.string().regex(THEME_ID_RE) })
+const screenshotParams = z.object({
+  id: z.string().min(1).max(100),
+  themeId: z.string().regex(THEME_ID_RE),
+  n: z.string().regex(SCREENSHOT_INDEX_RE),
+})
 const owner = z.string().regex(OWNER_RE)
 const repo = z.string().regex(REPO_RE)
 // '' keeps the saved token, null removes it.
@@ -53,6 +63,29 @@ export default async function adminThemeCatalogRoutes(fastify: FastifyInstance) 
   fastify.get('/theme-catalogs', async (request, reply) => {
     if (requireAdminSession(request, reply)) return
     return { items: await listCatalogs() }
+  })
+
+  // Author-supplied screenshot (re-encoded WebP) of a catalog theme, for the
+  // admin overview only.
+  fastify.get('/theme-catalogs/:id/themes/:themeId/screenshots/:n', async (request, reply) => {
+    if (requireAdminSession(request, reply)) return
+    const params = screenshotParams.safeParse(request.params)
+    if (!params.success) return notFound(request, reply)
+    const { id, themeId, n } = params.data
+    const row = await prisma.themeCatalog.findUnique({ where: { id }, select: { themes: true } })
+    const entry = ((row?.themes as { id: string; version: string }[] | null) ?? []).find((e) => e.id === themeId)
+    if (!entry) return notFound(request, reply)
+    const file = path.join(screenshotDir(id, themeId, entry.version), `${n}.webp`)
+    try {
+      await fsp.access(file)
+    } catch {
+      return notFound(request, reply)
+    }
+    return reply
+      .header('content-type', 'image/webp')
+      .header('x-content-type-options', 'nosniff')
+      .header('cache-control', 'private, max-age=300')
+      .send(createReadStream(file))
   })
 
   fastify.post('/theme-catalogs', async (request, reply) => {

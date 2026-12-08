@@ -7,6 +7,7 @@ import { prisma } from '../../db.js'
 import { uploadsDir } from '../../config.js'
 import { getAllSettings, updateSettings } from '../settings.js'
 import { BUILTIN_THEMES, DEFAULT_THEME_ID } from '../themes.js'
+import { removeCatalogScreenshots, storedScreenshotIndexes, syncCatalogScreenshots } from './screenshots.js'
 import { downloadAsset, fetchLatestRelease, sha256Hex, ThemeCatalogError, type ReleaseAsset } from './github.js'
 import {
   FONT_ASSET_RE,
@@ -62,7 +63,21 @@ export const catalogEntrySchema = z.object({
     .array(z.object({ asset: z.string().regex(FONT_ASSET_RE), sha256: z.string().regex(SHA256_RE) }))
     .max(4)
     .optional(),
+  // Author-supplied previews, shown in the admin's catalog overview only.
+  screenshots: z
+    .array(
+      z.object({
+        asset: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,100}\.(png|webp)$/),
+        sha256: z.string().regex(SHA256_RE),
+        alt: localized(120),
+      })
+    )
+    .max(3)
+    .optional(),
 })
+// Unknown keys on an entry or at the top level are stripped (zod's default),
+// never rejected, so a newer catalog repo doesn't break an older Famlin; the
+// theme package schema (tokens.ts) stays strict.
 export type CatalogEntry = z.infer<typeof catalogEntrySchema>
 
 const catalogSchema = z.object({
@@ -135,6 +150,12 @@ export async function catalogDto(row: CatalogRow) {
   })
   const byId = new Map(installed.map((t) => [t.id, t]))
   const entries = (row.themes as CatalogEntry[] | null) ?? []
+  const shots = await Promise.all(
+    entries.map(async (e) => {
+      const stored = await storedScreenshotIndexes(row.id, e.id, e.version)
+      return stored.map((n) => ({ n, alt: e.screenshots?.[n]?.alt ?? e.name }))
+    })
+  )
   return {
     id: row.id,
     owner: row.owner,
@@ -144,7 +165,7 @@ export async function catalogDto(row: CatalogRow) {
     lastCheckedAt: row.lastCheckedAt,
     lastError: row.lastError,
     latestRelease: row.latestRelease,
-    themes: entries.map((e) => ({
+    themes: entries.map((e, i) => ({
       id: e.id,
       version: e.version,
       name: e.name,
@@ -154,6 +175,7 @@ export async function catalogDto(row: CatalogRow) {
       hasDark: e.hasDark,
       installedVersion: byId.get(e.id)?.version ?? null,
       availableVersion: byId.get(e.id)?.availableVersion ?? null,
+      screenshots: shots[i],
     })),
   }
 }
@@ -193,6 +215,9 @@ function catalogData(loaded: LoadedCatalog) {
   }
 }
 
+const syncShots = (catalogId: string, c: { owner: string; repo: string; token: string | null }, l: LoadedCatalog) =>
+  syncCatalogScreenshots(catalogId, l.entries, l.assets, c)
+
 export interface CatalogInput {
   owner: string
   repo: string
@@ -228,6 +253,7 @@ export async function createCatalog(input: CatalogInput) {
     }
     throw err
   }
+  await syncShots(row.id, row, loaded)
   return catalogDto(row)
 }
 
@@ -268,11 +294,13 @@ export async function updateCatalog(id: string, input: Partial<CatalogInput>) {
     throw err
   }
   await syncAvailableVersions(id, loaded.entries)
+  await syncShots(id, saved, loaded)
   return catalogDto(saved)
 }
 
 export async function deleteCatalog(id: string): Promise<boolean> {
   const { count } = await prisma.themeCatalog.deleteMany({ where: { id } })
+  await removeCatalogScreenshots(id)
   return count > 0
 }
 
@@ -285,6 +313,7 @@ export async function refreshCatalog(id: string) {
     const loaded = await loadCatalog(row.owner, row.repo, row.token)
     const saved = await prisma.themeCatalog.update({ where: { id }, data: catalogData(loaded) })
     await syncAvailableVersions(id, loaded.entries)
+    await syncShots(id, row, loaded)
     return catalogDto(saved)
   } catch (err) {
     if (err instanceof ThemeCatalogError) {
@@ -462,6 +491,7 @@ async function installFromCatalog(catalogId: string, themeId: string, mode: 'ins
   }
   await prisma.themeCatalog.update({ where: { id: catalogId }, data: catalogData(loaded) })
   await syncAvailableVersions(catalogId, loaded.entries)
+  await syncShots(catalogId, catalog, loaded)
   return prisma.installedTheme.findUniqueOrThrow({ where: { id: entry.id } })
 }
 
