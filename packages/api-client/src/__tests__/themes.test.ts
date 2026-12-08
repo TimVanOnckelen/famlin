@@ -85,7 +85,8 @@ describe('resolveUiTheme with installed themes', () => {
     { web: 4, mobile: 4 },
     {
       source: 'catalog',
-      version: '1.2.0',
+      version: 3,
+      packageVersion: '1.2.0',
       cssUrl: '/themes/sunset/1.2.0/theme.css',
     }
   )

@@ -32,9 +32,11 @@ export interface ThemeOption {
   // Theme catalogs (feature `themeCatalogs`): 'builtin' ships with the app,
   // 'catalog' was installed by an admin from a catalog. Absent = built-in.
   source?: 'builtin' | 'catalog'
-  // Installed themes only: their version and the path of their generated
+  // Installed themes only: an integer revision that changes on every
+  // install/update, the package's semver and the path of the generated
   // stylesheet (web draws it with a <link>).
-  version?: string | number
+  version?: number
+  packageVersion?: string
   cssUrl?: string
 }
 
@@ -57,8 +59,8 @@ export interface ServerThemes {
 
 // A theme as the store lists it (GET /api/themes).
 export interface ThemeSummary extends ThemeOption {
-  // Built-ins carry the theme's integer revision, installed ones a semver.
-  version: string | number
+  // The theme's integer revision (an installed theme's: install/update counter).
+  version: number
   // Installed themes only, and only in GET /api/themes (not server-info).
   tokens?: ThemeTokens
   // Localised text, keyed by language code; `en` is always present.

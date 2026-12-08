@@ -18,6 +18,7 @@ CREATE TABLE "InstalledTheme" (
     "id" TEXT NOT NULL,
     "catalogId" TEXT,
     "version" TEXT NOT NULL,
+    "revision" INTEGER NOT NULL DEFAULT 1,
     "manifest" JSONB NOT NULL,
     "package" JSONB NOT NULL,
     "availableVersion" TEXT,

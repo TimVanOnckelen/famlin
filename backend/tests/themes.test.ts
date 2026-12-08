@@ -70,7 +70,8 @@ describe('themeConfigFrom', () => {
     const installed: ThemeDefinition = {
       ...retro,
       id: 'sunset',
-      version: '1.0.0',
+      version: 1,
+      packageVersion: '1.0.0',
       source: 'catalog',
       style: 'social',
       minClient: { web: 4, mobile: 4 },
@@ -108,7 +109,8 @@ describe('injectThemeIntoHtml', () => {
     const installed: ThemeDefinition = {
       ...retro,
       id: 'sunset',
-      version: '1.0.0',
+      version: 1,
+      packageVersion: '1.0.0',
       source: 'catalog',
       cssUrl: '/themes/sunset/1.0.0/theme.css',
     }

@@ -31,8 +31,10 @@ export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass', 'glossy', 'socia
 
 export interface ThemeDefinition {
   id: string
-  // Built-ins: an integer revision. Installed themes: a semver string.
-  version: number | string
+  // An integer revision: built-ins' own, installed themes' install/update counter.
+  version: number
+  // Installed themes: the package's semver (also in cssUrl).
+  packageVersion?: string
   // Absent = built-in.
   source?: 'builtin' | 'catalog'
   // Installed themes: the generated stylesheet's path, the catalog it came
@@ -198,6 +200,7 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
     select: {
       id: true,
       version: true,
+      revision: true,
       manifest: true,
       availableVersion: true,
       catalogId: true,
@@ -219,7 +222,8 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
     const tokens: ThemeDefinition['tokens'] | undefined = withTokens ? mobileTokens(parsed.data) : undefined
     definitions.push({
       id: row.id,
-      version: row.version,
+      version: row.revision,
+      packageVersion: row.version,
       source: 'catalog',
       style: manifest.style,
       tags: manifest.tags,
@@ -250,7 +254,9 @@ const option = (theme: ThemeDefinition) => ({
   style: theme.style,
   minClient: theme.minClient,
   hasDark: theme.hasDark,
-  ...(theme.source === 'catalog' ? { source: 'catalog' as const, version: theme.version, cssUrl: theme.cssUrl } : {}),
+  ...(theme.source === 'catalog'
+    ? { source: 'catalog' as const, version: theme.version, packageVersion: theme.packageVersion, cssUrl: theme.cssUrl }
+    : {}),
 })
 
 const summary = (theme: ThemeDefinition) => ({

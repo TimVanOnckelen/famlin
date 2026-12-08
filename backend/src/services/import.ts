@@ -333,6 +333,7 @@ const installedThemeRow = z.object({
   id: z.string().regex(THEME_ID_RE),
   catalogId: z.string().nullable().optional(),
   version: z.string().regex(THEME_VERSION_RE),
+  revision: z.number().int().min(1).optional(),
   manifest: catalogEntrySchema,
   package: themePackageSchema,
   availableVersion: z.string().regex(THEME_VERSION_RE).nullable().optional(),

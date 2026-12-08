@@ -6162,12 +6162,18 @@ components:
             Only present for an installed theme (`catalog`); absent means
             built in. Server feature `themeCatalogs`.
         version:
+          type: integer
+          example: 1
           description: >-
-            Installed themes only here (a semver string). `ThemeSummary`
-            carries it for every theme.
-          oneOf:
-            - { type: string, example: 1.2.0 }
-            - { type: integer, example: 1 }
+            Installed themes only here. An integer revision that changes on
+            every install or update of the theme, so a client can tell a
+            cached copy is stale. `ThemeSummary` carries it for every theme.
+        packageVersion:
+          type: string
+          example: 1.2.0
+          description: >-
+            Installed themes only: the theme package's semver. Additive and
+            informational; use `version` to compare.
         cssUrl:
           type: string
           description: >-
@@ -6213,12 +6219,11 @@ components:
           required: [version, name, description, tags]
           properties:
             version:
+              type: integer
+              example: 1
               description: >-
-                Built-ins carry an integer revision, installed themes a
-                semver string.
-              oneOf:
-                - { type: integer, example: 1 }
-                - { type: string, example: 1.2.0 }
+                An integer revision: a built-in's own, an installed theme's
+                install/update counter (its semver is `packageVersion`).
             tokens:
               description: >-
                 Installed themes only, and only in `GET /api/themes` (not in

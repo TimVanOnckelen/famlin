@@ -1117,6 +1117,8 @@ model InstalledTheme {
   catalogId        String?
   catalog          ThemeCatalog? @relation(fields: [catalogId], references: [id], onDelete: SetNull)
   version          String
+  // Integer revision, bumped on every install/update: the `version` clients see.
+  revision         Int           @default(1)
   // The catalog.json entry this version was installed from.
   manifest         Json
   // The validated package (tokens + fonts), as published.

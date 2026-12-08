@@ -196,7 +196,8 @@ describe('ThemeStorePage', () => {
       ...summary('sunset', 'social', 'Sunset', []),
       minClient: { web: 4, mobile: 4 },
       source: 'catalog',
-      version: '1.2.0',
+      version: 2,
+      packageVersion: '1.2.0',
       cssUrl: '/themes/sunset/1.2.0/theme.css',
     }
     setup(null, { default: 'famlin', offered: [...offered, sunset] })

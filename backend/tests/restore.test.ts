@@ -434,6 +434,7 @@ describe('POST /api/auth/setup/restore', () => {
         id: 'sunset',
         catalogId: catalog.id,
         version: '1.2.0',
+        revision: 3,
         manifest: themeEntry,
         package: {
           ...socialTheme,

@@ -181,12 +181,12 @@ it('has no server default link without an own pick, and goes back', async () => 
 })
 
 it('shows an installed theme with the generic swatch and a Community label, saving its tokens on pick', async () => {
-  const sunset = { ...offered('sunset', 'social', 4), source: 'catalog', version: '1.2.0' }
+  const sunset = { ...offered('sunset', 'social', 4), source: 'catalog', version: 2, packageVersion: '1.2.0' }
   jest.mocked(fetchThemes).mockResolvedValue({
     default: 'famlin',
     offered: [
       ...list.map((o) => summary(o.id, o.style, names[o.id])),
-      { ...summary('sunset', 'social', 'Sunset'), ...sunset, version: '1.2.0', tokens: sunsetTokens },
+      { ...summary('sunset', 'social', 'Sunset'), ...sunset, version: 2, tokens: sunsetTokens },
     ],
   } as never)
   jest.mocked(updateMe).mockResolvedValue({ id: 'u1', uiTheme: 'sunset' } as never)

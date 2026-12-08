@@ -254,7 +254,7 @@ describe('installed (catalog) themes', () => {
         minClient: { web: 4, mobile: 4 },
         hasDark: false,
         source: 'catalog' as const,
-        version: '1.2.0',
+        version: 2,
         ...extra,
       },
     ],

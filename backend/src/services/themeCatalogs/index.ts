@@ -445,7 +445,11 @@ async function installFromCatalog(catalogId: string, themeId: string, mode: 'ins
     availableVersion: null,
   }
   try {
-    await prisma.installedTheme.upsert({ where: { id: entry.id }, create: { id: entry.id, ...data }, update: data })
+    await prisma.installedTheme.upsert({
+      where: { id: entry.id },
+      create: { id: entry.id, ...data },
+      update: { ...data, revision: { increment: 1 } },
+    })
   } catch (err) {
     if (!existing || existing.version !== entry.version) {
       await fsp.rm(path.join(themesDir, entry.id, entry.version), { recursive: true, force: true })

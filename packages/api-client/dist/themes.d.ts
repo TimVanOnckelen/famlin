@@ -7,7 +7,8 @@ export interface ThemeOption {
     minClient: ThemeMinClient;
     hasDark: boolean;
     source?: 'builtin' | 'catalog';
-    version?: string | number;
+    version?: number;
+    packageVersion?: string;
     cssUrl?: string;
 }
 export interface ThemeTokens {
@@ -28,7 +29,7 @@ export interface ServerThemes {
     offered: ThemeOption[];
 }
 export interface ThemeSummary extends ThemeOption {
-    version: string | number;
+    version: number;
     tokens?: ThemeTokens;
     name: Record<string, string>;
     description: Record<string, string>;

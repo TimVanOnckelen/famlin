@@ -326,7 +326,7 @@ interface CachedEntry {
   id: string
   // Installed (catalog) themes only: the version these tokens belong to and
   // the tokens themselves, so a cold start can draw them with no network.
-  version?: string | number
+  version?: number
   tokens?: unknown
 }
 
@@ -334,7 +334,7 @@ export async function writeThemeCache(
   serverUrl: string,
   userId: string | null | undefined,
   id: string,
-  installed?: { version?: string | number; tokens: unknown }
+  installed?: { version?: number; tokens: unknown }
 ) {
   const entries = (await readJson<Record<string, CachedEntry>>(ENTRIES_KEY)) ?? {}
   entries[themeCacheKey(serverUrl, userId)] = installed
@@ -355,14 +355,14 @@ export async function forgetThemeAccount() {
 // installed theme. Tokens come from `known` (GET /api/themes), else the entry
 // already cached for the same id and version, else a fresh GET /api/themes. If
 // none yields valid tokens the theme can't be drawn, so famlin is cached.
-type InstalledEntry = { version?: string | number; tokens: unknown }
+type InstalledEntry = { version?: number; tokens: unknown }
 
 async function entryFor(
   resolved: ResolvedTheme,
   themes: ServerThemes | null | undefined,
   known: ThemeSummary[] | undefined,
   existing: CachedEntry | undefined
-): Promise<{ id: string; installed?: { version?: string | number; tokens: unknown } }> {
+): Promise<{ id: string; installed?: { version?: number; tokens: unknown } }> {
   if (!resolved.community) return { id: resolved.id }
   const version = themes?.offered.find((o) => o.id === resolved.id)?.version
   const fromList = (list: ThemeSummary[] | undefined): InstalledEntry | null => {

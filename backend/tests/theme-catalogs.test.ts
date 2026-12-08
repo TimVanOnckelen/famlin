@@ -209,7 +209,7 @@ describe('theme catalogs', () => {
       const { id } = await addCatalog({ owner: 'acme', repo: 'themes', token: TOKEN })
       const res = await install(id)
       expect(res.statusCode, res.body).toBe(201)
-      expect(res.json().theme).toMatchObject({ id: 'sunset', source: 'catalog', version: '1.0.0' })
+      expect(res.json().theme).toMatchObject({ id: 'sunset', source: 'catalog', version: 1, packageVersion: '1.0.0' })
       expect(res.json().catalog.themes[0].installedVersion).toBe('1.0.0')
 
       const row = await prisma.installedTheme.findUniqueOrThrow({ where: { id: 'sunset' } })
@@ -227,7 +227,8 @@ describe('theme catalogs', () => {
       const available = (await call('GET', '/api/admin/themes')).json()
       expect(available.available.find((t: { id: string }) => t.id === 'sunset')).toMatchObject({
         source: 'catalog',
-        version: '1.0.0',
+        version: 1,
+        packageVersion: '1.0.0',
         style: 'social',
         availableVersion: null,
         minClient: { web: 4, mobile: 4 },
@@ -255,7 +256,8 @@ describe('theme catalogs', () => {
           minClient: { web: 4, mobile: 4 },
           hasDark: false,
           source: 'catalog',
-          version: '1.0.0',
+          version: 1,
+          packageVersion: '1.0.0',
           cssUrl: '/themes/sunset/1.0.0/theme.css',
         },
       ])
@@ -264,6 +266,8 @@ describe('theme catalogs', () => {
       const sunset = store.offered.find((t: { id: string }) => t.id === 'sunset')
       expect(sunset).toMatchObject({
         source: 'catalog',
+        version: 1,
+        packageVersion: '1.0.0',
         cssUrl: '/themes/sunset/1.0.0/theme.css',
         name: { en: 'Theme sunset', nl: 'Thema sunset' },
         tags: ['modern'],
@@ -523,9 +527,14 @@ describe('theme catalogs', () => {
 
       const updated = await call('POST', '/api/admin/installed-themes/sunset/update')
       expect(updated.statusCode, updated.body).toBe(200)
-      expect(updated.json().theme).toMatchObject({ id: 'sunset', version: '1.1.0', availableVersion: null })
+      expect(updated.json().theme).toMatchObject({
+        id: 'sunset',
+        version: 2,
+        packageVersion: '1.1.0',
+        availableVersion: null,
+      })
       const row = await prisma.installedTheme.findUniqueOrThrow({ where: { id: 'sunset' } })
-      expect(row).toMatchObject({ version: '1.1.0', availableVersion: null })
+      expect(row).toMatchObject({ version: '1.1.0', revision: 2, availableVersion: null })
       expect(fs.existsSync(path.join(themesPath, 'sunset', '1.1.0', 'sunset-Regular.woff2'))).toBe(true)
       expect(fs.existsSync(path.join(themesPath, 'sunset', '1.0.0'))).toBe(false)
       expect((await app.inject({ method: 'GET', url: '/themes/sunset/1.1.0/theme.css' })).statusCode).toBe(200)
