@@ -356,6 +356,7 @@ export type {
   ThemeTokens,
   ThemeCatalog,
   ResolvedTheme,
+  ThemeLayout,
 } from './themes'
 export {
   DEFAULT_UI_THEME,
@@ -364,4 +365,7 @@ export {
   localizedThemeText,
   isCommunityTheme,
   themeAuthorUrl,
+  resolveThemeLayout,
+  STYLE_LAYOUT_DEFAULTS,
+  THEME_LAYOUT_KEYS,
 } from './themes'

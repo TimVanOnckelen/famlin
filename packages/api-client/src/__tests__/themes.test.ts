@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_UI_THEME,
+  resolveThemeLayout,
   isCommunityTheme,
   localizedThemeText,
   resolveUiTheme,
@@ -27,13 +28,18 @@ const resolve = (t: ServerThemes | undefined, userTheme: string | null, level = 
 
 describe('resolveUiTheme', () => {
   it('draws famlin on a server without the feature', () => {
-    expect(resolve(undefined, null)).toEqual({ id: DEFAULT_UI_THEME, style: 'flat', hasDark: false, fellBack: false })
+    expect(resolve(undefined, null)).toMatchObject({
+      id: DEFAULT_UI_THEME,
+      style: 'flat',
+      hasDark: false,
+      fellBack: false,
+    })
     expect(resolve(undefined, 'social').fellBack).toBe(true)
   })
 
   it('uses the member choice when it is offered and drawable', () => {
     const t = themes('famlin', theme('social', undefined, { style: 'bevel', hasDark: true }))
-    expect(resolve(t, 'social')).toEqual({ id: 'social', style: 'bevel', hasDark: true, fellBack: false })
+    expect(resolve(t, 'social')).toMatchObject({ id: 'social', style: 'bevel', hasDark: true, fellBack: false })
   })
 
   it('uses the server default when the member never chose', () => {
@@ -93,7 +99,7 @@ describe('resolveUiTheme with installed themes', () => {
   )
 
   it('carries cssUrl and community for an installed theme', () => {
-    expect(resolve(themes('famlin', sunset), 'sunset', 4)).toEqual({
+    expect(resolve(themes('famlin', sunset), 'sunset', 4)).toMatchObject({
       id: 'sunset',
       style: 'flat',
       hasDark: false,
@@ -121,5 +127,55 @@ describe('themeAuthorUrl', () => {
     expect(themeAuthorUrl(undefined)).toBeNull()
     expect(themeAuthorUrl({ name: 'Jane', github: 'jane/../x' })).toBeNull()
     expect(themeAuthorUrl({ name: 'Jane', github: '-bad' })).toBeNull()
+  })
+})
+
+describe('resolveThemeLayout', () => {
+  it('uses the style defaults when the theme sets no layout', () => {
+    expect(resolveThemeLayout('flat')).toEqual({
+      webNav: 'sidebar',
+      mobileTabBar: 'bottom',
+      webShortcutsColumn: false,
+      webComposerCard: false,
+    })
+    expect(resolveThemeLayout('social')).toEqual({
+      webNav: 'topbar',
+      mobileTabBar: 'top',
+      webShortcutsColumn: true,
+      webComposerCard: true,
+    })
+    expect(resolveThemeLayout('glass').mobileTabBar).toBe('floating')
+  })
+
+  it('falls back to the flat layout for an unknown style', () => {
+    expect(resolveThemeLayout('future')).toEqual(resolveThemeLayout('flat'))
+    expect(resolveThemeLayout(undefined)).toEqual(resolveThemeLayout('flat'))
+  })
+
+  it('applies valid values and ignores unknown keys and values', () => {
+    expect(
+      resolveThemeLayout('glass', {
+        webNav: 'topbar',
+        mobileTabBar: 'sideways',
+        webComposerCard: 'yes',
+        extra: true,
+      })
+    ).toEqual({ webNav: 'topbar', mobileTabBar: 'floating', webShortcutsColumn: false, webComposerCard: false })
+  })
+
+  it('is carried by resolveUiTheme', () => {
+    const resolved = resolveUiTheme({
+      themes: {
+        default: 'x',
+        offered: [
+          { id: 'x', style: 'bevel', minClient: { web: 4, mobile: 4 }, hasDark: false, layout: { webNav: 'topbar' } },
+        ],
+      },
+      userTheme: null,
+      platform: 'web',
+      level: 4,
+    })
+    expect(resolved.layout.webNav).toBe('topbar')
+    expect(resolved.layout.mobileTabBar).toBe('bottom')
   })
 })
