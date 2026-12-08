@@ -73,9 +73,10 @@ describe("bevel (the design's .raised / .sunken)", () => {
       bevelLight: '#ffffff',
       bevelShadow: '#808080',
       bevelDark: '#404040',
-      // Structural keys the package omits come from the bevel style.
+      // Structural keys the package omits come from the bevel style; the face
+      // follows the package's own surface.
       bevelSoft: '#dfdfdf',
-      bevelFace: '#c0c0c0',
+      bevelFace: '#d4d0c8',
     })
   })
 

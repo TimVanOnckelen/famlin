@@ -330,7 +330,12 @@ export function renderInstalledThemeCss(pkg: ThemePackage, version: string): str
 // to build a profile link. Fail-soft like screenshots: an invalid author is
 // dropped, never the theme or the catalog.
 export const themeAuthorSchema = z.object({
-  name: z.string().trim().min(1).max(60),
+  name: z
+    .string()
+    .min(1)
+    .max(60)
+    // eslint-disable-next-line no-control-regex
+    .refine((v) => !/[\u0000-\u001f\u007f<>]/.test(v) && v.trim() === v),
   github: z
     .string()
     .regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/)

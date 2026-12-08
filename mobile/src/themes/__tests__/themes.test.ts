@@ -195,9 +195,7 @@ describe('phone-design overlays (Social, Famlin 95, Glass)', () => {
     applyFixtureTheme('classic95', 'light')
     expect(colors).toMatchObject({
       // From the style (the package never carries them).
-      bevelFace: '#c0c0c0',
       bevelSoft: '#dfdfdf',
-      bevelWell: '#ffffff',
       titleBarFrom: '#000080',
       titleBarTo: '#1084d0',
       // From the package.
@@ -205,6 +203,9 @@ describe('phone-design overlays (Social, Famlin 95, Glass)', () => {
       bevelLight: '#ffffff',
       bevelShadow: '#808080',
       bevelDark: '#404040',
+      // Derived from the package's surface, so face and surface match.
+      bevelFace: '#d4d0c8',
+      bevelWell: '#d4d0c8',
     })
     expect(uiStyle.current).toBe('bevel')
   })

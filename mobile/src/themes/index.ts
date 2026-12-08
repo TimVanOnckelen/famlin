@@ -40,8 +40,10 @@ type ThemeEntry = {
 // from catalogs under ids this app has never heard of), layered under a
 // theme's own tokens. They follow the owner's phone designs: the bevel style's
 // #c0c0c0 face and #0a0a0a outer edge, glass's grey pills, social's badge.
-// Only the keys named in STYLE_OVERLAY_KEYS are taken, and a package's own
-// value for the same key always wins. Glass cards are 26.
+// Precedence: the package's palette and radii always win; the style overlay
+// only supplies structural keys (STYLE_OVERLAY_KEYS) and radii the package
+// does not define. For bevel, `bevelFace`/`bevelWell` follow the package's own
+// `surface` when it has one, so face and surface are the same grey.
 type StyleOverlay = {
   colors: Partial<typeof colors>
   dark?: Partial<typeof colors>
@@ -253,7 +255,15 @@ export function applyThemeTokens(id: string, scheme: ThemeScheme = deviceScheme(
   activeId = id
   const dark = scheme === 'dark' && theme.dark ? theme.dark : null
   if (dark) activeScheme = 'dark'
-  activeColors = { ...styleBase(theme.style, !!dark), ...theme.colors, ...dark }
+  const base = styleBase(theme.style, !!dark) as Record<string, string>
+  if (theme.style === 'bevel') {
+    const surface = dark?.surface ?? theme.colors.surface
+    if (surface) {
+      base.bevelFace = surface
+      base.bevelWell = surface
+    }
+  }
+  activeColors = { ...base, ...theme.colors, ...dark }
   Object.assign(colors, activeColors)
   Object.assign(radii, MOBILE_STYLE_OVERLAYS[theme.style]?.radii, theme.radii)
   for (const [key, shadow] of Object.entries(theme.elevation)) {

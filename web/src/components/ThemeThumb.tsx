@@ -9,7 +9,7 @@ import './ThemeThumb.css'
 // an element carrying data-theme, and ThemeThumb.css maps those onto the
 // mock). `famlin` has its own hand-coloured mock. A style this build has no
 // drawing for gets a generic swatch instead, drawn the same way.
-export type ThumbKind = 'famlin' | 'social' | 'glass' | 'classic95' | 'glossy' | 'generic'
+export type ThumbKind = 'famlin' | 'social' | 'glass' | 'bevel' | 'glossy' | 'generic'
 
 export function thumbKind(id: string, style: string | undefined): ThumbKind {
   if (id === DEFAULT_UI_THEME) return 'famlin'
@@ -17,9 +17,8 @@ export function thumbKind(id: string, style: string | undefined): ThumbKind {
     case 'social':
     case 'glass':
     case 'glossy':
-      return style
     case 'bevel':
-      return 'classic95'
+      return style
     default:
       return 'generic'
   }
@@ -141,7 +140,7 @@ export function ThemeThumb({
           <i className="tt-glossy-tabs" />
         </div>
       )}
-      {kind === 'classic95' && (
+      {kind === 'bevel' && (
         <div className="tt-win">
           <div className="tt-win-main">
             <i className="tt-win-title" />
