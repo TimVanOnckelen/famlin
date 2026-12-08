@@ -2,6 +2,7 @@ import fsp from 'fs/promises'
 import path from 'path'
 import sharp from 'sharp'
 import { uploadsDir } from '../../config.js'
+import { prisma } from '../../db.js'
 import { downloadAsset, sha256Hex, type ReleaseAsset } from './github.js'
 
 // Catalog screenshots (issue #542): author-supplied preview images listed in
@@ -37,8 +38,22 @@ function serialized<T>(fn: () => Promise<T>): Promise<T> {
   return run
 }
 
+// Screenshots that failed (same sha256) are not retried on every refresh for a day.
+const FAILURE_TTL_MS = 24 * 60 * 60 * 1000
+const failures = new Map<string, number>()
+export const clearScreenshotFailures = () => failures.clear()
+
+// Resolves once every queued sync/delete/sweep has finished (tests).
+export async function drainScreenshotQueue(): Promise<void> {
+  let seen: Promise<unknown>
+  do {
+    seen = queue
+    await seen
+  } while (seen !== queue)
+}
+
 async function reencode(bytes: Buffer): Promise<Buffer> {
-  const image = sharp(bytes, { failOn: 'error', limitInputPixels: SCREENSHOT_MAX_INPUT_PIXELS })
+  const image = sharp(bytes, { failOn: 'truncated', limitInputPixels: SCREENSHOT_MAX_INPUT_PIXELS })
   const meta = await image.metadata()
   if (meta.format !== 'png' && meta.format !== 'webp') throw new Error('unsupported')
   // Orientation is applied, then metadata is dropped (sharp's default).
@@ -73,10 +88,19 @@ async function syncEntry(
     keep.add(`${n}.webp`).add(`${n}.sha256`)
     try {
       if ((await readText(stamp)) === wanted && (await fsp.stat(webp).catch(() => null))) continue
+      const failKey = `${catalogId}/${entry.id}/${entry.version}/${n}/${wanted}`
+      const failedAt = failures.get(failKey)
+      if (failedAt && Date.now() - failedAt < FAILURE_TTL_MS) throw new Error('recently failed')
       if (!assetNames.has(shot.asset)) throw new Error('missing')
-      const bytes = await fetchShot(shot.asset)
-      if (sha256Hex(bytes) !== wanted) throw new Error('checksum')
-      const out = await reencode(bytes)
+      let out: Buffer
+      try {
+        const bytes = await fetchShot(shot.asset)
+        if (sha256Hex(bytes) !== wanted) throw new Error('checksum')
+        out = await reencode(bytes)
+      } catch (err) {
+        failures.set(failKey, Date.now())
+        throw err
+      }
       await fsp.mkdir(dir, { recursive: true })
       await fsp.writeFile(`${webp}.tmp`, out)
       await fsp.rename(`${webp}.tmp`, webp)
@@ -104,6 +128,8 @@ export function syncCatalogScreenshots(
 ): Promise<void> {
   return serialized(async () => {
     try {
+      // Deleted while this was queued: do not recreate its folder.
+      if (!(await prisma.themeCatalog.findUnique({ where: { id: catalogId }, select: { id: true } }))) return
       const byName = new Map(assets.map((a) => [a.name, a]))
       const fetchShot = (name: string) =>
         downloadAsset(repo.owner, repo.repo, byName.get(name)!, repo.token, SCREENSHOT_MAX_BYTES)
@@ -125,6 +151,23 @@ export function syncCatalogScreenshots(
         } catch {
           // fail-soft per theme
         }
+      }
+    } catch {
+      // fail-soft
+    }
+  })
+}
+
+// Removes `_catalogs/<id>` folders whose catalog row no longer exists.
+export function sweepOrphanCatalogScreenshots(): Promise<void> {
+  return serialized(async () => {
+    try {
+      const dirs = await fsp.readdir(catalogsRoot).catch(() => [])
+      if (dirs.length === 0) return
+      const rows = await prisma.themeCatalog.findMany({ select: { id: true } })
+      const known = new Set(rows.map((r) => r.id))
+      for (const d of dirs) {
+        if (!known.has(d)) await fsp.rm(path.join(catalogsRoot, d), { recursive: true, force: true })
       }
     } catch {
       // fail-soft

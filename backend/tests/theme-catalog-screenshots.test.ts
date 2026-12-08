@@ -8,6 +8,11 @@ import { buildExportArchive } from '../src/services/export.js'
 import { prisma } from '../src/db.js'
 import { uploadsDir } from '../src/config.js'
 import { invalidateSettingsCache } from '../src/services/settings.js'
+import {
+  syncCatalogScreenshots,
+  drainScreenshotQueue,
+  clearScreenshotFailures,
+} from '../src/services/themeCatalogs/screenshots.js'
 import { catalogEntrySchema } from '../src/services/themeCatalogs/index.js'
 import { themePackageSchema } from '../src/services/themeCatalogs/tokens.js'
 import { buildTheme, installGithubMock, sha, type FakeRepo } from './themeCatalogFixtures.js'
@@ -42,6 +47,23 @@ describe('theme catalog screenshots', () => {
     themes: [buildTheme('sunset', version, { entry: { screenshots: entryShots } })],
     override: new Map(Object.entries(shots)),
   })
+  const getCatalog = async (id: string) => {
+    const res = await app.inject({ method: 'GET', url: '/api/admin/theme-catalogs', headers: authHeader(admin) })
+    return (
+      res.json() as {
+        items: { id: string; themes: { screenshots: { n: number; alt: Record<string, string> }[] }[] }[]
+      }
+    ).items.find((c) => c.id === id)!
+  }
+  const refresh = async (id: string) => {
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/admin/theme-catalogs/${id}/refresh`,
+      headers: authHeader(admin),
+    })
+    await drainScreenshotQueue()
+    return res
+  }
   const add = async () => {
     const res = await app.inject({
       method: 'POST',
@@ -50,7 +72,11 @@ describe('theme catalog screenshots', () => {
       payload: { owner: 'acme', repo: 'themes' },
     })
     expect(res.statusCode, res.body).toBe(201)
-    return res.json() as { id: string; themes: { screenshots: { n: number; alt: Record<string, string> }[] }[] }
+    await drainScreenshotQueue()
+    return (await getCatalog(res.json().id)) as {
+      id: string
+      themes: { screenshots: { n: number; alt: Record<string, string> }[] }[]
+    }
   }
   const dir = (id: string, version = '1.0.0') => path.join(themesPath, '_catalogs', id, 'sunset', version)
 
@@ -64,6 +90,8 @@ describe('theme catalog screenshots', () => {
     await prisma.installedTheme.deleteMany()
     await prisma.themeCatalog.deleteMany()
     invalidateSettingsCache()
+    await drainScreenshotQueue()
+    clearScreenshotFailures()
     fs.rmSync(themesPath, { recursive: true, force: true })
   })
   afterAll(async () => {
@@ -130,14 +158,10 @@ describe('theme catalog screenshots', () => {
     expect(catalog.themes[0].screenshots.map((s) => s.n)).toEqual([0])
 
     installGithubMock({ [KEY]: repoWith({ 'a.png': junk }, [shotEntry('a.png', junk)]) })
-    const res = await app.inject({
-      method: 'POST',
-      url: `/api/admin/theme-catalogs/${catalog.id}/refresh`,
-      headers: authHeader(admin),
-    })
+    const res = await refresh(catalog.id)
     expect(res.statusCode).toBe(200)
     expect(res.json().lastError).toBeNull()
-    expect(res.json().themes[0].screenshots).toEqual([])
+    expect((await getCatalog(catalog.id)).themes[0].screenshots).toEqual([])
     expect(fs.readdirSync(dir(catalog.id))).toEqual([])
   })
 
@@ -148,26 +172,72 @@ describe('theme catalog screenshots', () => {
     const catalog = await add()
     const downloads = () => mock.calls.filter((c) => c.url.includes('/releases/assets/')).length
     const before = downloads()
-    await app.inject({
-      method: 'POST',
-      url: `/api/admin/theme-catalogs/${catalog.id}/refresh`,
-      headers: authHeader(admin),
-    })
+    await refresh(catalog.id)
     // catalog.json only: the screenshot (same sha256) was kept.
     expect(downloads() - before).toBe(1)
 
     const b = await png(900, 700, '#00f')
     installGithubMock({ [KEY]: repoWith({ 'b.png': b }, [shotEntry('b.png', b, 'New')], '1.1.0') })
-    await app.inject({
-      method: 'POST',
-      url: `/api/admin/theme-catalogs/${catalog.id}/refresh`,
-      headers: authHeader(admin),
-    })
+    await refresh(catalog.id)
     expect(fs.existsSync(dir(catalog.id, '1.0.0'))).toBe(false)
     expect(fs.existsSync(path.join(dir(catalog.id, '1.1.0'), '0.webp'))).toBe(true)
 
     await app.inject({ method: 'DELETE', url: `/api/admin/theme-catalogs/${catalog.id}`, headers: authHeader(admin) })
     expect(fs.existsSync(path.join(themesPath, '_catalogs', catalog.id))).toBe(false)
+  })
+
+  it('does not block on downloads, bails for a deleted catalog and sweeps orphan dirs', async () => {
+    const a = await png()
+    installGithubMock({ [KEY]: repoWith({ 'a.png': a }, [shotEntry('a.png', a)]) })
+    // A sync for a catalog row that no longer exists must not recreate its folder.
+    await syncCatalogScreenshots(
+      'no-such-catalog',
+      [{ id: 'sunset', version: '1.0.0', screenshots: [shotEntry('a.png', a)] }],
+      [],
+      {
+        owner: 'acme',
+        repo: 'themes',
+        token: null,
+      }
+    )
+    expect(fs.existsSync(path.join(themesPath, '_catalogs', 'no-such-catalog'))).toBe(false)
+
+    const orphan = path.join(themesPath, '_catalogs', 'gone-catalog', 'sunset', '1.0.0')
+    fs.mkdirSync(orphan, { recursive: true })
+    fs.writeFileSync(path.join(orphan, '0.webp'), 'x')
+    const live = await add()
+    const { runThemeCatalogCheck } = await import('../src/services/themeCatalogs/index.js')
+    await runThemeCatalogCheck()
+    await drainScreenshotQueue()
+    expect(fs.existsSync(path.join(themesPath, '_catalogs', 'gone-catalog'))).toBe(false)
+    expect(fs.existsSync(dir(live.id))).toBe(true)
+  })
+
+  it('does not re-download a failed screenshot on every refresh', async () => {
+    const good = await png()
+    const mock = installGithubMock({
+      [KEY]: repoWith({ 'a.png': good }, [{ asset: 'a.png', sha256: sha('other'), alt: { en: 'A' } }]),
+    })
+    const catalog = await add()
+    const downloads = () => mock.calls.filter((c) => c.url.includes('/releases/assets/')).length
+    const before = downloads()
+    await refresh(catalog.id)
+    expect(downloads() - before).toBe(1) // catalog.json only
+  })
+
+  it('drops invalid screenshots (alt up to 200 chars allowed) without failing the catalog', async () => {
+    const a = await png()
+    installGithubMock({
+      [KEY]: repoWith({ 'a.png': a }, [shotEntry('a.png', a, 'x'.repeat(200))]),
+    })
+    expect((await add()).themes[0].screenshots).toHaveLength(1)
+    await prisma.themeCatalog.deleteMany()
+    installGithubMock({
+      [KEY]: repoWith({ 'a.png': a }, [shotEntry('a.png', a, 'x'.repeat(201))]),
+    })
+    const catalog = await add()
+    expect(catalog.themes).toHaveLength(1)
+    expect(catalog.themes[0].screenshots).toEqual([])
   })
 
   it('is not part of the export archive', async () => {
@@ -213,10 +283,20 @@ describe('theme catalog screenshots', () => {
       expect(parsed).not.toHaveProperty('future')
       expect(parsed.screenshots?.[0]).toEqual({ asset: 'a.png', sha256: 'a'.repeat(64), alt: { en: 'x' } })
     })
-    it('rejects more than 3 screenshots and alt without en', () => {
+    it('drops (never rejects) invalid screenshots', () => {
       const s = { asset: 'a.png', sha256: 'a'.repeat(64), alt: { en: 'x' } }
-      expect(catalogEntrySchema.safeParse({ ...base, screenshots: [s, s, s, s] }).success).toBe(false)
-      expect(catalogEntrySchema.safeParse({ ...base, screenshots: [{ ...s, alt: { nl: 'x' } }] }).success).toBe(false)
+      for (const screenshots of [
+        [s, s, s, s],
+        [{ ...s, alt: { nl: 'x' } }],
+        [{ ...s, alt: { en: 'x'.repeat(201) } }],
+      ]) {
+        const parsed = catalogEntrySchema.safeParse({ ...base, screenshots })
+        expect(parsed.success).toBe(true)
+        expect(parsed.data?.screenshots).toBeUndefined()
+      }
+      expect(
+        catalogEntrySchema.parse({ ...base, screenshots: [{ ...s, alt: { en: 'x'.repeat(200) } }] }).screenshots
+      ).toHaveLength(1)
     })
     it('keeps the theme package schema strict', () => {
       const pkg = JSON.parse(

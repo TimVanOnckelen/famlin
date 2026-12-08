@@ -60,6 +60,7 @@ function useScreenshotUrls(catalogId: string, themeId: string, ns: number[]): (s
   const key = ns.join(',')
   const [urls, setUrls] = useState<(string | null)[]>([])
   useEffect(() => {
+    setUrls([])
     let cancelled = false
     const made: string[] = []
     void Promise.all(

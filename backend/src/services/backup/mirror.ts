@@ -14,6 +14,12 @@ export const DELETED_RETENTION_DAYS = 30
 // uploads/derived/ is a regenerable cache (HEIC renditions, see
 // uploadVariants.ts) — not worth mirroring.
 const SKIPPED_TOP_LEVEL = new Set(['derived', DELETED_DIR])
+// Theme catalog screenshots are a regenerable cache, like derived/.
+const SKIPPED_PREFIX = 'themes/_catalogs'
+const isSkippedPath = (rel: string) => {
+  const n = rel.split(path.sep).join('/')
+  return n === SKIPPED_PREFIX || n.startsWith(`${SKIPPED_PREFIX}/`)
+}
 export const MIRROR_TMP_SUFFIX = '.famlin-tmp'
 const TMP_SUFFIX = MIRROR_TMP_SUFFIX
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -42,6 +48,7 @@ async function listFiles(root: string): Promise<Map<string, number>> {
     for (const entry of entries) {
       const childRel = rel ? path.join(rel, entry.name) : entry.name
       if (!rel && SKIPPED_TOP_LEVEL.has(entry.name)) continue
+      if (isSkippedPath(childRel)) continue
       if (entry.isDirectory()) {
         await walk(childRel)
       } else if (entry.isFile()) {
@@ -86,7 +93,8 @@ export async function mirrorUploads(
     // Complete enumeration before modifying the mirror: a failed fallback
     // must never make its library look deleted.
     for await (const object of src.list()) {
-      if (!SKIPPED_TOP_LEVEL.has(object.key.split('/')[0])) srcFiles.set(object.key, object.size)
+      if (!SKIPPED_TOP_LEVEL.has(object.key.split('/')[0]) && !isSkippedPath(object.key))
+        srcFiles.set(object.key, object.size)
     }
   }
   const destFiles = await listFiles(dest)

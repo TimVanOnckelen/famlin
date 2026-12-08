@@ -217,7 +217,7 @@ For order and alt text add an optional `screenshots` list to `meta.json`; `en` i
 ]
 ```
 
-Without it the files are taken in name order and the alt text is the theme name. In the release they are attached as `<id>-<version>-<name>.<ext>` assets and listed in `catalog.json` as `screenshots: [{ asset, sha256, alt }]` (up to 3). Famlin downloads them, checks the digest, and re-encodes them to WebP (at most 1200 px wide, metadata removed) for the admin overview; a screenshot it cannot read is left out without failing the catalog. Do not name companies or products in them either. In your own catalog `screenshots` is optional. Famlin ignores `catalog.json` keys it does not know, so a catalog can gain new fields without breaking older servers.
+Without it the files are taken in name order and the alt text is the theme name. In the release they are attached as `<id>-<version>-<name>.<ext>` assets and listed in `catalog.json` as `screenshots: [{ asset, sha256, alt }]` (up to 3). Famlin downloads them, checks the digest, and re-encodes them to WebP (at most 1200 px wide, metadata removed) for the admin overview; a screenshot it cannot read is left out without failing the catalog (an `alt` may be up to 200 characters; an invalid `screenshots` list is ignored). Screenshots are downloaded in the background after you add or refresh a catalog, and they are not part of the export or the backups. Do not name companies or products in them either. In your own catalog `screenshots` is optional. Famlin ignores `catalog.json` keys it does not know, so a catalog can gain new fields without breaking older servers.
 
 ## Contrast rules
 

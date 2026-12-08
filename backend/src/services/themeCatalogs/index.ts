@@ -7,7 +7,12 @@ import { prisma } from '../../db.js'
 import { uploadsDir } from '../../config.js'
 import { getAllSettings, updateSettings } from '../settings.js'
 import { BUILTIN_THEMES, DEFAULT_THEME_ID } from '../themes.js'
-import { removeCatalogScreenshots, storedScreenshotIndexes, syncCatalogScreenshots } from './screenshots.js'
+import {
+  removeCatalogScreenshots,
+  storedScreenshotIndexes,
+  sweepOrphanCatalogScreenshots,
+  syncCatalogScreenshots,
+} from './screenshots.js'
 import { downloadAsset, fetchLatestRelease, sha256Hex, ThemeCatalogError, type ReleaseAsset } from './github.js'
 import {
   FONT_ASSET_RE,
@@ -64,16 +69,18 @@ export const catalogEntrySchema = z.object({
     .max(4)
     .optional(),
   // Author-supplied previews, shown in the admin's catalog overview only.
+  // Fail-soft: an invalid list drops the screenshots, never the catalog.
   screenshots: z
     .array(
       z.object({
         asset: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,100}\.(png|webp)$/),
         sha256: z.string().regex(SHA256_RE),
-        alt: localized(120),
+        alt: localized(200),
       })
     )
     .max(3)
-    .optional(),
+    .optional()
+    .catch(undefined),
 })
 // Unknown keys on an entry or at the top level are stripped (zod's default),
 // never rejected, so a newer catalog repo doesn't break an older Famlin; the
@@ -215,8 +222,11 @@ function catalogData(loaded: LoadedCatalog) {
   }
 }
 
-const syncShots = (catalogId: string, c: { owner: string; repo: string; token: string | null }, l: LoadedCatalog) =>
-  syncCatalogScreenshots(catalogId, l.entries, l.assets, c)
+// Runs in the background (still serialized): requests never wait for
+// screenshot downloads and the DTO shows whatever is stored by then.
+const syncShots = (catalogId: string, c: { owner: string; repo: string; token: string | null }, l: LoadedCatalog) => {
+  void syncCatalogScreenshots(catalogId, l.entries, l.assets, c).catch(() => {})
+}
 
 export interface CatalogInput {
   owner: string
@@ -253,7 +263,7 @@ export async function createCatalog(input: CatalogInput) {
     }
     throw err
   }
-  await syncShots(row.id, row, loaded)
+  syncShots(row.id, row, loaded)
   return catalogDto(row)
 }
 
@@ -294,7 +304,7 @@ export async function updateCatalog(id: string, input: Partial<CatalogInput>) {
     throw err
   }
   await syncAvailableVersions(id, loaded.entries)
-  await syncShots(id, saved, loaded)
+  syncShots(id, saved, loaded)
   return catalogDto(saved)
 }
 
@@ -313,7 +323,7 @@ export async function refreshCatalog(id: string) {
     const loaded = await loadCatalog(row.owner, row.repo, row.token)
     const saved = await prisma.themeCatalog.update({ where: { id }, data: catalogData(loaded) })
     await syncAvailableVersions(id, loaded.entries)
-    await syncShots(id, row, loaded)
+    syncShots(id, row, loaded)
     return catalogDto(saved)
   } catch (err) {
     if (err instanceof ThemeCatalogError) {
@@ -326,6 +336,7 @@ export async function refreshCatalog(id: string) {
 // Daily job: refreshes every catalog and flags installed themes with a newer
 // version. Never installs anything.
 export async function runThemeCatalogCheck() {
+  void sweepOrphanCatalogScreenshots()
   const catalogs = await prisma.themeCatalog.findMany({ select: { id: true } })
   let failed = 0
   for (const { id } of catalogs) {
@@ -491,7 +502,7 @@ async function installFromCatalog(catalogId: string, themeId: string, mode: 'ins
   }
   await prisma.themeCatalog.update({ where: { id: catalogId }, data: catalogData(loaded) })
   await syncAvailableVersions(catalogId, loaded.entries)
-  await syncShots(catalogId, catalog, loaded)
+  syncShots(catalogId, catalog, loaded)
   return prisma.installedTheme.findUniqueOrThrow({ where: { id: entry.id } })
 }
 
