@@ -1084,3 +1084,47 @@ model WebhookDelivery {
   @@index([webhookId, createdAt])
   @@index([createdAt])
 }
+
+// A GitHub repo an admin follows for community themes (issue #542, theme
+// catalogs; services/themeCatalogs/). `token` is the optional read-only
+// credential for a private repo: write-only like SECRET_SETTING_KEYS, never
+// returned, never exported, only ever sent to api.github.com.
+model ThemeCatalog {
+  id            String           @id @default(cuid())
+  owner         String
+  repo          String
+  token         String?
+  lastCheckedAt DateTime?
+  // An error CODE (catalogNotFound, ...), never a message.
+  lastError     String?
+  // Tag of the latest release seen by the last successful check.
+  latestRelease String?
+  // The catalog.json entries of that release, kept so the admin list needs
+  // no network call.
+  themes        Json             @default("[]")
+  createdAt     DateTime         @default(now())
+  installed     InstalledTheme[]
+
+  @@unique([owner, repo])
+}
+
+// A theme an admin installed from a catalog. Tokens only (validated against
+// the same schema and contrast rules as the built-ins); font files live in
+// uploads/themes/<id>/<version>/. Keeps working when its catalog is removed.
+model InstalledTheme {
+  // The theme id (never a built-in id); stored on User.uiTheme.
+  id               String        @id
+  catalogId        String?
+  catalog          ThemeCatalog? @relation(fields: [catalogId], references: [id], onDelete: SetNull)
+  version          String
+  // The catalog.json entry this version was installed from.
+  manifest         Json
+  // The validated package (tokens + fonts), as published.
+  package          Json
+  // A newer catalog version found by the daily check, or null.
+  availableVersion String?
+  installedAt      DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([catalogId])
+}

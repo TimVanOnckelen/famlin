@@ -1,5 +1,5 @@
 import { isRecordNotFound, isUniqueConstraintViolation } from '../utils/prismaErrors.js'
-import { getThemeConfig, publicThemes, themeConfigFrom } from '../services/themes.js'
+import { getRegistry, getThemeConfig, publicThemes, themeConfigFrom } from '../services/themes.js'
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
@@ -1097,6 +1097,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
   // the right store for this deployment.
   fastify.get('/server-info', async () => {
     const settings = await getAllSettings()
+    const themeRegistry = await getRegistry()
     return {
       version: pkg.version,
       minAppVersion: MIN_APP_VERSION,
@@ -1118,7 +1119,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
       },
       // Offered themes and the default (issue #542). Public so signed-out
       // pages can draw the default; additive, older clients ignore it.
-      themes: publicThemes(themeConfigFrom(settings)),
+      themes: publicThemes(themeConfigFrom(settings, themeRegistry), themeRegistry),
     }
   })
 }

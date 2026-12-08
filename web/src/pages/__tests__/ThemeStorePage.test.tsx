@@ -190,4 +190,24 @@ describe('ThemeStorePage', () => {
     await user.click(await screen.findByRole('button', { name: 'Back to profile' }))
     expect(onBack).toHaveBeenCalled()
   })
+
+  it('labels installed themes Community, draws the generic swatch and previews with their stylesheet', async () => {
+    const sunset: ThemeSummary = {
+      ...summary('sunset', 'social', 'Sunset', []),
+      minClient: { web: 4, mobile: 4 },
+      source: 'catalog',
+      version: '1.2.0',
+      cssUrl: '/themes/sunset/1.2.0/theme.css',
+    }
+    setup(null, { default: 'famlin', offered: [...offered, sunset] })
+    const card = (await screen.findByRole('heading', { name: 'Sunset' })).closest('article') as HTMLElement
+    expect(within(card).getByText('Community')).toBeInTheDocument()
+    expect(card.querySelector('.theme-thumb-generic .theme-preview')).toHaveAttribute('data-theme', 'sunset')
+    expect(card.querySelector('.theme-thumb-social')).toBeNull()
+    await userEvent.click(within(card).getByRole('button', { name: 'Preview Sunset' }))
+    expect(applyTheme).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'sunset', cssUrl: '/themes/sunset/1.2.0/theme.css' }),
+      { remember: false }
+    )
+  })
 })

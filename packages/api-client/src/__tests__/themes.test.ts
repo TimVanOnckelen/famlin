@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_UI_THEME, localizedThemeText, resolveUiTheme, type ServerThemes, type ThemeOption } from '../index'
+import {
+  DEFAULT_UI_THEME,
+  isCommunityTheme,
+  localizedThemeText,
+  resolveUiTheme,
+  type ServerThemes,
+  type ThemeOption,
+} from '../index'
 
 const theme = (id: string, minClient = { web: 1, mobile: 1 }, extra: Partial<ThemeOption> = {}): ThemeOption => ({
   id,
@@ -69,5 +76,38 @@ describe('localizedThemeText', () => {
     expect(localizedThemeText(text, 'nl')).toBe('Klassiek')
     expect(localizedThemeText(text, 'pt-BR')).toBe('Clássico')
     expect(localizedThemeText(text, 'fr')).toBe('Classic')
+  })
+})
+
+describe('resolveUiTheme with installed themes', () => {
+  const sunset = theme(
+    'sunset',
+    { web: 4, mobile: 4 },
+    {
+      source: 'catalog',
+      version: '1.2.0',
+      cssUrl: '/themes/sunset/1.2.0/theme.css',
+    }
+  )
+
+  it('carries cssUrl and community for an installed theme', () => {
+    expect(resolve(themes('famlin', sunset), 'sunset', 4)).toEqual({
+      id: 'sunset',
+      style: 'flat',
+      hasDark: false,
+      fellBack: false,
+      community: true,
+      cssUrl: '/themes/sunset/1.2.0/theme.css',
+    })
+  })
+
+  it('falls back on a client below level 4', () => {
+    expect(resolve(themes('famlin', sunset), 'sunset', 3)).toMatchObject({ id: 'famlin', fellBack: true })
+  })
+
+  it('built-ins carry no cssUrl', () => {
+    expect(resolve(themes('famlin', theme('social')), 'social')).not.toHaveProperty('cssUrl')
+    expect(isCommunityTheme(sunset)).toBe(true)
+    expect(isCommunityTheme(theme('social'))).toBe(false)
   })
 })

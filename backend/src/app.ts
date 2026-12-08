@@ -20,7 +20,8 @@ import { resolveMissingThumbnail } from './services/thumbnailBackfill.js'
 import { uploadSourceKey } from './services/uploadSources.js'
 import { BRANDING_DIR_NAME, BRANDING_FILE_RE, brandingDir, getBranding } from './services/branding/index.js'
 import { injectBrandingIntoHtml } from './services/branding/css.js'
-import { getThemeConfig, injectThemeIntoHtml } from './services/themes.js'
+import { getRegistry, getThemeConfig, injectThemeIntoHtml } from './services/themes.js'
+import { THEMES_DIR_NAME } from './services/themeCatalogs/index.js'
 import themeRoutes from './routes/themes.js'
 import authPlugin, { authenticateMediaRequest } from './plugins/auth.js'
 import readOnlyPlugin from './plugins/readOnly.js'
@@ -58,6 +59,7 @@ import mediaRoutes from './routes/media.js'
 import inviteRoutes from './routes/invites.js'
 import inviteLandingRoutes from './routes/invite-landing.js'
 import connectLandingRoutes from './routes/connect-landing.js'
+import themeAssetRoutes from './routes/themeAssets.js'
 import landingRoutes from './routes/landing.js'
 
 // Builds and registers everything on a Fastify instance without starting the
@@ -254,7 +256,8 @@ export async function buildApp() {
     if (
       pathname.startsWith('/uploads/originals/') ||
       pathname.startsWith(`/uploads/${DERIVED_DIR_NAME}/`) ||
-      pathname.startsWith(`/uploads/${BRANDING_DIR_NAME}/`)
+      pathname.startsWith(`/uploads/${BRANDING_DIR_NAME}/`) ||
+      pathname.startsWith(`/uploads/${THEMES_DIR_NAME}/`)
     ) {
       return reply.status(404).send({ error: getT(request)('errors.notFound') })
     }
@@ -427,6 +430,8 @@ export async function buildApp() {
   await fastify.register(inviteRoutes, { prefix: '/api/invites' })
   await fastify.register(inviteLandingRoutes)
   await fastify.register(connectLandingRoutes)
+  // Installed themes' stylesheet and fonts (public, like /branding/*).
+  await fastify.register(themeAssetRoutes)
 
   // Serve admin web UI static build (if present)
   const adminDir = path.join(process.cwd(), 'dist', 'admin')
@@ -470,10 +475,13 @@ export async function buildApp() {
   // request (it's small) so `vite build --watch` rebuilds are picked up.
   const sendWebIndex = async (reply: import('fastify').FastifyReply) => {
     const html = await fs.readFile(path.join(webDir, 'index.html'), 'utf8')
+    const registry = await getRegistry()
     return reply
       .type('text/html; charset=utf-8')
       .header('cache-control', 'no-cache')
-      .send(injectThemeIntoHtml(injectBrandingIntoHtml(html, await getBranding()), await getThemeConfig()))
+      .send(
+        injectThemeIntoHtml(injectBrandingIntoHtml(html, await getBranding()), await getThemeConfig(registry), registry)
+      )
   }
   try {
     // Check for index.html, not just the directory: the dev compose overlay

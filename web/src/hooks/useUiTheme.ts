@@ -23,10 +23,11 @@ export function useUiTheme(user: User | null, ready = true): ResolvedTheme | nul
   const id = resolved?.id
   const style = resolved?.style
   const hasDark = resolved?.hasDark
+  const cssUrl = resolved?.cssUrl
   useEffect(() => {
     if (!id || !style || hasDark === undefined) return
-    applyTheme({ id, style, hasDark, fellBack: false }, { remember: signedIn })
-  }, [id, style, hasDark, signedIn])
+    applyTheme({ id, style, hasDark, fellBack: false, cssUrl }, { remember: signedIn })
+  }, [id, style, hasDark, cssUrl, signedIn])
 
   return resolved
 }

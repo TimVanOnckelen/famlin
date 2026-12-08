@@ -27,6 +27,7 @@ function mockPrefersDark(dark: boolean) {
 
 beforeEach(() => {
   for (const name of ['data-theme', 'data-style', 'data-scheme', 'data-theme-dark']) root.removeAttribute(name)
+  document.head.querySelectorAll('link[data-theme-css]').forEach((link) => link.remove())
   localStorage.clear()
   mockPrefersDark(false)
 })
@@ -107,5 +108,76 @@ describe('forgetTheme', () => {
 describe('theme engine level', () => {
   it('is high enough for the bevel and glass styles (minClient web 2)', () => {
     expect(WEB_THEME_LEVEL).toBeGreaterThanOrEqual(2)
+  })
+})
+
+const cssLinks = () => Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[data-theme-css]'))
+const sunset = {
+  id: 'sunset',
+  style: 'flat',
+  hasDark: false,
+  fellBack: false,
+  cssUrl: '/themes/sunset/1.2.0/theme.css',
+}
+
+describe('installed theme stylesheet', () => {
+  it('has level 4', () => {
+    expect(WEB_THEME_LEVEL).toBe(4)
+  })
+
+  it('adds one stylesheet link and remembers the cssUrl', () => {
+    applyTheme(sunset, { remember: true })
+    expect(cssLinks()).toHaveLength(1)
+    expect(cssLinks()[0].getAttribute('href')).toBe('/themes/sunset/1.2.0/theme.css')
+    expect(attrs().theme).toBe('sunset')
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!).cssUrl).toBe('/themes/sunset/1.2.0/theme.css')
+    applyTheme({ ...sunset, cssUrl: '/themes/sunset/1.3.0/theme.css' }, { remember: true })
+    expect(cssLinks()).toHaveLength(1)
+    expect(cssLinks()[0].getAttribute('href')).toBe('/themes/sunset/1.3.0/theme.css')
+  })
+
+  it('removes the link for a built-in theme', () => {
+    applyTheme(sunset, { remember: true })
+    applyTheme({ id: 'social', style: 'flat', hasDark: false, fellBack: false }, { remember: true })
+    expect(cssLinks()).toHaveLength(0)
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!)).not.toHaveProperty('cssUrl')
+  })
+
+  it('never links a URL outside /themes/', () => {
+    for (const cssUrl of ['https://evil.example/x.css', '//evil.example/x.css', '/uploads/x.css', '/themes/../x.css']) {
+      applyTheme({ ...sunset, cssUrl }, { remember: true })
+      expect(cssLinks()).toHaveLength(0)
+    }
+  })
+
+  it('theme-boot inserts the stored link before paint', () => {
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ id: 'sunset', style: 'flat', dark: false, cssUrl: '/themes/sunset/1.2.0/theme.css' })
+    )
+    runBoot()
+    expect(cssLinks()).toHaveLength(1)
+    expect(cssLinks()[0].getAttribute('href')).toBe('/themes/sunset/1.2.0/theme.css')
+    expect(attrs().theme).toBe('sunset')
+  })
+
+  it('theme-boot ignores a stored URL that is not a /themes/ path', () => {
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ id: 'sunset', style: 'flat', dark: false, cssUrl: 'https://evil.example/x.css' })
+    )
+    runBoot()
+    expect(cssLinks()).toHaveLength(0)
+  })
+
+  it('theme-boot keeps a server-injected link when nothing is remembered', () => {
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.setAttribute('data-theme-css', '')
+    link.setAttribute('href', '/themes/sunset/1.2.0/theme.css')
+    document.head.appendChild(link)
+    root.setAttribute('data-theme', 'sunset')
+    runBoot()
+    expect(cssLinks()).toHaveLength(1)
   })
 })

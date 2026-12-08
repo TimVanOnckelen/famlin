@@ -31,7 +31,9 @@ export function ThemesScreen() {
   const { t, i18n } = useTranslation()
   const navigation = useNavigation<any>()
   const { updateUser, serverUrl } = useAuthStore()
-  const { themes, drawable, textFor, resolved, defaultId, ownPick } = useThemeCatalog(i18n.language || 'en')
+  const { themes, catalog, isCommunity, drawable, textFor, resolved, defaultId, ownPick } = useThemeCatalog(
+    i18n.language || 'en'
+  )
   // The id in the sheet (null = follow the server default).
   const [pending, setPending] = useState<{ value: string | null } | null>(null)
   const [saved, setSaved] = useState(false)
@@ -40,7 +42,7 @@ export function ThemesScreen() {
     mutationFn: (uiTheme: string | null) => updateMe({ uiTheme }),
     onSuccess: async (updatedUser) => {
       updateUser(updatedUser)
-      if (serverUrl) await cacheResolvedTheme(serverUrl, updatedUser.id, themes, updatedUser.uiTheme)
+      if (serverUrl) await cacheResolvedTheme(serverUrl, updatedUser.id, themes, updatedUser.uiTheme, catalog?.offered)
     },
   })
 
@@ -90,12 +92,14 @@ export function ThemesScreen() {
                 <ThemeThumb
                   id={option.id}
                   style={option.style}
+                  community={isCommunity(option.id)}
                   label={t('themeStore.thumbLabel', { name: text.name })}
                 />
                 <View style={styles.cardFoot}>
                   <Text style={styles.cardName} numberOfLines={1}>
                     {text.name}
                   </Text>
+                  {isCommunity(option.id) && <Text style={styles.community}>{t('themeStore.community')}</Text>}
                   {(chosen || current) && (
                     <View style={[styles.tick, !chosen && styles.tickCurrent]}>
                       <Icon name="check" size={12} color={colors.white} />
@@ -161,6 +165,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  community: {
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    color: colors.textMuted,
+    backgroundColor: colors.bg,
+    borderRadius: radii.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    overflow: 'hidden',
   },
   tickCurrent: { backgroundColor: colors.primaryLight },
   defaultLink: { minHeight: 44, justifyContent: 'center' },

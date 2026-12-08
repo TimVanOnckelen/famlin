@@ -9,9 +9,20 @@ const source = await readFile(new URL('../src/lib/themes.ts', import.meta.url), 
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext },
 })
-const { localizedText, normalizeChoice, toggleOffered, sameChoice, buildSaveBody, themeErrorKey } = await import(
-  `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`
-)
+const {
+  localizedText,
+  normalizeChoice,
+  toggleOffered,
+  sameChoice,
+  buildSaveBody,
+  themeErrorKey,
+  catalogErrorKey,
+  parseCatalogRepo,
+  compareVersions,
+  catalogThemeAction,
+  catalogStatus,
+  tokenPatch,
+} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 
 test('localized text prefers the exact tag, then the primary subtag, then en', () => {
   const map = { en: 'Social', nl: 'Sociaal', 'pt-PT': 'Social PT' }
@@ -56,4 +67,46 @@ test('only known error codes map to a translation', () => {
   assert.equal(themeErrorKey('unknownTheme'), 'unknownTheme')
   assert.equal(themeErrorKey('other'), null)
   assert.equal(themeErrorKey(undefined), null)
+})
+
+test('catalog error codes map to a translation key', () => {
+  for (const code of ['catalogNotFound', 'catalogUnauthorized', 'catalogInvalid', 'catalogNetwork'])
+    assert.equal(catalogErrorKey(code), code)
+  assert.equal(catalogErrorKey('boom'), null)
+  assert.equal(catalogErrorKey(null), null)
+})
+
+test('a catalog repository is owner/repo or a github.com URL', () => {
+  assert.deepEqual(parseCatalogRepo('acme/famlin-themes'), { owner: 'acme', repo: 'famlin-themes' })
+  assert.deepEqual(parseCatalogRepo(' https://github.com/acme/famlin-themes.git '), {
+    owner: 'acme',
+    repo: 'famlin-themes',
+  })
+  assert.deepEqual(parseCatalogRepo('https://github.com/acme/famlin-themes/'), { owner: 'acme', repo: 'famlin-themes' })
+  for (const bad of ['', 'acme', 'acme/a/b', '-acme/x', 'acme/..', 'https://evil.example/acme/x', 'acme/sp ace'])
+    assert.equal(parseCatalogRepo(bad), null, bad)
+})
+
+test('versions compare numerically', () => {
+  assert.equal(compareVersions('1.2.0', '1.10.0'), -1)
+  assert.equal(compareVersions('v2.0', '2.0.0'), 0)
+  assert.equal(compareVersions('1.0.1', '1.0.0'), 1)
+})
+
+test('a catalog theme offers install, update or nothing', () => {
+  assert.equal(catalogThemeAction({ version: '1.0.0', installedVersion: null }), 'install')
+  assert.equal(catalogThemeAction({ version: '1.1.0', installedVersion: '1.0.0' }), 'update')
+  assert.equal(catalogThemeAction({ version: '1.1.0', installedVersion: '1.1.0' }), 'installed')
+})
+
+test('catalog status reflects the last check', () => {
+  assert.equal(catalogStatus({ lastError: 'catalogNetwork', lastCheckedAt: '2026-01-01' }), 'error')
+  assert.equal(catalogStatus({ lastError: null, lastCheckedAt: '2026-01-01' }), 'ok')
+  assert.equal(catalogStatus({ lastError: null, lastCheckedAt: null }), 'pending')
+})
+
+test('the token is write-only: blank keeps it, null removes it', () => {
+  assert.deepEqual(tokenPatch('  github_pat_x '), { token: 'github_pat_x' })
+  assert.deepEqual(tokenPatch('   '), {})
+  assert.deepEqual(tokenPatch(null), { token: null })
 })

@@ -66,8 +66,12 @@ export function ThemeStorePage({
   const previewing = useRef(false)
 
   const restoreCurrent = () => {
-    const { id, style, hasDark } = resolveUiTheme({ ...latest.current, platform: 'web', level: WEB_THEME_LEVEL })
-    applyTheme({ id, style, hasDark, fellBack: false }, { remember: true })
+    const { id, style, hasDark, cssUrl } = resolveUiTheme({
+      ...latest.current,
+      platform: 'web',
+      level: WEB_THEME_LEVEL,
+    })
+    applyTheme({ id, style, hasDark, fellBack: false, cssUrl }, { remember: true })
   }
   useEffect(
     () => () => {
@@ -113,7 +117,16 @@ export function ThemeStorePage({
   const previewTheme = drawable.find((theme) => theme.id === previewId)
 
   const startPreview = (theme: ThemeSummary) => {
-    applyTheme({ id: theme.id, style: theme.style, hasDark: theme.hasDark, fellBack: false }, { remember: false })
+    applyTheme(
+      {
+        id: theme.id,
+        style: theme.style,
+        hasDark: theme.hasDark,
+        fellBack: false,
+        cssUrl: theme.source === 'catalog' ? theme.cssUrl : undefined,
+      },
+      { remember: false }
+    )
     previewing.current = true
     setPreviewId(theme.id)
   }
@@ -181,11 +194,16 @@ export function ThemeStorePage({
                     style={theme.style}
                     label={t('themeStore.thumbLabel', { name: label })}
                     branded={!!serverInfo?.branding}
+                    community={theme.source === 'catalog'}
+                    cssUrl={theme.cssUrl ?? serverInfo?.themes?.offered.find((o) => o.id === theme.id)?.cssUrl}
                   />
                   <div className="theme-store-card-head">
                     <h2 className="theme-store-card-name" id={`theme-card-${theme.id}`}>
                       {label}
                     </h2>
+                    {theme.source === 'catalog' && (
+                      <span className="theme-store-badge theme-store-badge-community">{t('themeStore.community')}</span>
+                    )}
                     <span className="theme-store-badge">
                       {theme.id === catalog?.default
                         ? t('themeStore.tags.default')

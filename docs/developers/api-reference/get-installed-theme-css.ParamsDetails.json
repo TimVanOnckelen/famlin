@@ -1,0 +1,1 @@
+{"parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string","pattern":"^[a-z][a-z0-9-]{1,30}$"},"example":"sunset"},{"name":"version","in":"path","required":true,"schema":{"type":"string"},"example":"1.2.0"}]}

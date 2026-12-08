@@ -2,6 +2,7 @@ import React from 'react'
 import { DevSettings } from 'react-native'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { fetchThemes, updateMe } from '@famlin/api-client'
 
 import { ThemesScreen } from '@/screens/ThemesScreen'
@@ -59,12 +60,21 @@ const names: Record<string, string> = {
   future: 'Future',
 }
 
-async function renderScreen() {
+const sunsetTokens = {
+  id: 'sunset',
+  style: 'social',
+  colors: { primary: '#c2410c', bg: '#fff7ed', surface: '#ffffff', textBody: '#1c1917' },
+  dark: null,
+  radii: { card: 4 },
+  elevation: {},
+}
+
+async function renderScreen(extra: unknown[] = []) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   client.setQueryData(['server-info', 'https://family.example'], {
     version: '0.11.0',
     features: ['uiThemes'],
-    themes: { default: 'famlin', offered: list },
+    themes: { default: 'famlin', offered: [...list, ...extra] },
   })
   return await render(
     <QueryClientProvider client={client}>
@@ -168,4 +178,31 @@ it('has no server default link without an own pick, and goes back', async () => 
   await renderScreen()
   await screen.findByText('Social')
   expect(screen.queryByText(/themeStore.useServerDefault/)).toBeNull()
+})
+
+it('shows an installed theme with the generic swatch and a Community label, saving its tokens on pick', async () => {
+  const sunset = { ...offered('sunset', 'social', 4), source: 'catalog', version: '1.2.0' }
+  jest.mocked(fetchThemes).mockResolvedValue({
+    default: 'famlin',
+    offered: [
+      ...list.map((o) => summary(o.id, o.style, names[o.id])),
+      { ...summary('sunset', 'social', 'Sunset'), ...sunset, version: '1.2.0', tokens: sunsetTokens },
+    ],
+  } as never)
+  jest.mocked(updateMe).mockResolvedValue({ id: 'u1', uiTheme: 'sunset' } as never)
+  await renderScreen([sunset])
+  expect(await screen.findByText('Sunset')).toBeTruthy()
+  expect(screen.getAllByText('themeStore.community')).toHaveLength(1)
+  expect(screen.getByTestId('theme-swatch-sunset')).toBeTruthy()
+  expect(screen.queryByTestId('theme-thumb-sunset')).toBeTruthy()
+
+  fireEvent.press(screen.getByRole('radio', { name: 'Sunset' }))
+  fireEvent.press(await screen.findByRole('button', { name: 'themeStore.nextTime' }))
+  await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ uiTheme: 'sunset' }))
+  const entries = JSON.parse((await AsyncStorage.getItem('famlin_theme_entries')) ?? '{}')
+  await waitFor(async () => {
+    const e = JSON.parse((await AsyncStorage.getItem('famlin_theme_entries')) ?? '{}')
+    expect(e['https://family.example|u1']?.tokens?.id).toBe('sunset')
+  })
+  expect(entries).toBeDefined()
 })

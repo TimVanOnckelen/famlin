@@ -906,6 +906,7 @@
     "closeAndReopen": "Fermez Famlin et rouvrez-le pour voir sa nouvelle apparence.",
     "done": "Terminé",
     "useServerDefault": "Utiliser le thème par défaut du serveur ({{theme}})",
-    "footer": "Les couleurs de votre famille sont conservées dans chaque thème. L'administrateur du serveur choisit les thèmes proposés ici."
+    "footer": "Les couleurs de votre famille sont conservées dans chaque thème. L'administrateur du serveur choisit les thèmes proposés ici.",
+    "community": "Communauté"
   }
 }

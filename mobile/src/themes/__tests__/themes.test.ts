@@ -13,6 +13,8 @@ import {
   DEFAULT_RADII,
   forgetThemeAccount,
   loadCachedTheme,
+  cacheResolvedTheme,
+  validateThemeTokens,
   readCachedThemeId,
   themeCacheKey,
   writeThemeCache,
@@ -98,7 +100,7 @@ describe('applyThemeTokens', () => {
 })
 
 describe('dark scheme and style themes', () => {
-  it('levels up to 3', () => expect(MOBILE_THEME_LEVEL).toBe(3))
+  it('levels up to 4', () => expect(MOBILE_THEME_LEVEL).toBe(4))
 
   it('glossy07 draws the glossy style from the shared tokens', () => {
     applyThemeTokens('glossy07', 'light')
@@ -226,6 +228,99 @@ describe('phone-design overlays (Social, Famlin 95, Glass)', () => {
     applyBrandingToColors(null)
     expect(colors.bevelDark).toBe('#0a0a0a')
     applyThemeTokens('famlin')
+    expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
+    expect({ ...radii }).toEqual({ ...DEFAULT_RADII })
+  })
+})
+
+describe('installed (catalog) themes', () => {
+  afterEach(() => applyThemeTokens('famlin'))
+
+  const sunsetTokens = {
+    id: 'sunset',
+    style: 'bevel',
+    colors: { primary: '#c2410c', bg: '#fff7ed', surface: '#ffffff', textBody: '#1c1917', bevelDark: '#222222' },
+    dark: null,
+    radii: { card: 4, pill: 2 },
+    elevation: { card: { y: 2, opacity: 0.1, radius: 3, elevation: 2 } },
+  }
+  const themes = (extra = {}) => ({
+    default: 'famlin',
+    offered: [
+      { id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false },
+      {
+        id: 'sunset',
+        style: 'bevel',
+        minClient: { web: 4, mobile: 4 },
+        hasDark: false,
+        source: 'catalog' as const,
+        version: '1.2.0',
+        ...extra,
+      },
+    ],
+  })
+  const summaries = [
+    { ...themes().offered[1], tokens: sunsetTokens, name: { en: 'Sunset' }, description: { en: '' }, tags: [] },
+  ]
+
+  it('applies cached tokens at cold start, with the style components of its style', async () => {
+    await cacheResolvedTheme(SERVER, 'u1', themes(), 'sunset', summaries as never)
+    expect(await readCachedThemeId(SERVER)).toBe('sunset')
+    applyThemeTokens('famlin')
+    await loadCachedTheme(SERVER)
+    expect(colors.primary).toBe('#c2410c')
+    expect(colors.bg).toBe('#fff7ed')
+    expect(radii.card).toBe(4)
+    expect(elevation.card.shadowOpacity).toBe(0.1)
+    expect(uiStyle.current).toBe('bevel')
+    // The package's own colour wins; structural keys it omits come from the style.
+    expect(colors.bevelDark).toBe('#222222')
+    expect(colors.titleBarFrom).toBe('#000080')
+  })
+
+  it('keeps the cached tokens when server-info alone (no tokens) is refreshed for the same version', async () => {
+    await cacheResolvedTheme(SERVER, 'u1', themes(), 'sunset', summaries as never)
+    await cacheResolvedTheme(SERVER, 'u1', themes(), 'sunset') // fetchThemes is not available -> cache reused
+    expect(await readCachedThemeId(SERVER)).toBe('sunset')
+    await loadCachedTheme(SERVER)
+    expect(colors.primary).toBe('#c2410c')
+  })
+
+  it('caches famlin when an installed theme has no usable tokens', async () => {
+    await cacheResolvedTheme(SERVER, 'u1', themes(), 'sunset', [{ ...summaries[0], tokens: { id: 'sunset' } }] as never)
+    expect(await readCachedThemeId(SERVER)).toBe('famlin')
+  })
+
+  it.each([
+    ['null', null],
+    ['a string', 'x'],
+    ['wrong id', { ...sunsetTokens, id: 'other' }],
+    ['unknown style', { ...sunsetTokens, style: 'wobbly' }],
+    ['non-string colour', { ...sunsetTokens, colors: { ...sunsetTokens.colors, primary: 5 } }],
+    ['no core palette', { ...sunsetTokens, colors: { primary: '#c2410c' } }],
+    ['bad radius', { ...sunsetTokens, radii: { card: -1 } }],
+    ['bad elevation', { ...sunsetTokens, elevation: { card: { y: 'x' } } }],
+    ['colors not an object', { ...sunsetTokens, colors: [] }],
+  ])('malformed tokens (%s) fall back to famlin', (_name, tokens) => {
+    expect(validateThemeTokens(tokens, 'sunset')).toBeNull()
+    applyThemeTokens('sunset', 'light', tokens)
+    expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
+    expect({ ...radii }).toEqual({ ...DEFAULT_RADII })
+    expect(uiStyle.current).toBe('flat')
+  })
+
+  it('an installed theme can never replace a built-in', () => {
+    applyThemeTokens('social', 'light', {
+      ...sunsetTokens,
+      id: 'social',
+      colors: { ...sunsetTokens.colors, primary: '#ff0000' },
+    })
+    expect(colors.primary).toBe('#1a6fe8')
+  })
+
+  it('famlin stays untouched', () => {
+    applyThemeTokens('sunset', 'light', sunsetTokens)
+    applyThemeTokens('famlin', 'light', sunsetTokens)
     expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
     expect({ ...radii }).toEqual({ ...DEFAULT_RADII })
   })

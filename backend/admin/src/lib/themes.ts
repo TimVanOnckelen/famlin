@@ -55,3 +55,69 @@ const KNOWN_ERROR_CODES = ['unknownTheme', 'themeNotOffered']
 export function themeErrorKey(code: string | undefined): string | null {
   return code && KNOWN_ERROR_CODES.includes(code) ? code : null
 }
+
+// ---- theme catalogs (GitHub releases) ----------------------------------
+
+const CATALOG_ERROR_CODES = ['catalogNotFound', 'catalogUnauthorized', 'catalogInvalid', 'catalogNetwork']
+
+// i18n key suffix for a catalog error code (the API's 400 `code`, or a
+// catalog's stored `lastError`), else null (show the message, if any).
+export function catalogErrorKey(code: string | null | undefined): string | null {
+  return code && CATALOG_ERROR_CODES.includes(code) ? code : null
+}
+
+// Accepts `owner/repo` or a github.com URL to the repository; null when it is
+// neither. Only the shape is checked here, the server resolves the release.
+export function parseCatalogRepo(input: string): { owner: string; repo: string } | null {
+  let value = input.trim()
+  const url = /^https?:\/\/(?:www\.)?github\.com\/(.+)$/i.exec(value)
+  if (url) value = url[1]
+  value = value.replace(/\.git$/i, '').replace(/\/+$/, '')
+  const parts = value.split('/')
+  if (parts.length !== 2) return null
+  const [owner, repo] = parts
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner)) return null
+  if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo) || repo === '.' || repo === '..') return null
+  return { owner, repo }
+}
+
+// -1/0/1 for two dotted versions (`1.2.0`, `v1.10`); numeric parts compare
+// numerically, a missing part counts as 0, anything non-numeric as 0.
+export function compareVersions(a: string, b: string): number {
+  const parts = (v: string) =>
+    v
+      .replace(/^v/i, '')
+      .split(/[.+-]/)
+      .map((x) => Number.parseInt(x, 10) || 0)
+  const left = parts(a)
+  const right = parts(b)
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const diff = (left[i] ?? 0) - (right[i] ?? 0)
+    if (diff !== 0) return diff < 0 ? -1 : 1
+  }
+  return 0
+}
+
+export type CatalogThemeAction = 'install' | 'update' | 'installed'
+
+// What a catalog theme row offers: install when it isn't installed, update
+// when the catalog has a newer version than the installed one.
+export function catalogThemeAction(theme: { version: string; installedVersion: string | null }): CatalogThemeAction {
+  if (!theme.installedVersion) return 'install'
+  return compareVersions(theme.installedVersion, theme.version) < 0 ? 'update' : 'installed'
+}
+
+export type CatalogStatus = 'error' | 'ok' | 'pending'
+
+export function catalogStatus(catalog: { lastError: string | null; lastCheckedAt: string | null }): CatalogStatus {
+  if (catalog.lastError) return 'error'
+  return catalog.lastCheckedAt ? 'ok' : 'pending'
+}
+
+// The body for PATCH /theme-catalogs/:id when the admin changes the token:
+// `null` removes it, a non-blank string replaces it, blank keeps it (omitted).
+export function tokenPatch(token: string | null): { token?: string | null } {
+  if (token === null) return { token: null }
+  const trimmed = token.trim()
+  return trimmed ? { token: trimmed } : {}
+}

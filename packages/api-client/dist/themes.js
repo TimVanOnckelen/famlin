@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.DEFAULT_UI_THEME = void 0;
 exports.fetchThemes = fetchThemes;
 exports.resolveUiTheme = resolveUiTheme;
+exports.isCommunityTheme = isCommunityTheme;
 exports.localizedThemeText = localizedThemeText;
 const client_1 = require("./client");
 // Opt-in member themes (issue #542, server feature `uiThemes`). A member's
@@ -39,7 +40,18 @@ function resolveUiTheme(options) {
     const fellBack = !!userTheme && chosen?.id !== userTheme && userTheme !== exports.DEFAULT_UI_THEME;
     if (!chosen)
         return { ...FAMLIN, fellBack };
-    return { id: chosen.id, style: chosen.style, hasDark: chosen.hasDark, fellBack };
+    const community = chosen.source === 'catalog';
+    return {
+        id: chosen.id,
+        style: chosen.style,
+        hasDark: chosen.hasDark,
+        fellBack,
+        ...(community ? { community: true, ...(chosen.cssUrl ? { cssUrl: chosen.cssUrl } : {}) } : {}),
+    };
+}
+// True for a theme an admin installed from a catalog.
+function isCommunityTheme(theme) {
+    return theme?.source === 'catalog';
 }
 // A theme's name or description in `language`, matched like the apps'
 // i18n: exact tag, then the primary subtag, then English.

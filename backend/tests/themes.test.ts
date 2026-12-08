@@ -66,6 +66,26 @@ describe('themeConfigFrom', () => {
     })
   })
 
+  it('never offers an installed (catalog) theme until the admin ticks it', () => {
+    const installed: ThemeDefinition = {
+      ...retro,
+      id: 'sunset',
+      version: '1.0.0',
+      source: 'catalog',
+      style: 'social',
+      minClient: { web: 4, mobile: 4 },
+    }
+    const withInstalled = [...BUILTIN_THEMES, installed]
+    expect(themeConfigFrom({ themesOffered: [], themeDefault: 'sunset' }, withInstalled)).toEqual({
+      offered: ['famlin', 'social', 'classic95', 'glass', 'glossy07'],
+      default: 'famlin',
+    })
+    expect(themeConfigFrom({ themesOffered: ['social', 'sunset'], themeDefault: 'sunset' }, withInstalled)).toEqual({
+      offered: ['famlin', 'social', 'sunset'],
+      default: 'sunset',
+    })
+  })
+
   it('replaces a default that is no longer offered with famlin', () => {
     expect(themeConfigFrom({ themesOffered: ['famlin'], themeDefault: 'unshipped' }, registry)).toEqual({
       offered: ['famlin'],
@@ -82,6 +102,22 @@ describe('injectThemeIntoHtml', () => {
   it('puts a non-famlin default on <html>', () => {
     const out = injectThemeIntoHtml(html, { offered: ['famlin', 'unshipped'], default: 'unshipped' }, registry)
     expect(out).toContain('<html lang="en" data-theme="unshipped" data-style="bevel" data-theme-dark="">')
+  })
+
+  it("links an installed default theme's stylesheet in <head>", () => {
+    const installed: ThemeDefinition = {
+      ...retro,
+      id: 'sunset',
+      version: '1.0.0',
+      source: 'catalog',
+      cssUrl: '/themes/sunset/1.0.0/theme.css',
+    }
+    const out = injectThemeIntoHtml(html, { offered: ['famlin', 'sunset'], default: 'sunset' }, [
+      ...BUILTIN_THEMES,
+      installed,
+    ])
+    expect(out).toContain('data-theme="sunset"')
+    expect(out).toContain('<link rel="stylesheet" href="/themes/sunset/1.0.0/theme.css" data-theme-css></head>')
   })
 
   it('injects the glass default with its dark variant, and classic95 without one', () => {

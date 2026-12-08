@@ -1,0 +1,353 @@
+---
+sidebar_position: 6
+---
+
+# Creating themes
+
+Famlin members can pick a **theme** in **Profile → Appearance**, and server admins decide which themes are offered (see [Themes in the admin configuration](./admin-configuration.md#themes)). This page is for people who want to **make their own theme**. You do not need to know anything about Famlin's code: a theme is one small JSON file.
+
+## What a theme is
+
+A theme is **data only**. It is made of:
+
+- **Colours** for the light appearance, and optionally a second set for a dark appearance.
+- **Shapes**: how round corners are.
+- **Elevation**: how strong shadows are.
+- **Type**: the font stack used for text on the web app.
+- Optionally, **font files** (web app only).
+- A choice of one **built-in style**: `flat`, `social`, `bevel`, `glass` or `glossy`. The style decides the overall treatment (for example flat cards, bevelled retro panels, frosted glass, shiny glossy buttons) and is drawn by Famlin itself. The tokens then tune that style with your colours, corners and shadows.
+
+A theme can **not** contain custom CSS, scripts or markup, and cannot add new layouts. That is deliberate:
+
+- **Safety.** A theme is installed on a family's private server and runs inside the web app and the phone apps. Because it is only numbers, colours and a few font files, it cannot read family content, call out to other servers or break the layout.
+- **It works everywhere.** The same JSON is turned into CSS for the web app and into native values for the iOS and Android apps. Free-form CSS could not do that.
+
+## Quick start
+
+1. Fork the [community catalog](https://github.com/TimVanOnckelen/famlin-themes) (or start your own catalog repository with the same layout) and copy the [example](#annotated-example) below into `themes/<id>/theme.json`, with a [`meta.json`](#metajson) next to it.
+2. Change the colours, corners and shadows to taste, keeping to the [contrast rules](#contrast-rules).
+3. Run `npm run validate` and [preview it](#previewing-and-testing-locally).
+4. [Publish it](#publishing-your-theme): open a pull request to the community catalog, or publish your own catalog as a GitHub Release.
+
+## The theme package
+
+In a catalog repository every theme lives in its own folder, `themes/<id>/`:
+
+```text
+themes/sunset/
+  theme.json                    the package described below
+  meta.json                     version, names, descriptions, tags
+  fonts/                        optional
+    SunsetSans-Regular.woff2
+    SunsetSans-Regular.license.txt
+```
+
+Nothing else is allowed in the folder. `theme.json` has the same shape as the files in `packages/design-tokens/src/themes/` in the Famlin repository, plus an optional `fonts` list. It is **strictly validated**: an unknown key anywhere (including a stray `hasDark` or `version`) is an error, not ignored. When the catalog is built, `theme.json` is published as `<id>-<version>.json`, for example `sunset-1.0.0.json`, using the version from `meta.json`.
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | The theme's identifier. Must match `^[a-z][a-z0-9-]{1,30}$` (lowercase letters, digits and hyphens, starting with a letter, 2 to 31 characters). It must equal the folder name `themes/<id>/`, must not be a built-in id (`famlin`, `social`, `classic95`, `glass`, `glossy07`), and must be unique on the server. Never rename it once published: members' choices are stored by id. |
+| `style` | yes | One of the built-in styles: `flat`, `social`, `bevel`, `glass`, `glossy`. The catalog entry's `style` is taken from here. |
+| `light.color` | yes | The [colour tokens](#colour-tokens) for the light appearance. |
+| `dark.color` | no | A second set of colour tokens for a dark appearance. Same keys as `light.color`. If present, the theme counts as having a dark variant. `hasDark` is derived from this by the build; you never write it yourself. |
+| `shape.web` | yes | Corner radii in pixels for the web app: `sm`, `input`, `md`, `lg`, and optionally `pill`. Plain numbers. |
+| `shape.mobile` | yes | Corner radii for the phone apps: `s`, `sm`, `input`, `md`, `card`, `lg`, `feedBlock`, `xl`, `xxl`, `xxxl`, and optionally `pill`. Plain numbers. |
+| `elevation.web` | yes | Shadows for the web app: `card` and `raised`, each a CSS `box-shadow` value (or `none`). |
+| `elevation.mobile` | yes | Shadows for the phone apps. At least `card`, `cardSubtle`, `feature` and `section`; each is `{ "y": number, "opacity": number, "radius": number, "elevation": number }` (vertical offset, shadow opacity from 0 to 1, blur radius, and Android elevation). Square or flat styles may add `raised`, `panel`, `sticky` and `row` (the bundled `classic95` does). |
+| `type.web.body` | yes | A CSS `font-family` stack for the web app's text, for example `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`. Phones always use the system font. |
+| `fonts` | no | Up to four font files, see [Fonts](#fonts). |
+
+Only the **light** block's `shape`, `elevation` and `type` apply; a dark appearance changes colours only, so there is one `shape`, `elevation` and `type` for the whole theme.
+
+### Colour tokens
+
+Because the values are written into generated CSS, only these formats are accepted, and nothing else (no named colours, `hsl()`, 3-digit hex, `url()` or gradients):
+
+- **`#rrggbb`**: six-digit hex.
+- **`rgb(r, g, b)`** or **`rgba(r, g, b, a)`**, with whole-number channels and an alpha of `0`, `1` or a decimal such as `0.62` or `.5` (`1.0` is rejected; write `1`).
+
+Some tokens are read by the contrast check or used as backdrops, so they must be **opaque six-digit hex**, no `rgb()`/`rgba()`: `primary`, `bg`, `textMuted`, `textBody`, `textTitle`, `glassFrom` and `glassTo`. All other colours may be hex or `rgb()`/`rgba()`.
+
+| Token | What it colours | Required |
+| --- | --- | --- |
+| `primary` | The accent colour: buttons, links, active tab, selected states. White text is drawn on top of it. | yes |
+| `primaryDark` | The darker end of the accent (pressed buttons, the lower end of the accent gradient). | yes |
+| `primaryLight` | The lighter end of the accent (the top of the accent gradient). | yes |
+| `primaryTint` | A very light wash of the accent: selected-row and chip backgrounds. | yes |
+| `primaryBorder` | A border in the accent family (selected outlines, tinted chips). | yes |
+| `bg` | The page background behind the feed. | yes |
+| `loginBgFrom` | The start colour of the sign-in page background. On the web it is also the colour used on the login screen. | yes |
+| `loginBgTo` | The end colour of the sign-in background gradient (used on the phone). Can equal `loginBgFrom`. | yes |
+| `surface` | Cards, panels, sheets and menus. May be translucent (`rgba`) for glass styles. | yes |
+| `border` | Hairlines and card borders. | yes |
+| `textMuted` | Secondary text: timestamps, captions, hints. | yes |
+| `textBody` | Normal reading text. | yes |
+| `textTitle` | Titles and names. | yes |
+| `bevelLight`, `bevelShadow`, `bevelDark` | The three edge colours of a bevelled panel (highlight, shadow, darkest edge). Used by the `bevel` style. | no (set them for `bevel`) |
+| `glassFrom`, `glassTo`, `glassBorder` | The gradient behind frosted panels and the panel edge. Used by the `glass` style. `glassFrom` and `glassTo` must be opaque hex. | no (set them for `glass`) |
+| `feedGap`, `iconButtonBg` | Extra colours of the `social` style: the strip colour between feed posts and the background of round icon buttons. | no (set them for `social`) |
+
+`dark.color` takes exactly the same keys and rules as `light.color`; the required tokens must all be given again.
+
+### Annotated example
+
+JSON has no comments, so the notes below are in a separate list. This is a complete, valid `flat` theme with a dark appearance:
+
+```json
+{
+  "id": "sunset",
+  "style": "flat",
+  "light": {
+    "color": {
+      "primary": "#c2410c",
+      "primaryDark": "#9a3412",
+      "primaryLight": "#ea580c",
+      "primaryTint": "#ffedd5",
+      "primaryBorder": "#fdba74",
+      "bg": "#fff7ed",
+      "loginBgFrom": "#ffedd5",
+      "loginBgTo": "#fde68a",
+      "surface": "#ffffff",
+      "border": "#fed7aa",
+      "textMuted": "#6b5b4d",
+      "textBody": "#3b2a1e",
+      "textTitle": "#1f130b"
+    }
+  },
+  "dark": {
+    "color": {
+      "primary": "#c2410c",
+      "primaryDark": "#9a3412",
+      "primaryLight": "#ea580c",
+      "primaryTint": "#431407",
+      "primaryBorder": "#7c2d12",
+      "bg": "#1c1410",
+      "loginBgFrom": "#1c1410",
+      "loginBgTo": "#431407",
+      "surface": "#2a1d16",
+      "border": "#4a3426",
+      "textMuted": "#c9b8a8",
+      "textBody": "#f1e6dc",
+      "textTitle": "#fff7ed"
+    }
+  },
+  "shape": {
+    "web": { "sm": 8, "input": 10, "md": 14, "lg": 18, "pill": 64 },
+    "mobile": {
+      "s": 6, "sm": 8, "input": 10, "md": 14, "card": 16, "lg": 18,
+      "feedBlock": 18, "xl": 20, "xxl": 24, "xxxl": 28, "pill": 64
+    }
+  },
+  "elevation": {
+    "web": {
+      "card": "0 2px 8px rgba(124, 45, 18, 0.10)",
+      "raised": "0 6px 20px rgba(124, 45, 18, 0.16)"
+    },
+    "mobile": {
+      "card": { "y": 2, "opacity": 0.1, "radius": 8, "elevation": 2 },
+      "cardSubtle": { "y": 1, "opacity": 0.06, "radius": 4, "elevation": 1 },
+      "feature": { "y": 6, "opacity": 0.14, "radius": 16, "elevation": 4 },
+      "section": { "y": 1, "opacity": 0.06, "radius": 4, "elevation": 1 }
+    }
+  },
+  "type": {
+    "web": { "body": "'Sunset Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" }
+  },
+  "fonts": [
+    {
+      "family": "Sunset Sans",
+      "weight": 400,
+      "style": "normal",
+      "asset": "SunsetSans-Regular.woff2",
+      "license": "OFL-1.1"
+    }
+  ]
+}
+```
+
+Notes:
+
+- `id` must equal the folder name; `style` is one of the five built-in styles.
+- The accent (`primary`) stays the same in light and dark here; the neutrals (`bg`, `surface`, text colours) are what flip.
+- `fonts` is optional. Drop it, and the `'Sunset Sans'` family name from `type.web.body`, if you do not ship a font.
+- `family` is the name you then use in `type.web.body`; keep a system fallback at the end of the stack.
+- Shadows (`elevation.web.*`) may only contain letters, digits, spaces and `# . , ( ) % -` (or be exactly `none`), at most 200 characters; no `;`, braces, quotes or `url()`. The same goes for `type.web.body`, which allows only letters, digits, spaces, commas, quotes and `-` (at most 300 characters).
+- Corner radii are whole numbers from 0 to 64. A mobile shadow is `{ y, opacity, radius, elevation }`.
+
+### meta.json
+
+The catalog details live next to the package, in `themes/<id>/meta.json`:
+
+```json
+{
+  "version": "1.0.0",
+  "name": { "en": "Sunset", "nl": "Zonsondergang" },
+  "description": { "en": "Warm evening colours: soft orange accents on a creamy background." },
+  "tags": ["modern", "colourful"]
+}
+```
+
+| Field | Rules |
+| --- | --- |
+| `version` | Plain [semver](https://semver.org) `x.y.z`. Bump it whenever `theme.json` or the fonts change: admins are offered an update when the version in the latest release is newer than the installed one. CI fails a pull request that changes `theme.json` or `fonts/` of an existing theme without raising this. |
+| `name` | Object keyed by language code (`en`, `nl`, `zh`, `pt-PT`, `fr`, `es`, ...). `en` is required, each at most 40 characters. See [the naming rule](#naming-rule). |
+| `description` | Same shape, each at most 200 characters. |
+| `tags` | A list (no duplicates) from `modern`, `retro`, `dark`, `colourful`, `minimal`; may be empty. |
+
+Only these four keys are allowed. Do not add `hasDark`, `style`, `id` or any digest: the build derives them.
+
+## Contrast rules
+
+Every colour set that is present (`light`, and `dark` if you have one) is checked against **WCAG AA** with a ratio of **4.5:1**. This is what Famlin's own test suite enforces for the built-in themes, and a theme installed from a catalog is validated with the same rules:
+
+- `textBody`, `textTitle` and `textMuted` must each reach **4.5:1** against `bg` (an opaque hex colour).
+- The same three must each reach **4.5:1** against `surface` drawn on top of `bg`. When `surface` is translucent (`rgba`), it is first blended over `bg`, so what is measured is what members actually see.
+- If you use `glassFrom` and `glassTo`, the three text colours must also reach 4.5:1 against each of those two colours, and against `surface` blended over each of them.
+- **White** text on `primary` must reach **4.5:1**. In practice: choose a `primary` that is dark or saturated enough for white labels on buttons.
+
+Other colours (`border`, tints, `primaryBorder`, gradient ends) are not contrast-checked, but you should still look at them. A handy free tool is any "WCAG contrast checker" website.
+
+## Fonts
+
+Fonts are optional and apply to the **web app only**. The iOS and Android apps always use the system font, so a theme must still look fine without its font.
+
+- Format: **`.woff2` only** (the file is checked for the woff2 signature).
+- Layout: put the file in `themes/<id>/fonts/` and, next to it, a licence text named like the font with `.license.txt` instead of `.woff2` (`SunsetSans-Regular.woff2` needs `SunsetSans-Regular.license.txt`, not empty). Every file in `fonts/` must be declared in `theme.json`, and every declared font must exist. Font file names must be unique across all themes in the catalog, because they share one release.
+- Licence: each font declares an SPDX `license` from this allow-list: `OFL-1.1`, `Apache-2.0`, `MIT`, `CC0-1.0`. Only ship fonts you are allowed to redistribute; fonts keep their own licence, separate from the theme's.
+- At most **4** fonts per theme, each at most **512 KB**.
+- Each entry in the package's `fonts` list has: `family` (the CSS family name: letters, digits, spaces and `-`, at most 60 characters), `weight` (a whole number from 100 to 900), `style` (`normal` or `italic`), `asset` (a plain file name ending in `.woff2`) and `license`.
+- The build adds each font's sha256 to `catalog.json` so it cannot be swapped after release.
+
+## `catalog.json` and the release layout
+
+A **catalog** is one GitHub repository whose **latest GitHub Release** has these assets:
+
+- `catalog.json`
+- one `<themeId>-<version>.json` package per theme (the theme's `theme.json`)
+- optional font files such as `SunsetSans-Regular.woff2`
+
+In the community catalog you never write these by hand: `npm run build` generates them into `dist/` from `themes/<id>/theme.json` and `meta.json`, sorted by id and byte-for-byte reproducible, and CI attaches them to the release. This is what the generated `catalog.json` looks like:
+
+```json
+{
+  "schemaVersion": 1,
+  "themes": [
+    {
+      "id": "sunset",
+      "version": "1.0.0",
+      "name": { "en": "Sunset", "nl": "Zonsondergang" },
+      "description": { "en": "Warm evening colours." },
+      "tags": ["colourful"],
+      "style": "flat",
+      "hasDark": true,
+      "package": { "asset": "sunset-1.0.0.json", "sha256": "<64 hex characters>" },
+      "fonts": [{ "asset": "SunsetSans-Regular.woff2", "sha256": "<64 hex characters>" }]
+    }
+  ]
+}
+```
+
+| Field | Where it comes from |
+| --- | --- |
+| `schemaVersion` | Always `1`. |
+| `id`, `style` | From `theme.json`. |
+| `version`, `name`, `description`, `tags` | From `meta.json`. |
+| `hasDark` | Derived: `true` when `theme.json` has a `dark` block. |
+| `package`, `fonts` | The release asset names and their sha256 digests, computed by the build. |
+
+Famlin downloads every asset, compares the digest and rejects the install on a mismatch. A release may contain several themes. The server only ever reads the **latest** release, so every change needs a new release.
+
+If you run your own catalog without the community tooling, write `catalog.json` yourself to this shape (get a digest with `sha256sum` on Linux or `shasum -a 256` on macOS) and attach the files to a release.
+
+## Naming rule
+
+Theme names and descriptions must **not name companies or products**, for example do not call a theme after a phone brand, an operating system or a social network. Describe the look instead ("Warm evening colours", "Grey bevelled panels"). Famlin's own built-ins follow this rule.
+
+## Previewing and testing locally
+
+The community catalog repository, [`TimVanOnckelen/famlin-themes`](https://github.com/TimVanOnckelen/famlin-themes), has the tooling. You need Node 20 or newer, and a checkout of the Famlin repository next to it (the tools reuse Famlin's own CSS generator and its list of built-in theme ids):
+
+```bash
+git clone https://github.com/TimVanOnckelen/famlin.git
+git clone https://github.com/<you>/famlin-themes.git
+cd famlin-themes
+npm ci
+```
+
+The tools look for Famlin in `../famlin` (as above), then `./.famlin`. If your checkout is somewhere else, set `FAMLIN_DIR` to it, for example `FAMLIN_DIR=~/src/famlin npm run validate`.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Unit tests of the validator itself. |
+| `npm run validate` | Checks every `themes/<id>/`: schema, contrast, fonts and licences, id rules, and that Famlin's generator can render it. Prints each problem with its path. |
+| `npm run build` | Runs the same validation, then writes the release (`catalog.json`, packages, fonts) into `dist/`. |
+| `npm run preview` | Writes a static page to `dist/preview/index.html` with light and dark swatches and a sample card for every theme, styled by Famlin's own generator. Open it in a browser. The built-in style itself (bevel, glass, ...) is not drawn there. |
+
+Pull requests also run these in CI. The workflow uploads the preview as the **`theme-preview`** artifact on every run, so reviewers (and you) can download and open it from the run's page.
+
+To see a theme inside the real app during development, use a local Famlin checkout instead:
+
+1. Put your package in `packages/design-tokens/src/themes/<id>.json` (without the `fonts` block).
+2. Generate the CSS and the phone tokens, from the Famlin repository root:
+
+   ```bash
+   npm run generate --workspace=@famlin/design-tokens
+   npm test --workspace=@famlin/design-tokens
+   ```
+
+   The second command runs Famlin's contrast tests, which pick up every JSON file in that folder. A failing line names the theme, the appearance and the pair, for example `sunset (dark): WCAG AA contrast`.
+3. Register it like a built-in: add an entry to `BUILTIN_THEMES` in `backend/src/services/themes.ts` and an `import '@famlin/design-tokens/themes/<id>.css'` to `web/src/themes/index.ts`. Run the web app (`npm run dev:web`), tick the theme on the admin **Themes** page and pick it under **Profile → Appearance**. This is only for your own preview: do not send these Famlin code changes anywhere.
+
+## Publishing your theme
+
+### The community catalog
+
+The easiest way to share a theme is a pull request to the community catalog, [`TimVanOnckelen/famlin-themes`](https://github.com/TimVanOnckelen/famlin-themes). Its [CONTRIBUTING.md](https://github.com/TimVanOnckelen/famlin-themes/blob/main/CONTRIBUTING.md) has the steps:
+
+1. Fork the repository and add `themes/<id>/theme.json` and `meta.json` (plus optional `fonts/`).
+2. Run `npm run validate`, then open a pull request. CI runs the tests, the validation, the build and the preview, and, for a change to an existing theme's `theme.json` or `fonts/`, checks that the `version` in `meta.json` was raised.
+3. When the pull request is merged to `main`, a release is published **automatically** (tagged `catalog-YYYYMMDD-HHMM`, with `catalog.json` and the assets built from the repository). No one has to publish anything by hand, and servers see the update on their next daily check.
+
+Admins use the catalog by adding the repository `TimVanOnckelen/famlin-themes` on the Themes page (owner `TimVanOnckelen`, repository `famlin-themes`; no token is needed because it is public). See [Themes in the admin configuration](./admin-configuration.md#themes).
+
+### Your own catalog
+
+1. Create a GitHub repository (public, or private). You can copy the community repository's layout and workflows, or build the files yourself.
+2. Create a **Release** and attach `catalog.json`, the package JSON file(s) and any `.woff2` files (see [the release layout](#catalogjson-and-the-release-layout)).
+3. In Famlin, an admin opens **Themes** in the admin UI and adds the catalog by entering `owner/repo`, then installs the themes from it. For a **private** repository the admin also enters a fine-grained personal access token with read-only **Contents** access to that repository.
+4. For later versions, publish a new release with a higher `version`. The server checks daily and shows "update available"; an admin presses **Update**. Nothing is installed automatically.
+
+## Limits and validation summary
+
+When a theme is installed or updated, the server checks all of this. Anything that fails rejects the install.
+
+| Check | Limit or rule |
+| --- | --- |
+| `catalog.json` size | at most 256 KB |
+| Theme package size | at most 64 KB |
+| Font file size | at most 512 KB each |
+| Number of fonts | at most 4 per theme |
+| Font format | woff2 (magic bytes checked) |
+| Font licence | `OFL-1.1`, `Apache-2.0`, `MIT` or `CC0-1.0` |
+| Theme id | `^[a-z][a-z0-9-]{1,30}$`, not built in, unique among installed themes; in the community repository also equal to the folder name |
+| Package JSON | matches the schema in this page **strictly** (unknown keys are rejected); `id` and `style` equal the catalog entry |
+| Colours | `#rrggbb` or `rgb()`/`rgba()` only; `primary`, `bg`, the three text colours and `glassFrom`/`glassTo` opaque hex |
+| Shadows and font stack | only the safe character sets described above (no `;`, braces, `url()`) |
+| Contrast | WCAG AA (4.5:1) for light and, if present, dark, see [Contrast rules](#contrast-rules) |
+| Integrity | sha256 of the package and every font matches `catalog.json` |
+| Name and description | `en` present (name at most 40, description at most 200 characters) |
+| `meta.json` (community repository) | exactly `version`, `name`, `description`, `tags`; `version` raised when `theme.json` or fonts change |
+| Tags | only `modern`, `retro`, `dark`, `colourful`, `minimal` |
+
+## Troubleshooting
+
+Adding a catalog or refreshing it can fail with one of these codes in the admin UI:
+
+| Code | Likely cause |
+| --- | --- |
+| `catalogNotFound` | The repository does not exist, has no published release yet (a draft or pre-release does not count), the latest release has no `catalog.json`, or you mistyped `owner/repo`. A private repository without a token also looks like this on GitHub's side. |
+| `catalogUnauthorized` | The token is missing, expired, or does not have read-only **Contents** access to that repository; or GitHub rate-limited the request. |
+| `catalogInvalid` | `catalog.json` or a package breaks a rule: bad JSON or schema, an `id` that is built in or does not match the pattern, mismatched `id` or `style`, a wrong sha256, a file over its size limit, a font that is not woff2 or has a disallowed licence, or failing contrast. Run `npm run validate` in the catalog repository to find which. |
+| `catalogNetwork` | The Famlin server could not reach `api.github.com` (firewall, DNS, proxy or GitHub being down). Try again, then check the server's outbound network access. |
+
+If a theme installs but looks wrong, check that its `style` is the one you intended (the style changes layout, not just colours), and that `primaryTint` and `border` are visible against `surface`.

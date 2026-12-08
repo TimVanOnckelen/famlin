@@ -1157,6 +1157,49 @@
     "errors": {
       "unknownTheme": "Ce thème est inconnu de ce serveur.",
       "themeNotOffered": "Le thème par défaut doit être l'un des thèmes proposés."
+    },
+    "catalogs": {
+      "title": "Catalogues",
+      "description": "Un catalogue est un dépôt GitHub dont la dernière version liste des thèmes de la communauté. Les thèmes ne contiennent que des couleurs, des formes et des polices, jamais de code. Installez ceux que vous voulez, puis proposez-les ci-dessus.",
+      "addTitle": "Ajouter un catalogue",
+      "repoLabel": "Dépôt GitHub",
+      "repoHint": "Écrivez-le sous la forme propriétaire/dépôt ou collez l'URL du dépôt. La dernière version est utilisée.",
+      "tokenLabel": "Jeton d'accès (facultatif)",
+      "tokenHint": "Uniquement pour les dépôts privés : un jeton à granularité fine avec un accès en lecture seule à Contents de ce seul dépôt.",
+      "add": "Ajouter le catalogue",
+      "adding": "Ajout...",
+      "empty": "Aucun catalogue pour l'instant.",
+      "status": {
+        "ok": "À jour",
+        "error": "Problème",
+        "pending": "Pas encore vérifié"
+      },
+      "refresh": "Vérifier maintenant",
+      "refreshing": "Vérification...",
+      "removeCatalog": "Supprimer le catalogue",
+      "removeCatalogConfirm": "Supprimer le catalogue {{repo}} ? Les thèmes déjà installés depuis celui-ci restent installés.",
+      "lastChecked": "Dernière vérification : {{date}}",
+      "neverChecked": "Pas encore vérifié. Le serveur vérifie chaque jour.",
+      "errors": {
+        "catalogNotFound": "Le dépôt ou sa dernière version est introuvable.",
+        "catalogUnauthorized": "GitHub a refusé l'accès. Pour un dépôt privé, ajoutez un jeton avec accès en lecture à Contents.",
+        "catalogInvalid": "La version n'est pas un catalogue de thèmes valide.",
+        "catalogNetwork": "GitHub est injoignable. Réessayez plus tard.",
+        "unknown": "La dernière vérification a échoué."
+      },
+      "tokenSaved": "Jeton enregistré",
+      "replaceToken": "Remplacer le jeton",
+      "removeToken": "Supprimer le jeton",
+      "removeTokenConfirm": "Supprimer le jeton enregistré ? Les dépôts privés ne seront plus lisibles.",
+      "addToken": "Ajouter un jeton",
+      "saveToken": "Enregistrer le jeton",
+      "noThemes": "Ce catalogue ne liste aucun thème.",
+      "installedVersion": "{{version}} installé",
+      "install": "Installer",
+      "updateTo": "Mettre à jour vers {{version}}",
+      "removeTheme": "Supprimer",
+      "removeThemeConfirm": "Supprimer le thème {{name}} ? Les membres qui l'utilisent reviennent au thème par défaut.",
+      "community": "Communauté"
     }
   }
 }

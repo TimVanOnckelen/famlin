@@ -160,6 +160,31 @@ export interface AdminThemes {
   default: string
 }
 
+// Theme catalogs (GitHub releases, `/api/admin/theme-catalogs`). The token is
+// write-only: the API only ever says whether one is saved.
+export interface CatalogTheme {
+  id: string
+  version: string
+  name: Record<string, string>
+  description: Record<string, string>
+  tags: string[]
+  style: string
+  hasDark: boolean
+  installedVersion: string | null
+}
+
+export interface AdminThemeCatalog {
+  id: string
+  owner: string
+  repo: string
+  tokenSet: boolean
+  lastCheckedAt: string | null
+  // An error code (`catalogNotFound`, ...), never a message.
+  lastError: string | null
+  latestRelease: string | null
+  themes: CatalogTheme[]
+}
+
 export class ApiError extends Error {
   // Machine-readable error code, when the backend sends one (e.g. a media
   // source's `not_configured`/`unreachable`/`unauthorized` — see
@@ -584,6 +609,33 @@ export const api = {
 
   updateThemes: (data: { offered: string[]; default: string }) =>
     request<AdminThemes>('/api/admin/themes', { method: 'PUT', body: data }),
+
+  getThemeCatalogs: () => request<{ items: AdminThemeCatalog[] }>('/api/admin/theme-catalogs'),
+
+  addThemeCatalog: (data: { owner: string; repo: string; token?: string }) =>
+    request<AdminThemeCatalog>('/api/admin/theme-catalogs', { method: 'POST', body: data }),
+
+  updateThemeCatalog: (id: string, data: { owner?: string; repo?: string; token?: string | null }) =>
+    request<AdminThemeCatalog>(`/api/admin/theme-catalogs/${id}`, { method: 'PATCH', body: data }),
+
+  refreshThemeCatalog: (id: string) =>
+    request<AdminThemeCatalog>(`/api/admin/theme-catalogs/${id}/refresh`, { method: 'POST' }),
+
+  deleteThemeCatalog: async (id: string) => {
+    await send(`/api/admin/theme-catalogs/${id}`, { method: 'DELETE' })
+  },
+
+  installTheme: async (data: { catalogId: string; themeId: string }) => {
+    await send('/api/admin/installed-themes', { method: 'POST', body: data })
+  },
+
+  updateInstalledTheme: async (themeId: string) => {
+    await send(`/api/admin/installed-themes/${encodeURIComponent(themeId)}/update`, { method: 'POST' })
+  },
+
+  removeInstalledTheme: async (themeId: string) => {
+    await send(`/api/admin/installed-themes/${encodeURIComponent(themeId)}`, { method: 'DELETE' })
+  },
 
   getBranding: () => request<AdminBranding>('/api/admin/branding'),
 

@@ -1157,6 +1157,49 @@
     "errors": {
       "unknownTheme": "The theme is not known to this server.",
       "themeNotOffered": "The default theme must be one of the offered themes."
+    },
+    "catalogs": {
+      "title": "Catalogs",
+      "description": "A catalog is a GitHub repository whose latest release lists community themes. Themes contain colours, shapes and fonts only, never code. Install the ones you want, then offer them above.",
+      "addTitle": "Add a catalog",
+      "repoLabel": "GitHub repository",
+      "repoHint": "Written as owner/repo, or paste the repository URL. The latest release is used.",
+      "tokenLabel": "Access token (optional)",
+      "tokenHint": "Only for private repositories: a fine-grained token with read-only access to Contents of this one repository.",
+      "add": "Add catalog",
+      "adding": "Adding...",
+      "empty": "No catalogs yet.",
+      "status": {
+        "ok": "Up to date",
+        "error": "Problem",
+        "pending": "Not checked yet"
+      },
+      "refresh": "Check now",
+      "refreshing": "Checking...",
+      "removeCatalog": "Remove catalog",
+      "removeCatalogConfirm": "Remove the catalog {{repo}}? Themes already installed from it stay installed.",
+      "lastChecked": "Last checked {{date}}",
+      "neverChecked": "Not checked yet. The server checks daily.",
+      "errors": {
+        "catalogNotFound": "The repository or its latest release was not found.",
+        "catalogUnauthorized": "GitHub refused access. For a private repository, add a token with read access to its Contents.",
+        "catalogInvalid": "The release is not a valid theme catalog.",
+        "catalogNetwork": "GitHub could not be reached. Try again later.",
+        "unknown": "The last check failed."
+      },
+      "tokenSaved": "Token saved",
+      "replaceToken": "Replace token",
+      "removeToken": "Remove token",
+      "removeTokenConfirm": "Remove the saved token? Private repositories will no longer be readable.",
+      "addToken": "Add token",
+      "saveToken": "Save token",
+      "noThemes": "This catalog lists no themes.",
+      "installedVersion": "Installed {{version}}",
+      "install": "Install",
+      "updateTo": "Update to {{version}}",
+      "removeTheme": "Remove",
+      "removeThemeConfirm": "Remove the theme {{name}}? Members using it go back to the default theme.",
+      "community": "Community"
     }
   }
 }

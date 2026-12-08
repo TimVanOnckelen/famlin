@@ -114,6 +114,18 @@ const sidebar: SidebarsConfig = {
       items: [
         {
           type: "doc",
+          id: "api-reference/get-installed-theme-css",
+          label: "Download an installed theme's stylesheet",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-installed-theme-font",
+          label: "Download a font of an installed theme",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "api-reference/list-themes",
           label: "List the themes members can pick",
           className: "api-method get",
@@ -1210,6 +1222,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/themeoption",
           label: "ThemeOption",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/themetokens",
+          label: "ThemeTokens",
           className: "schema",
         },
         {

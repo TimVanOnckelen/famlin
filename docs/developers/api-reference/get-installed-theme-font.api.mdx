@@ -1,0 +1,69 @@
+---
+id: get-installed-theme-font
+title: "Download a font of an installed theme"
+description: "Public. Only the `.woff2` files the installed theme's package declares; same caching as the stylesheet. Never reachable under `/uploads/`."
+sidebar_label: "Download a font of an installed theme"
+hide_title: true
+hide_table_of_contents: true
+api: eJzNVu9u2zYQf5UDMaBJIEte1w+bNgxw0XTLUDRBkqLobC86SyeLDUWqJBVXNQTsIfaEe5LhKNlJmq4DhqHYJ0kn3v/7/Y5bYRqy6KXRJ4VIxZr8iXYelaLisqKanhvtRSQ8rp1I5yLInFhGoiCXW9mwpkjFWbtSMo/hVKsOfEWQxRtTlo8zKKUiF0RyZ5i/anrkoMH8GtcEBeUKLbnvwWFNkGNeSb0GHPSc7xS5isjH8JJuyIIlzCtcKYJWF2QhS9pGGSxcksUiEo7y1krfiXS+jESDFmvyZDmBrdBYk0iFLEQkJIfeoK9EJCy9a6WlQqTethQJl1dUo0i3wncNazhvpV6LPhL0HutGBVmrHXnRR3u7N2Qdl+Q/MP51/Die3rXNpfyXhrkM3pNl1d/ms8mvOPkwnXy3vH2NrybL7TT6dtovFkPvvrofzkXIdXJO61ahHY6IfskxuMZoR47dPp5O+XF/Oi4rgtJoD2MGudGetOeDLE4GW+n2M+GXxtboRSpWUqPtRN/3fSSeTJ889HZOzrQ2J9DGQ2laXdx3iU2jZB5mPnnrWOUTjs3qLeU8+Y1lhHg5pEfWGvup+O6H8HNbo55YwoKnNAJvUTuFngq4kTgAZJbn1PjJC9TrFteUQUXIw3yQkc6STKvsMOYO5Kagf/Z4Gl5QQR3AQ3vnEEIGthJDdn48e3Z1+vLFmwxqtNcOELIn028yKI0FhI2VnmClTH5NBawox9bRAEKyAXmtdiA1I7CYGK26pKDaQG0KggNHBBn/YRbIwGjIEmxkgq2vksHAROrScGJ3J2sflOCe3o70fCz3MhJe+nD0OAj6ofs1+cqMrDVMeCVSkQR2cclWFn2yHfHYJzxoLtnyBPaBIzicgRJaq0QqKu8blyZJibWSOh7Di3NTPyj2G9NaMBsNz8NZKKhRpqt5vhgQO/65yAe2TLdiRWjJzlqOcN9K9ihGzPL3cOiBtxk0ZF1oLuY5OQfeXJOGg2wI9apBfxXHcRZBbikMmdShaRtaATbNIRi70AiOHNcCfnl9CaU1NWRnpxeXcNsjZdZSZzE8Nb4CtNx17Yf2My9vsEsXOuMsjJUfAoJSeBqihh9CUD9m8UKHNnKjQ65j58ZSzc5ORLRnyVTkrbUUVsz9pI9vyHa7+o7DR+8b48IykQ7Ojy8u2dp+BWAjM/jz9z9u4+W/vqKFNmUpc8ngMCupCFAXu9o4aB3F8FpyxjD/ZKWXB0lBN6SYCBz7OVzozrSQo4ZVK1UB3W4gpPa0HvapA1wj77zhb4m1VN0jNyYTL/RCz5SCkZhAOnC5aRh2HRwdra1pG6ipXpF1lWyOjlLY+WTcBQQOiTBmF3pvR0PQdXAQXEpyh0FzRcroNXgTBTVfkSX2qg03FtAyU4Kv0C90Q3ZIPYYLIpi/cryPubCzs5OH5RjYo/UVaT8yaxQiumGB0W5wuTGWaWVElguTEonGOF9jYOFxzz0zG83rHHDYGqYE1B9fHz6emO0txf+/biMj2D2990mjUIakA+VsR8qai4GyRCTScC9Jb28RgbZYFFbnMhKVcZ5VttsVOnplVd+z+F1Ldrzw3KCVHE7gtkI6fi9EWqJy9JmiHZyPxHsIfxf1KETdMYZRtfwlInFN3XCl4svKF/S4K9MXdhta0S/7SAwrOxR6+DUs9TtKd+43vBr2K+un40vR938BM2v3/Q==
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Download a font of an installed theme"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/themes/{id}/{version}/fonts/{file}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Public. Only the `.woff2` files the installed theme's package declares; same caching as the stylesheet. Never reachable under `/uploads/`.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-installed-theme-font.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-installed-theme-font.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-installed-theme-font.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

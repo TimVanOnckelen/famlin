@@ -29,6 +29,25 @@ export interface ThemeOption {
   minClient: ThemeMinClient
   // Whether the theme has a dark variant (drawn when the device prefers dark).
   hasDark: boolean
+  // Theme catalogs (feature `themeCatalogs`): 'builtin' ships with the app,
+  // 'catalog' was installed by an admin from a catalog. Absent = built-in.
+  source?: 'builtin' | 'catalog'
+  // Installed themes only: their version and the path of their generated
+  // stylesheet (web draws it with a <link>).
+  version?: string | number
+  cssUrl?: string
+}
+
+// The mobile token set of an installed theme (what the generator writes to
+// mobile/src/themes/generated/<id>.ts). Loosely typed on purpose: the app
+// validates the shape before using it.
+export interface ThemeTokens {
+  id: string
+  style: string
+  colors: Record<string, string>
+  dark: Record<string, string> | null
+  radii: Record<string, number>
+  elevation: Record<string, { y: number; opacity: number; radius: number; elevation: number }>
 }
 
 export interface ServerThemes {
@@ -38,7 +57,10 @@ export interface ServerThemes {
 
 // A theme as the store lists it (GET /api/themes).
 export interface ThemeSummary extends ThemeOption {
-  version: number
+  // Built-ins carry the theme's integer revision, installed ones a semver.
+  version: string | number
+  // Installed themes only, and only in GET /api/themes (not server-info).
+  tokens?: ThemeTokens
   // Localised text, keyed by language code; `en` is always present.
   name: Record<string, string>
   description: Record<string, string>
@@ -64,6 +86,10 @@ export interface ResolvedTheme {
   // True when the member picked a theme this device won't draw (no longer
   // offered, or too new for this client), so the UI can say why.
   fellBack: boolean
+  // Installed (catalog) themes only: the stylesheet path web draws.
+  cssUrl?: string
+  // True for an installed (catalog) theme.
+  community?: boolean
 }
 
 const FAMLIN: ResolvedTheme = { id: DEFAULT_UI_THEME, style: 'flat', hasDark: false, fellBack: false }
@@ -89,7 +115,19 @@ export function resolveUiTheme(options: {
   const chosen = pick(userTheme) ?? pick(themes?.default)
   const fellBack = !!userTheme && chosen?.id !== userTheme && userTheme !== DEFAULT_UI_THEME
   if (!chosen) return { ...FAMLIN, fellBack }
-  return { id: chosen.id, style: chosen.style, hasDark: chosen.hasDark, fellBack }
+  const community = chosen.source === 'catalog'
+  return {
+    id: chosen.id,
+    style: chosen.style,
+    hasDark: chosen.hasDark,
+    fellBack,
+    ...(community ? { community: true, ...(chosen.cssUrl ? { cssUrl: chosen.cssUrl } : {}) } : {}),
+  }
+}
+
+// True for a theme an admin installed from a catalog.
+export function isCommunityTheme(theme: { source?: string } | null | undefined): boolean {
+  return theme?.source === 'catalog'
 }
 
 // A theme's name or description in `language`, matched like the apps'

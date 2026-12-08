@@ -1,0 +1,69 @@
+---
+id: get-installed-theme-css
+title: "Download an installed theme's stylesheet"
+description: "Public, no authentication — the web app links it before anyone has signed in. Only for a theme an admin installed from a theme catalog (server feature `themeCatalogs`; a `ThemeOption`'s `cssUrl` is this path) and only its currently installed version, so the response is `Cache-Control: immutable` and an update is a new URL. The output is what the design-tokens generator writes for a built-in theme, plus `@font-face` rules for the theme's fonts."
+sidebar_label: "Download an installed theme's stylesheet"
+hide_title: true
+hide_table_of_contents: true
+api: eJztVttu3DYQ/ZUBUSB2oNU6l5eqRVHHcdsUQR34giDwbsNZaXbFmCIVDuXNZiGgH9Ev7JcUQ8nrGE5aoA99KPritUjOfc6Z2SrfUsBovHtRqUKtKL5wHNFaqs5rauiIWWUq4opVcanSEat5piriMphWBFWhXnULa8oMnAfsYk0umjIphT9++x1iTbCmBWDbgjXuisFEWNDSBwJ0G+8IamRgs3JUgXE5nDi7gaUPgCLcyDPAqjEOzI13sAy+2d2XGNH6FewxhWsKsCSMXSDQ6fpouGX9DSDoFMRJcl0/YNAl80WwGgxDrA1Di7HeB3QVeHHDRIayC4FclK+d/WsKbLzLgH2KMBC33jGJHn2EZU2TI+9i8LYA0zRdxIUlnfSig66tMKa3CI7WcHH6MofzmsB3se2iXKxrjElzRZKaSfRX5BhW5KRiPsA6mEg85mnRGRsnxg0JyaC1HYP+fuldnCyxJA2hs+NrUZqePZBvFzlXmWIqu2DiRhWX80y1GLChSEHqvlUOG1KFMpXKlJGKS5JUpgK970ygShUxdJQpLmtqUBVbFTetSHAMxq2UKIyRgoj+eomTj3P5czD5ejLfPsqeHPRfqT5T9AGb1iaxzjFF1Wc702O6/6H9O8of5Y/zA9XPRXyoGYvE44MD+bnb2VISjhtLXBNFlanSu0guJhP0IU5LTsJfNNz3faaeHjy9r/qU2HehJHA+wtJ3rrqrHtvWjjCavmMR+YwZv3hHpfjVBkFyNEMsFIIPnyvDXRd+6hp0k0BYSXNmEAM6thilvU3CFujDsqQ2Tl6iW3W4Ig01YUUB9jQ5PdXO6v1c8lv6iv7e4oA7tNBgWRtHO+OQXAbRkoM+PT58/vbkl5dvNDQYrgQl+unBEz02e+p8WFhfXlEFCyqx49TSMOI/dI7BOBDtE4HxtKLGQ+MrEo4g0HIjNKPBO9BTbM1UqGs6KJgYt/QS2Kd9s3NKSU1vW+9yTPc8U9HE9PQ4HfRD9RuKtR/ZdUBCrQo1TQjk6dZU/XQ7tnc/nOZlot3BlwGBXbCqUHWMLRfT6RIba1w++paXvrmX6Te+C+DXDn5Ib6Gi1vpNI80lrX8D97Ny4PRiqxaEgcJhJ+7t6igW1Qgs+R4e3bN2CC0FTpXFsiRmSHQFe3pw9W2L8W2e5zqDMlDqsIGrbibDPvgwcwhMLImAn1+fDxSvX52cncNtgaxfGadzeOZjDRik5G7gScaGYI2bYua0ROGD+ZjgU8Cz5DV8m5z6Tuczl2ooVU6xjmUbU3X46oXKdoxTqJH+7wV9fE1hc5PfsfPoQ+uZxlFyenx2LtqgcwKZ1GZ6NxOTv3Iba5o5v1ya0ggy/MJYSoNizA1Dx5TDayMRw+VnMz3fm1Z0TVZYgMXO/sxtfAclujQbKtjcNIRxkVbD0GfAFcpMG26X2Bi7ecBjMPnMzdyhtTCykkwlLn0rmNvAw4er4LsWGmoWFLg27cOHBdzYTLNTQDYEIoCduZ0eB0mWYS+ZNMT7SXJB1rsVRJ8lsVhTSEPSeSksYBCahFhjnLmWwhB6DmdEcHnBRkTrlNP76Rio4852kiWPruXAOx5Mrn0QThmRxalTMtV6jg0mCh7n0XO/dtan8D5ZCm6m6p2RcadptrcU///a9B9Ym0aaTLtAa9GkdklkvR2Z/lINTK8yVaQFqrjdZW7Zfp6p2nOU59vtApkugu17OX7fURi3smsMRvKRJkJlWP6vVLFEy/QXfbZ3Os6qffiSx+Mhuo0wH9pOvlSmrmgz7H2yiv2LFm9S1M/7TA0bRwp6uB12kk/kdquYjLbdvP3x+Fz1/Z+fZYSv
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Download an installed theme's stylesheet"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/themes/{id}/{version}/theme.css"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Public, no authentication — the web app links it before anyone has signed in. Only for a theme an admin installed from a theme catalog (server feature `themeCatalogs`; a `ThemeOption`'s `cssUrl` is this path) and only its currently installed version, so the response is `Cache-Control: immutable` and an update is a new URL. The output is what the design-tokens generator writes for a built-in theme, plus `@font-face` rules for the theme's fonts.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-installed-theme-css.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-installed-theme-css.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-installed-theme-css.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

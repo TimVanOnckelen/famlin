@@ -403,6 +403,51 @@ describe('POST /api/auth/setup/restore', () => {
     fs.mkdirSync(path.join(uploadsDir, 'branding'), { recursive: true })
     fs.writeFileSync(path.join(uploadsDir, 'branding', 'logo-0123456789abcdef.png'), 'logo-bytes')
 
+    // Theme catalogs (issue #542): the catalog row (its token is a credential
+    // and stays out) and the installed theme with its font file travel.
+    const themeEntry = {
+      id: 'sunset',
+      version: '1.2.0',
+      name: { en: 'Sunset' },
+      description: { en: 'Warm evening colours.' },
+      tags: ['modern'],
+      style: 'social',
+      hasDark: false,
+      package: { asset: 'sunset-1.2.0.json', sha256: 'a'.repeat(64) },
+      fonts: [{ asset: 'Sunset-Regular.woff2', sha256: 'b'.repeat(64) }],
+    }
+    const socialTheme = JSON.parse(
+      fs.readFileSync(new URL('../../packages/design-tokens/src/themes/social.json', import.meta.url), 'utf8')
+    )
+    const catalog = await prisma.themeCatalog.create({
+      data: {
+        owner: 'acme',
+        repo: 'themes',
+        token: 'ghp_restoretoken1234567890',
+        lastCheckedAt: new Date('2026-12-01T10:00:00Z'),
+        latestRelease: 'v1.2.0',
+        themes: [themeEntry],
+      },
+    })
+    await prisma.installedTheme.create({
+      data: {
+        id: 'sunset',
+        catalogId: catalog.id,
+        version: '1.2.0',
+        manifest: themeEntry,
+        package: {
+          ...socialTheme,
+          id: 'sunset',
+          fonts: [
+            { family: 'Sun Set', weight: 400, style: 'normal', asset: 'Sunset-Regular.woff2', license: 'OFL-1.1' },
+          ],
+        },
+        availableVersion: '1.3.0',
+      },
+    })
+    fs.mkdirSync(path.join(uploadsDir, 'themes', 'sunset', '1.2.0'), { recursive: true })
+    fs.writeFileSync(path.join(uploadsDir, 'themes', 'sunset', '1.2.0', 'Sunset-Regular.woff2'), 'wOF2-font-bytes')
+
     // --- snapshot + export --------------------------------------------
     const snapshot = async () => ({
       users: await prisma.user.findMany({
@@ -434,6 +479,8 @@ describe('POST /api/auth/setup/restore', () => {
       wikiPages: await prisma.wikiPage.findMany({ orderBy: { id: 'asc' } }),
       mediaMirrorTargets: await prisma.mediaMirrorTarget.findMany({ orderBy: { id: 'asc' } }),
       mediaMirrors: await prisma.mediaMirror.findMany({ orderBy: { id: 'asc' } }),
+      themeCatalogs: await prisma.themeCatalog.findMany({ orderBy: { id: 'asc' }, omit: { token: true } }),
+      installedThemes: await prisma.installedTheme.findMany({ orderBy: { id: 'asc' } }),
       branding: await prisma.setting.findMany({
         where: { key: { startsWith: 'brand' } },
         orderBy: { key: 'asc' },
@@ -453,6 +500,7 @@ describe('POST /api/auth/setup/restore', () => {
     fs.rmSync(path.join(uploadsDir, `${highlightKey}.jpg`))
     fs.rmSync(path.join(uploadsDir, `${liveKey}.jpg`))
     fs.rmSync(path.join(uploadsDir, 'branding'), { recursive: true })
+    fs.rmSync(path.join(uploadsDir, 'themes'), { recursive: true })
 
     for (const key of pendingKeys) fs.rmSync(path.join(uploadsDir, 'originals', key), { recursive: true })
 
@@ -490,6 +538,8 @@ describe('POST /api/auth/setup/restore', () => {
       wikiPages: 2,
       mediaMirrorTargets: 1,
       mediaMirrors: 1,
+      themeCatalogs: 1,
+      installedThemes: 1,
     })
 
     const after = await snapshot()
@@ -502,6 +552,13 @@ describe('POST /api/auth/setup/restore', () => {
     expect((await prisma.user.findUniqueOrThrow({ where: { id: member.id } })).uiTheme).toBe('famlin')
     expect(fs.readFileSync(path.join(uploadsDir, 'branding', 'logo-0123456789abcdef.png'), 'utf8')).toBe('logo-bytes')
     fs.rmSync(path.join(uploadsDir, 'branding'), { recursive: true })
+    // Themes: rows and font files are back, but the catalog's token is not.
+    expect(fs.readFileSync(path.join(uploadsDir, 'themes', 'sunset', '1.2.0', 'Sunset-Regular.woff2'), 'utf8')).toBe(
+      'wOF2-font-bytes'
+    )
+    fs.rmSync(path.join(uploadsDir, 'themes'), { recursive: true })
+    expect((await prisma.themeCatalog.findUniqueOrThrow({ where: { id: catalog.id } })).token).toBeNull()
+    expect(exportRes.body).not.toContain('ghp_restoretoken1234567890')
     expect(after).toEqual({
       ...before,
       uploads: before.uploads.map((upload) =>
