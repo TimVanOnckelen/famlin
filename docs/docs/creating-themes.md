@@ -230,7 +230,7 @@ A theme's **style** decides how things look; its **layout** decides where the me
 | Key | Values | Meaning |
 | --- | --- | --- |
 | `webNav` | `"sidebar"`, `"topbar"` | Web app, wide screens: the navigation is a left sidebar or a bar across the top. A top bar also moves the narrow-screen tab bar from the bottom to the top, as a row of icons. |
-| `mobileTabBar` | `"bottom"`, `"top"`, `"floating"` | Phone apps. `bottom` is the bar at the bottom, drawn in the style's own skin (a bevelled taskbar for `bevel`, a glossy bar for `glossy`, the standard bar otherwise). `top` is a row of tabs under the header. `floating` is a floating pill. |
+| `mobileTabBar` | `"bottom"`, `"top"`, `"floating"` | Phone apps. `bottom` is the bar at the bottom, drawn in the style's own skin (a bevelled taskbar for `bevel`, a glossy bar for `glossy`, the standard bar otherwise). `top` is a row of tabs at the top of the screen (on the feed, under its header). `floating` is a floating pill. |
 | `webShortcutsColumn` | `true`, `false` | Web feed, wide screens: a left column with shortcuts (members, photos, favourites) and your families. |
 | `webComposerCard` | `true`, `false` | Web feed: an inline "What's on your mind?" card above the posts that opens the composer. |
 
