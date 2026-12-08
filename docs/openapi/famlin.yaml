@@ -6140,16 +6140,20 @@ components:
         webNav:
           type: string
           enum: [sidebar, topbar]
+          example: sidebar
           description: Web, wide screens, a left sidebar or a top bar (a top bar also moves the narrow-screen tab bar to the top).
         mobileTabBar:
           type: string
           enum: [bottom, top, floating]
+          example: bottom
           description: The mobile app's tab bar, at the bottom in the style's skin, as a row at the top, or as a floating pill.
         webShortcutsColumn:
           type: boolean
+          example: false
           description: Web feed, wide screens, a left column of shortcuts.
         webComposerCard:
           type: boolean
+          example: false
           description: Web feed, an inline composer card above the posts.
 
     ThemeOption:
