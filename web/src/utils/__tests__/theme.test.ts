@@ -149,6 +149,51 @@ describe('theme-boot.js', () => {
   })
 })
 
+describe('theme-boot.js and getThemeLayout before any theme is applied', () => {
+  it('falls back to the style default for an invalid stored webNav', () => {
+    for (const layout of [{ webNav: 'evil' }, 'topbar', null, 7]) {
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ id: 'x', style: 'social', dark: false, layout }))
+      runBoot()
+      expect(root.getAttribute('data-nav')).toBe('topbar')
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ id: 'x', style: 'flat', dark: false, layout }))
+      runBoot()
+      expect(root.getAttribute('data-nav')).toBeNull()
+    }
+  })
+
+  it('agrees with what the boot script drew, including the stored flags', async () => {
+    vi.resetModules()
+    const fresh = await import('../theme')
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({
+        id: 'x',
+        style: 'social',
+        dark: false,
+        layout: { webNav: 'sidebar', webShortcutsColumn: false, webComposerCard: false },
+      })
+    )
+    runBoot()
+    expect(root.getAttribute('data-nav')).toBeNull()
+    expect(fresh.getThemeLayout()).toEqual({
+      webNav: 'sidebar',
+      mobileTabBar: 'top',
+      webShortcutsColumn: false,
+      webComposerCard: false,
+    })
+  })
+
+  it('follows a server-injected data-nav when nothing is stored', async () => {
+    vi.resetModules()
+    const fresh = await import('../theme')
+    root.setAttribute('data-style', 'flat')
+    root.setAttribute('data-nav', 'topbar')
+    runBoot()
+    expect(fresh.getThemeLayout().webNav).toBe('topbar')
+    expect(fresh.getThemeLayout().webComposerCard).toBe(false)
+  })
+})
+
 describe('forgetTheme', () => {
   it('drops the remembered theme so the next load uses the server default', async () => {
     const { forgetTheme } = await import('../theme')

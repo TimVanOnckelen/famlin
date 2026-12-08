@@ -86,10 +86,21 @@ export function getThemeLayout(): ThemeLayout {
   if (appliedLayout) return appliedLayout
   const root = document.documentElement
   const style = root.getAttribute('data-style') || 'flat'
-  const fromDom = resolveThemeLayout(
-    style,
-    root.getAttribute('data-nav') === 'topbar' ? { webNav: 'topbar' } : undefined
-  )
+  // The other flags come from the theme this browser stored last (what the
+  // boot script drew from), so a theme that overrides its style's layout
+  // doesn't flash the style's own column/composer before applyTheme() runs.
+  // webNav always follows <html>, which the boot script already set.
+  let stored: unknown
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY) || 'null')
+    stored = parsed && typeof parsed === 'object' ? (parsed as { layout?: unknown }).layout : undefined
+  } catch {
+    stored = undefined
+  }
+  const fromDom = resolveThemeLayout(style, {
+    ...(stored && typeof stored === 'object' ? stored : {}),
+    webNav: root.getAttribute('data-nav') === 'topbar' ? 'topbar' : 'sidebar',
+  })
   // useSyncExternalStore needs the same object back while nothing changed.
   const key = JSON.stringify(fromDom)
   if (domLayoutKey !== key) {
