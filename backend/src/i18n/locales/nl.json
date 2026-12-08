@@ -164,7 +164,20 @@
     "unknownWebhookEvent": "Onbekende webhook-gebeurtenis",
     "webhookDisabled": "Deze webhook is uitgeschakeld",
     "themeNotOffered": "Dit thema wordt niet aangeboden op deze server",
-    "unknownTheme": "Onbekend thema"
+    "unknownTheme": "Onbekend thema",
+    "catalogNotFound": "Catalogus niet gevonden. Controleer de naam van de repository en voeg een token toe voor een privérepository.",
+    "catalogUnauthorized": "GitHub weigerde toegang tot deze catalogus. Controleer het token.",
+    "catalogInvalid": "De nieuwste release van deze repository is geen geldige themacatalogus",
+    "catalogNetwork": "GitHub is niet bereikbaar. Probeer het later opnieuw.",
+    "catalogExists": "Deze catalogus is al toegevoegd",
+    "themeNotInCatalog": "Dit thema staat niet in de nieuwste release van de catalogus",
+    "themeInvalid": "Het themapakket is niet geldig",
+    "themeContrast": "De kleuren van het thema voldoen niet aan het vereiste tekstcontrast",
+    "themeChecksum": "Een gedownload themabestand komt niet overeen met de controlesom",
+    "themeTooLarge": "Een themabestand is groter dan toegestaan",
+    "themeIdTaken": "Er bestaat al een thema met deze id",
+    "themeNotInstalled": "Dit thema is niet geïnstalleerd",
+    "themeNoUpdate": "Er is geen nieuwere versie van dit thema"
   },
   "notifications": {
     "newPost": "{{author}} heeft geplaatst in {{group}}: \"{{excerpt}}\"",

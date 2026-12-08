@@ -40,6 +40,7 @@ export const SERVER_FEATURES = [
   'calendarFeed', // unreleased after 0.8.7 — /api/calendar iCal feed + /api/auth/me/calendar-feed (issue #499)
   'directMessages', // unreleased after 0.10.0 — private one-to-one /api/chat conversations
   'familyAdmins', // unreleased after 0.10.1 — GroupMember.role + family-admin routes under /api/groups (issue #514)
+  'themeCatalogs', // unreleased after 0.10.1 — installed community themes in /api/themes + server-info, /api/admin/theme-catalogs (issue #542)
   'uiThemes', // unreleased after 0.10.1 — User.uiTheme, server-info `themes`, /api/themes (issue #542)
 ] as const
 

@@ -736,6 +736,7 @@
         "updateCheck": "Verificação de atualizações",
         "pruneDiagnosticReports": "Limpar relatórios de diagnóstico",
         "mediaMirror": "Espelho de envios para o Immich",
+        "themeCatalogCheck": "Verificação de catálogos de temas",
         "pruneWebhookDeliveries": "Limpar entregas de webhooks"
       }
     },
@@ -1157,6 +1158,54 @@
     "errors": {
       "unknownTheme": "Este servidor não conhece o tema.",
       "themeNotOffered": "O tema predefinido tem de ser um dos temas disponibilizados."
+    },
+    "catalogs": {
+      "title": "Catálogos",
+      "description": "Um catálogo é um repositório do GitHub cuja versão mais recente lista temas da comunidade. Os temas contêm apenas cores, formas e tipos de letra, nunca código. Instale os que quiser e ofereça-os acima.",
+      "addTitle": "Adicionar um catálogo",
+      "repoLabel": "Repositório do GitHub",
+      "repoHint": "Escreva como proprietário/repo ou cole o URL do repositório. É usada a versão mais recente.",
+      "tokenLabel": "Token de acesso (opcional)",
+      "tokenHint": "Apenas para repositórios privados: um token de granularidade fina com acesso só de leitura a Contents deste repositório.",
+      "add": "Adicionar catálogo",
+      "adding": "A adicionar...",
+      "empty": "Ainda não há catálogos.",
+      "status": {
+        "ok": "Atualizado",
+        "error": "Problema",
+        "pending": "Ainda não verificado"
+      },
+      "refresh": "Verificar agora",
+      "refreshing": "A verificar...",
+      "removeCatalog": "Remover catálogo",
+      "removeCatalogConfirm": "Remover o catálogo {{repo}}? Os temas já instalados a partir dele continuam instalados.",
+      "lastChecked": "Última verificação: {{date}}",
+      "neverChecked": "Ainda não verificado. O servidor verifica diariamente.",
+      "errors": {
+        "catalogNotFound": "O repositório ou a sua versão mais recente não foi encontrado.",
+        "catalogUnauthorized": "O GitHub recusou o acesso. Para um repositório privado, adicione um token com acesso de leitura a Contents.",
+        "catalogInvalid": "A versão não é um catálogo de temas válido.",
+        "catalogNetwork": "Não foi possível contactar o GitHub. Tente novamente mais tarde.",
+        "unknown": "A última verificação falhou."
+      },
+      "tokenSaved": "Token guardado",
+      "replaceToken": "Substituir token",
+      "removeToken": "Remover token",
+      "removeTokenConfirm": "Remover o token guardado? Os repositórios privados deixarão de poder ser lidos.",
+      "addToken": "Adicionar token",
+      "saveToken": "Guardar token",
+      "noThemes": "Este catálogo não lista temas.",
+      "installedVersion": "{{version}} instalado",
+      "install": "Instalar",
+      "updateTo": "Atualizar para {{version}}",
+      "removeTheme": "Remover",
+      "removeThemeConfirm": "Remover o tema {{name}}? Os membros que o utilizam voltam ao tema predefinido.",
+      "community": "Comunidade",
+      "screenshots": "Capturas de ecrã de {{name}}",
+      "screenshotOpen": "Ampliar captura de ecrã: {{alt}}",
+      "screenshotCaption": "{{alt}} ({{n}} de {{total}})",
+      "screenshotPrevious": "Anterior",
+      "screenshotNext": "Seguinte"
     }
   }
 }

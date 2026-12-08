@@ -1,0 +1,69 @@
+---
+id: get-installed-theme-css
+title: "Download an installed theme's stylesheet"
+description: "Public, no authentication — the web app links it before anyone has signed in. Only for a theme an admin installed from a theme catalog (server feature `themeCatalogs`; a `ThemeOption`'s `cssUrl` is this path). The current version is `Cache-Control: immutable` and an update is a new URL; a request for any other version of an installed theme (a client that cached the old URL) gets a `302` to the current URL with `Cache-Control: no-cache`. The output is what the design-tokens generator writes for a built-in theme, plus `@font-face` rules for the theme's fonts."
+sidebar_label: "Download an installed theme's stylesheet"
+hide_title: true
+hide_table_of_contents: true
+api: eJztVttu20YQ/ZXBokDsgKIUOy9liqKO47YpjDrwBUFgqeGKHIlbL2eZnaUVRRDQj+gX9kuKWVKyHSUpkIc+5cUyd3dmztzOzEq5Br0OxtHLUmVqjuElcdDWYnlZYY3HzCpRQc9ZZdcqHrGaJKpELrxpRFBl6lU7taZIgBzoNlRIwRRRKfzz198QKoQFTkE3DVhDNwwmwBRnziNoWjpCqDQDmzlhCYZSOCO7hJnzoEW4lmegy9oQmA06mHlXb+8LHbR1c9hj9LfoYYY6tB4hj9fH3S3nz0BDHp04i9DzRwx5wXzlbQ6GIVSGodGh2k/hskIoWu+RAtyiZ/HGMOTHuqhwcOwoeGczMHXdBj21mIOmUoC2TakDylsNhAu4Oj8Vux7ftcihc4uW4EKFfqvZzUT0zrvOrT0NhTWCIFQ6QCGm4x04W4rifZhjEEP54eggh+Di5Qb21fkpLEyodkCTG0Rdeeema0PTBkG8EDOiokRJxyC4GySGOZJUifOw8CYg97mZtsaGgaEObQKNbRnyn2aOwmCmC8zBt7Z/LUrjs0fyTYFTlSjGovUmLFV2PUlUo72uMaCXWlsp0jWqTJlSJcpIlUliVKIkkMZjqbLgW0wUFxXWWmUrFZaNSHDwhuZKFIaAXkT/uNaDDxP5Mxp8P5isniSHo/V3ap0ofK/rxkaxlhiDWidb031yvtL+A+VP0oN0pNYTEefGESOLxMFoJD8Pu0lSwmFpkSvEoBJVOApIIZrA92FYcBT+rOH1ep2ow9HBruoj2ik7SczHdbfQvKlXLJ+Bx9J4LAJ/XGCOUCWqQl3GpK3Uqev6/ovw7sdlGA3ysAv+MIapO0vFy+jJ09HTXU/OkV3rCwRy0lMtlQ8DpZvG9iQ0/JM/g8hN/8RCItx44cFguqyg985/qqAeQvi1rTUNPOpS+j+B4DWx1QFLuDWRmSA/KgpswuBU07zVc8yhCxbs5Uj5MCeb76cSkcKV+N8WO9bSFmpdVIZwaxwiZBAtKeTnJ0cv3p79fvomh1r7m8gPT0eHed+2sYdhal1xgyVMsdAtx+aEnj19SwyGQLQPHNnlsMTaQe1KFIZFyOVGSDoHR5APdWOGQvzDTsHA0MyJY/czvQWlJKd3TXTdh3uSqGBCfHoSD9ZdHdcYKtfPpq6nq3t1szLlerjqy3l9r3KEXARLxyWttypTVQgNZ8PhTNfWUNpjSwtX70T6jWs9uAXBz/EtlNhYt6yluKSJN8R1UXQTMVupKWqP/qgVeNs8ikXVU4R8d492rB1Bg55jZnVRIEuj3SDBXt5Bfdvo8DZN0zyBwmOssI51N3N1H5wfkwZGjn392+vLbkDmr84uLuEuQdbNDeUpPHehAu0l5dQxPuvY+MtsTLl44bz5ENsng+cRNfwQQf2Yp2OKOZQsR1/7tPWhOnr1UiVb7sxUTxY7Tp/col9u4ttXHr5vHGM/iM9PLi5FG7QkLRPLLN9uFBGv3IYKx+RmM1MY6Qw3NRbjLO5jw9AypvBaBqGG609GerI3LPEWrbAAi539MS1dC4WmOOVKWG4KwlDAebcyMei5Fu7sbme6Nnb5iHtn0jGN6cha6FlJ5isXrpGeW8Ljx3Pv2gZqrKfouTLN48cZbGxK08X26xyRhh3TVg9BlGXYiyYN8n6UnKJ1NIfgkigmTB/3EHKSWNBeaDKuEmNq0Heup3CBCNdXbES0ijHdDUdHHQ92uyQiupUDR9yZXDgvnNJ3FsdKSVTjONQ6UnA/WV+4BVkX3ft4+Ej87g+/B0WzuqP4b0vnt6Xzq5bOnprjJtVYbWKJxgGx6qfLteqmi0pUFtfP7G4TvJswk0RVjoM8X62mmvHK2/Vajt+16Pud9lZ7I4mKU6g0LP+XKptpy/iF2t477+fjPnwOcX+oaSlsq20rXypRN7jstmZZZP9Hi5sQrSfrzUoYne5uuz3ontx2kZVxup3xv5xcqvX6X2IDGUc=
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Download an installed theme's stylesheet"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/themes/{id}/{version}/theme.css"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Public, no authentication — the web app links it before anyone has signed in. Only for a theme an admin installed from a theme catalog (server feature `themeCatalogs`; a `ThemeOption`'s `cssUrl` is this path). The current version is `Cache-Control: immutable` and an update is a new URL; a request for any other version of an installed theme (a client that cached the old URL) gets a `302` to the current URL with `Cache-Control: no-cache`. The output is what the design-tokens generator writes for a built-in theme, plus `@font-face` rules for the theme's fonts.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-installed-theme-css.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-installed-theme-css.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-installed-theme-css.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

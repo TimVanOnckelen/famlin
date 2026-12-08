@@ -188,6 +188,7 @@ describe('admin status routes', () => {
       'updateCheck',
       'pruneDiagnosticReports',
       'pruneWebhookDeliveries',
+      'themeCatalogCheck',
       'mediaMirror',
     ])
     expect(body.migrations.pending).toEqual([])

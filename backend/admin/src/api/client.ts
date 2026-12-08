@@ -1,4 +1,5 @@
 import i18n from '../i18n'
+import { themeScreenshotPath } from '../lib/themes'
 import type { ThemeSummary } from '@famlin/api-client'
 import {
   User,
@@ -158,6 +159,34 @@ export interface AdminThemes {
   available: ThemeSummary[]
   offered: string[]
   default: string
+}
+
+// Theme catalogs (GitHub releases, `/api/admin/theme-catalogs`). The token is
+// write-only: the API only ever says whether one is saved.
+export interface CatalogTheme {
+  id: string
+  version: string
+  name: Record<string, string>
+  description: Record<string, string>
+  tags: string[]
+  style: string
+  hasDark: boolean
+  installedVersion: string | null
+  availableVersion: string | null
+  // Author-supplied previews the server stored (`n` indexes the image route).
+  screenshots: { n: number; alt: Record<string, string> }[]
+}
+
+export interface AdminThemeCatalog {
+  id: string
+  owner: string
+  repo: string
+  tokenSet: boolean
+  lastCheckedAt: string | null
+  // An error code (`catalogNotFound`, ...), never a message.
+  lastError: string | null
+  latestRelease: string | null
+  themes: CatalogTheme[]
 }
 
 export class ApiError extends Error {
@@ -523,6 +552,15 @@ export const api = {
     return URL.createObjectURL(await res.blob())
   },
 
+  // A catalog theme's screenshot is admin-only and needs the bearer token, so
+  // it is fetched and handed back as an object URL (the caller revokes it).
+  fetchThemeScreenshotObjectUrl: async (catalogId: string, themeId: string, n: number): Promise<string | null> => {
+    const res = await fetch(themeScreenshotPath(catalogId, themeId, n), {
+      headers: getToken() ? { Authorization: `Bearer ${getToken()}` } : {},
+    })
+    return res.ok ? URL.createObjectURL(await res.blob()) : null
+  },
+
   deletePost: (id: string) => request<void>(`/api/posts/${id}`, { method: 'DELETE' }),
 
   // Admins may edit any post they can see (never a circle they aren't in) —
@@ -584,6 +622,33 @@ export const api = {
 
   updateThemes: (data: { offered: string[]; default: string }) =>
     request<AdminThemes>('/api/admin/themes', { method: 'PUT', body: data }),
+
+  getThemeCatalogs: () => request<{ items: AdminThemeCatalog[] }>('/api/admin/theme-catalogs'),
+
+  addThemeCatalog: (data: { owner: string; repo: string; token?: string }) =>
+    request<AdminThemeCatalog>('/api/admin/theme-catalogs', { method: 'POST', body: data }),
+
+  updateThemeCatalog: (id: string, data: { owner?: string; repo?: string; token?: string | null }) =>
+    request<AdminThemeCatalog>(`/api/admin/theme-catalogs/${id}`, { method: 'PATCH', body: data }),
+
+  refreshThemeCatalog: (id: string) =>
+    request<AdminThemeCatalog>(`/api/admin/theme-catalogs/${id}/refresh`, { method: 'POST' }),
+
+  deleteThemeCatalog: async (id: string) => {
+    await send(`/api/admin/theme-catalogs/${id}`, { method: 'DELETE' })
+  },
+
+  installTheme: async (data: { catalogId: string; themeId: string }) => {
+    await send('/api/admin/installed-themes', { method: 'POST', body: data })
+  },
+
+  updateInstalledTheme: async (themeId: string) => {
+    await send(`/api/admin/installed-themes/${encodeURIComponent(themeId)}/update`, { method: 'POST' })
+  },
+
+  removeInstalledTheme: async (themeId: string) => {
+    await send(`/api/admin/installed-themes/${encodeURIComponent(themeId)}`, { method: 'DELETE' })
+  },
 
   getBranding: () => request<AdminBranding>('/api/admin/branding'),
 

@@ -164,7 +164,20 @@
     "unknownWebhookEvent": "未知的 Webhook 事件",
     "webhookDisabled": "此 Webhook 已被停用",
     "themeNotOffered": "此服务器未提供该主题",
-    "unknownTheme": "未知主题"
+    "unknownTheme": "未知主题",
+    "catalogNotFound": "未找到目录。请检查仓库名称；私有仓库需要添加令牌。",
+    "catalogUnauthorized": "GitHub 拒绝访问此目录。请检查令牌。",
+    "catalogInvalid": "此仓库的最新发行版不是有效的主题目录",
+    "catalogNetwork": "无法连接到 GitHub。请稍后再试。",
+    "catalogExists": "此目录已添加",
+    "themeNotInCatalog": "此主题不在目录的最新发行版中",
+    "themeInvalid": "主题包无效",
+    "themeContrast": "该主题的颜色未达到所需的文字对比度",
+    "themeChecksum": "下载的主题文件与其校验和不匹配",
+    "themeTooLarge": "主题文件超过了允许的大小",
+    "themeIdTaken": "已存在相同 ID 的主题",
+    "themeNotInstalled": "此主题未安装",
+    "themeNoUpdate": "此主题没有更新的版本"
   },
   "notifications": {
     "newPost": "{{author}} 在 {{group}} 发布了动态：“{{excerpt}}”",

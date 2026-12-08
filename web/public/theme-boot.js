@@ -23,7 +23,37 @@
       id: root.getAttribute('data-theme') || 'famlin',
       style: root.getAttribute('data-style') || 'flat',
       dark: root.hasAttribute('data-theme-dark'),
+      // A server-default installed theme arrives with its link already in the page.
+      cssUrl: (document.querySelector('link[data-theme-css]') || {}).getAttribute
+        ? document.querySelector('link[data-theme-css]').getAttribute('href')
+        : undefined,
     }
+  }
+  // An installed (catalog) theme's stylesheet, inserted before the attributes
+  // so it is there before first paint. Only a same-origin /themes/ path is
+  // ever used, whatever storage holds. Keep in step with isThemeCssPath()
+  // in src/utils/theme.ts.
+  var css = theme.cssUrl
+  var existing = document.querySelector('link[data-theme-css]')
+  if (
+    typeof css === 'string' &&
+    css.indexOf('/themes/') === 0 &&
+    css.indexOf('//') !== 0 &&
+    css.indexOf('..') === -1 &&
+    css.indexOf('\\') === -1 &&
+    !/[\s"'<>]/.test(css)
+  ) {
+    if (existing) {
+      if (existing.getAttribute('href') !== css) existing.setAttribute('href', css)
+    } else {
+      var link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.setAttribute('data-theme-css', '')
+      link.href = css
+      document.head.appendChild(link)
+    }
+  } else if (existing) {
+    existing.parentNode.removeChild(existing)
   }
   var dark
   try {

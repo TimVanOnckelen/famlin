@@ -9,7 +9,9 @@ import { DEFAULT_UI_THEME, type ResolvedTheme } from '@famlin/api-client'
 // The theme-engine level of this web build: themes whose `minClient.web` is
 // higher are hidden and fall back (resolveUiTheme). Raise it only when the
 // web app learns to draw something older builds can't.
-export const WEB_THEME_LEVEL = 3
+// 4 = runtime theme CSS: installed (catalog) themes are drawn from a
+// stylesheet the server generates (theme catalogs).
+export const WEB_THEME_LEVEL = 4
 
 // Read by public/theme-boot.js before first paint — keep the key and the
 // stored shape in step with it.
@@ -19,6 +21,46 @@ interface StoredTheme {
   id: string
   style: string
   dark: boolean
+  // Installed (catalog) themes: the same-origin stylesheet to draw them with.
+  cssUrl?: string
+}
+
+// Only a same-origin path under /themes/ may become a stylesheet link —
+// never an arbitrary URL (storage and server data are not trusted for it).
+// Keep in step with public/theme-boot.js.
+export function isThemeCssPath(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.startsWith('/themes/') &&
+    !value.startsWith('//') &&
+    !value.includes('..') &&
+    !value.includes('\\') &&
+    !/[\s"'<>]/.test(value)
+  )
+}
+
+// Keeps exactly one <link data-theme-css> for an installed theme and none for
+// a built-in. Added before the attributes so the variables exist when they
+// start to match.
+function applyThemeStylesheet(cssUrl: string | undefined) {
+  const head = document.head
+  const links = Array.from(head.querySelectorAll<HTMLLinkElement>('link[data-theme-css]'))
+  const href = isThemeCssPath(cssUrl) ? cssUrl : null
+  if (!href) {
+    links.forEach((link) => link.remove())
+    return
+  }
+  const [first, ...rest] = links
+  rest.forEach((link) => link.remove())
+  if (first) {
+    if (first.getAttribute('href') !== href) first.setAttribute('href', href)
+    return
+  }
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.setAttribute('data-theme-css', '')
+  link.href = href
+  head.appendChild(link)
 }
 
 const darkQuery = () =>
@@ -59,6 +101,8 @@ export function forgetTheme() {
 // the page then follows the server default the backend injected.
 export function applyTheme(theme: ResolvedTheme, { remember }: { remember: boolean }) {
   current = { id: theme.id, style: theme.style, dark: theme.hasDark }
+  if (theme.cssUrl && isThemeCssPath(theme.cssUrl)) current.cssUrl = theme.cssUrl
+  applyThemeStylesheet(current.cssUrl)
   applyThemeAttributes(current)
 
   try {

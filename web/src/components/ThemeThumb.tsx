@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { DEFAULT_UI_THEME } from '@famlin/api-client'
+import { isThemeCssPath } from '@/utils/theme'
 import './ThemeThumb.css'
 
 // The miniature a theme store card shows (design "ThemeThumb"): a tiny drawn
@@ -10,8 +11,10 @@ import './ThemeThumb.css'
 // inside an element carrying data-theme).
 export type ThumbKind = 'famlin' | 'social' | 'glass' | 'classic95' | 'glossy' | 'generic'
 
-export function thumbKind(id: string, style: string | undefined): ThumbKind {
+export function thumbKind(id: string, style: string | undefined, community = false): ThumbKind {
   if (id === DEFAULT_UI_THEME) return 'famlin'
+  // An installed theme has no hand-drawn miniature: it is the generic swatch.
+  if (community) return 'generic'
   switch (style) {
     case 'social':
     case 'glass':
@@ -49,13 +52,29 @@ export function ThemeThumb({
   style,
   label,
   branded = false,
+  cssUrl,
+  community = false,
 }: {
   id: string
   style?: string
   label: string
   branded?: boolean
+  // Installed themes only: their stylesheet, loaded so the swatch can use
+  // the theme's tokens even while another theme is active.
+  cssUrl?: string
+  community?: boolean
 }) {
-  const kind = thumbKind(id, style)
+  const kind = thumbKind(id, style, community)
+  useEffect(() => {
+    if (!community || !isThemeCssPath(cssUrl)) return
+    const selector = `link[data-theme-thumb-css="${cssUrl}"]`
+    if (document.head.querySelector(selector)) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.setAttribute('data-theme-thumb-css', cssUrl)
+    link.href = cssUrl
+    document.head.appendChild(link)
+  }, [community, cssUrl])
   return (
     <div className={`theme-thumb theme-thumb-${kind}`} role="img" aria-label={label}>
       {kind === 'famlin' && (

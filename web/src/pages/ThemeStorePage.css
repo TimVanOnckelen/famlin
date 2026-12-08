@@ -112,6 +112,10 @@
   border-radius: var(--r-pill);
   padding: 3px 10px;
 }
+.theme-store-badge-community {
+  color: var(--fam-primary-dark);
+  background: var(--fam-primary-tint);
+}
 .theme-store-badge:empty {
   display: none;
 }

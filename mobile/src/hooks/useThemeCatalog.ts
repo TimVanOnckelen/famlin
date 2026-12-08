@@ -4,7 +4,7 @@ import { fetchThemes, localizedThemeText, resolveUiTheme, type ThemeSummary } fr
 import { useServerInfo, useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { useAuthStore } from '@/stores/authStore'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
-import { MOBILE_THEME_LEVEL } from '@/themes'
+import { MOBILE_THEME_LEVEL, registerInstalledThemes } from '@/themes'
 
 // What the Appearance summary and the theme store screen (issue #542, feature
 // `uiThemes`) share: the themes this app can draw (from server-info, which is
@@ -28,6 +28,9 @@ export function useThemeCatalog(language: string) {
     staleTime: 10 * 60 * 1000,
   })
 
+  // Installed themes' tokens, so their swatches can be drawn (idempotent).
+  if (catalog) registerInstalledThemes(catalog.offered)
+
   const summaries = new Map<string, ThemeSummary>((catalog?.offered ?? []).map((s) => [s.id, s]))
   const textFor = (id: string) => {
     const s = summaries.get(id)
@@ -43,5 +46,7 @@ export function useThemeCatalog(language: string) {
   // Own pick only while it is still offered and drawable.
   const ownPick = choice && drawable.some((o) => o.id === choice) ? choice : null
 
-  return { show, themes, drawable, textFor, resolved, defaultId, ownPick, serverUrl }
+  const isCommunity = (id: string) => (themes?.offered.find((o) => o.id === id)?.source ?? 'builtin') === 'catalog'
+
+  return { show, themes, catalog, isCommunity, drawable, textFor, resolved, defaultId, ownPick, serverUrl }
 }

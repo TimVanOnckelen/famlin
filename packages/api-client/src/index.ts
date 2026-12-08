@@ -352,7 +352,8 @@ export type {
   ThemeOption,
   ServerThemes,
   ThemeSummary,
+  ThemeTokens,
   ThemeCatalog,
   ResolvedTheme,
 } from './themes'
-export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText } from './themes'
+export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText, isCommunityTheme } from './themes'

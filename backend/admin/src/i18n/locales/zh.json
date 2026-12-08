@@ -736,6 +736,7 @@
         "updateCheck": "更新检查",
         "pruneDiagnosticReports": "清理诊断报告",
         "mediaMirror": "Immich 上传同步",
+        "themeCatalogCheck": "主题目录检查",
         "pruneWebhookDeliveries": "清理 Webhook 投递记录"
       }
     },
@@ -1157,6 +1158,54 @@
     "errors": {
       "unknownTheme": "此服务器不认识该主题。",
       "themeNotOffered": "默认主题必须是已提供的主题之一。"
+    },
+    "catalogs": {
+      "title": "主题目录",
+      "description": "目录是一个 GitHub 仓库，其最新发布版本列出社区主题。主题仅包含颜色、形状和字体，绝不包含代码。安装需要的主题，然后在上方提供给成员。",
+      "addTitle": "添加目录",
+      "repoLabel": "GitHub 仓库",
+      "repoHint": "格式为 所有者/仓库，或粘贴仓库网址。将使用最新发布版本。",
+      "tokenLabel": "访问令牌（可选）",
+      "tokenHint": "仅适用于私有仓库：对此单个仓库的 Contents 具有只读权限的细粒度令牌。",
+      "add": "添加目录",
+      "adding": "正在添加...",
+      "empty": "暂无目录。",
+      "status": {
+        "ok": "正常",
+        "error": "出错",
+        "pending": "尚未检查"
+      },
+      "refresh": "立即检查",
+      "refreshing": "正在检查...",
+      "removeCatalog": "移除目录",
+      "removeCatalogConfirm": "移除目录 {{repo}}？已从中安装的主题将保留。",
+      "lastChecked": "上次检查：{{date}}",
+      "neverChecked": "尚未检查。服务器每天检查一次。",
+      "errors": {
+        "catalogNotFound": "未找到该仓库或其最新发布版本。",
+        "catalogUnauthorized": "GitHub 拒绝了访问。对于私有仓库，请添加对其 Contents 具有读取权限的令牌。",
+        "catalogInvalid": "该发布版本不是有效的主题目录。",
+        "catalogNetwork": "无法连接到 GitHub。请稍后重试。",
+        "unknown": "上次检查失败。"
+      },
+      "tokenSaved": "令牌已保存",
+      "replaceToken": "替换令牌",
+      "removeToken": "移除令牌",
+      "removeTokenConfirm": "移除已保存的令牌？私有仓库将无法再读取。",
+      "addToken": "添加令牌",
+      "saveToken": "保存令牌",
+      "noThemes": "此目录没有任何主题。",
+      "installedVersion": "已安装 {{version}}",
+      "install": "安装",
+      "updateTo": "更新到 {{version}}",
+      "removeTheme": "移除",
+      "removeThemeConfirm": "移除主题 {{name}}？正在使用它的成员将恢复为默认主题。",
+      "community": "社区",
+      "screenshots": "{{name}} 的截图",
+      "screenshotOpen": "放大截图：{{alt}}",
+      "screenshotCaption": "{{alt}}（第 {{n}} 张，共 {{total}} 张）",
+      "screenshotPrevious": "上一张",
+      "screenshotNext": "下一张"
     }
   }
 }

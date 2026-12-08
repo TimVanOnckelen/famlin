@@ -53,6 +53,7 @@ const sidebars: SidebarsConfig = {
             'storage',
             'inviting-family',
             'managing-users-and-content',
+            'creating-themes',
           ],
         },
         {

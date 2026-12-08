@@ -736,6 +736,7 @@
         "updateCheck": "Updatecontrole",
         "pruneDiagnosticReports": "Diagnoserapporten opruimen",
         "mediaMirror": "Immich-uploadspiegel",
+        "themeCatalogCheck": "Themacatalogus controleren",
         "pruneWebhookDeliveries": "Webhook-leveringen opschonen"
       }
     },
@@ -1157,6 +1158,54 @@
     "errors": {
       "unknownTheme": "Dit thema is onbekend voor deze server.",
       "themeNotOffered": "Het standaardthema moet een van de aangeboden thema's zijn."
+    },
+    "catalogs": {
+      "title": "Catalogi",
+      "description": "Een catalogus is een GitHub-repository waarvan de nieuwste release communitythema's opsomt. Thema's bevatten alleen kleuren, vormen en lettertypen, nooit code. Installeer de thema's die je wilt en bied ze hierboven aan.",
+      "addTitle": "Een catalogus toevoegen",
+      "repoLabel": "GitHub-repository",
+      "repoHint": "Schrijf het als eigenaar/repo of plak de URL van de repository. De nieuwste release wordt gebruikt.",
+      "tokenLabel": "Toegangstoken (optioneel)",
+      "tokenHint": "Alleen voor privérepositories: een fijnmazig token met alleen-lezen toegang tot Contents van deze ene repository.",
+      "add": "Catalogus toevoegen",
+      "adding": "Toevoegen...",
+      "empty": "Nog geen catalogi.",
+      "status": {
+        "ok": "Up-to-date",
+        "error": "Probleem",
+        "pending": "Nog niet gecontroleerd"
+      },
+      "refresh": "Nu controleren",
+      "refreshing": "Controleren...",
+      "removeCatalog": "Catalogus verwijderen",
+      "removeCatalogConfirm": "De catalogus {{repo}} verwijderen? Thema's die er al van geïnstalleerd zijn blijven geïnstalleerd.",
+      "lastChecked": "Laatst gecontroleerd op {{date}}",
+      "neverChecked": "Nog niet gecontroleerd. De server controleert dagelijks.",
+      "errors": {
+        "catalogNotFound": "De repository of de nieuwste release is niet gevonden.",
+        "catalogUnauthorized": "GitHub weigerde de toegang. Voeg voor een privérepository een token toe met leestoegang tot de Contents.",
+        "catalogInvalid": "De release is geen geldige themacatalogus.",
+        "catalogNetwork": "GitHub is niet bereikbaar. Probeer het later opnieuw.",
+        "unknown": "De laatste controle is mislukt."
+      },
+      "tokenSaved": "Token opgeslagen",
+      "replaceToken": "Token vervangen",
+      "removeToken": "Token verwijderen",
+      "removeTokenConfirm": "Het opgeslagen token verwijderen? Privérepositories zijn dan niet meer leesbaar.",
+      "addToken": "Token toevoegen",
+      "saveToken": "Token opslaan",
+      "noThemes": "Deze catalogus bevat geen thema's.",
+      "installedVersion": "{{version}} geïnstalleerd",
+      "install": "Installeren",
+      "updateTo": "Bijwerken naar {{version}}",
+      "removeTheme": "Verwijderen",
+      "removeThemeConfirm": "Het thema {{name}} verwijderen? Leden die het gebruiken gaan terug naar het standaardthema.",
+      "community": "Community",
+      "screenshots": "Schermafbeeldingen van {{name}}",
+      "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
+      "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
+      "screenshotPrevious": "Vorige",
+      "screenshotNext": "Volgende"
     }
   }
 }

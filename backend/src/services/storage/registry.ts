@@ -4,7 +4,7 @@ import type { StorageBackend, StorageBody, ByteRange, StoredObjectInfo } from '.
 
 export function isMediaKey(key: string): boolean {
   return (
-    !['branding', 'internal', 'tmp'].includes(key.split('/')[0]) &&
+    !['branding', 'themes', 'internal', 'tmp'].includes(key.split('/')[0]) &&
     !key.endsWith('.tmp') &&
     !key.endsWith('.famlin-tmp')
   )

@@ -6,6 +6,23 @@ export interface ThemeOption {
     style: string;
     minClient: ThemeMinClient;
     hasDark: boolean;
+    source?: 'builtin' | 'catalog';
+    version?: number;
+    packageVersion?: string;
+    cssUrl?: string;
+}
+export interface ThemeTokens {
+    id: string;
+    style: string;
+    colors: Record<string, string>;
+    dark: Record<string, string> | null;
+    radii: Record<string, number>;
+    elevation: Record<string, {
+        y: number;
+        opacity: number;
+        radius: number;
+        elevation: number;
+    }>;
 }
 export interface ServerThemes {
     default: string;
@@ -13,6 +30,7 @@ export interface ServerThemes {
 }
 export interface ThemeSummary extends ThemeOption {
     version: number;
+    tokens?: ThemeTokens;
     name: Record<string, string>;
     description: Record<string, string>;
     tags: string[];
@@ -27,6 +45,8 @@ export interface ResolvedTheme {
     style: string;
     hasDark: boolean;
     fellBack: boolean;
+    cssUrl?: string;
+    community?: boolean;
 }
 export declare function resolveUiTheme(options: {
     themes: ServerThemes | null | undefined;
@@ -34,4 +54,7 @@ export declare function resolveUiTheme(options: {
     platform: ThemePlatform;
     level: number;
 }): ResolvedTheme;
+export declare function isCommunityTheme(theme: {
+    source?: string;
+} | null | undefined): boolean;
 export declare function localizedThemeText(text: Record<string, string>, language: string): string;

@@ -271,6 +271,25 @@ The invite page that invite links open also shows the family name, logo and colo
 
 For scripts, `GET /api/admin/themes` shows the themes available, the ones offered and the default, and `PUT /api/admin/themes` with `{"offered": [...], "default": "..."}` changes them (signed-in admin; an unknown theme or a default that isn't offered is rejected).
 
+### Community themes (catalogs)
+
+Besides the built-in themes you can install **community themes** from a **catalog**: a GitHub repository whose **latest release** lists themes. A theme only carries colours, shapes, shadows and fonts and picks one of the built-in looks; it never contains code, so installing one can't run anything on your server or your members' devices. (Want to make one? See [Creating themes](./creating-themes.md).)
+
+![The Catalogs section of the Themes admin page](./img/admin-theme-catalogs.png)
+
+**Link a catalog.** In **Catalogs**, type the repository as `owner/repo` (or paste its GitHub URL) and click **Add catalog**. Famlin reads the repository's latest release once to check it; if that fails you see why (repository or release not found, access refused, not a valid catalog, GitHub unreachable).
+
+- **Public repository:** nothing else is needed.
+- **Private repository:** add an **access token**: a GitHub *fine-grained personal access token* limited to **that one repository** with read-only **Contents** permission (nothing else). The token is only ever sent to `api.github.com`. It is write-only: after saving, Famlin shows **Token saved** with **Replace token** and **Remove token**, and never displays it again. It is dropped if you change the catalog's repository, and it is **not** part of the data export: enter it again after a restore.
+
+**Screenshots.** Under each theme the overview shows up to three preview images supplied by the theme's author; click one to enlarge it and step through the others. They are only shown here, to admins, so you can judge a theme before installing it; members never see them. Famlin downloads them with the catalog (checking their checksum and re-encoding them as small WebP images), keeps them on the server, and removes them with the catalog. A screenshot that cannot be fetched or read is simply left out; it never makes the catalog report a problem, and they are not part of the data export (a refresh fetches them again).
+
+**Install, update, remove.** Each catalog lists its themes. **Install** adds a theme to your server; installing does **not** offer it to members, so tick it under **Available themes** (it shows a **Community** badge) and save, like a built-in theme. Famlin checks every catalog **once a day** and when you click **Check now**; when a newer version exists the button reads **Update to x.y.z**. Updates are never installed automatically: an admin clicks it. **Remove** deletes an installed theme, and members who were using it go back to the default theme. Removing a catalog does not remove the themes already installed from it.
+
+**What members see.** An installed theme appears in the theme store like any other, with a small **Community** label and a generic preview. On the web it applies at once; the mobile apps draw it from the next time they start. Apps that are too old to draw community themes simply don't list them.
+
+For scripts, the catalogs live under `/api/admin/theme-catalogs` and the installed themes under `/api/admin/installed-themes` (signed-in admin only; an API token is refused).
+
 ## Next steps
 
 Once your admin account and login method are set up, [invite family members](./inviting-family.md) to start using Famlin.

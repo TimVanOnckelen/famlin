@@ -11,8 +11,10 @@ import { Swatch } from '@/components/ThemeSwatch'
 // drawing for falls back to the generic token swatch.
 export type ThumbKind = 'famlin' | 'social' | 'glass' | 'classic95' | 'glossy' | 'generic'
 
-export function thumbKind(id: string, style: string | undefined): ThumbKind {
+export function thumbKind(id: string, style: string | undefined, community = false): ThumbKind {
   if (id === DEFAULT_UI_THEME) return 'famlin'
+  // An installed theme has no hand-drawn miniature: the generic token swatch.
+  if (community) return 'generic'
   switch (style) {
     case 'social':
     case 'glass':
@@ -32,13 +34,15 @@ export function ThemeThumb({
   style,
   height = 96,
   label,
+  community = false,
 }: {
   id: string
   style?: string
   height?: number
   label: string
+  community?: boolean
 }) {
-  const kind = thumbKind(id, style)
+  const kind = thumbKind(id, style, community)
   return (
     <View
       testID={`theme-thumb-${id}`}
