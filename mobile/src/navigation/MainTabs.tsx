@@ -17,7 +17,7 @@ import { fetchUnreadNotificationCount } from '@famlin/api-client'
 import { useChatEntry } from '@/hooks/useChatEntry'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
-import { uiStyle } from '../constants/uiStyle'
+import { uiLayout, uiStyle } from '../constants/uiStyle'
 
 const Tab = createBottomTabNavigator()
 
@@ -47,25 +47,28 @@ function NoopScreen() {
 // The new-post FAB is shown while one of these tabs is focused — creating a
 // post makes sense from the feed and the photo timeline, not from the profile.
 const FAB_TABS = ['Feed', 'Photos']
-// Social and Glass put "new post" in the feed's own header/controls, and
-// Famlin 95's taskbar carries it on every tab, so the FAB is only needed on
-// Photos (Social, Glass) or nowhere (Famlin 95; Glossy '07 has the header's "+").
+// The top row's header and Glass's floating buttons put "new post" in the
+// feed's own chrome, and Famlin 95's taskbar carries it on every tab, so the
+// FAB is only needed on Photos (top row, Glass) or nowhere (Famlin 95; Glossy
+// '07 has the header's "+").
 function fabTabs(): string[] {
   const current = uiStyle.current
   if (current === 'bevel' || current === 'glossy') return []
-  return current === 'social' || current === 'glass' ? ['Photos'] : FAB_TABS
+  const top = uiLayout.current.mobileTabBar === 'top'
+  return top || current === 'glass' ? ['Photos'] : FAB_TABS
 }
 
 export function MainTabs() {
-  // Social draws the tab row along the top instead of the bottom.
-  const social = uiStyle.current === 'social'
+  // The top layout (Social's default) draws the tab row along the top instead
+  // of the bottom.
+  const social = uiLayout.current.mobileTabBar === 'top'
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
   const insets = useSafeAreaInsets()
-  // Glass's tab bar floats over the screens: Feed pads its own list so posts
-  // scroll under it, the other tabs just end above it.
+  // The floating tab bar (Glass's default) floats over the screens: Feed pads
+  // its own list so posts scroll under it, the other tabs just end above it.
   const glassSceneStyle =
-    uiStyle.current === 'glass' ? { paddingBottom: FLOATING_BAR_CLEARANCE + insets.bottom } : undefined
+    uiLayout.current.mobileTabBar === 'floating' ? { paddingBottom: FLOATING_BAR_CLEARANCE + insets.bottom } : undefined
   const [activeTab, setActiveTab] = useState('Feed')
   const { showChat: chatAvailable, unreadTotal, openChat } = useChatEntry()
   // Social offers chat from the feed header (as in its design), so its tab row

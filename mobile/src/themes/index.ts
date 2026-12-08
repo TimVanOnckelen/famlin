@@ -3,15 +3,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import {
   DEFAULT_UI_THEME,
   fetchThemes,
+  resolveThemeLayout,
   resolveUiTheme,
   type ResolvedTheme,
   type ServerThemes,
+  type ThemeLayout,
   type ThemeSummary,
 } from '@famlin/api-client'
 import { colors, DEFAULT_COLORS } from '@/constants/colors'
 import { radii } from '@/constants/radii'
 import { elevation } from '@/constants/elevation'
-import { uiStyle, type UiStyle } from '@/constants/uiStyle'
+import { DEFAULT_LAYOUT, uiLayout, uiStyle, type UiStyle } from '@/constants/uiStyle'
 
 // Member themes on mobile (issue #542). Like per-family branding, a theme
 // OVERWRITES `colors`/`radii`/`elevation` in place and so can only apply
@@ -238,13 +240,19 @@ export function getThemeTokens(id: string): ThemeEntry | null {
 // Restores the defaults, then overlays the theme's tokens. `famlin`, or an id
 // whose `cachedTokens` (an installed theme's, from the server) are missing or
 // malformed, is exactly today's look.
-export function applyThemeTokens(id: string, scheme: ThemeScheme = deviceScheme(), cachedTokens?: unknown) {
+export function applyThemeTokens(
+  id: string,
+  scheme: ThemeScheme = deviceScheme(),
+  cachedTokens?: unknown,
+  layout?: Partial<ThemeLayout>
+) {
   Object.assign(colors, DEFAULT_COLORS)
   Object.assign(radii, DEFAULT_RADII)
   for (const key of Object.keys(DEFAULT_ELEVATION) as (keyof typeof elevation)[]) {
     ;(elevation as Record<string, Shadow>)[key] = clone(DEFAULT_ELEVATION[key])
   }
   uiStyle.current = 'flat'
+  uiLayout.current = { ...DEFAULT_LAYOUT }
   activeColors = {}
   activeId = DEFAULT_UI_THEME
   activeScheme = 'light'
@@ -280,6 +288,7 @@ export function applyThemeTokens(id: string, scheme: ThemeScheme = deviceScheme(
     ;(elevation as Record<string, Shadow>)[key] = next
   }
   uiStyle.current = theme.style as UiStyle
+  uiLayout.current = resolveThemeLayout(theme.style, layout)
 }
 
 // ---- cache -----------------------------------------------------------
@@ -326,18 +335,24 @@ interface CachedEntry {
   // the tokens themselves, so a cold start can draw them with no network.
   version?: number
   tokens?: unknown
+  // The theme's layout as the server sent it (feature `themeLayouts`); absent
+  // for a server without it, then the style's defaults apply.
+  layout?: Partial<ThemeLayout>
 }
 
 export async function writeThemeCache(
   serverUrl: string,
   userId: string | null | undefined,
   id: string,
-  installed?: { version?: number; tokens: unknown }
+  installed?: { version?: number; tokens: unknown },
+  layout?: Partial<ThemeLayout>
 ) {
   const entries = (await readJson<Record<string, CachedEntry>>(ENTRIES_KEY)) ?? {}
-  entries[themeCacheKey(serverUrl, userId)] = installed
-    ? { id, version: installed.version, tokens: installed.tokens }
-    : { id }
+  entries[themeCacheKey(serverUrl, userId)] = {
+    id,
+    ...(installed ? { version: installed.version, tokens: installed.tokens } : undefined),
+    ...(layout ? { layout } : undefined),
+  }
   await writeJson(ENTRIES_KEY, entries)
   await writeJson(LAST_KEY, { serverUrl: normalize(serverUrl), userId: userId ?? null } satisfies LastUsed)
 }
@@ -360,8 +375,10 @@ async function entryFor(
   themes: ServerThemes | null | undefined,
   known: ThemeSummary[] | undefined,
   existing: CachedEntry | undefined
-): Promise<{ id: string; installed?: { version?: number; tokens: unknown } }> {
-  if (!resolved.community) return { id: resolved.id }
+): Promise<{ id: string; installed?: { version?: number; tokens: unknown }; layout?: Partial<ThemeLayout> }> {
+  const offered = themes?.offered.find((o) => o.id === resolved.id)
+  const layout = offered?.layout ?? known?.find((s) => s.id === resolved.id)?.layout
+  if (!resolved.community) return { id: resolved.id, layout }
   const version = themes?.offered.find((o) => o.id === resolved.id)?.version
   const fromList = (list: ThemeSummary[] | undefined): InstalledEntry | null => {
     const hit = list?.find((s) => s.id === resolved.id)
@@ -388,7 +405,7 @@ async function entryFor(
   if (!found && existing?.id === resolved.id && validateThemeTokens(existing.tokens, resolved.id)) {
     found = { version: existing.version, tokens: existing.tokens }
   }
-  return found ? { id: resolved.id, installed: found } : { id: DEFAULT_UI_THEME }
+  return found ? { id: resolved.id, installed: found, layout } : { id: DEFAULT_UI_THEME }
 }
 
 // Resolves server-info + the member's choice and caches the result for the
@@ -407,15 +424,17 @@ export async function cacheResolvedTheme(
     const resolved = resolveUiTheme({ themes, userTheme, platform: 'mobile', level: MOBILE_THEME_LEVEL })
     const own = await entryFor(resolved, themes, known, entries[themeCacheKey(serverUrl, userId)])
     id = own.id
-    await writeThemeCache(serverUrl, userId, own.id, own.installed)
+    await writeThemeCache(serverUrl, userId, own.id, own.installed, own.layout)
     if (userId) {
       // Also keep the server default for this server for when signed out.
       const fallback = resolveUiTheme({ themes, userTheme: null, platform: 'mobile', level: MOBILE_THEME_LEVEL })
       const latest = (await readJson<Record<string, CachedEntry>>(ENTRIES_KEY)) ?? {}
       const dflt = await entryFor(fallback, themes, known, latest[themeCacheKey(serverUrl, null)])
-      latest[themeCacheKey(serverUrl, null)] = dflt.installed
-        ? { id: dflt.id, version: dflt.installed.version, tokens: dflt.installed.tokens }
-        : { id: dflt.id }
+      latest[themeCacheKey(serverUrl, null)] = {
+        id: dflt.id,
+        ...(dflt.installed ? { version: dflt.installed.version, tokens: dflt.installed.tokens } : undefined),
+        ...(dflt.layout ? { layout: dflt.layout } : undefined),
+      }
       await writeJson(ENTRIES_KEY, latest)
     }
   } catch {
@@ -444,7 +463,7 @@ export async function readCachedThemeId(serverUrl: string | null): Promise<strin
 export async function loadCachedTheme(serverUrl: string | null) {
   try {
     const entry = await readCachedTheme(serverUrl)
-    if (entry && typeof entry.id === 'string') applyThemeTokens(entry.id, undefined, entry.tokens)
+    if (entry && typeof entry.id === 'string') applyThemeTokens(entry.id, undefined, entry.tokens, entry.layout)
   } catch {
     // Fail-soft: today's look.
   }
