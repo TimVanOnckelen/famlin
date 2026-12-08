@@ -300,7 +300,7 @@ describe('theme catalog screenshots', () => {
     })
     it('keeps the theme package schema strict', () => {
       const pkg = JSON.parse(
-        fs.readFileSync(path.join(__dirname, '../../packages/design-tokens/src/themes/social.json'), 'utf8')
+        fs.readFileSync(path.join(__dirname, '../../packages/design-tokens/tests/fixtures/themes/social.json'), 'utf8')
       )
       expect(themePackageSchema.safeParse(pkg).success).toBe(true)
       expect(themePackageSchema.safeParse({ ...pkg, unknownKey: 1 }).success).toBe(false)

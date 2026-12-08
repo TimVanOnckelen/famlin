@@ -180,8 +180,14 @@ it('has no server default link without an own pick, and goes back', async () => 
   expect(screen.queryByText(/themeStore.useServerDefault/)).toBeNull()
 })
 
-it('shows an installed theme with the generic swatch and a Community label, saving its tokens on pick', async () => {
-  const sunset = { ...offered('sunset', 'social', 4), source: 'catalog', version: 2, packageVersion: '1.2.0' }
+it("shows an installed theme with its style's miniature, a Community label and its author, saving its tokens on pick", async () => {
+  const sunset = {
+    ...offered('sunset', 'social', 4),
+    source: 'catalog',
+    version: 2,
+    packageVersion: '1.2.0',
+    author: { name: 'Jane Doe', github: 'janedoe' },
+  }
   jest.mocked(fetchThemes).mockResolvedValue({
     default: 'famlin',
     offered: [
@@ -193,8 +199,11 @@ it('shows an installed theme with the generic swatch and a Community label, savi
   await renderScreen([sunset])
   expect(await screen.findByText('Sunset')).toBeTruthy()
   expect(screen.getAllByText('themeStore.community')).toHaveLength(1)
-  expect(screen.getByTestId('theme-swatch-sunset')).toBeTruthy()
-  expect(screen.queryByTestId('theme-thumb-sunset')).toBeTruthy()
+  // Drawn as the social miniature (not the generic swatch), from its tokens.
+  expect(screen.getByTestId('theme-thumb-sunset')).toBeTruthy()
+  expect(screen.queryByTestId('theme-swatch-sunset')).toBeNull()
+  // Author: plain text (no link on mobile).
+  expect(screen.getByText('themeStore.by|Jane Doe')).toBeTruthy()
 
   fireEvent.press(screen.getByRole('radio', { name: 'Sunset' }))
   fireEvent.press(await screen.findByRole('button', { name: 'themeStore.nextTime' }))

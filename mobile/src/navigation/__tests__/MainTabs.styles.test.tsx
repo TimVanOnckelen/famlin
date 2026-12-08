@@ -3,6 +3,7 @@ import { render } from '@testing-library/react-native'
 
 import { MainTabs } from '../MainTabs'
 import { applyThemeTokens } from '@/themes'
+import { applyFixtureTheme } from '@/themes/fixtureThemes'
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }))
@@ -47,21 +48,21 @@ it('famlin: Feed, Photos, Chat, Profile and the new-post FAB on the feed', async
 })
 
 it('social: chat moves to the header, Notifications takes its tab, no FAB on the feed', async () => {
-  applyThemeTokens('social', 'light')
+  applyFixtureTheme('social', 'light')
   const { queryByLabelText } = await render(<MainTabs />)
   expect(names()).toEqual(['Feed', 'Photos', 'Notifications', 'Profile'])
   expect(queryByLabelText('newPost.title')).toBeNull()
 })
 
 it('bevel: the taskbar carries "+", so there is no FAB', async () => {
-  applyThemeTokens('classic95', 'light')
+  applyFixtureTheme('classic95', 'light')
   const { queryByLabelText } = await render(<MainTabs />)
   expect(names()).toEqual(['Feed', 'Photos', 'Chat', 'Profile'])
   expect(queryByLabelText('newPost.title')).toBeNull()
 })
 
 it('glass: other tabs end above the floating bar', async () => {
-  applyThemeTokens('glass', 'light')
+  applyFixtureTheme('glass', 'light')
   await render(<MainTabs />)
   expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
   expect(mockScreens.find((s) => s.name === 'Profile')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })

@@ -21,6 +21,7 @@ import {
   THEME_STYLES,
   THEME_TAGS,
   THEME_VERSION_RE,
+  themeAuthorSchema,
   themePackageSchema,
   type ThemePackage,
 } from './tokens.js'
@@ -68,6 +69,7 @@ export const catalogEntrySchema = z.object({
     .array(z.object({ asset: z.string().regex(FONT_ASSET_RE), sha256: z.string().regex(SHA256_RE) }))
     .max(4)
     .optional(),
+  author: themeAuthorSchema.optional().catch(undefined),
   // Author-supplied previews, shown in the admin's catalog overview only.
   // Fail-soft: an invalid list drops the screenshots, never the catalog.
   screenshots: z
@@ -180,6 +182,7 @@ export async function catalogDto(row: CatalogRow) {
       tags: e.tags,
       style: e.style,
       hasDark: e.hasDark,
+      ...(e.author ? { author: e.author } : {}),
       installedVersion: byId.get(e.id)?.version ?? null,
       availableVersion: byId.get(e.id)?.availableVersion ?? null,
       screenshots: shots[i],

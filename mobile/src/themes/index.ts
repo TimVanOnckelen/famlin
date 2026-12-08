@@ -12,7 +12,6 @@ import { colors, DEFAULT_COLORS } from '@/constants/colors'
 import { radii } from '@/constants/radii'
 import { elevation } from '@/constants/elevation'
 import { uiStyle, type UiStyle } from '@/constants/uiStyle'
-import { THEME_TOKENS } from './generated'
 
 // Member themes on mobile (issue #542). Like per-family branding, a theme
 // OVERWRITES `colors`/`radii`/`elevation` in place and so can only apply
@@ -23,8 +22,8 @@ import { THEME_TOKENS } from './generated'
 
 // The theme-engine level this app can draw (a theme's minClient.mobile must
 // be <= this). Bump it when the app learns to draw something new.
-// 4 = runtime theme tokens: installed (catalog) themes are drawn from tokens
-// the server sends and this app caches, not from a bundled generated file.
+// 4 = runtime theme tokens: every theme but `famlin` is a catalog theme, drawn
+// from tokens the server sends and this app caches (nothing is bundled).
 export const MOBILE_THEME_LEVEL = 4
 
 type Shadow = Record<string, unknown>
@@ -37,17 +36,21 @@ type ThemeEntry = {
   elevation: Record<string, { y: number; opacity: number; radius: number; elevation: number }>
 }
 
-// Phone-only token values per theme id, layered on the shared theme tokens
-// (which also feed web). They follow the owner's phone designs: Famlin 95's
-// #c0c0c0 face and #0a0a0a outer edge, Glass's grey pills, Social's badge.
-// Radii: Glass cards are 26.
+// Phone-only token values per built-in STYLE (never per theme id: themes come
+// from catalogs under ids this app has never heard of), layered under a
+// theme's own tokens. They follow the owner's phone designs: the bevel style's
+// #c0c0c0 face and #0a0a0a outer edge, glass's grey pills, social's badge.
+// Precedence: the package's palette and radii always win; the style overlay
+// only supplies structural keys (STYLE_OVERLAY_KEYS) and radii the package
+// does not define. For bevel, `bevelFace`/`bevelWell` follow the package's own
+// `surface` when it has one, so face and surface are the same grey.
 type StyleOverlay = {
   colors: Partial<typeof colors>
   dark?: Partial<typeof colors>
   radii?: Partial<typeof radii>
 }
 export const MOBILE_STYLE_OVERLAYS: Record<string, StyleOverlay> = {
-  classic95: {
+  bevel: {
     colors: {
       surface: '#c0c0c0',
       textMuted: '#404040',
@@ -66,7 +69,7 @@ export const MOBILE_STYLE_OVERLAYS: Record<string, StyleOverlay> = {
   social: {
     colors: { badge: '#e41e3f', love: '#f33e58', photoGreen: '#45bd62' },
   },
-  glossy07: {
+  glossy: {
     colors: {
       titleBarText: '#ffffff',
       chipBg: '#e9ecf0',
@@ -97,9 +100,7 @@ export const MOBILE_STYLE_OVERLAYS: Record<string, StyleOverlay> = {
   },
 }
 
-const TOKENS = THEME_TOKENS as unknown as Record<string, ThemeEntry>
-
-// ---- installed (catalog) theme tokens ---------------------------------
+// ---- catalog theme tokens ---------------------------------------------
 
 const UI_STYLES = ['flat', 'bevel', 'gloss', 'glass', 'glossy', 'social']
 const MAX_TOKEN_ENTRIES = 200
@@ -164,32 +165,29 @@ const installedTokens = new Map<string, ThemeEntry>()
 
 export function registerInstalledThemes(summaries: ThemeSummary[]) {
   for (const summary of summaries) {
-    if (summary.source !== 'catalog' || hasBuiltInTokens(summary.id)) continue
+    if (summary.source !== 'catalog' || summary.id === DEFAULT_UI_THEME) continue
     const entry = validateThemeTokens(summary.tokens, summary.id)
     if (entry) installedTokens.set(summary.id, entry)
   }
 }
 
-// Structure an installed theme gets for free from its built-in style: bevel
-// edges and title bars, glass pills. Underneath the theme's own colours, so a
-// package always wins; only keys the shared tokens never carry are taken.
-const STYLE_OVERLAY_SOURCE: Record<string, { id: string; keys: string[] }> = {
-  bevel: {
-    id: 'classic95',
-    keys: ['bevelSoft', 'bevelFace', 'bevelWell', 'titleBarFrom', 'titleBarTo', 'titleBarText', 'badge'],
-  },
-  glossy: { id: 'glossy07', keys: ['titleBarText', 'chipBg', 'loveBg', 'badge'] },
-  glass: { id: 'glass', keys: ['chipBg', 'loveBg', 'tabPillBg', 'floatBg', 'glassCard', 'badge'] },
-  social: { id: 'social', keys: ['badge'] },
+// Structure a theme gets for free from its style: bevel edges and title bars,
+// glass pills. Underneath the theme's own colours, so a package always wins;
+// only the keys listed here (which the shared tokens never carry) are taken.
+const STYLE_OVERLAY_KEYS: Record<string, string[]> = {
+  bevel: ['bevelSoft', 'bevelFace', 'bevelWell', 'titleBarFrom', 'titleBarTo', 'titleBarText', 'badge'],
+  glossy: ['titleBarText', 'chipBg', 'loveBg', 'love', 'badge'],
+  glass: ['chipBg', 'loveBg', 'love', 'tabPillBg', 'floatBg', 'glassCard', 'badge'],
+  social: ['badge', 'love', 'photoGreen'],
 }
 
 function styleBase(style: string, dark: boolean): Partial<typeof colors> {
-  const source = STYLE_OVERLAY_SOURCE[style]
-  const overlay = source && MOBILE_STYLE_OVERLAYS[source.id]
-  if (!source || !overlay) return {}
+  const keys = STYLE_OVERLAY_KEYS[style]
+  const overlay = MOBILE_STYLE_OVERLAYS[style]
+  if (!keys || !overlay) return {}
   const merged: Record<string, string> = { ...overlay.colors, ...(dark ? overlay.dark : undefined) }
   const out: Record<string, string> = {}
-  for (const key of source.keys) if (key in merged) out[key] = merged[key]
+  for (const key of keys) if (key in merged) out[key] = merged[key]
   return out as Partial<typeof colors>
 }
 
@@ -229,22 +227,17 @@ export function getThemeBaseColors(): typeof colors {
   return { ...DEFAULT_COLORS, ...activeColors }
 }
 
-function hasBuiltInTokens(id: string): boolean {
-  return Object.prototype.hasOwnProperty.call(TOKENS, id)
-}
-
 export function hasThemeTokens(id: string): boolean {
-  return hasBuiltInTokens(id) || installedTokens.has(id)
+  return installedTokens.has(id)
 }
 
 export function getThemeTokens(id: string): ThemeEntry | null {
-  return hasBuiltInTokens(id) ? TOKENS[id] : (installedTokens.get(id) ?? null)
+  return installedTokens.get(id) ?? null
 }
 
 // Restores the defaults, then overlays the theme's tokens. `famlin`, or an id
-// this build has no tokens for, is exactly today's look. A built-in id uses
-// its bundled tokens; any other id uses `cachedTokens` (an installed theme),
-// validated here, and falls back to famlin when they are missing or malformed.
+// whose `cachedTokens` (an installed theme's, from the server) are missing or
+// malformed, is exactly today's look.
 export function applyThemeTokens(id: string, scheme: ThemeScheme = deviceScheme(), cachedTokens?: unknown) {
   Object.assign(colors, DEFAULT_COLORS)
   Object.assign(radii, DEFAULT_RADII)
@@ -257,17 +250,22 @@ export function applyThemeTokens(id: string, scheme: ThemeScheme = deviceScheme(
   activeScheme = 'light'
 
   if (id === DEFAULT_UI_THEME) return
-  const installed = !hasBuiltInTokens(id)
-  const theme = installed ? validateThemeTokens(cachedTokens, id) : TOKENS[id]
+  const theme = validateThemeTokens(cachedTokens, id)
   if (!theme) return
   activeId = id
   const dark = scheme === 'dark' && theme.dark ? theme.dark : null
   if (dark) activeScheme = 'dark'
-  const overlay = installed ? undefined : MOBILE_STYLE_OVERLAYS[id]
-  const base = installed ? styleBase(theme.style, !!dark) : {}
-  activeColors = { ...base, ...theme.colors, ...overlay?.colors, ...dark, ...(dark ? overlay?.dark : undefined) }
+  const base = styleBase(theme.style, !!dark) as Record<string, string>
+  if (theme.style === 'bevel') {
+    const surface = dark?.surface ?? theme.colors.surface
+    if (surface) {
+      base.bevelFace = surface
+      base.bevelWell = surface
+    }
+  }
+  activeColors = { ...base, ...theme.colors, ...dark }
   Object.assign(colors, activeColors)
-  Object.assign(radii, theme.radii, overlay?.radii)
+  Object.assign(radii, MOBILE_STYLE_OVERLAYS[theme.style]?.radii, theme.radii)
   for (const [key, shadow] of Object.entries(theme.elevation)) {
     const existing = (elevation as Record<string, Shadow>)[key]
     if (!existing) continue

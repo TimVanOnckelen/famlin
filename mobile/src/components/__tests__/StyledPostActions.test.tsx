@@ -4,6 +4,7 @@ import { render, fireEvent } from '@testing-library/react-native'
 
 import { StyledPostActions } from '@/components/StyledPostActions'
 import { applyThemeTokens } from '@/themes'
+import { applyFixtureTheme } from '@/themes/fixtureThemes'
 import { colors } from '@/constants/colors'
 
 jest.mock('react-i18next', () => ({
@@ -49,7 +50,7 @@ const handlers = () => ({
 afterEach(() => applyThemeTokens('famlin', 'light'))
 
 it('bevel: "Love 7" / "Comment 4" / "Favorite" raised buttons, pressed while on', async () => {
-  applyThemeTokens('classic95', 'light')
+  applyFixtureTheme('classic95', 'light')
   const h = handlers()
   const { getByText } = await render(<StyledPostActions post={post({ myReaction: 'LOVE' })} {...h} />)
   expect(getByText('feed.love 7')).toBeTruthy()
@@ -65,7 +66,7 @@ it('bevel: "Love 7" / "Comment 4" / "Favorite" raised buttons, pressed while on'
 })
 
 it('glass: grey pills, the loved one tinted, favorite at the end', async () => {
-  applyThemeTokens('glass', 'light')
+  applyFixtureTheme('glass', 'light')
   const h = handlers()
   const { getByText, getByLabelText } = await render(<StyledPostActions post={post({ myReaction: 'LOVE' })} {...h} />)
   const loved = StyleSheet.flatten(getByText('7').parent!.props.style)
@@ -78,7 +79,7 @@ it('glass: grey pills, the loved one tinted, favorite at the end', async () => {
 })
 
 it('social: counts line plus three equal Love / Comment / Favorite buttons', async () => {
-  applyThemeTokens('social', 'light')
+  applyFixtureTheme('social', 'light')
   const h = handlers()
   const { getByText } = await render(<StyledPostActions post={post()} {...h} />)
   expect(getByText('feed.comments:4')).toBeTruthy()

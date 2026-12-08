@@ -1,5 +1,26 @@
-/* Theme store thumbnails (design "ThemeThumb"). The literal colours below are
-   deliberate: each mock depicts a theme other than the active one. */
+/* Theme store thumbnails (design "ThemeThumb"). Each mock depicts a theme other
+   than the active one, so it must not follow the active theme's colours: the
+   famlin mock uses literals, and every other mock (drawn per *style*) takes its
+   colours from --tt-* variables. ThemeThumb gives those the theme's own tokens
+   (.theme-thumb-tokens on an element carrying data-theme=<id>, which the
+   theme's stylesheet scopes its --fam-* tokens to); the literal fallbacks are
+   the colours the official catalog's themes use. */
+.theme-thumb-tokens {
+  --tt-bg: var(--fam-bg);
+  --tt-surface: var(--fam-surface);
+  --tt-text: var(--fam-text-title);
+  --tt-muted: var(--fam-text-muted);
+  --tt-border: var(--fam-border);
+  --tt-primary: var(--fam-primary);
+  --tt-primary-dark: var(--fam-primary-dark);
+  --tt-primary-light: var(--fam-primary-light);
+  --tt-bevel-light: var(--fam-bevel-light, #fff);
+  --tt-bevel-shadow: var(--fam-bevel-shadow, #808080);
+  --tt-bevel-dark: var(--fam-bevel-dark, #404040);
+  --tt-glass-from: var(--fam-glass-from, #dbe7ff);
+  --tt-glass-to: var(--fam-glass-to, #f3e3ff);
+  --tt-glass-border: var(--fam-glass-border, rgba(255, 255, 255, 0.75));
+}
 .theme-thumb {
   position: relative;
   width: 100%;
@@ -95,13 +116,13 @@
 .tt-social {
   position: absolute;
   inset: 0;
-  background: #f0f2f5;
+  background: var(--tt-bg, #f0f2f5);
   display: flex;
   flex-direction: column;
 }
 .tt-social-bar {
   height: 14%;
-  background: #fff;
+  background: var(--tt-surface, #fff);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
   display: flex;
   align-items: center;
@@ -115,19 +136,19 @@
   width: 7%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #1a6fe8;
+  background: var(--tt-primary, #1a6fe8);
 }
 .tt-social-search {
   width: 22%;
   height: 40%;
   border-radius: 999px;
-  background: #f0f2f5;
+  background: var(--tt-bg, #f0f2f5);
 }
 .tt-social-dot {
   width: 6%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #e4e6eb;
+  background: var(--tt-border, #e4e6eb);
 }
 .tt-social-body {
   flex: 1;
@@ -146,21 +167,21 @@
   border-radius: 4px;
 }
 .tt-social-s1 {
-  background: linear-gradient(#3d8ff0, #7ed957);
+  background: linear-gradient(var(--tt-primary-light, #3d8ff0), var(--tt-primary, #7ed957));
 }
 .tt-social-s2 {
-  background: linear-gradient(#ff9a62, #5b3f7a);
+  background: linear-gradient(var(--tt-primary, #ff9a62), var(--tt-primary-dark, #5b3f7a));
 }
 .tt-social-s3 {
-  background: linear-gradient(#f7b928, #e9710f);
+  background: linear-gradient(var(--tt-primary-light, #f7b928), var(--tt-border, #e9710f));
 }
 .tt-social-s4 {
-  background: linear-gradient(#5ac8fa, #1a6fe8);
+  background: linear-gradient(var(--tt-border, #5ac8fa), var(--tt-primary, #1a6fe8));
 }
 .tt-social-post {
   flex: 1;
   border-radius: 4px;
-  background: #fff;
+  background: var(--tt-surface, #fff);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   padding: 4%;
   box-sizing: border-box;
@@ -169,19 +190,19 @@
   width: 40%;
   height: 18%;
   border-radius: 3px;
-  background: #1a6fe8;
+  background: var(--tt-primary, #1a6fe8);
 }
 
 /* glass */
 .tt-glass {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #2f6fe0 0%, #ff9e6b 60%, #5a3d82 100%);
+  background: linear-gradient(160deg, var(--tt-glass-from, #2f6fe0), var(--tt-glass-to, #5a3d82));
 }
 .tt-glass i {
   position: absolute;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: var(--tt-surface, rgba(255, 255, 255, 0.55));
+  border: 1px solid var(--tt-glass-border, rgba(255, 255, 255, 0.8));
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 .tt-glass-card {
@@ -204,21 +225,34 @@
   height: 18%;
   aspect-ratio: 1;
   border-radius: 50%;
+  background: var(--tt-primary, rgba(255, 255, 255, 0.55));
+  border-color: transparent;
 }
 
-/* glossy '07 */
+/* glossy */
 .tt-glossy {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  background-color: #c5ccd4;
-  background-image: repeating-linear-gradient(90deg, #c5ccd4 0, #c5ccd4 3px, #cbd2d8 3px, #cbd2d8 5px);
+  background-color: var(--tt-bg, #c5ccd4);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--tt-bg, #c5ccd4) 0,
+    var(--tt-bg, #c5ccd4) 3px,
+    color-mix(in srgb, var(--tt-bg, #cbd2d8) 88%, white) 3px,
+    color-mix(in srgb, var(--tt-bg, #cbd2d8) 88%, white) 5px
+  );
 }
 .tt-glossy-nav {
   height: 17%;
-  background: linear-gradient(#b0bccd 0%, #889bb3 50%, #8195af 50%, #6d84a2 100%);
-  border-bottom: 1px solid #2d3642;
+  background: linear-gradient(
+    color-mix(in srgb, var(--tt-primary-light, #b0bccd) 60%, white) 0%,
+    var(--tt-primary-light, #889bb3) 50%,
+    var(--tt-primary, #8195af) 50%,
+    var(--tt-primary-dark, #6d84a2) 100%
+  );
+  border-bottom: 1px solid var(--tt-primary-dark, #2d3642);
 }
 .tt-glossy-body {
   flex: 1;
@@ -228,8 +262,8 @@
 .tt-glossy-list {
   height: 100%;
   border-radius: 8px;
-  border: 1px solid #a9abae;
-  background: #fff;
+  border: 1px solid var(--tt-border, #a9abae);
+  background: var(--tt-surface, #fff);
   display: flex;
   flex-direction: column;
 }
@@ -241,7 +275,7 @@
   border-bottom: 0;
 }
 .tt-glossy-row-on {
-  background: linear-gradient(#058cf5, #015fe6);
+  background: linear-gradient(var(--tt-primary-light, #058cf5), var(--tt-primary, #015fe6));
   border-radius: 7px 7px 0 0;
 }
 .tt-glossy-tabs {
@@ -253,7 +287,7 @@
 .tt-win {
   position: absolute;
   inset: 0;
-  background: #008080;
+  background: var(--tt-bg, #008080);
 }
 .tt-win-main {
   position: absolute;
@@ -261,11 +295,11 @@
   top: 10%;
   width: 62%;
   height: 64%;
-  background: #c0c0c0;
+  background: var(--tt-surface, #c0c0c0);
   box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset 1px 1px #fff,
-    inset -2px -2px #808080;
+    inset -1px -1px var(--tt-bevel-dark, #0a0a0a),
+    inset 1px 1px var(--tt-bevel-light, #fff),
+    inset -2px -2px var(--tt-bevel-shadow, #808080);
   padding: 2px;
   box-sizing: border-box;
   display: flex;
@@ -274,12 +308,12 @@
 }
 .tt-win-title {
   height: 14%;
-  background: linear-gradient(90deg, #000080, #1084d0);
+  background: linear-gradient(90deg, var(--tt-primary, #000080), var(--tt-primary-light, #1084d0));
 }
 .tt-win-well {
   flex: 1;
   background: #fff;
-  box-shadow: inset 1px 1px #808080;
+  box-shadow: inset 1px 1px var(--tt-bevel-shadow, #808080);
 }
 .tt-win-aside {
   position: absolute;
@@ -287,16 +321,16 @@
   top: 28%;
   width: 32%;
   height: 40%;
-  background: #c0c0c0;
+  background: var(--tt-surface, #c0c0c0);
   box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset 1px 1px #fff;
+    inset -1px -1px var(--tt-bevel-dark, #0a0a0a),
+    inset 1px 1px var(--tt-bevel-light, #fff);
   padding: 2px;
   box-sizing: border-box;
 }
 .tt-win-aside i {
   height: 18%;
-  background: #808080;
+  background: var(--tt-bevel-shadow, #808080);
 }
 .tt-win-task {
   position: absolute;
@@ -304,8 +338,8 @@
   right: 0;
   bottom: 0;
   height: 14%;
-  background: #c0c0c0;
-  box-shadow: inset 0 1px #fff;
+  background: var(--tt-surface, #c0c0c0);
+  box-shadow: inset 0 1px var(--tt-bevel-light, #fff);
   display: flex;
   align-items: center;
   padding: 0 2%;
@@ -314,18 +348,18 @@
 .tt-win-start {
   width: 16%;
   height: 70%;
-  background: #c0c0c0;
+  background: var(--tt-surface, #c0c0c0);
   box-shadow:
-    inset -1px -1px #0a0a0a,
-    inset 1px 1px #fff;
+    inset -1px -1px var(--tt-bevel-dark, #0a0a0a),
+    inset 1px 1px var(--tt-bevel-light, #fff);
 }
 .tt-win-item {
   width: 26%;
   height: 70%;
-  background: #dfdfdf;
+  background: var(--tt-bg, #dfdfdf);
   box-shadow:
-    inset 1px 1px #0a0a0a,
-    inset -1px -1px #fff;
+    inset 1px 1px var(--tt-bevel-dark, #0a0a0a),
+    inset -1px -1px var(--tt-bevel-light, #fff);
 }
 
 /* generic swatch, drawn with the previewed theme's own tokens */

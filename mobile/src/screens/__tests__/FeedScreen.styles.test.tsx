@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { FeedScreen } from '@/screens/FeedScreen'
 import { applyThemeTokens } from '@/themes'
+import { applyFixtureTheme } from '@/themes/fixtureThemes'
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 const mockNavigate = jest.fn()
@@ -78,7 +79,7 @@ it('famlin: solid header with the tool buttons and white family chips, no style 
 })
 
 it('social: no header in the screen (the tab bar draws it), composer first, list on the page colour', async () => {
-  applyThemeTokens('social', 'light')
+  applyFixtureTheme('social', 'light')
   const { queryByLabelText, getByTestId, getByLabelText, getByText } = await renderFeed()
   expect(queryByLabelText('tabs.notifications')).toBeNull()
   expect(getByTestId('safe').props.edges).toEqual(['left', 'right'])
@@ -89,7 +90,7 @@ it('social: no header in the screen (the tab bar draws it), composer first, list
 })
 
 it('bevel: a window title bar with the tool buttons, raised filter chips, list in a sunken well', async () => {
-  applyThemeTokens('classic95', 'light')
+  applyFixtureTheme('classic95', 'light')
   const { getByTestId, getByLabelText, getAllByTestId } = await renderFeed()
   expect(getByTestId('bevel-title-bar')).toBeTruthy()
   await fireEvent.press(getByLabelText('feed.viewFavorites'))
@@ -99,7 +100,7 @@ it('bevel: a window title bar with the tool buttons, raised filter chips, list i
 })
 
 it('glass: no solid header; floating buttons, big title and pill chips scroll with the list, bottom padded for the bar', async () => {
-  applyThemeTokens('glass', 'light')
+  applyFixtureTheme('glass', 'light')
   const { getByTestId, getByText, queryByLabelText, getByLabelText } = await renderFeed()
   // The header actions are not in a solid bar: only the floating buttons and the quiet links row.
   expect(queryByLabelText('tabs.notifications')).toBeTruthy()

@@ -1,6 +1,6 @@
 import i18n from '../i18n'
 import { themeScreenshotPath } from '../lib/themes'
-import type { ThemeSummary } from '@famlin/api-client'
+import type { ThemeAuthor, ThemeSummary } from '@famlin/api-client'
 import {
   User,
   Group,
@@ -171,6 +171,8 @@ export interface CatalogTheme {
   tags: string[]
   style: string
   hasDark: boolean
+  // Who made it, when the catalog entry says (name is plain text).
+  author?: ThemeAuthor
   installedVersion: string | null
   availableVersion: string | null
   // Author-supplied previews the server stored (`n` indexes the image route).

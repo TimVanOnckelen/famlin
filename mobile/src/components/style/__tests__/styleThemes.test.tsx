@@ -7,6 +7,7 @@ import { Bar } from '../Bar'
 import { Button } from '../Button'
 import { resetBlurProbe } from '../GlassBackdrop'
 import { applyThemeTokens } from '../../../themes'
+import { applyFixtureTheme } from '../../../themes/fixtureThemes'
 import { uiStyle } from '../../../constants/uiStyle'
 import { colors } from '../../../constants/colors'
 
@@ -27,7 +28,7 @@ beforeEach(() => {
 })
 
 describe('bevel', () => {
-  beforeEach(() => applyThemeTokens('classic95', 'light'))
+  beforeEach(() => applyFixtureTheme('classic95', 'light'))
 
   it('Surface and Bar draw a raised bevel on top of the caller style', async () => {
     for (const el of [
@@ -64,15 +65,18 @@ describe('bevel', () => {
 })
 
 describe("bevel (the design's .raised / .sunken)", () => {
-  beforeEach(() => applyThemeTokens('classic95', 'light'))
+  beforeEach(() => applyFixtureTheme('classic95', 'light'))
 
-  it("uses the design's exact bevel colours", () => {
+  it("takes the bevel edges from the theme and the design's face and soft edge from the style", () => {
     expect(colors).toMatchObject({
+      // The package's own values (the fixture's shared tokens).
       bevelLight: '#ffffff',
-      bevelSoft: '#dfdfdf',
       bevelShadow: '#808080',
-      bevelDark: '#0a0a0a',
-      bevelFace: '#c0c0c0',
+      bevelDark: '#404040',
+      // Structural keys the package omits come from the bevel style; the face
+      // follows the package's own surface.
+      bevelSoft: '#dfdfdf',
+      bevelFace: '#d4d0c8',
     })
   })
 
@@ -109,7 +113,7 @@ describe("bevel (the design's .raised / .sunken)", () => {
 })
 
 describe('glass', () => {
-  beforeEach(() => applyThemeTokens('glass', 'light'))
+  beforeEach(() => applyFixtureTheme('glass', 'light'))
 
   it('feed cards are solid, without blur or edge; other surfaces still blur', async () => {
     mockOptional.mockReturnValue({})
@@ -143,7 +147,7 @@ describe('glass', () => {
 
   it('uses the dark tint under the dark scheme', async () => {
     mockOptional.mockReturnValue({})
-    applyThemeTokens('glass', 'dark')
+    applyFixtureTheme('glass', 'dark')
     const { getByTestId } = await render(<Surface />)
     expect(getByTestId('blur').props.tint).toBe('dark')
   })

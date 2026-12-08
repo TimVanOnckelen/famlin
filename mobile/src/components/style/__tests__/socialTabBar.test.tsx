@@ -4,6 +4,7 @@ import { render } from '@testing-library/react-native'
 
 import { StyledTabBar } from '../StyledTabBar'
 import { applyThemeTokens } from '../../../themes'
+import { applyFixtureTheme } from '../../../themes/fixtureThemes'
 import { colors } from '../../../constants/colors'
 
 const mockBar = jest.fn()
@@ -53,14 +54,14 @@ async function itemStyles(p: any) {
 }
 
 it('social underlines the focused tab in the accent, others transparently', async () => {
-  applyThemeTokens('social', 'light')
+  applyFixtureTheme('social', 'light')
   const styles = await itemStyles(props('Photos'))
   expect(styles.b).toEqual([{ height: 48 }, { borderBottomWidth: 3, borderBottomColor: colors.primary }])
   expect(styles.a).toEqual([undefined, { borderBottomWidth: 3, borderBottomColor: 'transparent' }])
 })
 
 it('social draws the feed header ABOVE the tab row on Feed and hands it the top inset', async () => {
-  applyThemeTokens('social', 'light')
+  applyFixtureTheme('social', 'light')
   const { toJSON, getByTestId } = await render(<StyledTabBar {...props('Feed')} />)
   expect(getByTestId('social-header')).toBeTruthy()
   // Header is the first child, the (mocked) tab row follows it.
@@ -69,7 +70,7 @@ it('social draws the feed header ABOVE the tab row on Feed and hands it the top 
 })
 
 it('social shows no header on other tabs and keeps the safe-area inset for the row', async () => {
-  applyThemeTokens('social', 'light')
+  applyFixtureTheme('social', 'light')
   const { queryByTestId } = await render(<StyledTabBar {...props('Photos')} />)
   expect(queryByTestId('social-header')).toBeNull()
   expect(mockBar.mock.calls[0][0].insets.top).toBe(47)

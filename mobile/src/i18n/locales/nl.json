@@ -907,6 +907,7 @@
     "done": "Klaar",
     "useServerDefault": "Standaard van de server gebruiken ({{theme}})",
     "footer": "De kleuren van je familie blijven in elk thema behouden. Je serverbeheerder bepaalt welke thema's hier beschikbaar zijn.",
-    "community": "Community"
+    "community": "Community",
+    "by": "door {{name}}"
   }
 }

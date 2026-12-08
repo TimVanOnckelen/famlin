@@ -1205,7 +1205,10 @@
       "screenshotOpen": "Enlarge screenshot: {{alt}}",
       "screenshotCaption": "{{alt}} ({{n}} of {{total}})",
       "screenshotPrevious": "Previous",
-      "screenshotNext": "Next"
+      "screenshotNext": "Next",
+      "by": "by {{name}}",
+      "addOfficial": "Add the official Famlin catalog",
+      "officialHint": "The official catalog holds the Social, Classic 95, Glass and Glossy '07 themes. Famlin contacts GitHub only after you click this button."
     }
   }
 }

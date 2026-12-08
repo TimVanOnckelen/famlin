@@ -1205,7 +1205,10 @@
       "screenshotOpen": "放大截图：{{alt}}",
       "screenshotCaption": "{{alt}}（第 {{n}} 张，共 {{total}} 张）",
       "screenshotPrevious": "上一张",
-      "screenshotNext": "下一张"
+      "screenshotNext": "下一张",
+      "by": "作者：{{name}}",
+      "addOfficial": "添加 Famlin 官方目录",
+      "officialHint": "官方目录包含 Social、Classic 95、Glass 和 Glossy '07 主题。只有在你点击此按钮后，Famlin 才会联系 GitHub。"
     }
   }
 }

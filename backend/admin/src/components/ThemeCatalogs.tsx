@@ -8,12 +8,15 @@ import { Input } from '@famlin/ui/input'
 import { SectionCard } from '@famlin/ui/common/section-card'
 import { FormField } from '@famlin/ui/common/form-field'
 import { StateMessage } from '@famlin/ui/common/state-message'
+import { themeAuthorUrl, type ThemeAuthor } from '@famlin/api-client'
 import { api, ApiError, type AdminThemeCatalog, type CatalogTheme } from '../api/client'
 import { useAdminDialogs } from './AdminDialogs'
 import {
   catalogErrorKey,
   catalogStatus,
   catalogThemeAction,
+  hasOfficialCatalog,
+  OFFICIAL_THEME_CATALOG,
   catalogUpdateVersion,
   localizedText,
   parseCatalogRepo,
@@ -156,6 +159,29 @@ function ScreenshotRow({ catalogId, theme, name }: { catalogId: string; theme: C
         </DialogContent>
       </Dialog>
     </>
+  )
+}
+
+// "by <name>": a link to the author's GitHub profile when they gave one.
+function AuthorLine({ author }: { author: ThemeAuthor }) {
+  const { t } = useTranslation()
+  const url = themeAuthorUrl(author)
+  const [before = '', after = ''] = t('themes.catalogs.by', {
+    name: '\u0001',
+    interpolation: { escapeValue: false },
+  }).split('\u0001')
+  return (
+    <span className="text-xs text-muted-foreground">
+      {before}
+      {url ? (
+        <a className="underline" href={url} target="_blank" rel="noopener noreferrer nofollow">
+          {author.name}
+        </a>
+      ) : (
+        author.name
+      )}
+      {after}
+    </span>
   )
 }
 
@@ -333,6 +359,7 @@ function CatalogCard({
                       </Badge>
                     )}
                   </span>
+                  {theme.author && <AuthorLine author={theme.author} />}
                   <span className="text-xs text-muted-foreground">
                     {localizedText(theme.description, language, '')}
                   </span>
@@ -413,6 +440,19 @@ export function ThemeCatalogs({ onThemesChanged }: { onThemesChanged: () => Prom
 
   const parsed = parseCatalogRepo(repo)
 
+  async function addOfficial() {
+    setAdding(true)
+    setAddError('')
+    try {
+      await api.addThemeCatalog({ ...OFFICIAL_THEME_CATALOG })
+      await load()
+    } catch (err) {
+      setAddError(errorText(err, t))
+    } finally {
+      setAdding(false)
+    }
+  }
+
   async function add(event: FormEvent) {
     event.preventDefault()
     if (!parsed) return
@@ -433,6 +473,16 @@ export function ThemeCatalogs({ onThemesChanged }: { onThemesChanged: () => Prom
 
   return (
     <SectionCard className="mt-4" title={t('themes.catalogs.title')} description={t('themes.catalogs.description')}>
+      {catalogs && !hasOfficialCatalog(catalogs) && (
+        <div className="flex flex-col gap-2" data-testid="official-catalog">
+          <p className="text-sm text-muted-foreground">{t('themes.catalogs.officialHint')}</p>
+          <div>
+            <Button type="button" disabled={adding} onClick={() => void addOfficial()}>
+              {t('themes.catalogs.addOfficial')}
+            </Button>
+          </div>
+        </div>
+      )}
       <form onSubmit={(e) => void add(e)} className="flex flex-col gap-3" aria-label={t('themes.catalogs.addTitle')}>
         <FormField
           label={t('themes.catalogs.repoLabel')}

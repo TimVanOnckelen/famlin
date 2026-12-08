@@ -350,7 +350,7 @@
    the primary *text* colour is lifted; solid primary backgrounds that carry
    white text keep the deep shade instead. A family brand (inline on <html>)
    still wins over both, as everywhere else. */
-:root[data-theme='glass'][data-style='glass'][data-scheme='dark'] {
+:root[data-theme][data-style='glass'][data-scheme='dark'] {
   --fam-primary: color-mix(in srgb, var(--fam-primary-light) 55%, var(--fam-text-title));
 }
 [data-style='glass'][data-scheme='dark'] .badge-primary,

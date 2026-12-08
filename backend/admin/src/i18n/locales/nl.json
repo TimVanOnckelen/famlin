@@ -1205,7 +1205,10 @@
       "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
       "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
       "screenshotPrevious": "Vorige",
-      "screenshotNext": "Volgende"
+      "screenshotNext": "Volgende",
+      "by": "door {{name}}",
+      "addOfficial": "Voeg de officiële Famlin-catalogus toe",
+      "officialHint": "De officiële catalogus bevat de thema's Social, Classic 95, Glas en Glossy '07. Famlin neemt pas contact op met GitHub nadat je op deze knop klikt."
     }
   }
 }

@@ -10,6 +10,7 @@ import { GlossBar, glossStops } from '../GlossBar'
 import { StyledTabBar } from '../StyledTabBar'
 import { GlossyFeedHeader, FilterChip } from '../FeedChrome'
 import { applyThemeTokens } from '../../../themes'
+import { applyFixtureTheme } from '../../../themes/fixtureThemes'
 import { uiStyle } from '../../../constants/uiStyle'
 import { colors } from '../../../constants/colors'
 
@@ -57,7 +58,7 @@ afterEach(() => applyThemeTokens('famlin', 'light'))
 
 describe('glossy07 tokens', () => {
   it('selects the glossy style, the pinstripe base colour and square-ish radii', () => {
-    applyThemeTokens('glossy07', 'light')
+    applyFixtureTheme('glossy07', 'light')
     expect(uiStyle.current).toBe('glossy')
     expect(colors.bg).toBe('#c5ccd4')
     expect(colors.titleBarText).toBe('#ffffff')
@@ -65,7 +66,7 @@ describe('glossy07 tokens', () => {
   })
 
   it('famlin stays flat and untouched by the glossy overlay', () => {
-    applyThemeTokens('glossy07', 'light')
+    applyFixtureTheme('glossy07', 'light')
     applyThemeTokens('famlin', 'light')
     expect(uiStyle.current).toBe('flat')
     expect(colors.badge).not.toBe('#e0201a')
@@ -73,7 +74,7 @@ describe('glossy07 tokens', () => {
 })
 
 describe('glossy components', () => {
-  beforeEach(() => applyThemeTokens('glossy07', 'light'))
+  beforeEach(() => applyFixtureTheme('glossy07', 'light'))
 
   it('Surface adds a grey hairline on top of the caller style', async () => {
     const { getByTestId } = await render(<Surface testID="s" style={{ padding: 3 }} />)
@@ -149,7 +150,7 @@ describe('glossy components', () => {
 })
 
 describe('glossy black tab bar', () => {
-  beforeEach(() => applyThemeTokens('glossy07', 'light'))
+  beforeEach(() => applyFixtureTheme('glossy07', 'light'))
 
   it('replaces the stock bar with a black glossy one, tinting the focused icon', async () => {
     const { getByTestId, getByText } = await render(<StyledTabBar {...props(1)} />)

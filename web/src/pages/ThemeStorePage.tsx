@@ -6,7 +6,9 @@ import {
   fetchThemes,
   localizedThemeText,
   resolveUiTheme,
+  themeAuthorUrl,
   updateMe,
+  type ThemeAuthor,
   type ThemeSummary,
   type User,
 } from '@famlin/api-client'
@@ -16,6 +18,29 @@ import { ThemeThumb } from '@/components/ThemeThumb'
 import { useAuthStore } from '@/stores/authStore'
 import { WEB_THEME_LEVEL, applyTheme } from '@/utils/theme'
 import './ThemeStorePage.css'
+
+// "by <name>": a link to the author's GitHub profile when they gave one.
+function ThemeAuthorLine({ author }: { author: ThemeAuthor }) {
+  const { t } = useTranslation()
+  const url = themeAuthorUrl(author)
+  // The name is spliced in around a placeholder so it can be a link.
+  const [before = '', after = ''] = t('themeStore.by', { name: '\u0001', interpolation: { escapeValue: false } }).split(
+    '\u0001'
+  )
+  return (
+    <p className="theme-store-author">
+      {before}
+      {url ? (
+        <a href={url} target="_blank" rel="noopener noreferrer nofollow">
+          {author.name}
+        </a>
+      ) : (
+        author.name
+      )}
+      {after}
+    </p>
+  )
+}
 
 // The theme store (issue #542, feature `uiThemes`): Profile → Appearance →
 // Themes. Cards with a drawn miniature, Apply (saved to the member's profile)
@@ -212,6 +237,7 @@ export function ThemeStorePage({
                           : null}
                     </span>
                   </div>
+                  {theme.author && <ThemeAuthorLine author={theme.author} />}
                   <p className="theme-store-blurb">{localizedThemeText(theme.description, i18n.language)}</p>
                   <div className="theme-store-actions">
                     {active ? (

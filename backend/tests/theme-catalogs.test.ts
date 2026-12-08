@@ -97,6 +97,40 @@ describe('theme catalogs', () => {
       }
     })
 
+    it('carries a theme author through the catalog, installation and every theme list', async () => {
+      gh = installGithubMock({
+        [KEY]: publicRepo([
+          buildTheme('sunset', '1.0.0', { entry: { author: { name: 'Jane Doe', github: 'janedoe' } } }),
+          buildTheme('dawn', '1.0.0', { entry: { author: { name: 'x'.repeat(61), github: 'janedoe' } } }),
+          buildTheme('dusk', '1.0.0', { entry: { author: { name: 'Plain', github: 'not a login!' } } }),
+          buildTheme('noon', '1.0.0'),
+        ]),
+      })
+      const { id } = await addCatalog()
+      const themes = (await call('GET', '/api/admin/theme-catalogs')).json().items[0].themes
+      const byId = Object.fromEntries(themes.map((t: { id: string }) => [t.id, t]))
+      expect(byId.sunset.author).toEqual({ name: 'Jane Doe', github: 'janedoe' })
+      // An invalid author drops just the author, never the theme or the catalog.
+      expect(byId.dawn).toBeDefined()
+      expect(byId.dawn.author).toBeUndefined()
+      expect(byId.dusk.author).toBeUndefined()
+      expect(byId.noon.author).toBeUndefined()
+
+      expect((await install(id, 'sunset')).statusCode).toBe(201)
+      const admin_ = (await call('GET', '/api/admin/themes')).json()
+      expect(admin_.available.find((t: { id: string }) => t.id === 'sunset').author).toEqual({
+        name: 'Jane Doe',
+        github: 'janedoe',
+      })
+      expect(admin_.available.find((t: { id: string }) => t.id === 'famlin').author).toEqual({ name: 'Famlin' })
+      await call('PUT', '/api/admin/themes', { offered: ['famlin', 'sunset'], default: 'famlin' })
+      const store = (await call('GET', '/api/themes', undefined, member)).json()
+      expect(store.offered.find((t: { id: string }) => t.id === 'sunset').author).toEqual({
+        name: 'Jane Doe',
+        github: 'janedoe',
+      })
+    })
+
     it('reports a coded error for an unknown repo, a bad token and a duplicate', async () => {
       gh = installGithubMock({ [KEY]: { ...publicRepo(), token: TOKEN } })
       const unknown = await call('POST', '/api/admin/theme-catalogs', { owner: 'acme', repo: 'missing' })
@@ -249,7 +283,7 @@ describe('theme catalogs', () => {
 
       const info = (await app.inject({ method: 'GET', url: '/api/auth/server-info' })).json()
       expect(info.themes.offered).toEqual([
-        { id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false },
+        { id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false, author: { name: 'Famlin' } },
         {
           id: 'sunset',
           style: 'social',
@@ -367,11 +401,11 @@ describe('theme catalogs', () => {
 
     it("never lets a catalog take a built-in id, or another catalog's theme", async () => {
       gh = installGithubMock({
-        [KEY]: publicRepo([buildTheme('social', '1.0.0'), buildTheme('sunset', '1.0.0')]),
+        [KEY]: publicRepo([buildTheme('famlin', '1.0.0'), buildTheme('sunset', '1.0.0')]),
         'acme/rival': publicRepo([buildTheme('sunset', '9.0.0')]),
       })
       const { id } = await addCatalog()
-      const builtin = await install(id, 'social')
+      const builtin = await install(id, 'famlin')
       expect(builtin.statusCode).toBe(409)
       expect(builtin.json().code).toBe('themeIdTaken')
 
@@ -606,7 +640,7 @@ describe('theme catalogs', () => {
       gh = installGithubMock({ [KEY]: publicRepo() })
       const { id } = await addCatalog()
       await install(id)
-      await call('PUT', '/api/admin/themes', { offered: ['famlin', 'social', 'sunset'], default: 'sunset' })
+      await call('PUT', '/api/admin/themes', { offered: ['famlin', 'sunset'], default: 'sunset' })
       await call('PATCH', '/api/auth/me', { uiTheme: 'sunset' }, member)
 
       const res = await call('DELETE', '/api/admin/installed-themes/sunset')
@@ -614,7 +648,7 @@ describe('theme catalogs', () => {
       expect(await prisma.installedTheme.count()).toBe(0)
       expect(fs.existsSync(path.join(themesPath, 'sunset'))).toBe(false)
       const settings = await getAllSettings()
-      expect(settings.themesOffered).toEqual(['famlin', 'social'])
+      expect(settings.themesOffered).toEqual(['famlin'])
       expect(settings.themeDefault).toBe('famlin')
       const admin_ = (await call('GET', '/api/admin/themes')).json()
       expect(admin_.default).toBe('famlin')

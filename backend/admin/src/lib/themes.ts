@@ -3,6 +3,20 @@
 // The theme every member can always use; the server adds it to `offered`.
 export const ALWAYS_OFFERED_THEME = 'famlin'
 
+// The official Famlin theme catalog: a GitHub repository whose latest release
+// lists the community-reviewed themes (Social, Classic 95, Glass, Glossy '07).
+export const OFFICIAL_THEME_CATALOG = { owner: 'TimVanOnckelen', repo: 'famlin-themes' } as const
+
+// Whether `catalogs` already contains the official catalog (GitHub names are
+// case-insensitive).
+export function hasOfficialCatalog(catalogs: { owner: string; repo: string }[]): boolean {
+  return catalogs.some(
+    (c) =>
+      c.owner.toLowerCase() === OFFICIAL_THEME_CATALOG.owner.toLowerCase() &&
+      c.repo.toLowerCase() === OFFICIAL_THEME_CATALOG.repo.toLowerCase()
+  )
+}
+
 export interface ThemesChoice {
   offered: string[]
   default: string

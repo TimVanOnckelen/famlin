@@ -9,7 +9,9 @@ import { vi } from 'vitest'
 // network, and every request is recorded (to assert where a token went).
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const social = JSON.parse(fs.readFileSync(path.join(root, 'packages/design-tokens/src/themes/social.json'), 'utf8'))
+const social = JSON.parse(
+  fs.readFileSync(path.join(root, 'packages/design-tokens/tests/fixtures/themes/social.json'), 'utf8')
+)
 
 export const sha = (data: Buffer | string) => crypto.createHash('sha256').update(data).digest('hex')
 export const FONT_BYTES = Buffer.concat([Buffer.from('wOF2'), Buffer.from('fake-font-data')])
