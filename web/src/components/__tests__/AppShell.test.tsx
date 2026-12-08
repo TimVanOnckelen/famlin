@@ -79,7 +79,9 @@ describe('AppShell search pill (top bar layout)', () => {
     expect(document.querySelector('.social-search')).toBeNull()
     first.unmount()
 
+    // What theme-boot.js draws for the social style: its default top bar.
     document.documentElement.setAttribute('data-style', 'social')
+    document.documentElement.setAttribute('data-nav', 'topbar')
     renderShell({ onSearch })
     await screen.findAllByRole('button', { name: 'Photos' })
     await userEvent.click(document.querySelector('.social-search')!)
