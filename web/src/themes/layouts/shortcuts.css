@@ -1,0 +1,229 @@
+/* Layout: the feed's shortcuts column (SocialNav) and composer card
+   (SocialComposer), mounted by FeedPage when the theme's layout asks for them
+   (webShortcutsColumn / webComposerCard), whatever its style. Only structure
+   and token colours live here, with neutral defaults for the tinted pieces;
+   the Social style sets its own palette in social.css. */
+
+:root {
+  --social-round: var(--fam-border);
+  --social-hover: var(--fam-bg);
+  --social-field: var(--fam-bg);
+  --social-rule: var(--fam-border);
+  /* Tinted icon dots of the shortcuts column: background + glyph colour. */
+  --social-members-bg: var(--fam-primary-tint);
+  --social-members-fg: var(--fam-primary);
+  --social-photos-bg: var(--fam-primary-tint);
+  --social-photos-fg: var(--fam-primary);
+  --social-favorites-bg: var(--fam-circle-tint);
+  --social-favorites-fg: var(--fam-circle-dark);
+  --social-onThisDay-bg: var(--fam-milestone-bg);
+  --social-onThisDay-fg: var(--fam-milestone-deep);
+  --social-wiki-bg: var(--fam-trip-tint);
+  --social-wiki-fg: var(--fam-trip-dark);
+  --social-gifts-bg: var(--fam-circle-tint);
+  --social-gifts-fg: var(--fam-circle-dark);
+  /* Family dots (cycled by position) and the composer's action glyphs. */
+  --social-family-0: var(--fam-primary);
+  --social-family-1: var(--fam-accent-ink);
+  --social-family-2: var(--fam-trip);
+  --social-family-3: var(--fam-primary-dark);
+  --social-family-4: var(--fam-circle-dark);
+  --social-family-5: var(--fam-milestone-deep);
+  --social-photo-glyph: var(--fam-primary);
+  --social-milestone-glyph: var(--fam-milestone);
+  --social-poll-glyph: var(--fam-accent);
+}
+
+.social-nav {
+  display: none;
+}
+
+.social-composer {
+  background: var(--fam-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  padding: 12px 16px 8px;
+}
+.social-composer-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--social-rule);
+}
+.social-composer-pill {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--social-field);
+  color: var(--fam-text-muted);
+  font: inherit;
+  font-size: 17px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.social-composer-pill:hover {
+  background: var(--social-round);
+}
+.social-composer-actions {
+  display: flex;
+  padding-top: 8px;
+}
+.social-composer-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fam-text-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.social-composer-action:hover {
+  background: var(--social-hover);
+}
+.social-composer-photo {
+  fill: var(--social-photo-glyph);
+}
+.social-composer-milestone {
+  fill: var(--social-milestone-glyph);
+}
+.social-composer-poll rect {
+  fill: var(--social-poll-glyph);
+}
+
+.social-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.social-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fam-text-title);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.social-nav-link:hover {
+  background: var(--social-round);
+}
+.social-nav-link[aria-pressed='true'] {
+  background: var(--fam-primary-tint);
+  color: var(--fam-primary);
+}
+.social-nav-dot,
+.social-nav-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.social-nav-dot-members {
+  background: var(--social-members-bg);
+  color: var(--social-members-fg);
+}
+.social-nav-dot-photos {
+  background: var(--social-photos-bg);
+  color: var(--social-photos-fg);
+}
+.social-nav-dot-favorites {
+  background: var(--social-favorites-bg);
+  color: var(--social-favorites-fg);
+}
+.social-nav-dot-onThisDay {
+  background: var(--social-onThisDay-bg);
+  color: var(--social-onThisDay-fg);
+}
+.social-nav-dot-wiki {
+  background: var(--social-wiki-bg);
+  color: var(--social-wiki-fg);
+}
+.social-nav-dot-gifts {
+  background: var(--social-gifts-bg);
+  color: var(--social-gifts-fg);
+}
+.social-nav-divider {
+  border: 0;
+  border-top: 1px solid var(--social-rule);
+  margin: 10px 8px;
+}
+.social-nav-heading {
+  margin: 0;
+  padding: 4px 8px 6px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fam-text-muted);
+}
+.social-nav-family {
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.social-nav-family-0 {
+  background: var(--social-family-0);
+}
+.social-nav-family-1 {
+  background: var(--social-family-1);
+}
+.social-nav-family-2 {
+  background: var(--social-family-2);
+}
+.social-nav-family-3 {
+  background: var(--social-family-3);
+}
+.social-nav-family-4 {
+  background: var(--social-family-4);
+}
+.social-nav-family-5 {
+  background: var(--social-family-5);
+}
+
+/* Three columns (280 / feed / side panel) once they fit; narrower screens keep
+   the bar or sidebar, the chips and the side panel as they were. */
+@media (min-width: 1280px) {
+  .social-nav {
+    display: block;
+    width: 280px;
+    flex-shrink: 0;
+    position: sticky;
+    top: calc(var(--nav-bar-height, 0px) + 16px);
+    max-height: calc(100dvh - var(--nav-bar-height, 0px) - 32px);
+    overflow-y: auto;
+  }
+  /* The column's Members link and family list replace the heading row; keep
+     the <h1> for screen readers. */
+  .feed-layout-with-nav .feed-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

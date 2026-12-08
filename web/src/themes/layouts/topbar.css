@@ -1,0 +1,226 @@
+/* Layout: "top bar" navigation (`data-nav='topbar'` on <html>, set from the
+   theme's layout.webNav, whatever its style). Wide screens swap the left
+   sidebar for a 56px top bar (brand left, search pill, icon tabs centred with
+   an accent underline on the active one, round action buttons and the avatar
+   right); narrow screens move the bottom tab bar to the top as an icon row.
+   Structure and token colours only: a style adds its skin on top (social.css
+   gives the Social look its shadow, wordmark and greys). The search pill is
+   real markup that AppShell mounts only under this layout. */
+
+[data-nav='topbar'] {
+  --nav-bar-height: 56px;
+}
+
+.social-search {
+  display: none;
+}
+
+/* Top-bar search pill: 240px field with the app's search page behind it. It
+   replaces the Search tab. */
+@media (min-width: 721px) {
+  [data-nav='topbar'] .social-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    width: 240px;
+    flex-shrink: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--social-field);
+    color: var(--fam-text-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  [data-nav='topbar'] .social-search:hover {
+    background: var(--social-round);
+  }
+  [data-nav='topbar'] .social-search ~ .sidebar-nav .sidebar-nav-search {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 1099px) {
+  /* Too tight for the field: it becomes a round icon button. */
+  [data-nav='topbar'] .social-search {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--social-round);
+  }
+  [data-nav='topbar'] .social-search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ── Wide screens: the sidebar becomes a top bar ────────────────────────── */
+@media (min-width: 721px) {
+  [data-nav='topbar'] .app-shell {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  [data-nav='topbar'] .sidebar {
+    flex-direction: row;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: var(--nav-bar-height);
+    padding: 0 16px;
+    gap: 8px;
+    border-right: none;
+    border-bottom: 1px solid var(--fam-border);
+    overflow: visible;
+  }
+
+  [data-nav='topbar'] .sidebar-brand {
+    order: 0;
+  }
+  [data-nav='topbar'] .sidebar-wordmark {
+    display: inline;
+  }
+
+  [data-nav='topbar'] .sidebar-nav {
+    order: 1;
+    flex: 1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 60px;
+    height: 100%;
+  }
+  [data-nav='topbar'] .sidebar-nav > li {
+    flex: 1;
+    max-width: 112px;
+    display: flex;
+  }
+  [data-nav='topbar'] .sidebar-item {
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    padding: 0;
+    border-radius: var(--r-md);
+    border-bottom: 3px solid transparent;
+    color: var(--fam-text-muted);
+  }
+  [data-nav='topbar'] .sidebar-item:hover {
+    background: var(--social-hover);
+    color: var(--fam-text-muted);
+  }
+  [data-nav='topbar'] .sidebar-item-active,
+  [data-nav='topbar'] .sidebar-item-active:hover {
+    background: none;
+    color: var(--fam-primary);
+    border-bottom-color: var(--fam-primary);
+    border-radius: 0;
+  }
+  [data-nav='topbar'] .sidebar-item .sidebar-label {
+    display: none;
+  }
+  [data-nav='topbar'] .sidebar-item-badge {
+    left: auto;
+    right: calc(50% - 20px);
+    top: 12px;
+    background: var(--fam-accent);
+  }
+
+  [data-nav='topbar'] .btn.sidebar-new-post {
+    order: 2;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--social-round);
+    box-shadow: none;
+  }
+  [data-nav='topbar'] .btn.sidebar-new-post svg {
+    stroke: var(--fam-text-title);
+  }
+  [data-nav='topbar'] .btn.sidebar-new-post .sidebar-label {
+    display: none;
+  }
+
+  [data-nav='topbar'] .sidebar-shortcuts-hint {
+    display: none;
+  }
+
+  [data-nav='topbar'] .sidebar-footer {
+    order: 3;
+    border-top: none;
+    padding-top: 0;
+  }
+  [data-nav='topbar'] .user-menu-sidebar .user-menu-trigger {
+    width: auto;
+    padding: 0;
+  }
+  [data-nav='topbar'] .user-menu-name-inline {
+    display: none;
+  }
+  /* The menu now opens downwards from the top bar. */
+  [data-nav='topbar'] .user-menu-sidebar .user-menu-dropdown {
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: auto;
+    right: 0;
+  }
+
+  [data-nav='topbar'] .app-shell-main {
+    min-height: calc(100vh - var(--nav-bar-height));
+  }
+
+  /* Centred ~590px feed, 32px from the right column. */
+  [data-nav='topbar'] .feed-layout {
+    padding-top: 16px;
+  }
+  [data-nav='topbar'] .feed-column {
+    max-width: 590px;
+  }
+  [data-nav='topbar'] .feed-side-panel {
+    top: calc(var(--nav-bar-height) + 16px);
+  }
+}
+
+/* ── Narrow screens: the tab bar moves to the top ───────────────────────── */
+@media (max-width: 720px) {
+  [data-nav='topbar'] .mobile-header {
+    border-bottom: none;
+  }
+
+  [data-nav='topbar'] .bottom-nav {
+    top: 61px;
+    bottom: auto;
+    padding: 0;
+    justify-content: stretch;
+    border-top: none;
+    border-bottom: 1px solid var(--fam-border);
+  }
+  [data-nav='topbar'] .bottom-nav-item {
+    flex: 1;
+    min-height: 48px;
+    padding: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+  }
+  [data-nav='topbar'] .bottom-nav-item > span:not(.bottom-nav-icon-wrap) {
+    display: none;
+  }
+  [data-nav='topbar'] .bottom-nav-item-active {
+    border-bottom-color: var(--fam-primary);
+  }
+  [data-nav='topbar'] .bottom-nav-fab {
+    position: fixed;
+    top: auto;
+    bottom: 24px;
+  }
+  [data-nav='topbar'] .app-shell-main {
+    padding-top: 49px;
+    padding-bottom: 24px;
+  }
+}

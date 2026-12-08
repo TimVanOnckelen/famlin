@@ -396,3 +396,39 @@
   border-radius: var(--r-input);
   background: var(--fam-primary);
 }
+
+/* Layout: a theme's navigation placement overrides its style's mock. A top
+   bar is a strip over any mock; the Social mock (a top bar by default) turns
+   its bar into a left column when the theme asks for the sidebar. */
+.tt-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 11%;
+  z-index: 2;
+  background: var(--tt-surface, #fff);
+  border-bottom: 1px solid var(--tt-border, #d9e3e7);
+}
+.theme-thumb-nav-sidebar .tt-social {
+  flex-direction: row;
+}
+.theme-thumb-nav-sidebar .tt-social-bar {
+  width: 16%;
+  height: auto;
+  flex-direction: column;
+  padding: 6% 0;
+  box-shadow: 1px 0 2px rgba(0, 0, 0, 0.15);
+}
+.theme-thumb-nav-sidebar .tt-social-logo {
+  width: 40%;
+}
+.theme-thumb-nav-sidebar .tt-social-search {
+  display: none;
+}
+.theme-thumb-nav-sidebar .tt-social-dot {
+  width: 40%;
+}
+.theme-thumb-nav-sidebar .tt-social-body {
+  padding: 6% 12%;
+}

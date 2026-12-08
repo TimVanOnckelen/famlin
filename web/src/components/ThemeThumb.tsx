@@ -51,6 +51,7 @@ export function ThemeThumb({
   branded = false,
   cssUrl,
   community = false,
+  webNav,
 }: {
   id: string
   style?: string
@@ -60,6 +61,9 @@ export function ThemeThumb({
   // the theme's tokens even while another theme is active.
   cssUrl?: string
   community?: boolean
+  // Where the theme puts the navigation on web: the miniature draws a top
+  // bar or a left sidebar to match. Omitted = the style's own mock, as drawn.
+  webNav?: 'topbar' | 'sidebar'
 }) {
   const kind = thumbKind(id, style)
   useEffect(() => {
@@ -74,13 +78,16 @@ export function ThemeThumb({
   }, [community, cssUrl])
   return (
     <div
-      className={`theme-thumb theme-thumb-${kind}${kind === 'famlin' ? '' : ' theme-thumb-tokens'}`}
+      className={`theme-thumb theme-thumb-${kind}${kind === 'famlin' ? '' : ' theme-thumb-tokens'}${
+        webNav && (kind === 'social' ? webNav === 'sidebar' : webNav === 'topbar') ? ` theme-thumb-nav-${webNav}` : ''
+      }`}
       role="img"
       aria-label={label}
       // The theme's tokens only exist under its own id (famlin draws literals).
       data-theme={kind === 'famlin' ? undefined : id}
       style={kind !== 'famlin' && branded ? brandStyle() : undefined}
     >
+      {webNav === 'topbar' && kind !== 'social' && <i className="tt-topbar" />}
       {kind === 'famlin' && (
         <div className="tt-famlin">
           <div className="tt-famlin-side">

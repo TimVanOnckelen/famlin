@@ -18,6 +18,7 @@ import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ShortcutsDialog } from '@/components/ShortcutsDialog'
 import { BottomNav } from '@/components/BottomNav'
 import { useThemeStyle } from '@/hooks/useThemeStyle'
+import { useThemeLayout } from '@/hooks/useThemeLayout'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import './AppShell.css'
 
@@ -153,7 +154,8 @@ export function AppShell({
 
   const brandName = branding?.name ?? t('common.appName')
   const themeStyle = useThemeStyle()
-  const isSocial = themeStyle === 'social'
+  // The search pill belongs to the top bar layout, whatever the style.
+  const hasTopBar = useThemeLayout().webNav === 'topbar'
 
   const navItems: {
     view: NavView
@@ -218,7 +220,7 @@ export function AppShell({
           <span className="sidebar-wordmark">{brandName}</span>
         </div>
 
-        {isSocial && searchNav && (
+        {hasTopBar && searchNav && (
           <button type="button" className="social-search" onClick={searchNav}>
             <Icon name="search" size={16} />
             <span className="social-search-label">{t('social.search.placeholder', { name: brandName })}</span>

@@ -23,6 +23,8 @@
       id: root.getAttribute('data-theme') || 'famlin',
       style: root.getAttribute('data-style') || 'flat',
       dark: root.hasAttribute('data-theme-dark'),
+      // The server-injected top bar; absent = the sidebar.
+      layout: { webNav: root.getAttribute('data-nav') === 'topbar' ? 'topbar' : 'sidebar' },
       // A server-default installed theme arrives with its link already in the page.
       cssUrl: (document.querySelector('link[data-theme-css]') || {}).getAttribute
         ? document.querySelector('link[data-theme-css]').getAttribute('href')
@@ -69,4 +71,10 @@
   else root.removeAttribute('data-scheme')
   if (theme.dark) root.setAttribute('data-theme-dark', '')
   else root.removeAttribute('data-theme-dark')
+  // Where the menus go: a stored theme without a layout (an older build wrote
+  // it) gets its style's default, like resolveThemeLayout() in api-client.
+  var nav = theme.layout && theme.layout.webNav
+  if (nav !== 'topbar' && nav !== 'sidebar') nav = theme.style === 'social' ? 'topbar' : 'sidebar'
+  if (nav === 'topbar') root.setAttribute('data-nav', 'topbar')
+  else root.removeAttribute('data-nav')
 })()
