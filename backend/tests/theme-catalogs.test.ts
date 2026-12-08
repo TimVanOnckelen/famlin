@@ -283,7 +283,14 @@ describe('theme catalogs', () => {
 
       const info = (await app.inject({ method: 'GET', url: '/api/auth/server-info' })).json()
       expect(info.themes.offered).toEqual([
-        { id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false, author: { name: 'Famlin' } },
+        {
+          id: 'famlin',
+          style: 'flat',
+          minClient: { web: 1, mobile: 1 },
+          hasDark: false,
+          author: { name: 'Famlin' },
+          layout: { webNav: 'sidebar', mobileTabBar: 'bottom', webShortcutsColumn: false, webComposerCard: false },
+        },
         {
           id: 'sunset',
           style: 'social',
@@ -293,6 +300,7 @@ describe('theme catalogs', () => {
           version: 1,
           packageVersion: '1.0.0',
           cssUrl: '/themes/sunset/1.0.0/theme.css',
+          layout: { webNav: 'topbar', mobileTabBar: 'top', webShortcutsColumn: true, webComposerCard: true },
         },
       ])
 

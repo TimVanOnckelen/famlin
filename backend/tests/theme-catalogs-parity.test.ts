@@ -177,3 +177,23 @@ describe('theme package schema', () => {
     expect(packageContrastFailures(parsed)).toContain('light: textMuted on bg')
   })
 })
+
+describe('package layout', () => {
+  const base = JSON.parse(fs.readFileSync(path.join(themesSrc, files[0]), 'utf8'))
+  const ok = (layout: unknown) => themePackageSchema.safeParse({ ...base, layout }).success
+
+  it('accepts a partial, valid layout and none at all', () => {
+    expect(themePackageSchema.safeParse(base).success).toBe(true)
+    expect(ok({})).toBe(true)
+    expect(ok({ webNav: 'topbar', mobileTabBar: 'floating', webShortcutsColumn: true, webComposerCard: false })).toBe(
+      true
+    )
+  })
+
+  it('rejects unknown keys and values', () => {
+    expect(ok({ webNav: 'left' })).toBe(false)
+    expect(ok({ mobileTabBar: 'side' })).toBe(false)
+    expect(ok({ webShortcutsColumn: 'yes' })).toBe(false)
+    expect(ok({ nope: true })).toBe(false)
+  })
+})

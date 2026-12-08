@@ -9,8 +9,10 @@ import { invalidateSettingsCache } from '../src/services/settings.js'
 import {
   BUILTIN_THEMES,
   DEFAULT_THEME_ID,
+  STYLE_LAYOUT_DEFAULTS,
   THEME_STYLES,
   injectThemeIntoHtml,
+  resolveLayout,
   themeConfigFrom,
   type ThemeDefinition,
 } from '../src/services/themes.js'
@@ -37,6 +39,7 @@ const installedDefinition = (id: string): ThemeDefinition => ({
   source: 'catalog',
   cssUrl: `/themes/${id}/1.0.0/theme.css`,
   style: CATALOG_STYLES[id].style,
+  layout: resolveLayout(CATALOG_STYLES[id].style),
   hasDark: CATALOG_STYLES[id].hasDark,
   tags: [],
   minClient: { web: 4, mobile: 4 },
@@ -69,6 +72,7 @@ const retro: ThemeDefinition = {
   id: 'unshipped',
   version: 1,
   style: 'bevel',
+  layout: resolveLayout('bevel'),
   tags: ['retro'],
   minClient: { web: 1, mobile: 2 },
   hasDark: true,
@@ -214,6 +218,7 @@ describe('theme routes', () => {
           minClient: { web: 1, mobile: 1 },
           hasDark: false,
           author: { name: 'Famlin' },
+          layout: { webNav: 'sidebar', mobileTabBar: 'bottom', webShortcutsColumn: false, webComposerCard: false },
         },
       ],
     })
@@ -376,5 +381,44 @@ describe('theme routes', () => {
     })
     const stored = await prisma.setting.findUnique({ where: { key: 'themeDefault' } })
     expect(stored?.value).toBe('famlin')
+  })
+})
+
+describe('theme layouts', () => {
+  it('keeps the defaults table in step with the api-client copy', async () => {
+    const { STYLE_LAYOUT_DEFAULTS: clientDefaults } = await import('../../packages/api-client/src/themes.js')
+    expect(STYLE_LAYOUT_DEFAULTS).toEqual(clientDefaults)
+  })
+
+  it('resolves defaults per style, overrides and unknown styles', () => {
+    expect(resolveLayout('social')).toEqual({
+      webNav: 'topbar',
+      mobileTabBar: 'top',
+      webShortcutsColumn: true,
+      webComposerCard: true,
+    })
+    expect(resolveLayout('glass').mobileTabBar).toBe('floating')
+    expect(resolveLayout('mystery')).toEqual(resolveLayout('flat'))
+    expect(resolveLayout('flat', { webNav: 'topbar', webComposerCard: true })).toMatchObject({
+      webNav: 'topbar',
+      mobileTabBar: 'bottom',
+      webComposerCard: true,
+      webShortcutsColumn: false,
+    })
+  })
+
+  it('gives the built-in famlin theme the flat layout', () => {
+    expect(BUILTIN_THEMES[0].layout).toEqual(resolveLayout('flat'))
+  })
+
+  it('puts data-nav="topbar" on the html only for a top-bar default', () => {
+    const topbar: ThemeDefinition = { ...retro, id: 'bar', layout: resolveLayout('flat', { webNav: 'topbar' }) }
+    const reg = [...BUILTIN_THEMES, topbar, retro]
+    expect(injectThemeIntoHtml(html, { offered: ['famlin', 'bar'], default: 'bar' }, reg)).toContain(
+      'data-nav="topbar"'
+    )
+    expect(injectThemeIntoHtml(html, { offered: ['famlin', 'unshipped'], default: 'unshipped' }, reg)).not.toContain(
+      'data-nav'
+    )
   })
 })

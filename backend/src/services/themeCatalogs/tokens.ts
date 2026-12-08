@@ -117,6 +117,18 @@ const packageFont = z.strictObject({
   license: z.enum(FONT_LICENSES),
 })
 
+// Where the menus go, independent of how they look (the style). Every key is
+// optional; what a package leaves out comes from its style's defaults
+// (STYLE_LAYOUT_DEFAULTS in services/themes.ts). Same grammar as the
+// reference validator in famlin-themes.
+export const themeLayoutSchema = z.strictObject({
+  webNav: z.enum(['sidebar', 'topbar']).optional(),
+  mobileTabBar: z.enum(['bottom', 'top', 'floating']).optional(),
+  webShortcutsColumn: z.boolean().optional(),
+  webComposerCard: z.boolean().optional(),
+})
+export type ThemeLayoutOverrides = z.infer<typeof themeLayoutSchema>
+
 export const themePackageSchema = z.strictObject({
   id: z.string().regex(THEME_ID_RE),
   style: z.enum(THEME_STYLES),
@@ -138,6 +150,7 @@ export const themePackageSchema = z.strictObject({
   }),
   type: z.strictObject({ web: z.strictObject({ body: fontStack }) }),
   fonts: z.array(packageFont).max(4).optional(),
+  layout: themeLayoutSchema.optional(),
 })
 
 export type ThemePackage = z.infer<typeof themePackageSchema>

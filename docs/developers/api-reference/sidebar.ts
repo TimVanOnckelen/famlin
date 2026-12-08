@@ -1220,6 +1220,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/schemas/themelayout",
+          label: "ThemeLayout",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/schemas/themeoption",
           label: "ThemeOption",
           className: "schema",

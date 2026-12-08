@@ -41,6 +41,7 @@ export const SERVER_FEATURES = [
   'directMessages', // unreleased after 0.10.0 — private one-to-one /api/chat conversations
   'familyAdmins', // unreleased after 0.10.1 — GroupMember.role + family-admin routes under /api/groups (issue #514)
   'themeCatalogs', // unreleased after 0.10.1 — installed community themes in /api/themes + server-info, /api/admin/theme-catalogs (issue #542)
+  'themeLayouts', // unreleased after 0.10.1 — `layout` (menu placement) on theme options in /api/themes + server-info (issue #542)
   'uiThemes', // unreleased after 0.10.1 — User.uiTheme, server-info `themes`, /api/themes (issue #542)
 ] as const
 

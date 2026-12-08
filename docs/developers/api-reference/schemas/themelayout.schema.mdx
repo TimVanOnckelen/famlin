@@ -1,0 +1,32 @@
+---
+id: themelayout
+title: "ThemeLayout"
+description: "Where a theme puts the menus, independent of its style (server feature `themeLayouts`). Always complete: the style's defaults with the theme package's own `layout` applied on top. A client without the feature uses the defaults of the theme's `style`."
+sidebar_label: "ThemeLayout"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"webNav":"sidebar","mobileTabBar":"bottom","webShortcutsColumn":true,"webComposerCard":true}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"ThemeLayout"}
+>
+</Heading>
+
+
+
+Where a theme puts the menus, independent of its style (server feature `themeLayouts`). Always complete: the style's defaults with the theme package's own `layout` applied on top. A client without the feature uses the defaults of the theme's `style`.
+
+<Schema
+  {...require("./themelayout.Schema.json")}
+>
+  
+</Schema>
+            
