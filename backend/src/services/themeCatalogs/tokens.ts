@@ -325,3 +325,15 @@ export function renderInstalledThemeCss(pkg: ThemePackage, version: string): str
   )
   return renderThemeCss(pkg) + (faces.length ? `\n${faces.join('\n')}` : '')
 }
+
+// Who made a theme. Plain text only (never markup); `github` is a login, used
+// to build a profile link. Fail-soft like screenshots: an invalid author is
+// dropped, never the theme or the catalog.
+export const themeAuthorSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  github: z
+    .string()
+    .regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/)
+    .optional(),
+})
+export type ThemeAuthor = z.infer<typeof themeAuthorSchema>

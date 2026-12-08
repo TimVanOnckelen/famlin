@@ -888,6 +888,7 @@
       "retro": "Rétro",
       "default": "Par défaut"
     },
-    "community": "Communauté"
+    "community": "Communauté",
+    "by": "par {{name}}"
   }
 }

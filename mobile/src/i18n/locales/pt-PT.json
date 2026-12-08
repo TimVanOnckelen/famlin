@@ -907,6 +907,7 @@
     "done": "Concluído",
     "useServerDefault": "Usar o predefinido do servidor ({{theme}})",
     "footer": "As cores da sua família são mantidas em todos os temas. O administrador do servidor escolhe os temas disponíveis aqui.",
-    "community": "Comunidade"
+    "community": "Comunidade",
+    "by": "por {{name}}"
   }
 }

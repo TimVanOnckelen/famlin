@@ -4,17 +4,15 @@ import { isThemeCssPath } from '@/utils/theme'
 import './ThemeThumb.css'
 
 // The miniature a theme store card shows (design "ThemeThumb"): a tiny drawn
-// mock of each built-in look. The colours live in ThemeThumb.css on purpose:
-// a thumbnail depicts *another* theme, so it must not follow the active one.
-// A style this build has no drawing for gets a generic swatch instead, drawn
-// with that theme's own tokens (the scoped theme stylesheet styles anything
-// inside an element carrying data-theme).
+// mock of each built-in *style* (social, glass, glossy, bevel), coloured from
+// the theme's own tokens (the scoped theme stylesheet styles anything inside
+// an element carrying data-theme, and ThemeThumb.css maps those onto the
+// mock). `famlin` has its own hand-coloured mock. A style this build has no
+// drawing for gets a generic swatch instead, drawn the same way.
 export type ThumbKind = 'famlin' | 'social' | 'glass' | 'classic95' | 'glossy' | 'generic'
 
-export function thumbKind(id: string, style: string | undefined, community = false): ThumbKind {
+export function thumbKind(id: string, style: string | undefined): ThumbKind {
   if (id === DEFAULT_UI_THEME) return 'famlin'
-  // An installed theme has no hand-drawn miniature: it is the generic swatch.
-  if (community) return 'generic'
   switch (style) {
     case 'social':
     case 'glass':
@@ -64,7 +62,7 @@ export function ThemeThumb({
   cssUrl?: string
   community?: boolean
 }) {
-  const kind = thumbKind(id, style, community)
+  const kind = thumbKind(id, style)
   useEffect(() => {
     if (!community || !isThemeCssPath(cssUrl)) return
     const selector = `link[data-theme-thumb-css="${cssUrl}"]`
@@ -76,7 +74,14 @@ export function ThemeThumb({
     document.head.appendChild(link)
   }, [community, cssUrl])
   return (
-    <div className={`theme-thumb theme-thumb-${kind}`} role="img" aria-label={label}>
+    <div
+      className={`theme-thumb theme-thumb-${kind}${kind === 'famlin' ? '' : ' theme-thumb-tokens'}`}
+      role="img"
+      aria-label={label}
+      // The theme's tokens only exist under its own id (famlin draws literals).
+      data-theme={kind === 'famlin' ? undefined : id}
+      style={kind !== 'famlin' && branded ? brandStyle() : undefined}
+    >
       {kind === 'famlin' && (
         <div className="tt-famlin">
           <div className="tt-famlin-side">

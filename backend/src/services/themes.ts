@@ -4,6 +4,8 @@ import {
   RUNTIME_THEME_LEVEL,
   STYLE_LEVEL,
   mobileTokens,
+  themeAuthorSchema,
+  type ThemeAuthor,
   themePackageSchema,
   type CatalogThemeStyle,
 } from './themeCatalogs/tokens.js'
@@ -50,12 +52,16 @@ export interface ThemeDefinition {
   // (WEB_THEME_LEVEL in web/src/utils/theme.ts; mobile's own constant).
   minClient: { web: number; mobile: number }
   hasDark: boolean
+  // Who made it (optional; `famlin` is Famlin's own).
+  author?: ThemeAuthor
   // Localised, keyed by language code (`en` required).
   name: Record<string, string>
   description: Record<string, string>
 }
 
-// `famlin` is today's look exactly: its tokens are the defaults in
+// `famlin` is the only built-in theme. Every other theme (Social, Classic 95,
+// Glass, Glossy '07, ...) is installed from a catalog; the *styles* they pick
+// (THEME_STYLES) stay built in. `famlin` is today's look exactly: its tokens are the defaults in
 // web/src/index.css and mobile/src/constants, so it overrides nothing.
 export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
   {
@@ -65,6 +71,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
     tags: ['modern'],
     minClient: { web: 1, mobile: 1 },
     hasDark: false,
+    author: { name: 'Famlin' },
     name: { en: 'Famlin', nl: 'Famlin', zh: 'Famlin', 'pt-PT': 'Famlin', fr: 'Famlin', es: 'Famlin' },
     description: {
       en: 'The Famlin look: calm teal and soft, rounded cards.',
@@ -73,91 +80,6 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
       'pt-PT': 'O visual do Famlin: azul-petróleo calmo e cartões suaves e arredondados.',
       fr: 'Le style Famlin : un bleu canard apaisant et des cartes douces et arrondies.',
       es: 'El estilo de Famlin: verde azulado sereno y tarjetas suaves y redondeadas.',
-    },
-  },
-  {
-    id: 'social',
-    version: 1,
-    style: 'social',
-    tags: ['modern'],
-    minClient: { web: 1, mobile: 1 },
-    hasDark: false,
-    name: { en: 'Social', nl: 'Social', zh: 'Social', 'pt-PT': 'Social', fr: 'Social', es: 'Social' },
-    description: {
-      en: 'A familiar social-network look: cool grey background, crisp white cards, square corners.',
-      nl: 'Een vertrouwde social-networklook: koele grijze achtergrond, strakke witte kaarten, vierkante hoeken.',
-      zh: '熟悉的社交网络外观：冷灰色背景、清爽的白色卡片、方正的边角。',
-      'pt-PT': 'Um visual familiar de rede social: fundo cinzento frio, cartões brancos nítidos, cantos quadrados.',
-      fr: 'Un style de réseau social familier : fond gris froid, cartes blanches nettes, coins carrés.',
-      es: 'Un aspecto familiar de red social: fondo gris frío, tarjetas blancas nítidas, esquinas cuadradas.',
-    },
-  },
-  {
-    id: 'classic95',
-    version: 1,
-    style: 'bevel',
-    tags: ['retro'],
-    minClient: { web: 2, mobile: 2 },
-    hasDark: false,
-    name: {
-      en: 'Classic 95',
-      nl: 'Classic 95',
-      zh: 'Classic 95',
-      'pt-PT': 'Classic 95',
-      fr: 'Classic 95',
-      es: 'Classic 95',
-    },
-    description: {
-      en: 'A retro desktop look: grey bevelled panels, square corners, navy accents.',
-      nl: 'Een retro bureaubladlook: grijze afgeschuinde panelen, vierkante hoeken, marineblauwe accenten.',
-      zh: '复古桌面外观：灰色斜面面板、方正的边角、海军蓝点缀。',
-      'pt-PT':
-        'Um visual retro de ambiente de trabalho: painéis cinzentos com relevo, cantos quadrados, detalhes em azul-marinho.',
-      fr: 'Un style de bureau rétro : panneaux gris biseautés, coins carrés, accents bleu marine.',
-      es: 'Un aspecto retro de escritorio: paneles grises biselados, esquinas cuadradas, acentos azul marino.',
-    },
-  },
-  {
-    id: 'glass',
-    version: 1,
-    style: 'glass',
-    tags: ['modern'],
-    minClient: { web: 2, mobile: 2 },
-    hasDark: true,
-    name: { en: 'Glass', nl: 'Glas', zh: '玻璃', 'pt-PT': 'Vidro', fr: 'Verre', es: 'Cristal' },
-    description: {
-      en: 'Frosted translucent panels over a soft gradient, with a dark variant.',
-      nl: 'Matte, doorschijnende panelen op een zachte kleurverloop, met een donkere variant.',
-      zh: '柔和渐变背景上的磨砂半透明面板，并提供深色版本。',
-      'pt-PT': 'Painéis translúcidos foscos sobre um gradiente suave, com uma variante escura.',
-      fr: 'Des panneaux translucides givrés sur un dégradé doux, avec une variante sombre.',
-      es: 'Paneles translúcidos esmerilados sobre un degradado suave, con una variante oscura.',
-    },
-  },
-  {
-    id: 'glossy07',
-    version: 1,
-    style: 'glossy',
-    tags: ['retro'],
-    // Level 3: clients below it have no `glossy` style sheet, so they would
-    // show this theme's blue tokens in the stock layout.
-    minClient: { web: 3, mobile: 3 },
-    hasDark: false,
-    name: {
-      en: "Glossy '07",
-      nl: "Glossy '07",
-      zh: "Glossy '07",
-      'pt-PT': "Glossy '07",
-      fr: "Glossy '07",
-      es: "Glossy '07",
-    },
-    description: {
-      en: 'Shiny buttons, pinstripes and a black tab bar from the first smartphones.',
-      nl: 'Glanzende knoppen, krijtstrepen en een zwarte tabbalk, zoals op de eerste smartphones.',
-      zh: '闪亮的按钮、细条纹背景和黑色标签栏，来自第一批智能手机的外观。',
-      'pt-PT': 'Botões brilhantes, riscas finas e uma barra de separadores preta, como nos primeiros smartphones.',
-      fr: 'Des boutons brillants, des rayures fines et une barre d’onglets noire, comme sur les premiers smartphones.',
-      es: 'Botones brillantes, rayas finas y una barra de pestañas negra, como en los primeros smartphones.',
     },
   },
 ]
@@ -215,7 +137,9 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
       name: Record<string, string>
       description: Record<string, string>
       tags: string[]
+      author?: unknown
     }
+    const author = themeAuthorSchema.safeParse(manifest.author)
     const level = Math.max(RUNTIME_THEME_LEVEL, STYLE_LEVEL[manifest.style] ?? RUNTIME_THEME_LEVEL)
     const parsed = themePackageSchema.safeParse(row.package)
     if (!parsed.success) continue
@@ -229,6 +153,7 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
       tags: manifest.tags,
       minClient: { web: level, mobile: level },
       hasDark: manifest.hasDark,
+      ...(author.success ? { author: author.data } : {}),
       name: manifest.name,
       description: manifest.description,
       cssUrl: `/themes/${row.id}/${row.version}/theme.css`,
@@ -254,6 +179,7 @@ const option = (theme: ThemeDefinition) => ({
   style: theme.style,
   minClient: theme.minClient,
   hasDark: theme.hasDark,
+  ...(theme.author ? { author: theme.author } : {}),
   ...(theme.source === 'catalog'
     ? { source: 'catalog' as const, version: theme.version, packageVersion: theme.packageVersion, cssUrl: theme.cssUrl }
     : {}),

@@ -5,6 +5,7 @@ import { render, fireEvent } from '@testing-library/react-native'
 
 import { StyledTabBar } from '../StyledTabBar'
 import { applyThemeTokens } from '../../../themes'
+import { applyFixtureTheme } from '../../../themes/fixtureThemes'
 import { colors } from '../../../constants/colors'
 
 const mockBar = jest.fn()
@@ -59,7 +60,7 @@ beforeEach(() => {
 afterEach(() => applyThemeTokens('famlin', 'light'))
 
 describe('bevel taskbar', () => {
-  beforeEach(() => applyThemeTokens('classic95', 'light'))
+  beforeEach(() => applyFixtureTheme('classic95', 'light'))
 
   it('draws raised text buttons with the focused one pressed in, and no stock bar', async () => {
     const { getByTestId, getByText } = await render(<StyledTabBar {...props(1)} />)
@@ -106,7 +107,7 @@ describe('bevel taskbar', () => {
 })
 
 describe('glass floating bar', () => {
-  beforeEach(() => applyThemeTokens('glass', 'light'))
+  beforeEach(() => applyFixtureTheme('glass', 'light'))
 
   it('floats detached from the edges with the focused tab in a lighter pill', async () => {
     const { getByTestId } = await render(<StyledTabBar {...props(0)} />)

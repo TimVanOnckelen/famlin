@@ -23,6 +23,8 @@ const {
   catalogUpdateVersion,
   catalogStatus,
   tokenPatch,
+  hasOfficialCatalog,
+  OFFICIAL_THEME_CATALOG,
 } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 
 test('localized text prefers the exact tag, then the primary subtag, then en', () => {
@@ -123,4 +125,17 @@ test('screenshot helpers build the admin route and wrap the gallery', async () =
   assert.equal(stepScreenshot(2, 3, 1), 0)
   assert.equal(stepScreenshot(0, 3, -1), 2)
   assert.equal(stepScreenshot(0, 0, 1), 0)
+})
+
+test('the official catalog is defined once and recognised case-insensitively', () => {
+  assert.deepEqual({ ...OFFICIAL_THEME_CATALOG }, { owner: 'TimVanOnckelen', repo: 'famlin-themes' })
+  assert.equal(hasOfficialCatalog([]), false)
+  assert.equal(hasOfficialCatalog([{ owner: 'acme', repo: 'themes' }]), false)
+  assert.equal(
+    hasOfficialCatalog([
+      { owner: 'acme', repo: 'themes' },
+      { owner: 'timvanonckelen', repo: 'Famlin-Themes' },
+    ]),
+    true
+  )
 })

@@ -6181,6 +6181,22 @@ components:
             `GET /themes/{id}/{version}/theme.css`. Web draws it with a
             `<link>`.
           example: /themes/sunset/1.2.0/theme.css
+        author:
+          type: object
+          description: >-
+            Who made the theme (additive, optional). `famlin` carries
+            `{ "name": "Famlin" }`; installed themes carry what their catalog
+            entry names, when it is valid.
+          required: [name]
+          properties:
+            name:
+              type: string
+              maxLength: 60
+              example: Jane Doe
+            github:
+              type: string
+              description: The author's GitHub login, when given.
+              example: janedoe
 
     ThemeTokens:
       type: object

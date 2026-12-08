@@ -907,6 +907,7 @@
     "done": "Done",
     "useServerDefault": "Use the server default ({{theme}})",
     "footer": "Your family's colours are kept in every theme. Your server admin chooses which themes are offered here.",
-    "community": "Community"
+    "community": "Community",
+    "by": "by {{name}}"
   }
 }

@@ -417,7 +417,10 @@ describe('POST /api/auth/setup/restore', () => {
       fonts: [{ asset: 'Sunset-Regular.woff2', sha256: 'b'.repeat(64) }],
     }
     const socialTheme = JSON.parse(
-      fs.readFileSync(new URL('../../packages/design-tokens/src/themes/social.json', import.meta.url), 'utf8')
+      fs.readFileSync(
+        new URL('../../packages/design-tokens/tests/fixtures/themes/social.json', import.meta.url),
+        'utf8'
+      )
     )
     const catalog = await prisma.themeCatalog.create({
       data: {

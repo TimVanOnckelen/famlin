@@ -349,6 +349,7 @@ export type { UploadResult, UploadSessionMedia } from './uploads'
 export type {
   ThemePlatform,
   ThemeMinClient,
+  ThemeAuthor,
   ThemeOption,
   ServerThemes,
   ThemeSummary,
@@ -356,4 +357,11 @@ export type {
   ThemeCatalog,
   ResolvedTheme,
 } from './themes'
-export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText, isCommunityTheme } from './themes'
+export {
+  DEFAULT_UI_THEME,
+  fetchThemes,
+  resolveUiTheme,
+  localizedThemeText,
+  isCommunityTheme,
+  themeAuthorUrl,
+} from './themes'

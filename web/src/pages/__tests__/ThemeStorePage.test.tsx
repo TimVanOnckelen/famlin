@@ -191,7 +191,7 @@ describe('ThemeStorePage', () => {
     expect(onBack).toHaveBeenCalled()
   })
 
-  it('labels installed themes Community, draws the generic swatch and previews with their stylesheet', async () => {
+  it('labels installed themes Community, draws the miniature of their style from their tokens and previews with their stylesheet', async () => {
     const sunset: ThemeSummary = {
       ...summary('sunset', 'social', 'Sunset', []),
       minClient: { web: 4, mobile: 4 },
@@ -203,12 +203,60 @@ describe('ThemeStorePage', () => {
     setup(null, { default: 'famlin', offered: [...offered, sunset] })
     const card = (await screen.findByRole('heading', { name: 'Sunset' })).closest('article') as HTMLElement
     expect(within(card).getByText('Community')).toBeInTheDocument()
-    expect(card.querySelector('.theme-thumb-generic .theme-preview')).toHaveAttribute('data-theme', 'sunset')
-    expect(card.querySelector('.theme-thumb-social')).toBeNull()
+    const thumb = card.querySelector('.theme-thumb-social') as HTMLElement
+    expect(thumb).toHaveAttribute('data-theme', 'sunset')
+    expect(thumb).toHaveClass('theme-thumb-tokens')
+    expect(thumb.querySelector('.tt-social-bar')).toBeInTheDocument()
+    expect(card.querySelector('.theme-thumb-generic')).toBeNull()
     await userEvent.click(within(card).getByRole('button', { name: 'Preview Sunset' }))
     expect(applyTheme).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'sunset', cssUrl: '/themes/sunset/1.2.0/theme.css' }),
       { remember: false }
     )
+  })
+
+  it.each([
+    ['social', '.tt-social'],
+    ['glass', '.tt-glass'],
+    ['glossy', '.tt-glossy'],
+    ['bevel', '.tt-win'],
+  ])("draws a catalog theme with style %s as that style's miniature, in its own tokens", async (style, selector) => {
+    const theme: ThemeSummary = {
+      ...summary('indigo', style, 'Indigo', []),
+      minClient: { web: 4, mobile: 4 },
+      source: 'catalog',
+      cssUrl: '/themes/indigo/1.0.0/theme.css',
+    }
+    setup(null, { default: 'famlin', offered: [offered[0], theme] })
+    const card = (await screen.findByRole('heading', { name: 'Indigo' })).closest('article') as HTMLElement
+    const thumb = card.querySelector('.theme-thumb') as HTMLElement
+    expect(thumb.querySelector(selector)).toBeInTheDocument()
+    expect(thumb).toHaveAttribute('data-theme', 'indigo')
+    expect(thumb).toHaveClass('theme-thumb-tokens')
+  })
+
+  it('shows who made a theme, linking the author to GitHub when they gave a login', async () => {
+    const linked: ThemeSummary = {
+      ...summary('sunset', 'social', 'Sunset', []),
+      source: 'catalog',
+      author: { name: 'Jane Doe', github: 'janedoe' },
+    }
+    const plain: ThemeSummary = {
+      ...summary('dawn', 'social', 'Dawn', []),
+      source: 'catalog',
+      author: { name: 'Plain <b>Name</b>' },
+    }
+    setup(null, { default: 'famlin', offered: [{ ...offered[0], author: { name: 'Famlin' } }, linked, plain] })
+    const sunset = (await screen.findByRole('heading', { name: 'Sunset' })).closest('article') as HTMLElement
+    const link = within(sunset).getByRole('link', { name: 'Jane Doe' })
+    expect(link).toHaveAttribute('href', 'https://github.com/janedoe')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer nofollow')
+    expect(sunset).toHaveTextContent('by Jane Doe')
+    const dawn = screen.getByRole('heading', { name: 'Dawn' }).closest('article') as HTMLElement
+    expect(within(dawn).queryByRole('link')).toBeNull()
+    expect(dawn).toHaveTextContent('by Plain <b>Name</b>')
+    const famlin = screen.getByRole('heading', { name: 'Famlin' }).closest('article') as HTMLElement
+    expect(famlin).toHaveTextContent('by Famlin')
   })
 })

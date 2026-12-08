@@ -7,6 +7,7 @@ import { BevelFeedHeader, FilterChip, GlassFloatingButtons, QuickLinks, SocialCo
 import { SocialHeader } from '../SocialHeader'
 import { TitleBar, gradientSteps } from '../TitleBar'
 import { applyThemeTokens } from '../../../themes'
+import { applyFixtureTheme } from '../../../themes/fixtureThemes'
 import { colors } from '../../../constants/colors'
 
 jest.mock('../../Icon', () => ({ Icon: () => null }))
@@ -53,14 +54,14 @@ describe('TitleBar', () => {
   })
 
   it('draws one band per step behind its children', async () => {
-    applyThemeTokens('classic95', 'light')
+    applyFixtureTheme('classic95', 'light')
     const { getByTestId } = await render(<TitleBar testID="tb" />)
     expect(getByTestId('tb').children.length).toBeGreaterThan(0)
   })
 })
 
 describe('bevel feed header', () => {
-  beforeEach(() => applyThemeTokens('classic95', 'light'))
+  beforeEach(() => applyFixtureTheme('classic95', 'light'))
 
   it('is a window title bar with raised 28x24 tool buttons that press', async () => {
     const press = jest.fn()
@@ -96,7 +97,7 @@ describe('bevel feed header', () => {
 })
 
 describe('glass feed chrome', () => {
-  beforeEach(() => applyThemeTokens('glass', 'light'))
+  beforeEach(() => applyFixtureTheme('glass', 'light'))
 
   it('chips are grey pills, the selected one filled with the accent', async () => {
     const { getByText } = await render(
@@ -135,7 +136,7 @@ describe('glass feed chrome', () => {
 })
 
 describe('social feed chrome', () => {
-  beforeEach(() => applyThemeTokens('social', 'light'))
+  beforeEach(() => applyFixtureTheme('social', 'light'))
 
   it('header has wordmark + round 40px new post / search / chat buttons with the unread badge', async () => {
     const { getByLabelText, getByText, getByTestId } = await render(<SocialHeader />)

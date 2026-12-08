@@ -7,9 +7,7 @@
     ".": "./src/index.ts",
     "./css": "./tokens.css",
     "./tokens.json": "./src/tokens.json",
-    "./native": "./src/generated.ts",
-    "./themes/*.css": "./themes/*.css",
-    "./themes/*.json": "./src/themes/*.json"
+    "./native": "./src/generated.ts"
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",

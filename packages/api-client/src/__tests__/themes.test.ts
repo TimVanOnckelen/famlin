@@ -4,6 +4,7 @@ import {
   isCommunityTheme,
   localizedThemeText,
   resolveUiTheme,
+  themeAuthorUrl,
   type ServerThemes,
   type ThemeOption,
 } from '../index'
@@ -110,5 +111,15 @@ describe('resolveUiTheme with installed themes', () => {
     expect(resolve(themes('famlin', theme('social')), 'social')).not.toHaveProperty('cssUrl')
     expect(isCommunityTheme(sunset)).toBe(true)
     expect(isCommunityTheme(theme('social'))).toBe(false)
+  })
+})
+
+describe('themeAuthorUrl', () => {
+  it('links a valid GitHub login and nothing else', () => {
+    expect(themeAuthorUrl({ name: 'Jane', github: 'janedoe' })).toBe('https://github.com/janedoe')
+    expect(themeAuthorUrl({ name: 'Jane' })).toBeNull()
+    expect(themeAuthorUrl(undefined)).toBeNull()
+    expect(themeAuthorUrl({ name: 'Jane', github: 'jane/../x' })).toBeNull()
+    expect(themeAuthorUrl({ name: 'Jane', github: '-bad' })).toBeNull()
   })
 })

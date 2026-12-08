@@ -6,6 +6,7 @@ import { fetchStoryHighlights, fetchStoryTray } from '@famlin/api-client'
 
 import { StoryTray } from '@/components/StoryTray'
 import { applyThemeTokens } from '@/themes'
+import { applyFixtureTheme } from '@/themes/fixtureThemes'
 import { resetServerFeatureCache } from '@/utils/serverFeatures'
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
@@ -48,7 +49,7 @@ afterEach(() => {
 })
 
 it('social: tall 100x170 cards, radius 10, first name on the card', async () => {
-  applyThemeTokens('social', 'light')
+  applyFixtureTheme('social', 'light')
   await renderTray()
   expect(await screen.findByText('Rita')).toBeTruthy()
   expect(screen.getByText('Opa')).toBeTruthy()
@@ -57,7 +58,7 @@ it('social: tall 100x170 cards, radius 10, first name on the card', async () => 
 })
 
 it('glass: gradient ring for unseen, quiet ring for seen, first names under circles', async () => {
-  applyThemeTokens('glass', 'light')
+  applyFixtureTheme('glass', 'light')
   await renderTray()
   expect(await screen.findByText('Rita')).toBeTruthy()
   expect(screen.getAllByTestId('ring-unseen')).toHaveLength(1)
@@ -66,7 +67,7 @@ it('glass: gradient ring for unseen, quiet ring for seen, first names under circ
 })
 
 it('bevel: 64px raised tiles with a sunken avatar well', async () => {
-  applyThemeTokens('classic95', 'light')
+  applyFixtureTheme('classic95', 'light')
   await renderTray()
   expect(await screen.findByText('Rita')).toBeTruthy()
   const tile = screen.getByLabelText('stories.openUnseen')

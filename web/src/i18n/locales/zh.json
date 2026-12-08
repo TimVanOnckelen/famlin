@@ -888,6 +888,7 @@
       "retro": "复古",
       "default": "默认"
     },
-    "community": "社区"
+    "community": "社区",
+    "by": "作者：{{name}}"
   }
 }

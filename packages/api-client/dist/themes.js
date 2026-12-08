@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DEFAULT_UI_THEME = void 0;
+exports.themeAuthorUrl = themeAuthorUrl;
 exports.fetchThemes = fetchThemes;
 exports.resolveUiTheme = resolveUiTheme;
 exports.isCommunityTheme = isCommunityTheme;
@@ -14,6 +15,11 @@ const client_1 = require("./client");
 // The theme that is today's Famlin look. Always offered, always drawable,
 // and the last fallback everywhere — never renamed.
 exports.DEFAULT_UI_THEME = 'famlin';
+const GITHUB_LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+// The author's GitHub profile, or null when no (valid) login is given.
+function themeAuthorUrl(author) {
+    return author?.github && GITHUB_LOGIN_RE.test(author.github) ? `https://github.com/${author.github}` : null;
+}
 // Only on servers that list `uiThemes`: check serverSupports() first.
 async function fetchThemes() {
     // requires-feature: uiThemes

@@ -1,4 +1,9 @@
 export declare const DEFAULT_UI_THEME = "famlin";
+export interface ThemeAuthor {
+    name: string;
+    github?: string;
+}
+export declare function themeAuthorUrl(author: ThemeAuthor | undefined): string | null;
 export type ThemePlatform = 'web' | 'mobile';
 export type ThemeMinClient = Record<ThemePlatform, number>;
 export interface ThemeOption {
@@ -10,6 +15,7 @@ export interface ThemeOption {
     version?: number;
     packageVersion?: string;
     cssUrl?: string;
+    author?: ThemeAuthor;
 }
 export interface ThemeTokens {
     id: string;

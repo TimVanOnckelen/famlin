@@ -92,7 +92,6 @@ export function ThemesScreen() {
                 <ThemeThumb
                   id={option.id}
                   style={option.style}
-                  community={isCommunity(option.id)}
                   label={t('themeStore.thumbLabel', { name: text.name })}
                 />
                 <View style={styles.cardFoot}>
@@ -106,6 +105,11 @@ export function ThemesScreen() {
                     </View>
                   )}
                 </View>
+                {option.author && (
+                  <Text style={styles.author} numberOfLines={1}>
+                    {t('themeStore.by', { name: option.author.name })}
+                  </Text>
+                )}
               </TouchableOpacity>
             )
           })}
@@ -165,6 +169,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  author: {
+    fontFamily: fonts.regular,
+    fontSize: 12,
+    color: colors.textMuted,
+    paddingHorizontal: 4,
+    paddingBottom: 4,
   },
   community: {
     fontFamily: fonts.semibold,

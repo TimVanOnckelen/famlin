@@ -119,6 +119,15 @@
 .theme-store-badge:empty {
   display: none;
 }
+.theme-store-author {
+  margin: 0 6px;
+  font-size: 13px;
+  color: var(--fam-text-muted);
+}
+.theme-store-author a {
+  color: inherit;
+  text-decoration: underline;
+}
 .theme-store-blurb {
   margin: 0 6px;
   font-size: 14px;

@@ -3,18 +3,19 @@ import { View, StyleSheet, type ViewStyle } from 'react-native'
 import { DEFAULT_UI_THEME } from '@famlin/api-client'
 
 import { Swatch } from '@/components/ThemeSwatch'
+import { DEFAULT_COLORS } from '@/constants/colors'
+import { getThemeTokens } from '@/themes'
 
 // The miniature a theme store card shows (design "ThemeThumb"), drawn with
 // plain Views (expo-linear-gradient isn't a dependency, so gradients are two
-// tones). The colours are literals on purpose: a thumbnail depicts *another*
-// theme, so it must not follow the active one. A style this build has no
-// drawing for falls back to the generic token swatch.
+// tones). One drawing per built-in *style*, coloured from the theme's own
+// tokens (never the active theme's, which a thumbnail must not follow);
+// `famlin` keeps its hand-coloured mock. A style this build has no drawing
+// for falls back to the generic token swatch.
 export type ThumbKind = 'famlin' | 'social' | 'glass' | 'classic95' | 'glossy' | 'generic'
 
-export function thumbKind(id: string, style: string | undefined, community = false): ThumbKind {
+export function thumbKind(id: string, style: string | undefined): ThumbKind {
   if (id === DEFAULT_UI_THEME) return 'famlin'
-  // An installed theme has no hand-drawn miniature: the generic token swatch.
-  if (community) return 'generic'
   switch (style) {
     case 'social':
     case 'glass':
@@ -29,20 +30,54 @@ export function thumbKind(id: string, style: string | undefined, community = fal
 
 const fill = StyleSheet.absoluteFill
 
+// The colours a miniature uses: the theme's tokens over the stock palette.
+interface Palette {
+  bg: string
+  surface: string
+  border: string
+  primary: string
+  primaryDark: string
+  primaryLight: string
+  glassFrom: string
+  glassTo: string
+  glassBorder: string
+  bevelLight: string
+  bevelShadow: string
+  bevelDark: string
+}
+
+function paletteFor(id: string): Palette {
+  const tokens = getThemeTokens(id)
+  const c = { ...DEFAULT_COLORS, ...tokens?.colors } as Record<string, string>
+  return {
+    bg: c.bg,
+    surface: c.surface,
+    border: c.border,
+    primary: c.primary,
+    primaryDark: c.primaryDark,
+    primaryLight: c.primaryLight,
+    glassFrom: c.glassFrom ?? c.loginBgFrom ?? c.bg,
+    glassTo: c.glassTo ?? c.loginBgTo ?? c.bg,
+    glassBorder: c.glassBorder ?? 'rgba(255,255,255,0.8)',
+    bevelLight: c.bevelLight ?? '#ffffff',
+    bevelShadow: c.bevelShadow ?? '#808080',
+    bevelDark: c.bevelDark ?? '#404040',
+  }
+}
+
 export function ThemeThumb({
   id,
   style,
   height = 96,
   label,
-  community = false,
 }: {
   id: string
   style?: string
   height?: number
   label: string
-  community?: boolean
 }) {
-  const kind = thumbKind(id, style, community)
+  const kind = thumbKind(id, style)
+  const p = paletteFor(id)
   return (
     <View
       testID={`theme-thumb-${id}`}
@@ -52,10 +87,10 @@ export function ThemeThumb({
       style={[styles.root, { height }]}
     >
       {kind === 'famlin' && <Famlin />}
-      {kind === 'social' && <Social />}
-      {kind === 'glass' && <Glass />}
-      {kind === 'glossy' && <Glossy />}
-      {kind === 'classic95' && <Win95 />}
+      {kind === 'social' && <Social p={p} />}
+      {kind === 'glass' && <Glass p={p} />}
+      {kind === 'glossy' && <Glossy p={p} />}
+      {kind === 'classic95' && <Win95 p={p} />}
       {kind === 'generic' && <Swatch id={id} />}
     </View>
   )
@@ -80,13 +115,13 @@ function Famlin() {
   )
 }
 
-function Social() {
-  const tiles = ['#5aa8ae', '#a8683f', '#f09a1c', '#3d9bf0']
+function Social({ p }: { p: Palette }) {
+  const tiles = [p.primaryLight, p.primary, p.primaryDark, p.border]
   return (
-    <View style={[fill, { backgroundColor: '#f0f2f5' }]}>
-      <View style={styles.socialBar}>
-        <View style={styles.socialLogo} />
-        <View style={styles.socialSearch} />
+    <View style={[fill, { backgroundColor: p.bg }]}>
+      <View style={[styles.socialBar, { backgroundColor: p.surface }]}>
+        <View style={[styles.socialLogo, { backgroundColor: p.primary }]} />
+        <View style={[styles.socialSearch, { backgroundColor: p.bg }]} />
       </View>
       <View style={styles.socialBody}>
         <View style={styles.socialStories}>
@@ -94,40 +129,45 @@ function Social() {
             <View key={c} style={[styles.socialTile, { backgroundColor: c }]} />
           ))}
         </View>
-        <View style={styles.socialPost}>
-          <View style={styles.socialPostTitle} />
+        <View style={[styles.socialPost, { backgroundColor: p.surface }]}>
+          <View style={[styles.socialPostTitle, { backgroundColor: p.primary }]} />
         </View>
       </View>
     </View>
   )
 }
 
-function Glass() {
+function Glass({ p }: { p: Palette }) {
   const glass: ViewStyle = {
     position: 'absolute',
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    backgroundColor: p.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.8)',
+    borderColor: p.glassBorder,
   }
   return (
     <View style={fill}>
-      <View style={{ flex: 5, backgroundColor: '#2f6fe0' }} />
-      <View style={{ flex: 3, backgroundColor: '#ff9e6b' }} />
-      <View style={{ flex: 2, backgroundColor: '#5a3d82' }} />
+      <View style={{ flex: 5, backgroundColor: p.glassFrom }} />
+      <View style={{ flex: 3, backgroundColor: p.glassFrom }} />
+      <View style={{ flex: 2, backgroundColor: p.glassTo }} />
       <View style={[glass, { left: '10%', right: '10%', top: '12%', height: '42%', borderRadius: 14 }]} />
       <View style={[glass, { left: '14%', right: '26%', bottom: '10%', height: '18%', borderRadius: 100 }]} />
-      <View style={[glass, { right: '10%', bottom: '10%', height: '18%', aspectRatio: 1, borderRadius: 100 }]} />
+      <View
+        style={[
+          glass,
+          { right: '10%', bottom: '10%', height: '18%', aspectRatio: 1, borderRadius: 100, backgroundColor: p.primary },
+        ]}
+      />
     </View>
   )
 }
 
-function Glossy() {
+function Glossy({ p }: { p: Palette }) {
   return (
-    <View style={[fill, { backgroundColor: '#c5ccd4' }]}>
-      <View style={styles.glossyNav} />
+    <View style={[fill, { backgroundColor: p.bg }]}>
+      <View style={[styles.glossyNav, { backgroundColor: p.primaryLight, borderBottomColor: p.primaryDark }]} />
       <View style={styles.glossyBody}>
-        <View style={styles.glossyList}>
-          <View style={[styles.glossyRow, styles.glossyRowOn]} />
+        <View style={[styles.glossyList, { borderColor: p.border, backgroundColor: p.surface }]}>
+          <View style={[styles.glossyRow, styles.glossyRowOn, { backgroundColor: p.primary }]} />
           <View style={styles.glossyRow} />
           <View style={[styles.glossyRow, { borderBottomWidth: 0 }]} />
         </View>
@@ -137,36 +177,36 @@ function Glossy() {
   )
 }
 
-function Win95() {
+function Win95({ p }: { p: Palette }) {
   const raised: ViewStyle = {
-    backgroundColor: '#c0c0c0',
+    backgroundColor: p.surface,
     borderWidth: 1,
-    borderTopColor: '#ffffff',
-    borderLeftColor: '#ffffff',
-    borderBottomColor: '#0a0a0a',
-    borderRightColor: '#0a0a0a',
+    borderTopColor: p.bevelLight,
+    borderLeftColor: p.bevelLight,
+    borderBottomColor: p.bevelDark,
+    borderRightColor: p.bevelDark,
   }
   return (
-    <View style={[fill, { backgroundColor: '#008080' }]}>
+    <View style={[fill, { backgroundColor: p.bg }]}>
       <View style={[raised, styles.winMain]}>
-        <View style={styles.winTitle} />
+        <View style={[styles.winTitle, { backgroundColor: p.primary }]} />
         <View style={styles.winWell} />
       </View>
       <View style={[raised, styles.winAside]}>
-        <View style={{ height: '18%', backgroundColor: '#808080' }} />
+        <View style={{ height: '18%', backgroundColor: p.bevelShadow }} />
       </View>
-      <View style={styles.winTask}>
+      <View style={[styles.winTask, { backgroundColor: p.surface, borderTopColor: p.bevelLight }]}>
         <View style={[raised, { width: '16%', height: '70%' }]} />
         <View
           style={{
             width: '26%',
             height: '70%',
-            backgroundColor: '#dfdfdf',
+            backgroundColor: p.bg,
             borderWidth: 1,
-            borderTopColor: '#0a0a0a',
-            borderLeftColor: '#0a0a0a',
-            borderBottomColor: '#ffffff',
-            borderRightColor: '#ffffff',
+            borderTopColor: p.bevelDark,
+            borderLeftColor: p.bevelDark,
+            borderBottomColor: p.bevelLight,
+            borderRightColor: p.bevelLight,
           }}
         />
       </View>

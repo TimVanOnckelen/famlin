@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { findOrphans, loadThemes, renderThemeCss } from '../scripts/themes.mjs'
+import { findOrphans, loadThemes, renderThemeCss, renderThemeIndex, renderThemeTs } from '../scripts/themes.mjs'
+
+// Famlin ships no built-in themes besides `famlin`; the themes below are
+// fixtures (real catalog-style packages), so the generator and the contrast
+// rules stay covered. The backend's runtime port is checked against this same
+// generator over these same files (backend/tests/theme-catalogs-parity.test.ts).
+const fixtures = loadThemes(new URL('./fixtures/themes/', import.meta.url))
 
 const parse = (value) => {
   const m = value.match(/^rgba?\(([^)]+)\)$/)
@@ -30,10 +35,24 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05)
 }
 
+test('Famlin bundles no themes of its own', () => {
+  assert.deepEqual(loadThemes(), [])
+})
+
+test('the fixtures cover every style and both a light-only and a dark theme', () => {
+  assert.deepEqual(fixtures.map((t) => t.style).sort(), ['bevel', 'glass', 'glossy', 'social'])
+  assert.ok(fixtures.some((t) => t.dark?.color))
+})
+
+test('the mobile token module and its index carry the theme id', () => {
+  const social = fixtures.find((t) => t.id === 'social')
+  assert.match(renderThemeTs(social), /export const socialTokens = \{\n {2}id: 'social',\n {2}style: 'social',/)
+  assert.match(renderThemeIndex(fixtures), /import \{ socialTokens \} from '\.\/social'/)
+})
+
 test('social CSS scopes by attribute, with !important only on neutrals', () => {
-  const social = loadThemes().find((t) => t.id === 'social')
+  const social = fixtures.find((t) => t.id === 'social')
   const css = renderThemeCss(social)
-  assert.equal(css, readFileSync(new URL('../themes/social.css', import.meta.url), 'utf8'))
   assert.match(css, /^:root\[data-theme='social'\],\n\[data-theme='social'\] \{/m)
   assert.match(css, /--fam-primary-rgb: 26, 111, 232;/)
   const important = [...css.matchAll(/--([\w-]+): [^;]*!important;/g)].map((m) => m[1])
@@ -48,7 +67,7 @@ test('social CSS scopes by attribute, with !important only on neutrals', () => {
   ])
 })
 
-for (const theme of loadThemes()) {
+for (const theme of fixtures) {
   for (const scheme of ['light', 'dark']) {
     const c = theme[scheme]?.color
     if (!c) continue
@@ -72,7 +91,7 @@ for (const theme of loadThemes()) {
 }
 
 test('classic95 emits bevel vars as style vars, with square radii and no shadows', () => {
-  const css = renderThemeCss(loadThemes().find((t) => t.id === 'classic95'))
+  const css = renderThemeCss(fixtures.find((t) => t.id === 'classic95'))
   assert.match(css, /^ {2}--fam-bevel-light: #ffffff;$/m)
   assert.match(css, /^ {2}--fam-bevel-shadow: #808080;$/m)
   assert.match(css, /^ {2}--fam-bevel-dark: #404040;$/m)
@@ -83,9 +102,8 @@ test('classic95 emits bevel vars as style vars, with square radii and no shadows
 })
 
 test('glass emits a dark block with !important neutrals and glass style vars', () => {
-  const glass = loadThemes().find((t) => t.id === 'glass')
+  const glass = fixtures.find((t) => t.id === 'glass')
   const css = renderThemeCss(glass)
-  assert.equal(css, readFileSync(new URL('../themes/glass.css', import.meta.url), 'utf8'))
   assert.match(
     css,
     /^:root\[data-theme='glass'\]\[data-scheme='dark'\],\n\[data-theme='glass'\]\[data-scheme='dark'\] \{/m

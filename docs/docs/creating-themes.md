@@ -42,18 +42,18 @@ themes/sunset/
     SunsetSans-Regular.license.txt
 ```
 
-Nothing else is allowed in the folder. `theme.json` has the same shape as the files in `packages/design-tokens/src/themes/` in the Famlin repository, plus an optional `fonts` list. It is **strictly validated**: an unknown key anywhere (including a stray `hasDark` or `version`) is an error, not ignored. When the catalog is built, `theme.json` is published as `<id>-<version>.json`, for example `sunset-1.0.0.json`, using the version from `meta.json`.
+Nothing else is allowed in the folder. `theme.json` has the same shape as the fixture files in `packages/design-tokens/tests/fixtures/themes/` in the Famlin repository (real Social, Classic 95, Glass and Glossy '07 packages that its tests run the generator over), plus an optional `fonts` list. It is **strictly validated**: an unknown key anywhere (including a stray `hasDark` or `version`) is an error, not ignored. When the catalog is built, `theme.json` is published as `<id>-<version>.json`, for example `sunset-1.0.0.json`, using the version from `meta.json`.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `id` | yes | The theme's identifier. Must match `^[a-z][a-z0-9-]{1,30}$` (lowercase letters, digits and hyphens, starting with a letter, 2 to 31 characters). It must equal the folder name `themes/<id>/`, must not be a built-in id (`famlin`, `social`, `classic95`, `glass`, `glossy07`), and must be unique on the server. Never rename it once published: members' choices are stored by id. |
+| `id` | yes | The theme's identifier. Must match `^[a-z][a-z0-9-]{1,30}$` (lowercase letters, digits and hyphens, starting with a letter, 2 to 31 characters). It must equal the folder name `themes/<id>/`, must not be the built-in id (`famlin`, the only theme Famlin ships itself), and must be unique on the server. Never rename it once published: members' choices are stored by id. |
 | `style` | yes | One of the built-in styles: `flat`, `social`, `bevel`, `glass`, `glossy`. The catalog entry's `style` is taken from here. |
 | `light.color` | yes | The [colour tokens](#colour-tokens) for the light appearance. |
 | `dark.color` | no | A second set of colour tokens for a dark appearance. Same keys as `light.color`. If present, the theme counts as having a dark variant. `hasDark` is derived from this by the build; you never write it yourself. |
 | `shape.web` | yes | Corner radii in pixels for the web app: `sm`, `input`, `md`, `lg`, and optionally `pill`. Plain numbers. |
 | `shape.mobile` | yes | Corner radii for the phone apps: `s`, `sm`, `input`, `md`, `card`, `lg`, `feedBlock`, `xl`, `xxl`, `xxxl`, and optionally `pill`. Plain numbers. |
 | `elevation.web` | yes | Shadows for the web app: `card` and `raised`, each a CSS `box-shadow` value (or `none`). |
-| `elevation.mobile` | yes | Shadows for the phone apps. At least `card`, `cardSubtle`, `feature` and `section`; each is `{ "y": number, "opacity": number, "radius": number, "elevation": number }` (vertical offset, shadow opacity from 0 to 1, blur radius, and Android elevation). Square or flat styles may add `raised`, `panel`, `sticky` and `row` (the bundled `classic95` does). |
+| `elevation.mobile` | yes | Shadows for the phone apps. At least `card`, `cardSubtle`, `feature` and `section`; each is `{ "y": number, "opacity": number, "radius": number, "elevation": number }` (vertical offset, shadow opacity from 0 to 1, blur radius, and Android elevation). Square or flat styles may add `raised`, `panel`, `sticky` and `row` (the Classic 95 theme does). |
 | `type.web.body` | yes | A CSS `font-family` stack for the web app's text, for example `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`. Phones always use the system font. |
 | `fonts` | no | Up to four font files, see [Fonts](#fonts). |
 
@@ -184,7 +184,8 @@ The catalog details live next to the package, in `themes/<id>/meta.json`:
   "version": "1.0.0",
   "name": { "en": "Sunset", "nl": "Zonsondergang" },
   "description": { "en": "Warm evening colours: soft orange accents on a creamy background." },
-  "tags": ["modern", "colourful"]
+  "tags": ["modern", "colourful"],
+  "author": { "name": "Jane Doe", "github": "janedoe" }
 }
 ```
 
@@ -194,8 +195,9 @@ The catalog details live next to the package, in `themes/<id>/meta.json`:
 | `name` | Object keyed by language code (`en`, `nl`, `zh`, `pt-PT`, `fr`, `es`, ...). `en` is required, each at most 40 characters. See [the naming rule](#naming-rule). |
 | `description` | Same shape, each at most 200 characters. |
 | `tags` | A list (no duplicates) from `modern`, `retro`, `dark`, `colourful`, `minimal`; may be empty. |
+| `author` | Who made the theme: `name` (1 to 60 characters, plain text) and an optional `github` login (`^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$`). Members and admins see "by *name*" on the theme, linked to `https://github.com/<github>` when a login is given. Optional for Famlin: an invalid `author` is dropped without rejecting the theme. |
 
-Only these four keys are allowed, plus the optional `screenshots` list described below. Do not add `hasDark`, `style`, `id` or any digest: the build derives them.
+Only these five keys are allowed, plus the optional `screenshots` list described below. Do not add `hasDark`, `style`, `id` or any digest: the build derives them.
 
 ### Screenshots
 
@@ -221,7 +223,7 @@ Without it the files are taken in name order and the alt text is the theme name.
 
 ## Contrast rules
 
-Every colour set that is present (`light`, and `dark` if you have one) is checked against **WCAG AA** with a ratio of **4.5:1**. This is what Famlin's own test suite enforces for the built-in themes, and a theme installed from a catalog is validated with the same rules:
+Every colour set that is present (`light`, and `dark` if you have one) is checked against **WCAG AA** with a ratio of **4.5:1**. This is what Famlin's own test suite enforces over its fixture themes, and a theme installed from a catalog is validated with the same rules:
 
 - `textBody`, `textTitle` and `textMuted` must each reach **4.5:1** against `bg` (an opaque hex colour).
 - The same three must each reach **4.5:1** against `surface` drawn on top of `bg`. When `surface` is translucent (`rgba`), it is first blended over `bg`, so what is measured is what members actually see.
@@ -264,6 +266,7 @@ In the community catalog you never write these by hand: `npm run build` generate
       "tags": ["colourful"],
       "style": "flat",
       "hasDark": true,
+      "author": { "name": "Jane Doe", "github": "janedoe" },
       "package": { "asset": "sunset-1.0.0.json", "sha256": "<64 hex characters>" },
       "fonts": [{ "asset": "SunsetSans-Regular.woff2", "sha256": "<64 hex characters>" }]
     }
@@ -275,7 +278,7 @@ In the community catalog you never write these by hand: `npm run build` generate
 | --- | --- |
 | `schemaVersion` | Always `1`. |
 | `id`, `style` | From `theme.json`. |
-| `version`, `name`, `description`, `tags` | From `meta.json`. |
+| `version`, `name`, `description`, `tags`, `author` | From `meta.json`. |
 | `hasDark` | Derived: `true` when `theme.json` has a `dark` block. |
 | `package`, `fonts`, `screenshots` | The release asset names and their sha256 digests (and, for screenshots, the alt text from `meta.json`), computed by the build. |
 
@@ -285,11 +288,11 @@ If you run your own catalog without the community tooling, write `catalog.json` 
 
 ## Naming rule
 
-Theme names and descriptions must **not name companies or products**, for example do not call a theme after a phone brand, an operating system or a social network. Describe the look instead ("Warm evening colours", "Grey bevelled panels"). Famlin's own built-ins follow this rule.
+Theme names and descriptions must **not name companies or products**, for example do not call a theme after a phone brand, an operating system or a social network. Describe the look instead ("Warm evening colours", "Grey bevelled panels"). The themes in the official catalog follow this rule.
 
 ## Previewing and testing locally
 
-The community catalog repository, [`TimVanOnckelen/famlin-themes`](https://github.com/TimVanOnckelen/famlin-themes), has the tooling. You need Node 20 or newer, and a checkout of the Famlin repository next to it (the tools reuse Famlin's own CSS generator and its list of built-in theme ids):
+The community catalog repository, [`TimVanOnckelen/famlin-themes`](https://github.com/TimVanOnckelen/famlin-themes), has the tooling. You need Node 20 or newer, and a checkout of the Famlin repository next to it (the tools reuse Famlin's own CSS generator and its built-in theme id, `famlin`):
 
 ```bash
 git clone https://github.com/TimVanOnckelen/famlin.git
@@ -306,21 +309,13 @@ The tools look for Famlin in `../famlin` (as above), then `./.famlin`. If your c
 | `npm run validate` | Checks every `themes/<id>/`: schema, contrast, fonts and licences, id rules, and that Famlin's generator can render it. Prints each problem with its path. |
 | `npm run build` | Runs the same validation, then writes the release (`catalog.json`, packages, fonts) into `dist/`. |
 | `npm run preview` | Writes a static page to `dist/preview/index.html` with light and dark swatches and a sample card for every theme, styled by Famlin's own generator. Open it in a browser. The built-in style itself (bevel, glass, ...) is not drawn there. |
+| `npm run screenshot` | Takes the [screenshots](#screenshots) of your theme in the real web app, for the `screenshots/` folder. |
 
 Pull requests also run these in CI. The workflow uploads the preview as the **`theme-preview`** artifact on every run, so reviewers (and you) can download and open it from the run's page.
 
-To see a theme inside the real app during development, use a local Famlin checkout instead:
+You edit themes in the catalog repository only: Famlin has no list of built-in themes to add to any more (`famlin` is the only one), and nothing in its code needs to change for a new theme. To try a theme in a real server, publish a release of your own catalog (see [Your own catalog](#your-own-catalog)), add it on the admin **Themes** page, install the theme, tick it under **Available themes** and pick it under **Profile → Appearance**.
 
-1. Put your package in `packages/design-tokens/src/themes/<id>.json` (without the `fonts` block).
-2. Generate the CSS and the phone tokens, from the Famlin repository root:
-
-   ```bash
-   npm run generate --workspace=@famlin/design-tokens
-   npm test --workspace=@famlin/design-tokens
-   ```
-
-   The second command runs Famlin's contrast tests, which pick up every JSON file in that folder. A failing line names the theme, the appearance and the pair, for example `sunset (dark): WCAG AA contrast`.
-3. Register it like a built-in: add an entry to `BUILTIN_THEMES` in `backend/src/services/themes.ts` and an `import '@famlin/design-tokens/themes/<id>.css'` to `web/src/themes/index.ts`. Run the web app (`npm run dev:web`), tick the theme on the admin **Themes** page and pick it under **Profile → Appearance**. This is only for your own preview: do not send these Famlin code changes anywhere.
+For Famlin contributors: the five built-in **styles** (`flat`, `social`, `bevel`, `glass`, `glossy`) live in Famlin's code, and the generator and the contrast rules are tested against the real theme packages in `packages/design-tokens/tests/fixtures/themes/` (`npm test --workspace=@famlin/design-tokens`; a failing line names the theme, the appearance and the pair, for example `sunset (dark): WCAG AA contrast`).
 
 ## Publishing your theme
 
@@ -332,7 +327,7 @@ The easiest way to share a theme is a pull request to the community catalog, [`T
 2. Run `npm run validate`, then open a pull request. CI runs the tests, the validation, the build and the preview, and, for a change to an existing theme's `theme.json` or `fonts/`, checks that the `version` in `meta.json` was raised.
 3. When the pull request is merged to `main`, a release is published **automatically** (tagged `catalog-YYYYMMDD-HHMMSS`, with `catalog.json` and the assets built from the repository). No one has to publish anything by hand, and servers see the update on their next daily check.
 
-Admins use the catalog by adding the repository `TimVanOnckelen/famlin-themes` on the Themes page (owner `TimVanOnckelen`, repository `famlin-themes`; no token is needed because it is public). See [Themes in the admin configuration](./admin-configuration.md#themes).
+Admins use the catalog with one click: **Add the official Famlin catalog** on the Themes page (it is the repository `TimVanOnckelen/famlin-themes`; no token is needed because it is public). See [Themes in the admin configuration](./admin-configuration.md#themes).
 
 ### Your own catalog
 
@@ -353,7 +348,7 @@ When a theme is installed or updated, the server checks all of this. Anything th
 | Number of fonts | at most 4 per theme |
 | Font format | woff2 (magic bytes checked) |
 | Font licence | `OFL-1.1`, `Apache-2.0`, `MIT` or `CC0-1.0` |
-| Theme id | `^[a-z][a-z0-9-]{1,30}$`, not built in, unique among installed themes; in the community repository also equal to the folder name |
+| Theme id | `^[a-z][a-z0-9-]{1,30}$`, not `famlin`, unique among installed themes; in the community repository also equal to the folder name |
 | Package JSON | matches the schema in this page **strictly** (unknown keys are rejected); `id` and `style` equal the catalog entry |
 | Colours | `#rrggbb` or `rgb()`/`rgba()` (channels 0-255, alpha 0-1) only; `primary`, `bg`, the three text colours and `glassFrom`/`glassTo` opaque hex |
 | Shadows and font stack | only the safe grammars described above (px lengths required in shadows; no `;`, braces, `var()`, `url()`) |
@@ -372,7 +367,7 @@ Adding a catalog or refreshing it can fail with one of these codes in the admin 
 | --- | --- |
 | `catalogNotFound` | The repository does not exist, has no published release yet (a draft or pre-release does not count), the latest release has no `catalog.json`, or you mistyped `owner/repo`. A private repository without a token also looks like this on GitHub's side. |
 | `catalogUnauthorized` | The token is missing, expired, or does not have read-only **Contents** access to that repository; or GitHub rate-limited the request. |
-| `catalogInvalid` | `catalog.json` or a package breaks a rule: bad JSON or schema, an `id` that is built in or does not match the pattern, mismatched `id` or `style`, a wrong sha256, a file over its size limit, a font that is not woff2 or has a disallowed licence, or failing contrast. Run `npm run validate` in the catalog repository to find which. |
+| `catalogInvalid` | `catalog.json` or a package breaks a rule: bad JSON or schema, an `id` that is `famlin` or does not match the pattern, mismatched `id` or `style`, a wrong sha256, a file over its size limit, a font that is not woff2 or has a disallowed licence, or failing contrast. Run `npm run validate` in the catalog repository to find which. |
 | `catalogNetwork` | The Famlin server could not reach `api.github.com` (firewall, DNS, proxy or GitHub being down). Try again, then check the server's outbound network access. |
 | `catalogExists` | That repository is already added as a catalog (owner and repository are compared ignoring case). |
 
@@ -384,7 +379,7 @@ Installing or updating a theme can fail with one of these codes:
 | `themeTooLarge` | A package is over 64 KB or a font over 512 KB. |
 | `themeInvalid` | The package is not valid JSON or breaks the schema (an unknown key, a bad colour, shadow or font stack), its `id`, `style` or dark variant disagrees with `catalog.json`, the fonts it declares differ from the ones the catalog lists, an asset is missing from the release, or a font is not a woff2 file. Run `npm run validate`. |
 | `themeContrast` | Light or dark colours miss WCAG AA 4.5:1, see [Contrast rules](#contrast-rules). |
-| `themeIdTaken` | The id is a built-in theme, is already installed from another catalog, or is already installed from this one: Install never replaces or downgrades an installed theme, use **Update** for a newer version (or remove the theme first). |
+| `themeIdTaken` | The id is `famlin`, is already installed from another catalog, or is already installed from this one: Install never replaces or downgrades an installed theme, use **Update** for a newer version (or remove the theme first). |
 | `themeNoUpdate` | The catalog has no newer version than the installed one (or the theme's catalog was removed). |
 
 If a theme installs but looks wrong, check that its `style` is the one you intended (the style changes layout, not just colours), and that `primaryTint` and `border` are visible against `surface`.

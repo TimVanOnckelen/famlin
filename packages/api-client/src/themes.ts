@@ -10,6 +10,19 @@ import { api } from './client'
 // and the last fallback everywhere — never renamed.
 export const DEFAULT_UI_THEME = 'famlin'
 
+export interface ThemeAuthor {
+  name: string
+  // A GitHub login: the profile link is https://github.com/<github>.
+  github?: string
+}
+
+const GITHUB_LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
+
+// The author's GitHub profile, or null when no (valid) login is given.
+export function themeAuthorUrl(author: ThemeAuthor | undefined): string | null {
+  return author?.github && GITHUB_LOGIN_RE.test(author.github) ? `https://github.com/${author.github}` : null
+}
+
 export type ThemePlatform = 'web' | 'mobile'
 
 // The lowest theme-engine level of each client that can draw a theme. A
@@ -38,6 +51,8 @@ export interface ThemeOption {
   version?: number
   packageVersion?: string
   cssUrl?: string
+  // Who made the theme (`famlin`: Famlin itself). Optional.
+  author?: ThemeAuthor
 }
 
 // The mobile token set of an installed theme (what the generator writes to

@@ -1205,7 +1205,10 @@
       "screenshotOpen": "Ampliar captura de ecrã: {{alt}}",
       "screenshotCaption": "{{alt}} ({{n}} de {{total}})",
       "screenshotPrevious": "Anterior",
-      "screenshotNext": "Seguinte"
+      "screenshotNext": "Seguinte",
+      "by": "por {{name}}",
+      "addOfficial": "Adicionar o catálogo oficial do Famlin",
+      "officialHint": "O catálogo oficial inclui os temas Social, Classic 95, Glass e Glossy '07. O Famlin só contacta o GitHub depois de clicar neste botão."
     }
   }
 }

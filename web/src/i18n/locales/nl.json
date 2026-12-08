@@ -888,6 +888,7 @@
       "retro": "Retro",
       "default": "Standaard"
     },
-    "community": "Community"
+    "community": "Community",
+    "by": "door {{name}}"
   }
 }

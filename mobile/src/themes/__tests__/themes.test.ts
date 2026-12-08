@@ -19,6 +19,7 @@ import {
   themeCacheKey,
   writeThemeCache,
 } from '@/themes'
+import { applyFixtureTheme, fixtureTokens } from '@/themes/fixtureThemes'
 
 const SERVER = 'https://family.example.com'
 
@@ -55,7 +56,7 @@ beforeEach(async () => {
 
 describe('applyThemeTokens', () => {
   it("famlin and unknown ids are exactly today's values", () => {
-    applyThemeTokens('social')
+    applyFixtureTheme('social')
     applyThemeTokens('famlin')
     expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
     expect({ ...radii }).toEqual({ ...DEFAULT_RADII })
@@ -68,7 +69,7 @@ describe('applyThemeTokens', () => {
       shadowRadius: 4,
       elevation: 2,
     })
-    applyThemeTokens('social')
+    applyFixtureTheme('social')
     applyThemeTokens('does-not-exist')
     expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
     expect(uiStyle.current).toBe('flat')
@@ -76,7 +77,7 @@ describe('applyThemeTokens', () => {
   })
 
   it('social overlays colours, radii and elevation, keeping shadowColor and tinted presets', () => {
-    applyThemeTokens('social')
+    applyFixtureTheme('social')
     expect(colors.primary).toBe('#1a6fe8')
     expect(colors.bg).toBe('#f0f2f5')
     expect(colors.danger).toBe(DEFAULT_COLORS.danger)
@@ -103,18 +104,18 @@ describe('dark scheme and style themes', () => {
   it('levels up to 4', () => expect(MOBILE_THEME_LEVEL).toBe(4))
 
   it('glossy07 draws the glossy style from the shared tokens', () => {
-    applyThemeTokens('glossy07', 'light')
+    applyFixtureTheme('glossy07', 'light')
     expect(uiStyle.current).toBe('glossy')
     expect(colors.primary).toBe('#2c68d9')
     expect(getThemeScheme()).toBe('light')
   })
 
   it('glass overlays its dark colours only under a dark scheme', () => {
-    applyThemeTokens('glass', 'light')
+    applyFixtureTheme('glass', 'light')
     expect(colors.bg).toBe('#e9ecfb')
     expect(getThemeScheme()).toBe('light')
     expect(uiStyle.current).toBe('glass')
-    applyThemeTokens('glass', 'dark')
+    applyFixtureTheme('glass', 'dark')
     expect(colors.bg).toBe('#111827')
     expect(colors.textBody).toBe('#e2e8f0')
     expect(colors.glassFrom).toBe('#0f172a')
@@ -125,7 +126,7 @@ describe('dark scheme and style themes', () => {
   })
 
   it('a theme without a dark variant stays light under a dark scheme', () => {
-    applyThemeTokens('classic95', 'dark')
+    applyFixtureTheme('classic95', 'dark')
     expect(getThemeScheme()).toBe('light')
     expect(uiStyle.current).toBe('bevel')
     expect(colors.bevelLight).toBe('#ffffff')
@@ -134,7 +135,7 @@ describe('dark scheme and style themes', () => {
   })
 
   it('a brand never replaces the glass neutrals or style keys', () => {
-    applyThemeTokens('glass', 'light')
+    applyFixtureTheme('glass', 'light')
     applyBrandingToColors(plum)
     expect(colors.primary).toBe('#7b3f8c')
     expect(colors.bg).toBe('#e9ecfb')
@@ -145,7 +146,7 @@ describe('dark scheme and style themes', () => {
 
 describe('branding under a theme', () => {
   it('under social, a brand replaces the primary family but not the neutrals', () => {
-    applyThemeTokens('social')
+    applyFixtureTheme('social')
     applyBrandingToColors(plum)
     expect(colors.primary).toBe('#7b3f8c')
     expect(colors.trip).toBe('#1f7fa3')
@@ -179,7 +180,7 @@ describe('theme cache', () => {
   })
 
   it('applies the cached theme at cold start', async () => {
-    await writeThemeCache(SERVER, 'u1', 'social')
+    await writeThemeCache(SERVER, 'u1', 'social', { version: 1, tokens: fixtureTokens('social') })
     await loadCachedTheme(null)
     expect(colors.primary).toBe(DEFAULT_COLORS.primary)
     await loadCachedTheme(SERVER)
@@ -190,43 +191,45 @@ describe('theme cache', () => {
 describe('phone-design overlays (Social, Famlin 95, Glass)', () => {
   afterEach(() => applyThemeTokens('famlin'))
 
-  it("Famlin 95 follows the design's bevel palette and grey face", () => {
-    applyThemeTokens('classic95', 'light')
+  it("the bevel style supplies the design's grey face, soft edge, well and title bar; the package's own colours win", () => {
+    applyFixtureTheme('classic95', 'light')
     expect(colors).toMatchObject({
-      surface: '#c0c0c0',
+      // From the style (the package never carries them).
       bevelFace: '#c0c0c0',
-      bevelLight: '#ffffff',
       bevelSoft: '#dfdfdf',
-      bevelShadow: '#808080',
-      bevelDark: '#0a0a0a',
       bevelWell: '#ffffff',
       titleBarFrom: '#000080',
       titleBarTo: '#1084d0',
+      // From the package.
+      surface: '#d4d0c8',
+      bevelLight: '#ffffff',
+      bevelShadow: '#808080',
+      bevelDark: '#404040',
     })
     expect(uiStyle.current).toBe('bevel')
   })
 
-  it("Glass uses the design's grey pill fill, cards of radius 26 and a dark variant", () => {
-    applyThemeTokens('glass', 'light')
+  it("Glass uses the design's grey pill fill, its card radius and a dark variant", () => {
+    applyFixtureTheme('glass', 'light')
     expect(colors.chipBg).toBe('rgba(118, 118, 128, 0.12)')
     expect(colors.loveBg).toBe('rgba(255, 59, 48, 0.12)')
     expect(colors.glassCard).toBe('#ffffff')
-    expect(radii.feedBlock).toBe(26)
-    applyThemeTokens('glass', 'dark')
+    expect(radii.feedBlock).toBe(22) // the package's own value wins over the style's 26
+    applyFixtureTheme('glass', 'dark')
     expect(colors.glassCard).not.toBe('#ffffff')
     expect(colors.chipBg).not.toBe('rgba(118, 118, 128, 0.12)')
   })
 
   it('Social gets its red badge and love colour', () => {
-    applyThemeTokens('social', 'light')
+    applyFixtureTheme('social', 'light')
     expect(colors).toMatchObject({ badge: '#e41e3f', love: '#f33e58' })
   })
 
   it('a brand reset keeps the theme overlay, and famlin carries none of it', () => {
-    applyThemeTokens('classic95', 'light')
+    applyFixtureTheme('classic95', 'light')
     applyBrandingToColors(plum)
     applyBrandingToColors(null)
-    expect(colors.bevelDark).toBe('#0a0a0a')
+    expect(colors.bevelDark).toBe('#404040')
     applyThemeTokens('famlin')
     expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
     expect({ ...radii }).toEqual({ ...DEFAULT_RADII })
@@ -309,13 +312,26 @@ describe('installed (catalog) themes', () => {
     expect(uiStyle.current).toBe('flat')
   })
 
-  it('an installed theme can never replace a built-in', () => {
-    applyThemeTokens('social', 'light', {
+  it('tokens can never replace the built-in famlin theme', () => {
+    applyThemeTokens('famlin', 'light', {
       ...sunsetTokens,
-      id: 'social',
+      id: 'famlin',
       colors: { ...sunsetTokens.colors, primary: '#ff0000' },
     })
-    expect(colors.primary).toBe('#1a6fe8')
+    expect(colors.primary).toBe(DEFAULT_COLORS.primary)
+  })
+
+  it('draws any id by its style: the same tokens under a new id, glass style, give glass', () => {
+    applyThemeTokens('my-glass', 'dark', { ...fixtureTokens('glass'), id: 'my-glass' })
+    expect(uiStyle.current).toBe('glass')
+    expect(colors.glassCard).toBe('#1e293b')
+    expect(getThemeScheme()).toBe('dark')
+  })
+
+  it('bundles no tokens of its own: an unknown id without cached tokens is famlin', () => {
+    applyThemeTokens('social', 'light')
+    expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
+    expect(uiStyle.current).toBe('flat')
   })
 
   it('famlin stays untouched', () => {

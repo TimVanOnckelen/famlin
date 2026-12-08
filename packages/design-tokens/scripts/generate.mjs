@@ -12,16 +12,19 @@ const outputs = [
     [`../themes/${theme.id}.css`, renderThemeCss(theme)],
     [`../../../mobile/src/themes/generated/${theme.id}.ts`, renderThemeTs(theme)],
   ]),
-  ['../../../mobile/src/themes/generated/index.ts', renderThemeIndex(themes)],
+  // Mobile draws catalog themes from tokens the server sends, so the bundled
+  // token map exists only while Famlin itself ships a theme besides `famlin`.
+  ...(themes.length ? [['../../../mobile/src/themes/generated/index.ts', renderThemeIndex(themes)]] : []),
 ]
-mkdirSync(new URL('../themes/', import.meta.url), { recursive: true })
-mkdirSync(new URL('../../../mobile/src/themes/generated/', import.meta.url), { recursive: true })
 const cssDir = new URL('../themes/', import.meta.url)
 const tsDir = new URL('../../../mobile/src/themes/generated/', import.meta.url)
+// With no built-in themes there is no themes/ directory at all.
+if (themes.length) mkdirSync(cssDir, { recursive: true })
+if (themes.length) mkdirSync(tsDir, { recursive: true })
 const orphans = findOrphans(
   themes.map((t) => t.id),
-  readdirSync(cssDir),
-  readdirSync(tsDir)
+  existsSync(cssDir) ? readdirSync(cssDir) : [],
+  existsSync(tsDir) ? readdirSync(tsDir) : []
 )
 const orphanUrls = [
   ...orphans.css.map((f) => [`themes/${f}`, new URL(f, cssDir)]),
