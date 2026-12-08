@@ -1,13 +1,17 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.STYLE_LAYOUT_DEFAULTS = exports.THEME_LAYOUT_KEYS = exports.DEFAULT_UI_THEME = void 0;
+exports.DEFAULT_UI_THEME = exports.resolveThemeLayout = exports.THEME_LAYOUT_KEYS = exports.STYLE_LAYOUT_DEFAULTS = void 0;
 exports.themeAuthorUrl = themeAuthorUrl;
-exports.resolveThemeLayout = resolveThemeLayout;
 exports.fetchThemes = fetchThemes;
 exports.resolveUiTheme = resolveUiTheme;
 exports.isCommunityTheme = isCommunityTheme;
 exports.localizedThemeText = localizedThemeText;
 const client_1 = require("./client");
+const themeLayout_1 = require("./themeLayout");
+var themeLayout_2 = require("./themeLayout");
+Object.defineProperty(exports, "STYLE_LAYOUT_DEFAULTS", { enumerable: true, get: function () { return themeLayout_2.STYLE_LAYOUT_DEFAULTS; } });
+Object.defineProperty(exports, "THEME_LAYOUT_KEYS", { enumerable: true, get: function () { return themeLayout_2.THEME_LAYOUT_KEYS; } });
+Object.defineProperty(exports, "resolveThemeLayout", { enumerable: true, get: function () { return themeLayout_2.resolveThemeLayout; } });
 // Opt-in member themes (issue #542, server feature `uiThemes`). A member's
 // choice lives on their account (`User.uiTheme`, `null` = the server
 // default); the admin decides which themes are offered and which one is the
@@ -21,46 +25,6 @@ const GITHUB_LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 function themeAuthorUrl(author) {
     return author?.github && GITHUB_LOGIN_RE.test(author.github) ? `https://github.com/${author.github}` : null;
 }
-exports.THEME_LAYOUT_KEYS = ['webNav', 'mobileTabBar', 'webShortcutsColumn', 'webComposerCard'];
-const FLAT_LAYOUT = {
-    webNav: 'sidebar',
-    mobileTabBar: 'bottom',
-    webShortcutsColumn: false,
-    webComposerCard: false,
-};
-// Each style's layout when a theme sets none. Keep in step with the
-// backend's copy in backend/src/services/themes.ts (pinned by a test).
-exports.STYLE_LAYOUT_DEFAULTS = {
-    flat: FLAT_LAYOUT,
-    social: { webNav: 'topbar', mobileTabBar: 'top', webShortcutsColumn: true, webComposerCard: true },
-    bevel: FLAT_LAYOUT,
-    glass: { ...FLAT_LAYOUT, mobileTabBar: 'floating' },
-    glossy: FLAT_LAYOUT,
-};
-const LAYOUT_VALUES = {
-    webNav: ['sidebar', 'topbar'],
-    mobileTabBar: ['bottom', 'top', 'floating'],
-    webShortcutsColumn: [true, false],
-    webComposerCard: [true, false],
-};
-// The full layout to draw: the style's defaults (flat's for a style this
-// client doesn't know) overridden by every valid value in `layout`. Unknown
-// keys and values a newer server might send are ignored.
-function resolveThemeLayout(style, layout) {
-    const base = (style && exports.STYLE_LAYOUT_DEFAULTS[style]) || FLAT_LAYOUT;
-    const result = { ...base };
-    if (layout && typeof layout === 'object') {
-        const source = layout;
-        for (const key of exports.THEME_LAYOUT_KEYS) {
-            const value = source[key];
-            if (LAYOUT_VALUES[key].includes(value)) {
-                ;
-                result[key] = value;
-            }
-        }
-    }
-    return result;
-}
 // Only on servers that list `uiThemes`: check serverSupports() first.
 async function fetchThemes() {
     // requires-feature: uiThemes
@@ -72,7 +36,7 @@ const FAMLIN = {
     style: 'flat',
     hasDark: false,
     fellBack: false,
-    layout: { ...FLAT_LAYOUT },
+    layout: { ...themeLayout_1.FLAT_LAYOUT },
 };
 // The theme to draw: the member's own choice if it is still offered and this
 // client can draw it, otherwise the server default, otherwise `famlin`.
@@ -92,14 +56,14 @@ function resolveUiTheme(options) {
     const chosen = pick(userTheme) ?? pick(themes?.default);
     const fellBack = !!userTheme && chosen?.id !== userTheme && userTheme !== exports.DEFAULT_UI_THEME;
     if (!chosen)
-        return { ...FAMLIN, layout: { ...FLAT_LAYOUT }, fellBack };
+        return { ...FAMLIN, layout: { ...themeLayout_1.FLAT_LAYOUT }, fellBack };
     const community = chosen.source === 'catalog';
     return {
         id: chosen.id,
         style: chosen.style,
         hasDark: chosen.hasDark,
         fellBack,
-        layout: resolveThemeLayout(chosen.style, chosen.layout),
+        layout: (0, themeLayout_1.resolveThemeLayout)(chosen.style, chosen.layout),
         ...(community ? { community: true, ...(chosen.cssUrl ? { cssUrl: chosen.cssUrl } : {}) } : {}),
     };
 }

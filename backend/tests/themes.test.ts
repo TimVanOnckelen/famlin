@@ -386,7 +386,7 @@ describe('theme routes', () => {
 
 describe('theme layouts', () => {
   it('keeps the defaults table in step with the api-client copy', async () => {
-    const { STYLE_LAYOUT_DEFAULTS: clientDefaults } = await import('../../packages/api-client/src/themes.js')
+    const { STYLE_LAYOUT_DEFAULTS: clientDefaults } = await import('../../packages/api-client/src/themeLayout.js')
     expect(STYLE_LAYOUT_DEFAULTS).toEqual(clientDefaults)
   })
 
