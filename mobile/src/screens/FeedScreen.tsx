@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
-import { uiStyle } from '@/constants/uiStyle'
+import { uiLayout, uiStyle } from '@/constants/uiStyle'
 import { radii } from '@/constants/radii'
 import { fonts } from '@/constants/fonts'
 import { BrandLogo } from '@/components/Logo'
@@ -50,9 +50,15 @@ const postKeyExtractor = (item: Post) => item.id
 export function FeedScreen() {
   const { t } = useTranslation()
   const brandName = getBranding()?.name ?? null
+  // Where the tab bar sits is the theme's layout; how the feed looks is its
+  // style. Social's top tab row draws the feed header (SocialHeader) itself;
+  // the floating pill carries a search button.
+  const topBar = uiLayout.current.mobileTabBar === 'top'
+  const floatingBar = uiLayout.current.mobileTabBar === 'floating'
   const social = uiStyle.current === 'social'
   const bevel = uiStyle.current === 'bevel'
-  const glass = uiStyle.current === 'glass'
+  // Glass's feed chrome (title, floating buttons); the top row's header replaces it.
+  const glass = uiStyle.current === 'glass' && !topBar
   const glossy = uiStyle.current === 'glossy'
   const insets = useSafeAreaInsets()
   const setFeedFilter = useFeedFilterStore((s) => s.setGroupIds)
@@ -81,8 +87,8 @@ export function FeedScreen() {
   // Social's header and Glass's search button live outside this screen (the tab
   // bar) and open search for the family the feed is narrowed to.
   useEffect(() => {
-    if (social || glass) setFeedFilter(selectedGroupIds)
-  }, [social, glass, selectedGroupIds, setFeedFilter])
+    if (topBar || floatingBar) setFeedFilter(selectedGroupIds)
+  }, [topBar, floatingBar, selectedGroupIds, setFeedFilter])
 
   const groupsLoaded = groups !== undefined
   const hasGroups = !!groups && groups.length > 0
@@ -281,10 +287,8 @@ export function FeedScreen() {
       contentContainerStyle={[
         styles.feedList,
         bevel && styles.feedListBevel,
-        glass && [
-          styles.feedListGlass,
-          { paddingTop: insets.top + 8, paddingBottom: FLOATING_BAR_CLEARANCE + insets.bottom },
-        ],
+        glass && [styles.feedListGlass, { paddingTop: insets.top + 8 }],
+        floatingBar && { paddingBottom: FLOATING_BAR_CLEARANCE + insets.bottom },
       ]}
       refreshControl={
         <RefreshControl
@@ -323,10 +327,11 @@ export function FeedScreen() {
             </>
           )}
           {social && hasGroups && (
-            <SocialComposer onCompose={() => navigation.navigate('NewPost')} links={quickLinks} />
+            <SocialComposer onCompose={() => navigation.navigate('NewPost')} links={topBar ? quickLinks : []} />
           )}
+          {topBar && !social && hasGroups && <QuickLinks links={quickLinks} />}
           {glass && hasGroups && <QuickLinks links={quickLinks} />}
-          {glossy && hasGroups && <QuickLinks links={[...quickLinks, notificationsTool]} />}
+          {glossy && !topBar && hasGroups && <QuickLinks links={[...quickLinks, notificationsTool]} />}
           <OldServerBanner />
           <StoryTray groupIds={selectedGroupIds} enabled={hasGroups && storiesEnabled} />
           {hasGroups && onThisDay && onThisDay.length > 0 ? (
@@ -359,13 +364,13 @@ export function FeedScreen() {
   return (
     <SafeAreaView
       style={[styles.container, social && styles.containerSocial, bevel && styles.containerBevel]}
-      // Social's header (and its safe-area inset) belongs to the tab bar, and
-      // Glass's list scrolls under the status bar, so neither takes the top
-      // inset here.
-      edges={social || glass ? ['left', 'right'] : undefined}
+      // The top row's header (and its safe-area inset) belongs to the tab bar,
+      // and Glass's list scrolls under the status bar, so neither takes the
+      // top inset here.
+      edges={topBar || glass ? ['left', 'right'] : undefined}
     >
       <StatusBar barStyle={getThemeScheme() === 'dark' ? 'light-content' : 'dark-content'} />
-      {bevel ? (
+      {topBar ? null : bevel ? (
         <BevelFeedHeader title={brandName ?? 'Famlin'} tools={headerTools} />
       ) : glossy ? (
         <GlossyFeedHeader
@@ -373,7 +378,7 @@ export function FeedScreen() {
           search={searchTool}
           onNewPost={() => navigation.navigate('NewPost')}
         />
-      ) : glass ? null : social ? null : (
+      ) : glass ? null : (
         <>
           <View style={styles.header}>
             <BrandLogo size={36} />

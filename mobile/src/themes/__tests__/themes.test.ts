@@ -3,7 +3,7 @@ import type { Branding } from '@famlin/api-client'
 import { colors, DEFAULT_COLORS } from '@/constants/colors'
 import { radii } from '@/constants/radii'
 import { elevation } from '@/constants/elevation'
-import { uiStyle } from '@/constants/uiStyle'
+import { uiLayout, uiStyle } from '@/constants/uiStyle'
 import { applyBrandingToColors } from '@/branding'
 import {
   applyThemeTokens,
@@ -340,5 +340,63 @@ describe('installed (catalog) themes', () => {
     applyThemeTokens('famlin', 'light', sunsetTokens)
     expect({ ...colors }).toEqual({ ...DEFAULT_COLORS })
     expect({ ...radii }).toEqual({ ...DEFAULT_RADII })
+  })
+})
+
+describe('theme layout', () => {
+  afterEach(() => applyThemeTokens('famlin'))
+
+  const flatThemes = (layout?: Record<string, string>) => ({
+    default: 'famlin',
+    offered: [
+      { id: 'famlin', style: 'flat', minClient: { web: 1, mobile: 1 }, hasDark: false },
+      {
+        id: 'sunset',
+        style: 'bevel',
+        minClient: { web: 4, mobile: 4 },
+        hasDark: false,
+        source: 'catalog' as const,
+        version: 2,
+        ...(layout ? { layout } : undefined),
+      },
+    ],
+  })
+  const tokens = {
+    id: 'sunset',
+    style: 'bevel',
+    colors: { primary: '#c2410c', bg: '#fff7ed', surface: '#ffffff', textBody: '#1c1917' },
+    dark: null,
+    radii: {},
+    elevation: {},
+  }
+  const known = (themes: ReturnType<typeof flatThemes>) =>
+    [{ ...themes.offered[1], tokens, name: { en: 'S' }, description: { en: '' }, tags: [] }] as never
+
+  it('defaults to the style layout when nothing is cached', () => {
+    applyThemeTokens('sunset', 'light', tokens)
+    expect(uiLayout.current.mobileTabBar).toBe('bottom')
+    applyThemeTokens('famlin')
+    expect(uiLayout.current.mobileTabBar).toBe('bottom')
+  })
+
+  it('caches the server layout and applies it at cold start', async () => {
+    const themes = flatThemes({ webNav: 'sidebar', mobileTabBar: 'floating' })
+    await cacheResolvedTheme(SERVER, 'u1', themes, 'sunset', known(themes))
+    applyThemeTokens('famlin')
+    await loadCachedTheme(SERVER)
+    expect(uiStyle.current).toBe('bevel')
+    expect(uiLayout.current.mobileTabBar).toBe('floating')
+  })
+
+  it('an older server without layout leaves the style defaults', async () => {
+    const themes = flatThemes()
+    await cacheResolvedTheme(SERVER, 'u1', themes, 'sunset', known(themes))
+    await loadCachedTheme(SERVER)
+    expect(uiLayout.current.mobileTabBar).toBe('bottom')
+  })
+
+  it('ignores invalid cached layout values', () => {
+    applyThemeTokens('sunset', 'light', tokens, { mobileTabBar: 'sideways' } as never)
+    expect(uiLayout.current.mobileTabBar).toBe('bottom')
   })
 })

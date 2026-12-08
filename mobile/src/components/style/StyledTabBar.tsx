@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { BottomTabBar, type BottomTabBarProps } from '@react-navigation/bottom-tabs'
 
 import { colors } from '../../constants/colors'
-import { uiStyle } from '../../constants/uiStyle'
+import { uiLayout, uiStyle } from '../../constants/uiStyle'
 import { FloatingTabBar } from './FloatingTabBar'
 import { GlossyTabBar } from './GlossyTabBar'
 import { SocialHeader } from './SocialHeader'
@@ -49,15 +49,18 @@ function SocialTabBar(props: BottomTabBarProps) {
   )
 }
 
-// The tab bar slot for styles: flat renders the stock bar with the props
-// unchanged (tabBarStyle etc. still come from the navigator's screenOptions);
-// social draws a top row under the feed header, bevel a taskbar, glass a
-// floating pill with a search button, glossy a black glossy bar.
+// The tab bar slot: WHERE the bar sits comes from the theme's layout
+// (`uiLayout.mobileTabBar`), HOW it looks from the style. `top` draws the top
+// tab row under the feed header, `floating` the floating pill; `bottom` is the
+// style's own skin (bevel a taskbar, glossy a black glossy bar, the rest the
+// stock bar with the props unchanged — tabBarStyle etc. come from the
+// navigator's screenOptions). Each style's default layout is today's look.
 export function StyledTabBar(props: BottomTabBarProps) {
+  const placement = uiLayout.current.mobileTabBar
+  if (placement === 'top') return <SocialTabBar {...props} />
+  if (placement === 'floating') return <FloatingTabBar {...props} />
   const current = uiStyle.current
-  if (current === 'social') return <SocialTabBar {...props} />
   if (current === 'bevel') return <TaskbarTabBar {...props} />
-  if (current === 'glass') return <FloatingTabBar {...props} />
   if (current === 'glossy') return <GlossyTabBar {...props} />
   return <BottomTabBar {...props} />
 }

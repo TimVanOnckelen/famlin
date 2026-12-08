@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native'
 
 import { MainTabs } from '../MainTabs'
 import { applyThemeTokens } from '@/themes'
-import { applyFixtureTheme } from '@/themes/fixtureThemes'
+import { applyFixtureTheme, fixtureTokens } from '@/themes/fixtureThemes'
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }))
@@ -18,7 +18,10 @@ jest.mock('@/components/style/StyledTabBar', () => ({ StyledTabBar: () => null }
 jest.mock('@/hooks/useChatEntry', () => ({
   useChatEntry: () => ({ showChat: true, unreadTotal: 0, openChat: jest.fn() }),
 }))
-jest.mock('@famlin/api-client', () => ({ fetchUnreadNotificationCount: jest.fn().mockResolvedValue(0) }))
+jest.mock('@famlin/api-client', () => ({
+  ...jest.requireActual('@famlin/api-client'),
+  fetchUnreadNotificationCount: jest.fn().mockResolvedValue(0),
+}))
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: 0 }) }))
 
 const mockScreens: { name: string; options: any }[] = []
@@ -66,4 +69,26 @@ it('glass: other tabs end above the floating bar', async () => {
   await render(<MainTabs />)
   expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
   expect(mockScreens.find((s) => s.name === 'Profile')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
+})
+
+describe('layout overrides', () => {
+  it("a top layout moves any style's tabs to the top row with Notifications", async () => {
+    applyThemeTokens('classic95', 'light', fixtureTokens('classic95'), { mobileTabBar: 'top' })
+    await render(<MainTabs />)
+    expect(names()).toEqual(['Feed', 'Photos', 'Notifications', 'Profile'])
+    expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toBeUndefined()
+  })
+
+  it('a floating layout pads the other tabs under any style', async () => {
+    applyThemeTokens('social', 'light', fixtureTokens('social'), { mobileTabBar: 'floating' })
+    await render(<MainTabs />)
+    expect(names()).toEqual(['Feed', 'Photos', 'Chat', 'Profile'])
+    expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
+  })
+
+  it('a bottom layout gives glass no floating padding', async () => {
+    applyThemeTokens('glass', 'light', fixtureTokens('glass'), { mobileTabBar: 'bottom' })
+    await render(<MainTabs />)
+    expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toBeUndefined()
+  })
 })
