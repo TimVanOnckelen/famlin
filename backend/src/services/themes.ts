@@ -8,6 +8,7 @@ import {
   type ThemeAuthor,
   themePackageSchema,
   type CatalogThemeStyle,
+  type ThemeLayoutOverrides,
 } from './themeCatalogs/tokens.js'
 
 // Opt-in member themes (issue #542, server feature `uiThemes`).
@@ -31,6 +32,42 @@ export const DEFAULT_THEME_ID = 'famlin'
 // style hides the theme via `minClient`.
 export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass', 'glossy', 'social'] as const
 
+// Where a theme puts the menus (feature `themeLayouts`), independent of its
+// style. The same table as STYLE_LAYOUT_DEFAULTS in
+// packages/api-client/src/themes.ts: keep in step (pinned by a test).
+export interface ThemeLayout {
+  webNav: 'sidebar' | 'topbar'
+  mobileTabBar: 'bottom' | 'top' | 'floating'
+  webShortcutsColumn: boolean
+  webComposerCard: boolean
+}
+
+const FLAT_LAYOUT: ThemeLayout = {
+  webNav: 'sidebar',
+  mobileTabBar: 'bottom',
+  webShortcutsColumn: false,
+  webComposerCard: false,
+}
+
+export const STYLE_LAYOUT_DEFAULTS: Record<string, ThemeLayout> = {
+  flat: FLAT_LAYOUT,
+  social: { webNav: 'topbar', mobileTabBar: 'top', webShortcutsColumn: true, webComposerCard: true },
+  bevel: FLAT_LAYOUT,
+  glass: { ...FLAT_LAYOUT, mobileTabBar: 'floating' },
+  glossy: FLAT_LAYOUT,
+}
+
+// The full layout: the style's defaults (flat's for an unknown style)
+// overridden by the package's `layout`.
+export function resolveLayout(style: string, overrides?: ThemeLayoutOverrides | null): ThemeLayout {
+  const base = STYLE_LAYOUT_DEFAULTS[style] ?? FLAT_LAYOUT
+  const out: ThemeLayout = { ...base }
+  for (const [key, value] of Object.entries(overrides ?? {})) {
+    if (value !== undefined) (out as unknown as Record<string, unknown>)[key] = value
+  }
+  return out
+}
+
 export interface ThemeDefinition {
   id: string
   // An integer revision: built-ins' own, installed themes' install/update counter.
@@ -47,6 +84,8 @@ export interface ThemeDefinition {
   availableVersion?: string | null
   tokens?: ReturnType<typeof mobileTokens>
   style: string
+  // Fully resolved (style defaults plus the package's overrides).
+  layout: ThemeLayout
   tags: string[]
   // Lowest theme-engine level of each client that can draw it
   // (WEB_THEME_LEVEL in web/src/utils/theme.ts; mobile's own constant).
@@ -68,6 +107,7 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
     id: DEFAULT_THEME_ID,
     version: 1,
     style: 'flat',
+    layout: { ...FLAT_LAYOUT },
     tags: ['modern'],
     minClient: { web: 1, mobile: 1 },
     hasDark: false,
@@ -150,6 +190,7 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
       packageVersion: row.version,
       source: 'catalog',
       style: manifest.style,
+      layout: resolveLayout(manifest.style, parsed.data.layout),
       tags: manifest.tags,
       minClient: { web: level, mobile: level },
       hasDark: manifest.hasDark,
@@ -177,6 +218,7 @@ export async function getThemeConfig(registry?: readonly ThemeDefinition[]): Pro
 const option = (theme: ThemeDefinition) => ({
   id: theme.id,
   style: theme.style,
+  layout: theme.layout,
   minClient: theme.minClient,
   hasDark: theme.hasDark,
   ...(theme.author ? { author: theme.author } : {}),
@@ -243,6 +285,7 @@ export function injectThemeIntoHtml(
     `data-theme="${escapeAttr(theme.id)}"`,
     theme.style !== 'flat' ? `data-style="${escapeAttr(theme.style)}"` : '',
     theme.hasDark ? 'data-theme-dark=""' : '',
+    theme.layout.webNav === 'topbar' ? 'data-nav="topbar"' : '',
   ]
     .filter(Boolean)
     .join(' ')

@@ -15,9 +15,10 @@ A theme is **data only**. It is made of:
 - **Elevation**: how strong shadows are.
 - **Type**: the font stack used for text on the web app.
 - Optionally, **font files** (web app only).
+- Optionally, a **layout**: where the menus go (side or top bar on the web, tab bar position in the phone apps), see [Layout](#layout).
 - A choice of one **built-in style**: `flat`, `social`, `bevel`, `glass` or `glossy`. The style decides the overall treatment (for example flat cards, bevelled retro panels, frosted glass, shiny glossy buttons) and is drawn by Famlin itself. The tokens then tune that style with your colours, corners and shadows.
 
-A theme can **not** contain custom CSS, scripts or markup, and cannot add new layouts. That is deliberate:
+A theme can **not** contain custom CSS, scripts or markup, and cannot invent new layouts: it can only choose between the placements Famlin already offers (see [Layout](#layout)). That is deliberate:
 
 - **Safety.** A theme is installed on a family's private server and runs inside the web app and the phone apps. Because it is only numbers, colours and a few font files, it cannot read family content, call out to other servers or break the layout.
 - **It works everywhere.** The same JSON is turned into CSS for the web app and into native values for the iOS and Android apps. Free-form CSS could not do that.
@@ -56,6 +57,7 @@ Nothing else is allowed in the folder. `theme.json` has the same shape as the fi
 | `elevation.mobile` | yes | Shadows for the phone apps. At least `card`, `cardSubtle`, `feature` and `section`; each is `{ "y": number, "opacity": number, "radius": number, "elevation": number }` (vertical offset, shadow opacity from 0 to 1, blur radius, and Android elevation). Square or flat styles may add `raised`, `panel`, `sticky` and `row` (the Classic 95 theme does). |
 | `type.web.body` | yes | A CSS `font-family` stack for the web app's text, for example `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`. Phones always use the system font. |
 | `fonts` | no | Up to four font files, see [Fonts](#fonts). |
+| `layout` | no | Where the menus go, see [Layout](#layout). Without it the theme gets its style's usual layout. |
 
 Only the **light** block's `shape`, `elevation` and `type` apply; a dark appearance changes colours only, so there is one `shape`, `elevation` and `type` for the whole theme.
 
@@ -221,6 +223,44 @@ For order and alt text add an optional `screenshots` list to `meta.json`; `en` i
 
 Without it the files are taken in name order and the alt text is the theme name. In the release they are attached as `<id>-<version>-<name>.<ext>` assets and listed in `catalog.json` as `screenshots: [{ asset, sha256, alt }]` (up to 3). Famlin downloads them, checks the digest, and re-encodes them to WebP (at most 1200 px wide, metadata removed) for the admin overview; a screenshot it cannot read is left out without failing the catalog (an `alt` may be up to 200 characters; an invalid `screenshots` list is ignored). Screenshots are downloaded in the background after you add or refresh a catalog, and they are not part of the export or the backups. Do not name companies or products in them either. In your own catalog `screenshots` is optional. Famlin ignores `catalog.json` keys it does not know, so a catalog can gain new fields without breaking older servers.
 
+## Layout
+
+A theme's **style** decides how things look; its **layout** decides where the menus are. They are independent: a `flat` theme can have a top bar, a `social` theme can keep the left sidebar. `layout` is an optional object in `theme.json`. Every key is optional and unknown keys or values are rejected.
+
+| Key | Values | Meaning |
+| --- | --- | --- |
+| `webNav` | `"sidebar"`, `"topbar"` | Web app, wide screens: the navigation is a left sidebar or a bar across the top. A top bar also moves the narrow-screen tab bar from the bottom to the top, as a row of icons. |
+| `mobileTabBar` | `"bottom"`, `"top"`, `"floating"` | Phone apps. `bottom` is the bar at the bottom, drawn in the style's own skin (a bevelled taskbar for `bevel`, a glossy bar for `glossy`, the standard bar otherwise). `top` is a row of tabs under the header. `floating` is a floating pill. |
+| `webShortcutsColumn` | `true`, `false` | Web feed, wide screens: a left column with shortcuts (members, photos, favourites) and your families. |
+| `webComposerCard` | `true`, `false` | Web feed: an inline "What's on your mind?" card above the posts that opens the composer. |
+
+What you leave out comes from the style:
+
+| Style | `webNav` | `mobileTabBar` | `webShortcutsColumn` | `webComposerCard` |
+| --- | --- | --- | --- | --- |
+| `flat` | `sidebar` | `bottom` | `false` | `false` |
+| `social` | `topbar` | `top` | `true` | `true` |
+| `bevel` | `sidebar` | `bottom` | `false` | `false` |
+| `glass` | `sidebar` | `floating` | `false` | `false` |
+| `glossy` | `sidebar` | `bottom` | `false` | `false` |
+
+So a theme with no `layout` looks exactly as its style always has. Example: a flat theme with a top bar and a floating phone tab bar, but no extra feed furniture:
+
+```json
+{
+  "id": "sunset",
+  "style": "flat",
+  "layout": {
+    "webNav": "topbar",
+    "mobileTabBar": "floating",
+    "webShortcutsColumn": false,
+    "webComposerCard": false
+  }
+}
+```
+
+(The other required fields are left out here; `layout` sits next to `style` in the full package shown above.) The server sends every client the complete, resolved layout. Apps that predate layouts ignore the field and use the layout of the theme's style, which is an acceptable fallback.
+
 ## Contrast rules
 
 Every colour set that is present (`light`, and `dark` if you have one) is checked against **WCAG AA** with a ratio of **4.5:1**. This is what Famlin's own test suite enforces over its fixture themes, and a theme installed from a catalog is validated with the same rules:
@@ -352,6 +392,7 @@ When a theme is installed or updated, the server checks all of this. Anything th
 | Package JSON | matches the schema in this page **strictly** (unknown keys are rejected); `id` and `style` equal the catalog entry |
 | Colours | `#rrggbb` or `rgb()`/`rgba()` (channels 0-255, alpha 0-1) only; `primary`, `bg`, the three text colours and `glassFrom`/`glassTo` opaque hex |
 | Shadows and font stack | only the safe grammars described above (px lengths required in shadows; no `;`, braces, `var()`, `url()`) |
+| Layout | optional `layout` object with only the keys and values listed in [Layout](#layout) |
 | Contrast | WCAG AA (4.5:1) for light and, if present, dark, see [Contrast rules](#contrast-rules) |
 | Integrity | sha256 of the package and every font matches `catalog.json` |
 | Name and description | `en` present (name at most 40, description at most 200 characters); language keys like `en`, `pt-PT` or `es-419` |
