@@ -736,6 +736,7 @@
         "updateCheck": "Update check",
         "pruneDiagnosticReports": "Prune diagnostic reports",
         "mediaMirror": "Immich upload mirror",
+        "themeCatalogCheck": "Theme catalog check",
         "pruneWebhookDeliveries": "Prune webhook deliveries"
       }
     },

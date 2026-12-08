@@ -20,6 +20,7 @@ const {
   parseCatalogRepo,
   compareVersions,
   catalogThemeAction,
+  catalogUpdateVersion,
   catalogStatus,
   tokenPatch,
 } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
@@ -97,6 +98,9 @@ test('a catalog theme offers install, update or nothing', () => {
   assert.equal(catalogThemeAction({ version: '1.0.0', installedVersion: null }), 'install')
   assert.equal(catalogThemeAction({ version: '1.1.0', installedVersion: '1.0.0' }), 'update')
   assert.equal(catalogThemeAction({ version: '1.1.0', installedVersion: '1.1.0' }), 'installed')
+  assert.equal(catalogThemeAction({ version: '1.1.0', installedVersion: '1.1.0', availableVersion: '1.2.0' }), 'update')
+  assert.equal(catalogUpdateVersion({ version: '1.1.0', availableVersion: '1.2.0' }), '1.2.0')
+  assert.equal(catalogUpdateVersion({ version: '1.1.0', availableVersion: null }), '1.1.0')
 })
 
 test('catalog status reflects the last check', () => {

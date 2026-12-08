@@ -101,10 +101,21 @@ export function compareVersions(a: string, b: string): number {
 export type CatalogThemeAction = 'install' | 'update' | 'installed'
 
 // What a catalog theme row offers: install when it isn't installed, update
-// when the catalog has a newer version than the installed one.
-export function catalogThemeAction(theme: { version: string; installedVersion: string | null }): CatalogThemeAction {
+// when the server flagged `availableVersion` (else when the catalog has a
+// newer version than the installed one).
+export function catalogThemeAction(theme: {
+  version: string
+  installedVersion: string | null
+  availableVersion?: string | null
+}): CatalogThemeAction {
   if (!theme.installedVersion) return 'install'
+  if (theme.availableVersion) return 'update'
   return compareVersions(theme.installedVersion, theme.version) < 0 ? 'update' : 'installed'
+}
+
+// The version an Update installs.
+export function catalogUpdateVersion(theme: { version: string; availableVersion?: string | null }): string {
+  return theme.availableVersion || theme.version
 }
 
 export type CatalogStatus = 'error' | 'ok' | 'pending'

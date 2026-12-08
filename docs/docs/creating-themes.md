@@ -64,7 +64,7 @@ Only the **light** block's `shape`, `elevation` and `type` apply; a dark appeara
 Because the values are written into generated CSS, only these formats are accepted, and nothing else (no named colours, `hsl()`, 3-digit hex, `url()` or gradients):
 
 - **`#rrggbb`**: six-digit hex.
-- **`rgb(r, g, b)`** or **`rgba(r, g, b, a)`**, with whole-number channels and an alpha of `0`, `1` or a decimal such as `0.62` or `.5` (`1.0` is rejected; write `1`).
+- **`rgb(r, g, b)`** or **`rgba(r, g, b, a)`**, with whole-number channels from `0` to `255` (`rgb(999, 0, 0)` is rejected) and an optional alpha of `0`, `1`, `1.0` (any number of zeros) or a decimal such as `0.62` or `.5`. Alpha above 1 is rejected.
 
 Some tokens are read by the contrast check or used as backdrops, so they must be **opaque six-digit hex**, no `rgb()`/`rgba()`: `primary`, `bg`, `textMuted`, `textBody`, `textTitle`, `glassFrom` and `glassTo`. All other colours may be hex or `rgb()`/`rgba()`.
 
@@ -171,8 +171,9 @@ Notes:
 - The accent (`primary`) stays the same in light and dark here; the neutrals (`bg`, `surface`, text colours) are what flip.
 - `fonts` is optional. Drop it, and the `'Sunset Sans'` family name from `type.web.body`, if you do not ship a font.
 - `family` is the name you then use in `type.web.body`; keep a system fallback at the end of the stack.
-- Shadows (`elevation.web.*`) may only contain letters, digits, spaces and `# . , ( ) % -` (or be exactly `none`), at most 200 characters; no `;`, braces, quotes or `url()`. The same goes for `type.web.body`, which allows only letters, digits, spaces, commas, quotes and `-` (at most 300 characters).
-- Corner radii are whole numbers from 0 to 64. A mobile shadow is `{ y, opacity, radius, elevation }`.
+- A web shadow (`elevation.web.*`) is `none` or one or more comma-separated layers, each `[inset ]<x> <y> [<blur> [<spread>]] <colour>`, where every length is `0` or a number with `px` (so `1 2 3 #000000` is rejected) and the colour is `#rrggbb` or `rgb()`/`rgba()`; at most 300 characters. No `;`, braces, `var()` or `url()`.
+- `type.web.body` is a comma-separated list of bare words (`system-ui`, `sans-serif`) or `'Quoted Name'` entries made of letters, digits, spaces and `-`; at most 300 characters. No `url()`, `var()`, `calc()` or parentheses.
+- Corner radii are whole numbers from 0 to 64. A mobile shadow is `{ y, opacity, radius, elevation }`: `y` and `radius` from -64/0 up to 64, `opacity` from 0 to 1, `elevation` a whole number from 0 to 24.
 
 ### meta.json
 
@@ -306,7 +307,7 @@ The easiest way to share a theme is a pull request to the community catalog, [`T
 
 1. Fork the repository and add `themes/<id>/theme.json` and `meta.json` (plus optional `fonts/`).
 2. Run `npm run validate`, then open a pull request. CI runs the tests, the validation, the build and the preview, and, for a change to an existing theme's `theme.json` or `fonts/`, checks that the `version` in `meta.json` was raised.
-3. When the pull request is merged to `main`, a release is published **automatically** (tagged `catalog-YYYYMMDD-HHMM`, with `catalog.json` and the assets built from the repository). No one has to publish anything by hand, and servers see the update on their next daily check.
+3. When the pull request is merged to `main`, a release is published **automatically** (tagged `catalog-YYYYMMDD-HHMMSS`, with `catalog.json` and the assets built from the repository). No one has to publish anything by hand, and servers see the update on their next daily check.
 
 Admins use the catalog by adding the repository `TimVanOnckelen/famlin-themes` on the Themes page (owner `TimVanOnckelen`, repository `famlin-themes`; no token is needed because it is public). See [Themes in the admin configuration](./admin-configuration.md#themes).
 
@@ -331,11 +332,11 @@ When a theme is installed or updated, the server checks all of this. Anything th
 | Font licence | `OFL-1.1`, `Apache-2.0`, `MIT` or `CC0-1.0` |
 | Theme id | `^[a-z][a-z0-9-]{1,30}$`, not built in, unique among installed themes; in the community repository also equal to the folder name |
 | Package JSON | matches the schema in this page **strictly** (unknown keys are rejected); `id` and `style` equal the catalog entry |
-| Colours | `#rrggbb` or `rgb()`/`rgba()` only; `primary`, `bg`, the three text colours and `glassFrom`/`glassTo` opaque hex |
-| Shadows and font stack | only the safe character sets described above (no `;`, braces, `url()`) |
+| Colours | `#rrggbb` or `rgb()`/`rgba()` (channels 0-255, alpha 0-1) only; `primary`, `bg`, the three text colours and `glassFrom`/`glassTo` opaque hex |
+| Shadows and font stack | only the safe grammars described above (px lengths required in shadows; no `;`, braces, `var()`, `url()`) |
 | Contrast | WCAG AA (4.5:1) for light and, if present, dark, see [Contrast rules](#contrast-rules) |
 | Integrity | sha256 of the package and every font matches `catalog.json` |
-| Name and description | `en` present (name at most 40, description at most 200 characters) |
+| Name and description | `en` present (name at most 40, description at most 200 characters); language keys like `en`, `pt-PT` or `es-419` |
 | `meta.json` (community repository) | exactly `version`, `name`, `description`, `tags`; `version` raised when `theme.json` or fonts change |
 | Tags | only `modern`, `retro`, `dark`, `colourful`, `minimal` |
 
@@ -349,5 +350,17 @@ Adding a catalog or refreshing it can fail with one of these codes in the admin 
 | `catalogUnauthorized` | The token is missing, expired, or does not have read-only **Contents** access to that repository; or GitHub rate-limited the request. |
 | `catalogInvalid` | `catalog.json` or a package breaks a rule: bad JSON or schema, an `id` that is built in or does not match the pattern, mismatched `id` or `style`, a wrong sha256, a file over its size limit, a font that is not woff2 or has a disallowed licence, or failing contrast. Run `npm run validate` in the catalog repository to find which. |
 | `catalogNetwork` | The Famlin server could not reach `api.github.com` (firewall, DNS, proxy or GitHub being down). Try again, then check the server's outbound network access. |
+| `catalogExists` | That repository is already added as a catalog (owner and repository are compared ignoring case). |
+
+Installing or updating a theme can fail with one of these codes:
+
+| Code | Likely cause |
+| --- | --- |
+| `themeChecksum` | A downloaded package or font does not match the sha256 in `catalog.json`: the release assets were changed or rebuilt after `catalog.json` was written. Publish a fresh release. |
+| `themeTooLarge` | A package is over 64 KB or a font over 512 KB. |
+| `themeInvalid` | The package is not valid JSON or breaks the schema (an unknown key, a bad colour, shadow or font stack), its `id`, `style` or dark variant disagrees with `catalog.json`, the fonts it declares differ from the ones the catalog lists, an asset is missing from the release, or a font is not a woff2 file. Run `npm run validate`. |
+| `themeContrast` | Light or dark colours miss WCAG AA 4.5:1, see [Contrast rules](#contrast-rules). |
+| `themeIdTaken` | The id is a built-in theme, is already installed from another catalog, or is already installed from this one: Install never replaces or downgrades an installed theme, use **Update** for a newer version (or remove the theme first). |
+| `themeNoUpdate` | The catalog has no newer version than the installed one (or the theme's catalog was removed). |
 
 If a theme installs but looks wrong, check that its `style` is the one you intended (the style changes layout, not just colours), and that `primaryTint` and `border` are visible against `surface`.

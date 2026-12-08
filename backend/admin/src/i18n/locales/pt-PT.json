@@ -736,6 +736,7 @@
         "updateCheck": "Verificação de atualizações",
         "pruneDiagnosticReports": "Limpar relatórios de diagnóstico",
         "mediaMirror": "Espelho de envios para o Immich",
+        "themeCatalogCheck": "Verificação de catálogos de temas",
         "pruneWebhookDeliveries": "Limpar entregas de webhooks"
       }
     },

@@ -859,10 +859,12 @@ paths:
         Public, no authentication — the web app links it before anyone has
         signed in. Only for a theme an admin installed from a theme catalog
         (server feature `themeCatalogs`; a `ThemeOption`'s `cssUrl` is this
-        path) and only its currently installed version, so the response is
-        `Cache-Control: immutable` and an update is a new URL. The output is
-        what the design-tokens generator writes for a built-in theme, plus
-        `@font-face` rules for the theme's fonts.
+        path). The current version is `Cache-Control: immutable` and an update
+        is a new URL; a request for any other version of an installed theme
+        (a client that cached the old URL) gets a `302` to the current URL with
+        `Cache-Control: no-cache`. The output is what the design-tokens
+        generator writes for a built-in theme, plus `@font-face` rules for the
+        theme's fonts.
       security: []
       parameters:
         - name: id
@@ -881,6 +883,12 @@ paths:
           content:
             text/css:
               schema: { type: string }
+        '302':
+          description: Another version of the installed theme was requested; redirects to the current one
+          headers:
+            Location:
+              schema: { type: string }
+              example: /themes/sunset/1.2.0/theme.css
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -891,8 +899,10 @@ paths:
       summary: Download a font of an installed theme
       description: >-
         Public. Only the `.woff2` files the installed theme's package
-        declares; same caching as the stylesheet. Never reachable under
-        `/uploads/`.
+        declares; same caching as the stylesheet, and the same `302` to the
+        current version's URL for another version of the theme when the current
+        version still declares that file name (else `404`). Never reachable
+        under `/uploads/`.
       security: []
       parameters:
         - name: id
@@ -916,6 +926,11 @@ paths:
           content:
             font/woff2:
               schema: { type: string, format: binary }
+        '302':
+          description: Another version was requested; redirects to the current version's font
+          headers:
+            Location:
+              schema: { type: string }
         '404':
           $ref: '#/components/responses/NotFound'
 

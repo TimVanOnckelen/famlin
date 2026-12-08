@@ -38,7 +38,9 @@ export const THEMES_DIR_NAME = 'themes'
 export const themesDir = path.join(uploadsDir, THEMES_DIR_NAME)
 
 const SHA256_RE = /^[0-9a-fA-F]{64}$/
-const LANG_RE = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/
+// Same language-tag and length rules as the reference validator's metaSchema
+// (famlin-themes, scripts/lib/schema.mjs); see tokens.ts.
+const LANG_RE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/
 const localized = (max: number) =>
   z
     .record(z.string().regex(LANG_RE), z.string().min(1).max(max))
@@ -47,8 +49,8 @@ const localized = (max: number) =>
 export const catalogEntrySchema = z.object({
   id: z.string().regex(THEME_ID_RE),
   version: z.string().regex(THEME_VERSION_RE),
-  name: localized(60),
-  description: localized(240),
+  name: localized(40),
+  description: localized(200),
   tags: z.array(z.enum(THEME_TAGS)).max(5).default([]),
   style: z.enum(THEME_STYLES),
   hasDark: z.boolean(),
@@ -214,9 +216,18 @@ export async function createCatalog(input: CatalogInput) {
   await assertNotDuplicate(input.owner, input.repo)
   const token = input.token || null
   const loaded = await loadCatalog(input.owner, input.repo, token)
-  const row = await prisma.themeCatalog.create({
-    data: { owner: input.owner, repo: input.repo, token, ...catalogData(loaded) },
-  })
+  let row
+  try {
+    row = await prisma.themeCatalog.create({
+      data: { owner: input.owner, repo: input.repo, token, ...catalogData(loaded) },
+    })
+  } catch (err) {
+    // A concurrent add of the same repo lost the race for the unique index.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      throw new ThemeCatalogError('catalogExists')
+    }
+    throw err
+  }
   return catalogDto(row)
 }
 
@@ -244,10 +255,18 @@ export async function updateCatalog(id: string, input: Partial<CatalogInput>) {
   const token = nextCatalogToken(row, { owner, repo }, input.token)
   await assertNotDuplicate(owner, repo, id)
   const loaded = await loadCatalog(owner, repo, token)
-  const saved = await prisma.themeCatalog.update({
-    where: { id },
-    data: { owner, repo, token, ...catalogData(loaded) },
-  })
+  let saved
+  try {
+    saved = await prisma.themeCatalog.update({
+      where: { id },
+      data: { owner, repo, token, ...catalogData(loaded) },
+    })
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      throw new ThemeCatalogError('catalogExists')
+    }
+    throw err
+  }
   await syncAvailableVersions(id, loaded.entries)
   return catalogDto(saved)
 }
@@ -400,6 +419,16 @@ async function installFromCatalog(catalogId: string, themeId: string, mode: 'ins
   // An id already installed from another catalog can't be taken over; one
   // whose catalog was removed (catalogId null) can.
   if (existing && existing.catalogId && existing.catalogId !== catalogId) throw new ThemeCatalogError('themeIdTaken')
+  // Installing is for themes not installed yet. Re-installing one from the same
+  // catalog would silently replace (or downgrade) it, so that is refused: its
+  // newer version arrives through Update, and Remove then Install resets it.
+  // An orphan (its catalog was removed) can be adopted, but only by a newer
+  // version.
+  if (mode === 'install' && existing) {
+    if (existing.catalogId === catalogId || compareVersions(entry.version, existing.version) <= 0) {
+      throw new ThemeCatalogError('themeIdTaken')
+    }
+  }
   if (mode === 'update' && existing && compareVersions(entry.version, existing.version) <= 0) {
     // Record what we saw, so a stale "update available" goes away.
     await syncAvailableVersions(catalogId, loaded.entries)

@@ -32,88 +32,86 @@ export const FONT_ASSET_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.woff2$/
 export const FONT_LICENSES = ['OFL-1.1', 'Apache-2.0', 'MIT', 'CC0-1.0'] as const
 export const THEME_TAGS = ['modern', 'retro', 'dark', 'colourful', 'minimal'] as const
 
-const HEX = /^#[0-9a-fA-F]{6}$/
-const RGBA = /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d{1,3}|1\.0{1,3}))?\s*\)$/
-const hexColor = z.string().regex(HEX)
-const anyColor = z
-  .string()
-  .max(40)
-  .refine((v) => HEX.test(v) || RGBA.test(v))
+// The grammar below is a faithful port of the reference validator in
+// https://github.com/TimVanOnckelen/famlin-themes (scripts/lib/schema.mjs and
+// contrast.mjs): a theme that passes the community repo's CI must install here
+// and vice versa, so there is exactly one rule set. Change both together.
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be #rrggbb')
+const CH = '(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)'
+const ALPHA = '(?:0|1|0?\\.\\d+|1\\.0+)'
+const RGBA_SRC = `rgba?\\(\\s*${CH}\\s*,\\s*${CH}\\s*,\\s*${CH}\\s*(?:,\\s*${ALPHA}\\s*)?\\)`
+const COLOR_SRC = `(?:#[0-9a-fA-F]{6}|${RGBA_SRC})`
+const rgba = z.string().regex(new RegExp(`^${RGBA_SRC}$`), 'channels must be 0-255, alpha 0-1')
+const color = z.union([hex, rgba], { error: 'must be #rrggbb or rgb()/rgba() (channels 0-255, alpha 0-1)' })
+// Text, primary and backdrops are read by the contrast check (and primary by
+// the generator's hexToRgb); keep exactly those opaque hex.
+const opaque = hex
+const px = z.number().int().min(0).max(64)
 
-const CORE_COLORS = {
-  primary: hexColor,
-  primaryDark: hexColor,
-  primaryLight: hexColor,
-  primaryTint: hexColor,
-  primaryBorder: anyColor,
-  bg: hexColor,
-  loginBgFrom: hexColor,
-  loginBgTo: hexColor,
-  surface: anyColor,
-  border: anyColor,
-  textMuted: hexColor,
-  textBody: hexColor,
-  textTitle: hexColor,
-}
-// Optional, style-specific colours (the generator knows what to do with each).
-const STYLE_COLORS = {
-  bevelLight: hexColor.optional(),
-  bevelShadow: hexColor.optional(),
-  bevelDark: hexColor.optional(),
-  glassFrom: hexColor.optional(),
-  glassTo: hexColor.optional(),
-  glassBorder: anyColor.optional(),
-  feedGap: hexColor.optional(),
-  iconButtonBg: hexColor.optional(),
-}
-const colorSet = z.strictObject({ ...CORE_COLORS, ...STYLE_COLORS })
-
-const radius = z.number().min(0).max(200)
-const webShape = z.strictObject({
-  sm: radius,
-  input: radius,
-  md: radius,
-  lg: radius,
-  pill: radius.optional(),
+const colorSet = z.strictObject({
+  primary: opaque,
+  primaryDark: color,
+  primaryLight: color,
+  primaryTint: color,
+  primaryBorder: color,
+  bg: opaque,
+  loginBgFrom: color,
+  loginBgTo: color,
+  surface: color,
+  border: color,
+  textMuted: opaque,
+  textBody: opaque,
+  textTitle: opaque,
+  feedGap: color.optional(),
+  iconButtonBg: color.optional(),
+  bevelLight: color.optional(),
+  bevelShadow: color.optional(),
+  bevelDark: color.optional(),
+  glassFrom: opaque.optional(),
+  glassTo: opaque.optional(),
+  glassBorder: color.optional(),
 })
+
+const webShape = z.strictObject({ sm: px, input: px, md: px, lg: px, pill: px.optional() })
 const mobileShape = z.strictObject({
-  s: radius,
-  sm: radius,
-  input: radius,
-  md: radius,
-  card: radius,
-  lg: radius,
-  feedBlock: radius,
-  xl: radius,
-  xxl: radius,
-  xxxl: radius,
-  pill: radius.optional(),
+  s: px,
+  sm: px,
+  input: px,
+  md: px,
+  card: px,
+  lg: px,
+  feedBlock: px,
+  xl: px,
+  xxl: px,
+  xxxl: px,
+  pill: px.optional(),
 })
 
-const LENGTH = String.raw`-?\d{1,3}(?:\.\d{1,2})?(?:px)?`
-const SHADOW_COLOR = String.raw`(?:#[0-9a-fA-F]{6}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:,\s*(?:0|1|0?\.\d{1,3})\s*)?\))`
-const SHADOW_LAYER = String.raw`(?:inset\s+)?${LENGTH}(?:\s+${LENGTH}){1,3}\s+${SHADOW_COLOR}`
-const SHADOW_RE = new RegExp(String.raw`^(?:none|${SHADOW_LAYER}(?:\s*,\s*${SHADOW_LAYER}){0,3})$`)
-const shadow = z.string().max(300).regex(SHADOW_RE)
+// One CSS shadow layer: (inset )?<len> <len>( <len>( <len>)?)? <colour>; or `none`.
+const LEN = '(?:0|-?\\d{1,3}(?:\\.\\d{1,2})?px)'
+const LAYER = `(?:inset )?${LEN} ${LEN}(?: ${LEN}(?: ${LEN})?)? ${COLOR_SRC}`
+export const SHADOW_RE = new RegExp(`^(?:none|${LAYER}(?:, ${LAYER})*)$`)
+const shadow = z.string().max(300).regex(SHADOW_RE, 'invalid shadow')
 
 const nativeShadow = z.strictObject({
-  y: z.number().min(-100).max(100),
+  y: z.number().min(-64).max(64),
   opacity: z.number().min(0).max(1),
-  radius: z.number().min(0).max(100),
-  elevation: z.number().min(0).max(50),
+  radius: z.number().min(0).max(64),
+  elevation: z.number().int().min(0).max(24),
 })
 
-// A font-family list: bare identifiers or quoted names, nothing else.
-const FONT_ITEM =
-  /^(?:'[A-Za-z0-9][A-Za-z0-9 _-]{0,40}'|"[A-Za-z0-9][A-Za-z0-9 _-]{0,40}"|-?[A-Za-z][A-Za-z0-9_-]{0,40}(?: [A-Za-z][A-Za-z0-9_-]{0,40}){0,3})$/
-const fontStack = z
-  .string()
-  .max(200)
-  .refine((v) => v.split(/\s*,\s*/).every((item) => FONT_ITEM.test(item)))
+// Comma list of 'Quoted Name' (letters, digits, spaces, hyphens) or bare identifier words.
+const FONT_ITEM = `(?:'[A-Za-z0-9][A-Za-z0-9 \\-]*'|-?[A-Za-z][A-Za-z0-9\\-]*)`
+export const FONT_STACK_RE = new RegExp(`^${FONT_ITEM}(?:, ${FONT_ITEM})*$`)
+const fontStack = z.string().max(300).regex(FONT_STACK_RE)
 
 const packageFont = z.strictObject({
-  family: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 _-]{0,40}$/),
-  weight: z.number().int().min(100).max(900).multipleOf(100),
+  family: z
+    .string()
+    .min(1)
+    .max(60)
+    .regex(/^[A-Za-z0-9 -]+$/),
+  weight: z.number().int().min(100).max(900),
   style: z.enum(['normal', 'italic']),
   asset: z.string().regex(FONT_ASSET_RE),
   license: z.enum(FONT_LICENSES),
@@ -155,11 +153,14 @@ interface Rgba {
   a: number
 }
 
-const parse = (value: string): Rgba => {
+export const parse = (value: string): Rgba => {
   const m = value.match(/^rgba?\(([^)]+)\)$/)
   if (m) {
     const [r, g, b, a = 1] = m[1].split(',').map((v) => parseFloat(v))
-    return { r, g, b, a }
+    // Clamp like a browser does (and the reference contrast.mjs), so
+    // out-of-range values can't skew the maths.
+    const c = (v: number, max: number) => Math.min(max, Math.max(0, Number.isNaN(v) ? 0 : v))
+    return { r: c(r, 255), g: c(g, 255), b: c(b, 255), a: c(a, 1) }
   }
   const n = parseInt(value.slice(1), 16)
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 1 }

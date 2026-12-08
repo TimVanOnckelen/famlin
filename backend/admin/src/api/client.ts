@@ -171,6 +171,7 @@ export interface CatalogTheme {
   style: string
   hasDark: boolean
   installedVersion: string | null
+  availableVersion: string | null
 }
 
 export interface AdminThemeCatalog {

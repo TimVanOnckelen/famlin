@@ -379,6 +379,51 @@ describe('theme catalogs', () => {
       expect((await prisma.installedTheme.findUniqueOrThrow({ where: { id: 'sunset' } })).version).toBe('1.0.0')
     })
 
+    it('does not let Install replace or downgrade an installed theme', async () => {
+      gh = installGithubMock({ [KEY]: publicRepo() })
+      const { id } = await addCatalog()
+      expect((await install(id)).statusCode).toBe(201)
+      gh.repos[KEY] = publicRepo([buildTheme('sunset', '0.5.0')], 'v0.5.0')
+      const downgrade = await install(id)
+      expect(downgrade.statusCode).toBe(409)
+      expect(downgrade.json().code).toBe('themeIdTaken')
+      gh.repos[KEY] = publicRepo([buildTheme('sunset', '2.0.0')], 'v2.0.0')
+      const replace = await install(id)
+      expect(replace.statusCode).toBe(409)
+      expect(replace.json().code).toBe('themeIdTaken')
+      expect((await prisma.installedTheme.findUniqueOrThrow({ where: { id: 'sunset' } })).version).toBe('1.0.0')
+      // Update is the way to a newer version.
+      expect((await call('POST', '/api/admin/installed-themes/sunset/update')).statusCode).toBe(200)
+    })
+
+    it('maps a lost race on the catalog unique index to catalogExists', async () => {
+      gh = installGithubMock({ [KEY]: publicRepo() })
+      await addCatalog()
+      // Let the pre-check pass as if a concurrent request had not committed yet.
+      const spy = vi.spyOn(prisma.themeCatalog, 'findFirst').mockResolvedValueOnce(null)
+      const res = await call('POST', '/api/admin/theme-catalogs', { owner: 'acme', repo: 'themes' })
+      spy.mockRestore()
+      expect(res.statusCode).toBe(409)
+      expect(res.json().code).toBe('catalogExists')
+    })
+
+    it('leaves an installed theme whose package no longer validates out of every list', async () => {
+      gh = installGithubMock({ [KEY]: publicRepo() })
+      const { id } = await addCatalog()
+      await install(id)
+      await call('PUT', '/api/admin/themes', { offered: ['famlin', 'sunset'], default: 'famlin' })
+      const ids = async (url: string, user?: typeof member) => {
+        const res = await app.inject({ method: 'GET', url, headers: user ? authHeader(user) : undefined })
+        return (res.json().themes?.offered ?? res.json().offered).map((t: { id: string }) => t.id)
+      }
+      expect(await ids('/api/auth/server-info')).toContain('sunset')
+      expect(await ids('/api/themes', member)).toContain('sunset')
+
+      await prisma.installedTheme.update({ where: { id: 'sunset' }, data: { package: { id: 'sunset' } } })
+      expect(await ids('/api/auth/server-info')).not.toContain('sunset')
+      expect(await ids('/api/themes', member)).not.toContain('sunset')
+    })
+
     it('says so for a theme that is not in the catalog', async () => {
       gh = installGithubMock({ [KEY]: publicRepo() })
       const { id } = await addCatalog()
@@ -414,12 +459,33 @@ describe('theme catalogs', () => {
       expect(font.rawPayload).toEqual(FONT_BYTES)
     })
 
+    it('redirects another version of an installed theme to the current one, without immutable caching', async () => {
+      gh = installGithubMock({ [KEY]: publicRepo() })
+      const { id } = await addCatalog()
+      await install(id)
+
+      const css = await app.inject({ method: 'GET', url: '/themes/sunset/0.9.0/theme.css' })
+      expect(css.statusCode).toBe(302)
+      expect(css.headers.location).toBe('/themes/sunset/1.0.0/theme.css')
+      expect(css.headers['cache-control']).toBe('no-cache')
+
+      const font = await app.inject({ method: 'GET', url: '/themes/sunset/0.9.0/fonts/sunset-Regular.woff2' })
+      expect(font.statusCode).toBe(302)
+      expect(font.headers.location).toBe('/themes/sunset/1.0.0/fonts/sunset-Regular.woff2')
+      expect(font.headers['cache-control']).toBe('no-cache')
+      // A font the current version doesn't declare, or an unknown theme: 404.
+      expect((await app.inject({ method: 'GET', url: '/themes/sunset/0.9.0/fonts/old.woff2' })).statusCode).toBe(404)
+      expect((await app.inject({ method: 'GET', url: '/themes/nope/0.9.0/theme.css' })).statusCode).toBe(404)
+      // The current version keeps its immutable caching.
+      const current = await app.inject({ method: 'GET', url: '/themes/sunset/1.0.0/theme.css' })
+      expect(current.headers['cache-control']).toBe('public, max-age=31536000, immutable')
+    })
+
     it('404s anything else, and never serves the font directory through /uploads', async () => {
       gh = installGithubMock({ [KEY]: publicRepo() })
       const { id } = await addCatalog()
       await install(id)
       for (const url of [
-        '/themes/sunset/9.9.9/theme.css',
         '/themes/nope/1.0.0/theme.css',
         '/themes/..%2F..%2Fetc/1.0.0/theme.css',
         '/themes/sunset/1.0.0/fonts/other.woff2',
@@ -463,7 +529,11 @@ describe('theme catalogs', () => {
       expect(fs.existsSync(path.join(themesPath, 'sunset', '1.1.0', 'sunset-Regular.woff2'))).toBe(true)
       expect(fs.existsSync(path.join(themesPath, 'sunset', '1.0.0'))).toBe(false)
       expect((await app.inject({ method: 'GET', url: '/themes/sunset/1.1.0/theme.css' })).statusCode).toBe(200)
-      expect((await app.inject({ method: 'GET', url: '/themes/sunset/1.0.0/theme.css' })).statusCode).toBe(404)
+      // The old URL (cached by a client) redirects to the current one, uncached.
+      const stale = await app.inject({ method: 'GET', url: '/themes/sunset/1.0.0/theme.css' })
+      expect(stale.statusCode).toBe(302)
+      expect(stale.headers.location).toBe('/themes/sunset/1.1.0/theme.css')
+      expect(stale.headers['cache-control']).toBe('no-cache')
       // Still offered, still the default: an update never changes the choice.
       expect((await call('GET', '/api/admin/themes')).json()).toMatchObject({
         offered: ['famlin', 'sunset'],

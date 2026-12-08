@@ -189,8 +189,9 @@ export function themeConfigFrom(
   return { offered, default: fallback }
 }
 
-// Installed themes as registry entries. The (up to 64 KB) package is read
-// only when the mobile tokens are wanted.
+// Installed themes as registry entries. Every package is parsed, so a row whose
+// package no longer validates is left out of every surface (server-info and
+// /api/themes alike); the mobile tokens are attached only when wanted.
 async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinition[]> {
   const rows = await prisma.installedTheme.findMany({
     orderBy: { installedAt: 'asc' },
@@ -200,7 +201,7 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
       manifest: true,
       availableVersion: true,
       catalogId: true,
-      package: withTokens,
+      package: true,
     },
   })
   const definitions: ThemeDefinition[] = []
@@ -213,12 +214,9 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
       tags: string[]
     }
     const level = Math.max(RUNTIME_THEME_LEVEL, STYLE_LEVEL[manifest.style] ?? RUNTIME_THEME_LEVEL)
-    let tokens: ThemeDefinition['tokens']
-    if (withTokens && 'package' in row) {
-      const parsed = themePackageSchema.safeParse(row.package)
-      if (!parsed.success) continue
-      tokens = mobileTokens(parsed.data)
-    }
+    const parsed = themePackageSchema.safeParse(row.package)
+    if (!parsed.success) continue
+    const tokens: ThemeDefinition['tokens'] | undefined = withTokens ? mobileTokens(parsed.data) : undefined
     definitions.push({
       id: row.id,
       version: row.version,

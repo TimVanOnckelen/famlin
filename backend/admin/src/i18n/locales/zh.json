@@ -736,6 +736,7 @@
         "updateCheck": "更新检查",
         "pruneDiagnosticReports": "清理诊断报告",
         "mediaMirror": "Immich 上传同步",
+        "themeCatalogCheck": "主题目录检查",
         "pruneWebhookDeliveries": "清理 Webhook 投递记录"
       }
     },

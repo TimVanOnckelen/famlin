@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url'
 import {
   mobileTokens,
   packageContrastFailures,
+  parse,
   renderInstalledThemeCss,
   renderThemeCss,
   renderThemeTs,
@@ -87,6 +88,30 @@ describe('theme package schema', () => {
     ['a font stack with a quote break-out', (t: PackageJson) => (t.type.web.body = "Arial'; } x {")],
     ['a font stack with url()', (t: PackageJson) => (t.type.web.body = 'url(x)')],
     ['an id with a path', (t: PackageJson) => (t.id = '../etc')],
+    ['an rgb channel above 255', (t: PackageJson) => (t.light.color.surface = 'rgb(999, 999, 999)')],
+    ['an alpha above 1', (t: PackageJson) => (t.light.color.border = 'rgba(0, 0, 0, 2)')],
+    ['a translucent colour where hex is required', (t: PackageJson) => (t.light.color.textBody = 'rgba(0, 0, 0, 0.9)')],
+    ['a translucent primary', (t: PackageJson) => (t.light.color.primary = 'rgb(10, 20, 30)')],
+    ['a var() shadow', (t: PackageJson) => (t.elevation.web.card = '0 0 1px var(--x)')],
+    ['a shadow with a url() colour', (t: PackageJson) => (t.elevation.web.raised = '0 0 1px url(x) #000000')],
+    ['a shadow without px units', (t: PackageJson) => (t.elevation.web.card = '1px 2 3px #000000')],
+    ['a shadow with an out-of-range colour', (t: PackageJson) => (t.elevation.web.card = '0 0 4px rgb(999,0,0)')],
+    ['a font stack with var()', (t: PackageJson) => (t.type.web.body = 'var(--x), serif')],
+    ['a font stack with calc()', (t: PackageJson) => (t.type.web.body = 'calc(1px), serif')],
+    ['a font stack over 300 characters', (t: PackageJson) => (t.type.web.body = `${'a'.repeat(301)}`)],
+    ['a fractional radius', (t: PackageJson) => (t.shape.web.sm = 4.5)],
+    ['a radius above 64', (t: PackageJson) => (t.shape.mobile.card = 65)],
+    ['a native shadow elevation above 24', (t: PackageJson) => (t.elevation.mobile.card.elevation = 25)],
+    [
+      'a font family with a quote',
+      (t: PackageJson) =>
+        (t.fonts = [{ family: "X'", weight: 400, style: 'normal', asset: 'x.woff2', license: 'MIT' }]),
+    ],
+    [
+      'a font weight above 900',
+      (t: PackageJson) =>
+        (t.fonts = [{ family: 'X', weight: 1000, style: 'normal', asset: 'x.woff2', license: 'MIT' }]),
+    ],
     ['an unknown style', (t: PackageJson) => (t.style = 'wild')],
     [
       'a font with a path asset',
@@ -113,6 +138,32 @@ describe('theme package schema', () => {
     const theme = clone()
     mutate(theme)
     expect(themePackageSchema.safeParse(theme).success).toBe(false)
+  })
+
+  it.each([
+    ['rgba on a non-text colour', (t: PackageJson) => (t.light.color.primaryDark = 'rgba(10, 20, 30, 0.5)')],
+    ['alpha 1.0', (t: PackageJson) => (t.light.color.border = 'rgba(0, 0, 0, 1.0)')],
+    ['alpha .5', (t: PackageJson) => (t.light.color.border = 'rgba(0, 0, 0, .5)')],
+    ['rgb() on a feed gap', (t: PackageJson) => (t.light.color.feedGap = 'rgb(240, 240, 240)')],
+    [
+      'layered, inset and none shadows',
+      (t: PackageJson) => {
+        t.elevation.web.card = '0 1px 2px rgba(0, 0, 0, 0.2), inset 0px -1px 0 #ffffff'
+        t.elevation.web.raised = 'none'
+      },
+    ],
+    ['a quoted font stack', (t: PackageJson) => (t.type.web.body = "'Open Sans', system-ui, sans-serif")],
+    ['a bare-word font stack', (t: PackageJson) => (t.type.web.body = '-apple-system, Arial, sans-serif')],
+  ])('accepts %s', (_name, mutate) => {
+    const theme = clone()
+    mutate(theme)
+    const parsed = themePackageSchema.safeParse(theme)
+    expect(parsed.success, JSON.stringify(parsed.error?.issues)).toBe(true)
+  })
+
+  it('clamps out-of-range channels in the contrast maths like the reference', () => {
+    expect(parse('rgb(999, -5, 300)')).toEqual({ r: 255, g: 0, b: 255, a: 1 })
+    expect(parse('rgba(1, 2, 3, 7)').a).toBe(1)
   })
 
   it('flags low contrast', () => {

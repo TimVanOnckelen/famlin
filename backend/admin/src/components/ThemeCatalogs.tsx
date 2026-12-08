@@ -13,6 +13,7 @@ import {
   catalogErrorKey,
   catalogStatus,
   catalogThemeAction,
+  catalogUpdateVersion,
   localizedText,
   parseCatalogRepo,
   tokenPatch,
@@ -250,7 +251,7 @@ function CatalogCard({
                     disabled={busy !== null}
                     onClick={() => void run(`update:${theme.id}`, () => api.updateInstalledTheme(theme.id), true)}
                   >
-                    {t('themes.catalogs.updateTo', { version: theme.version })}
+                    {t('themes.catalogs.updateTo', { version: catalogUpdateVersion(theme) })}
                   </Button>
                 )}
                 {action !== 'install' && (
