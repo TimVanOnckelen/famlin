@@ -1,3 +1,6 @@
+import { type ThemeLayout } from './themeLayout';
+export type { ThemeLayout } from './themeLayout';
+export { STYLE_LAYOUT_DEFAULTS, THEME_LAYOUT_KEYS, resolveThemeLayout } from './themeLayout';
 export declare const DEFAULT_UI_THEME = "famlin";
 export interface ThemeAuthor {
     name: string;
@@ -18,15 +21,6 @@ export interface ThemeOption {
     author?: ThemeAuthor;
     layout?: Partial<ThemeLayout>;
 }
-export interface ThemeLayout {
-    webNav: 'sidebar' | 'topbar';
-    mobileTabBar: 'bottom' | 'top' | 'floating';
-    webShortcutsColumn: boolean;
-    webComposerCard: boolean;
-}
-export declare const THEME_LAYOUT_KEYS: readonly ['webNav', 'mobileTabBar', 'webShortcutsColumn', 'webComposerCard'];
-export declare const STYLE_LAYOUT_DEFAULTS: Record<string, ThemeLayout>;
-export declare function resolveThemeLayout(style: string | null | undefined, layout?: unknown): ThemeLayout;
 export interface ThemeTokens {
     id: string;
     style: string;
