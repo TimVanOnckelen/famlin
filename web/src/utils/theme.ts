@@ -1,8 +1,11 @@
-import { DEFAULT_UI_THEME, type ResolvedTheme } from '@famlin/api-client'
+import { DEFAULT_UI_THEME, resolveThemeLayout, type ResolvedTheme, type ThemeLayout } from '@famlin/api-client'
 
 // Opt-in member themes (issue #542). The theme is drawn through attributes
 // on <html>: `data-theme` (the theme id), `data-style` (its built-in style)
 // and `data-scheme="dark"` (its dark variant, when the device prefers dark).
+// Where the menus go is a separate axis, the theme's layout: `data-nav="topbar"`
+// when its webNav is a top bar (nothing for the sidebar). The other layout
+// flags (shortcuts column, composer card) are read through useThemeLayout().
 // The default `famlin` theme is "no attributes", so index.css's :root values
 // apply untouched for every member who never picks a theme.
 
@@ -23,6 +26,8 @@ interface StoredTheme {
   dark: boolean
   // Installed (catalog) themes: the same-origin stylesheet to draw them with.
   cssUrl?: string
+  // The resolved layout; absent in what an older build stored.
+  layout?: ThemeLayout
 }
 
 // Only a same-origin path under /themes/ may become a stylesheet link —
@@ -70,6 +75,36 @@ const darkQuery = () =>
 
 let current: StoredTheme = { id: DEFAULT_UI_THEME, style: 'flat', dark: false }
 let listening = false
+let appliedLayout: ThemeLayout | null = null
+let domLayout: ThemeLayout | null = null
+let domLayoutKey = ''
+const layoutListeners = new Set<() => void>()
+
+// The layout drawn right now, for useThemeLayout(). Until a theme is applied
+// it is derived from <html> (what public/theme-boot.js or the server drew).
+export function getThemeLayout(): ThemeLayout {
+  if (appliedLayout) return appliedLayout
+  const root = document.documentElement
+  const style = root.getAttribute('data-style') || 'flat'
+  const fromDom = resolveThemeLayout(
+    style,
+    root.getAttribute('data-nav') === 'topbar' ? { webNav: 'topbar' } : undefined
+  )
+  // useSyncExternalStore needs the same object back while nothing changed.
+  const key = JSON.stringify(fromDom)
+  if (domLayoutKey !== key) {
+    domLayoutKey = key
+    domLayout = fromDom
+  }
+  return domLayout!
+}
+
+export function subscribeThemeLayout(listener: () => void) {
+  layoutListeners.add(listener)
+  return () => {
+    layoutListeners.delete(listener)
+  }
+}
 
 // Same logic as public/theme-boot.js.
 function applyThemeAttributes(theme: StoredTheme) {
@@ -80,7 +115,15 @@ function applyThemeAttributes(theme: StoredTheme) {
   toggle('data-style', !theme.style || theme.style === 'flat' ? null : theme.style)
   toggle('data-scheme', theme.dark && darkQuery()?.matches ? 'dark' : null)
   toggle('data-theme-dark', theme.dark ? '' : null)
+  const layout = theme.layout ?? resolveThemeLayout(theme.style)
+  toggle('data-nav', layout.webNav === 'topbar' ? 'topbar' : null)
+  if (!appliedLayout || THEME_LAYOUT_FIELDS.some((key) => appliedLayout![key] !== layout[key])) {
+    appliedLayout = layout
+    layoutListeners.forEach((listener) => listener())
+  }
 }
+
+const THEME_LAYOUT_FIELDS = ['webNav', 'mobileTabBar', 'webShortcutsColumn', 'webComposerCard'] as const
 
 function onSchemeChange() {
   applyThemeAttributes(current)
@@ -99,8 +142,16 @@ export function forgetTheme() {
 // Draws `theme` now and, while a member is signed in, remembers it so the
 // next load draws it before paint. Pass `remember: false` when signed out:
 // the page then follows the server default the backend injected.
-export function applyTheme(theme: ResolvedTheme, { remember }: { remember: boolean }) {
-  current = { id: theme.id, style: theme.style, dark: theme.hasDark }
+export function applyTheme(
+  theme: Omit<ResolvedTheme, 'layout'> & { layout?: Partial<ThemeLayout> },
+  { remember }: { remember: boolean }
+) {
+  current = {
+    id: theme.id,
+    style: theme.style,
+    dark: theme.hasDark,
+    layout: resolveThemeLayout(theme.style, theme.layout),
+  }
   if (theme.cssUrl && isThemeCssPath(theme.cssUrl)) current.cssUrl = theme.cssUrl
   applyThemeStylesheet(current.cssUrl)
   applyThemeAttributes(current)

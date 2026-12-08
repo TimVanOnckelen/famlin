@@ -5,6 +5,7 @@ import {
   fetchServerInfo,
   fetchThemes,
   localizedThemeText,
+  resolveThemeLayout,
   resolveUiTheme,
   themeAuthorUrl,
   updateMe,
@@ -91,12 +92,12 @@ export function ThemeStorePage({
   const previewing = useRef(false)
 
   const restoreCurrent = () => {
-    const { id, style, hasDark, cssUrl } = resolveUiTheme({
+    const { id, style, hasDark, cssUrl, layout } = resolveUiTheme({
       ...latest.current,
       platform: 'web',
       level: WEB_THEME_LEVEL,
     })
-    applyTheme({ id, style, hasDark, fellBack: false, cssUrl }, { remember: true })
+    applyTheme({ id, style, hasDark, fellBack: false, cssUrl, layout }, { remember: true })
   }
   useEffect(
     () => () => {
@@ -149,6 +150,7 @@ export function ThemeStorePage({
         hasDark: theme.hasDark,
         fellBack: false,
         cssUrl: theme.source === 'catalog' ? theme.cssUrl : undefined,
+        layout: resolveThemeLayout(theme.style, theme.layout),
       },
       { remember: false }
     )
@@ -220,6 +222,7 @@ export function ThemeStorePage({
                     label={t('themeStore.thumbLabel', { name: label })}
                     branded={!!serverInfo?.branding}
                     community={theme.source === 'catalog'}
+                    webNav={resolveThemeLayout(theme.style, theme.layout).webNav}
                     cssUrl={theme.cssUrl ?? serverInfo?.themes?.offered.find((o) => o.id === theme.id)?.cssUrl}
                   />
                   <div className="theme-store-card-head">

@@ -322,29 +322,29 @@
 [data-style='bevel'] .mobile-header-wordmark {
   color: var(--fam-primary);
 }
-/* Wide sidebar = the design's tree: "[–] Famlin" with the sections indented
+/* Wide sidebar = the design's tree (a top bar layout keeps its own geometry): "[–] Famlin" with the sections indented
    below it, text only (the rail below 1101px keeps its icons). */
 @media (min-width: 1101px) {
-  [data-style='bevel'] .sidebar {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar {
     width: 190px;
   }
-  [data-style='bevel'] .sidebar-brand > :not(.sidebar-wordmark) {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-brand > :not(.sidebar-wordmark) {
     display: none !important; /* BrandIcon sets display inline */
   }
-  [data-style='bevel'] .sidebar-wordmark {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-wordmark {
     color: var(--fam-text-title);
     font-size: 13px;
     font-weight: 800;
     letter-spacing: 0;
   }
-  [data-style='bevel'] .sidebar-wordmark::before {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-wordmark::before {
     content: '[–] ' / '';
   }
-  [data-style='bevel'] .sidebar-nav {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-nav {
     padding-left: 14px;
     gap: 2px;
   }
-  [data-style='bevel'] .sidebar-item {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-item {
     width: auto;
     padding: 1px 4px;
     gap: 6px;
@@ -352,16 +352,16 @@
     font-weight: 400;
     line-height: 18px;
   }
-  [data-style='bevel'] .sidebar-item .sidebar-label {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-item .sidebar-label {
     min-width: 0;
   }
-  [data-style='bevel'] .sidebar-item > svg {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-item > svg {
     display: none;
   }
-  [data-style='bevel'] .sidebar-item-active {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-item-active {
     font-weight: 400;
   }
-  [data-style='bevel'] .sidebar-item-badge {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-item-badge {
     position: static;
     width: auto;
     height: auto;
@@ -371,7 +371,7 @@
     color: var(--fam-danger, #c00000);
     font-weight: 800;
   }
-  [data-style='bevel'] .sidebar-item-badge::before {
+  [data-style='bevel']:not([data-nav='topbar']) .sidebar-item-badge::before {
     content: '(!)' / '';
   }
 }

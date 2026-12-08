@@ -5,6 +5,14 @@ import { makeUser, renderWithQueryClient } from '@/test/fixtures'
 import { applyTheme } from '@/utils/theme'
 import { fetchServerInfo, fetchThemes, updateMe, type ThemeSummary } from '@famlin/api-client'
 
+const SIDEBAR_LAYOUT = {
+  webNav: 'sidebar',
+  mobileTabBar: 'bottom',
+  webShortcutsColumn: false,
+  webComposerCard: false,
+}
+const TOPBAR_LAYOUT = { webNav: 'topbar', mobileTabBar: 'top', webShortcutsColumn: true, webComposerCard: true }
+
 vi.mock('@famlin/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@famlin/api-client')>()),
   fetchServerInfo: vi.fn(),
@@ -117,7 +125,7 @@ describe('ThemeStorePage', () => {
     setup('social')
     await user.click(await screen.findByRole('button', { name: 'Preview Classic 95' }))
     expect(applyTheme).toHaveBeenLastCalledWith(
-      { id: 'classic95', style: 'bevel', hasDark: false, fellBack: false },
+      { id: 'classic95', style: 'bevel', hasDark: false, fellBack: false, layout: SIDEBAR_LAYOUT },
       { remember: false }
     )
     expect(screen.getByText('Previewing Classic 95')).toBeInTheDocument()
@@ -125,7 +133,7 @@ describe('ThemeStorePage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(applyTheme).toHaveBeenLastCalledWith(
-      { id: 'social', style: 'social', hasDark: false, fellBack: false },
+      { id: 'social', style: 'social', hasDark: false, fellBack: false, layout: TOPBAR_LAYOUT },
       { remember: true }
     )
     expect(screen.queryByText('Previewing Classic 95')).not.toBeInTheDocument()
@@ -149,7 +157,7 @@ describe('ThemeStorePage', () => {
     vi.mocked(applyTheme).mockClear()
     unmount()
     expect(applyTheme).toHaveBeenCalledWith(
-      { id: 'famlin', style: 'flat', hasDark: false, fellBack: false },
+      { id: 'famlin', style: 'flat', hasDark: false, fellBack: false, layout: SIDEBAR_LAYOUT },
       { remember: true }
     )
   })

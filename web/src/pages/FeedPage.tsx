@@ -9,7 +9,7 @@ import { NewPostModal } from '@/components/NewPostModal'
 import { StoryTray } from '@/components/StoryTray'
 import { SocialNav } from '@/components/SocialNav'
 import { SocialComposer, type SocialComposerType } from '@/components/SocialComposer'
-import { useThemeStyle } from '@/hooks/useThemeStyle'
+import { useThemeLayout } from '@/hooks/useThemeLayout'
 import { FeedSidePanel } from '@/components/FeedSidePanel'
 import { useFeedKeyboardNav } from '@/hooks/useFeedKeyboardNav'
 import { useQuickPostActions } from '@/hooks/usePostMutations'
@@ -71,7 +71,7 @@ export function FeedPage({
   const [selectedCircleIds, setSelectedCircleIds] = useState<string[]>([])
   const [composerOpen, setComposerOpen] = useState(false)
   const [composerType, setComposerType] = useState<SocialComposerType | undefined>()
-  const isSocial = useThemeStyle() === 'social'
+  const themeLayout = useThemeLayout()
 
   const openPostModal = useOpenPostModal()
   const { likeToggle, favoriteToggle } = useQuickPostActions()
@@ -209,8 +209,8 @@ export function FeedPage({
       onNewPost={hasGroups ? () => setComposerOpen(true) : undefined}
       onLogout={onLogout}
     >
-      <div className="feed-layout">
-        {isSocial && hasGroups && (
+      <div className={`feed-layout${themeLayout.webShortcutsColumn && hasGroups ? ' feed-layout-with-nav' : ''}`}>
+        {themeLayout.webShortcutsColumn && hasGroups && (
           <SocialNav
             user={user}
             groups={groups}
@@ -284,7 +284,7 @@ export function FeedPage({
 
           <StoryTray groupIds={selectedGroupIds} enabled={storiesEnabled} />
 
-          {isSocial && hasGroups && <SocialComposer user={user} onOpen={openComposer} />}
+          {themeLayout.webComposerCard && hasGroups && <SocialComposer user={user} onOpen={openComposer} />}
 
           {postsQuery.isLoading && <div className="feed-hint">{t('common.loading')}</div>}
 

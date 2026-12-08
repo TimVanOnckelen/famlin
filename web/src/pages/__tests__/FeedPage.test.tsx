@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router'
 import { FeedPage } from '@/pages/FeedPage'
+import { applyTheme } from '@/utils/theme'
 import { createTestQueryClient, makePost, makeUser, renderWithQueryClient } from '@/test/fixtures'
 import { fetchGroups, fetchMyCircles, fetchPosts, fetchGroupMembers, fetchOnThisDay } from '@famlin/api-client'
 
@@ -47,6 +48,46 @@ beforeEach(() => {
   // who is actually in one.
   vi.mocked(fetchMyCircles).mockResolvedValue([])
   vi.mocked(fetchPosts).mockResolvedValue({ items: [makePost()], nextCursor: null })
+})
+
+const draw = (style: string, layout?: Record<string, unknown>) =>
+  applyTheme({ id: 't', style, hasDark: false, fellBack: false, layout }, { remember: false })
+
+describe('FeedPage theme layout', () => {
+  afterEach(() => draw('flat'))
+
+  it('mounts the shortcuts column and composer card from the layout, whatever the style', async () => {
+    draw('flat', { webShortcutsColumn: true, webComposerCard: true })
+    renderWithQueryClient(<FeedPage user={makeUser()} onOpenProfile={() => {}} onLogout={() => {}} />)
+    await screen.findByText('Lovely day in the garden.')
+    expect(document.querySelector('.social-nav')).not.toBeNull()
+    expect(document.querySelector('.social-composer')).not.toBeNull()
+    expect(document.querySelector('.feed-layout-with-nav')).not.toBeNull()
+  })
+
+  it('leaves them out when the layout says so, even for the Social style', async () => {
+    draw('social', { webShortcutsColumn: false, webComposerCard: false })
+    renderWithQueryClient(<FeedPage user={makeUser()} onOpenProfile={() => {}} onLogout={() => {}} />)
+    await screen.findByText('Lovely day in the garden.')
+    expect(document.querySelector('.social-nav')).toBeNull()
+    expect(document.querySelector('.social-composer')).toBeNull()
+  })
+
+  it('uses the Social style defaults when the theme sets no layout', async () => {
+    draw('social')
+    renderWithQueryClient(<FeedPage user={makeUser()} onOpenProfile={() => {}} onLogout={() => {}} />)
+    await screen.findByText('Lovely day in the garden.')
+    expect(document.querySelector('.social-nav')).not.toBeNull()
+    expect(document.querySelector('.social-composer')).not.toBeNull()
+  })
+
+  it('draws neither for a flat theme without a layout', async () => {
+    draw('flat')
+    renderWithQueryClient(<FeedPage user={makeUser()} onOpenProfile={() => {}} onLogout={() => {}} />)
+    await screen.findByText('Lovely day in the garden.')
+    expect(document.querySelector('.social-nav')).toBeNull()
+    expect(document.querySelector('.social-composer')).toBeNull()
+  })
 })
 
 describe('FeedPage', () => {

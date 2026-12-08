@@ -26,7 +26,8 @@ function mockPrefersDark(dark: boolean) {
 }
 
 beforeEach(() => {
-  for (const name of ['data-theme', 'data-style', 'data-scheme', 'data-theme-dark']) root.removeAttribute(name)
+  for (const name of ['data-theme', 'data-style', 'data-scheme', 'data-theme-dark', 'data-nav'])
+    root.removeAttribute(name)
   document.head.querySelectorAll('link[data-theme-css]').forEach((link) => link.remove())
   localStorage.clear()
   mockPrefersDark(false)
@@ -49,6 +50,7 @@ describe('applyTheme', () => {
       id: 'classic95',
       style: 'bevel',
       dark: false,
+      layout: { webNav: 'sidebar', mobileTabBar: 'bottom', webShortcutsColumn: false, webComposerCard: false },
     })
   })
 
@@ -67,7 +69,58 @@ describe('applyTheme', () => {
   })
 })
 
+describe('applyTheme layout (data-nav)', () => {
+  const nav = () => root.getAttribute('data-nav')
+
+  it('puts data-nav=topbar on <html> for the Social style by default, whatever the theme id', () => {
+    applyTheme({ id: 'anything', style: 'social', hasDark: false, fellBack: false }, { remember: true })
+    expect(nav()).toBe('topbar')
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!).layout.webNav).toBe('topbar')
+  })
+
+  it('follows an explicit layout over the style default, both ways', () => {
+    applyTheme(
+      { id: 'a', style: 'flat', hasDark: false, fellBack: false, layout: { webNav: 'topbar' } },
+      { remember: false }
+    )
+    expect(nav()).toBe('topbar')
+    applyTheme(
+      { id: 'b', style: 'social', hasDark: false, fellBack: false, layout: { webNav: 'sidebar' } },
+      { remember: false }
+    )
+    expect(nav()).toBeNull()
+  })
+
+  it('removes data-nav again for a sidebar theme', () => {
+    applyTheme({ id: 'social', style: 'social', hasDark: false, fellBack: false }, { remember: false })
+    applyTheme({ id: 'famlin', style: 'flat', hasDark: false, fellBack: false }, { remember: false })
+    expect(nav()).toBeNull()
+  })
+})
+
 describe('theme-boot.js', () => {
+  it('draws the remembered layout, and a style default for an older stored theme', () => {
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ id: 'x', style: 'flat', dark: false, layout: { webNav: 'topbar' } })
+    )
+    runBoot()
+    expect(root.getAttribute('data-nav')).toBe('topbar')
+    root.removeAttribute('data-nav')
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ id: 'social', style: 'social', dark: false }))
+    runBoot()
+    expect(root.getAttribute('data-nav')).toBe('topbar')
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ id: 'x', style: 'bevel', dark: false }))
+    runBoot()
+    expect(root.getAttribute('data-nav')).toBeNull()
+  })
+
+  it('keeps the server-injected data-nav when nothing is remembered', () => {
+    root.setAttribute('data-nav', 'topbar')
+    runBoot()
+    expect(root.getAttribute('data-nav')).toBe('topbar')
+  })
+
   it('changes nothing when there is no theme anywhere', () => {
     runBoot()
     expect(attrs()).toEqual({ theme: null, style: null, scheme: null })

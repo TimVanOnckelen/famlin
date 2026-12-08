@@ -1,21 +1,18 @@
-/* "Social" built-in style (issue #542) — the Social theme: a familiar
-   social-network layout. Wide screens swap the left sidebar for a 56px top
-   bar (brand left, icon tabs centred with an accent underline on the active
-   one, round action buttons and the avatar right) over a #f0f2f5 page with
-   flat white cards; narrow screens move the bottom tab bar to the top as an
-   icon row. Everything is scoped under [data-style='social'] (on <html>, or on
-   a ThemePicker preview) and uses the theme's variables; the one literal is
-   the round-button grey below. Palette, radii, shadow and font come from the
-   generated theme CSS. The left link column (SocialNav), the composer card
-   (SocialComposer) and the top-bar search pill (AppShell) are real markup
-   that only mounts while this style is active; their rules live below. Not
-   done on web: the in-card comment preview, since a post response carries
-   only a comment count. */
+/* "Social" built-in style (issue #542) — the Social theme's skin: flat white
+   cards on a #f0f2f5 page, round grey buttons, the blue/green/red tinted
+   shortcut dots, a hairline-free top bar with a soft shadow. WHERE the menus
+   sit is not this file's business: the Social style's default layout is a top
+   bar, a shortcuts column and a composer card, and those rules live in
+   ../layouts/ (topbar.css, shortcuts.css), keyed on the theme's layout
+   (data-nav) instead of its style, so any theme can combine them with any
+   style. Everything here is scoped under [data-style='social'] (on <html>,
+   or on a ThemePicker preview) and uses the theme's variables; the literals
+   below are the Social palette. Not done on web: the in-card comment
+   preview, since a post response carries only a comment count. */
 
 [data-style='social'] {
   --social-round: #e4e6eb;
   --social-hover: #f2f2f2;
-  --social-bar-height: 56px;
   --social-field: #f0f2f5;
   --social-rule: #ced0d4;
   /* Tinted icon dots of the left nav: background + glyph colour. */
@@ -43,377 +40,16 @@
   --social-poll-glyph: #e9710f;
 }
 
-/* ── Markup that exists only in this style ──────────────────────────────── */
-[data-style='social'] .social-nav {
-  display: none;
-}
-[data-style='social'] .social-search {
-  display: none;
-}
-
-.social-composer {
-  background: var(--fam-surface);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-card);
-  padding: 12px 16px 8px;
-}
-.social-composer-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--social-rule);
-}
-.social-composer-pill {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 20px;
-  background: var(--social-field);
-  color: var(--fam-text-muted);
-  font: inherit;
-  font-size: 17px;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.social-composer-pill:hover {
-  background: var(--social-round);
-}
-.social-composer-actions {
-  display: flex;
-  padding-top: 8px;
-}
-.social-composer-action {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--fam-text-muted);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.social-composer-action:hover {
-  background: var(--social-hover);
-}
-.social-composer-photo {
-  fill: var(--social-photo-glyph);
-}
-.social-composer-milestone {
-  fill: var(--social-milestone-glyph);
-}
-.social-composer-poll rect {
-  fill: var(--social-poll-glyph);
-}
-
-.social-nav-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-.social-nav-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  height: 52px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--fam-text-title);
-  font: inherit;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-}
-.social-nav-link:hover {
-  background: var(--social-round);
-}
-.social-nav-link[aria-pressed='true'] {
-  background: var(--fam-primary-tint);
-  color: var(--fam-primary);
-}
-.social-nav-dot,
-.social-nav-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.social-nav-dot-members {
-  background: var(--social-members-bg);
-  color: var(--social-members-fg);
-}
-.social-nav-dot-photos {
-  background: var(--social-photos-bg);
-  color: var(--social-photos-fg);
-}
-.social-nav-dot-favorites {
-  background: var(--social-favorites-bg);
-  color: var(--social-favorites-fg);
-}
-.social-nav-dot-onThisDay {
-  background: var(--social-onThisDay-bg);
-  color: var(--social-onThisDay-fg);
-}
-.social-nav-dot-wiki {
-  background: var(--social-wiki-bg);
-  color: var(--social-wiki-fg);
-}
-.social-nav-dot-gifts {
-  background: var(--social-gifts-bg);
-  color: var(--social-gifts-fg);
-}
-.social-nav-divider {
-  border: 0;
-  border-top: 1px solid var(--social-rule);
-  margin: 10px 8px;
-}
-.social-nav-heading {
-  margin: 0;
-  padding: 4px 8px 6px;
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--fam-text-muted);
-}
-.social-nav-family {
-  border-radius: 8px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-}
-.social-nav-family-0 {
-  background: var(--social-family-0);
-}
-.social-nav-family-1 {
-  background: var(--social-family-1);
-}
-.social-nav-family-2 {
-  background: var(--social-family-2);
-}
-.social-nav-family-3 {
-  background: var(--social-family-3);
-}
-.social-nav-family-4 {
-  background: var(--social-family-4);
-}
-.social-nav-family-5 {
-  background: var(--social-family-5);
-}
-
-/* Three columns (280 / 590 / 300) once they fit; narrower screens keep the
-   bar, the chips and the side panel as they were. */
-@media (min-width: 1280px) {
-  [data-style='social'] .social-nav {
-    display: block;
-    width: 280px;
-    flex-shrink: 0;
-    position: sticky;
-    top: calc(var(--social-bar-height) + 16px);
-    max-height: calc(100dvh - var(--social-bar-height) - 32px);
-    overflow-y: auto;
-  }
-  /* The nav's Members link and family list replace the heading row; keep the
-     <h1> for screen readers. */
-  [data-style='social'] .feed-heading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-/* Top-bar search pill: 240px field with the app's search page behind it. It
-   replaces the Search tab. */
+/* ── Top bar skin (the layout is ../layouts/topbar.css) ─────────────────── */
 @media (min-width: 721px) {
-  [data-style='social'] .social-search {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    width: 240px;
-    flex-shrink: 0;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 20px;
-    background: var(--social-field);
-    color: var(--fam-text-muted);
-    font: inherit;
-    cursor: pointer;
-  }
-  [data-style='social'] .social-search:hover {
-    background: var(--social-round);
-  }
-  [data-style='social'] .social-search ~ .sidebar-nav .sidebar-nav-search {
-    display: none;
-  }
-}
-@media (min-width: 721px) and (max-width: 1099px) {
-  /* Too tight for the field: it becomes a round icon button. */
-  [data-style='social'] .social-search {
-    width: 40px;
-    justify-content: center;
-    padding: 0;
-    border-radius: 50%;
-    background: var(--social-round);
-  }
-  [data-style='social'] .social-search-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-/* ── Wide screens: the sidebar becomes a top bar ────────────────────────── */
-@media (min-width: 721px) {
-  [data-style='social'] .app-shell {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
   [data-style='social'] .sidebar {
-    flex-direction: row;
-    align-items: center;
-    position: sticky;
-    top: 0;
-    width: 100%;
-    height: var(--social-bar-height);
-    padding: 0 16px;
-    gap: 8px;
-    border-right: none;
     border-bottom: none;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-    overflow: visible;
-  }
-
-  [data-style='social'] .sidebar-brand {
-    order: 0;
   }
   [data-style='social'] .sidebar-wordmark {
-    display: inline;
     font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.02em;
-  }
-
-  [data-style='social'] .sidebar-nav {
-    order: 1;
-    flex: 1;
-    flex-direction: row;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 60px;
-    height: 100%;
-  }
-  [data-style='social'] .sidebar-nav > li {
-    flex: 1;
-    max-width: 112px;
-    display: flex;
-  }
-  [data-style='social'] .sidebar-item {
-    width: 100%;
-    height: 100%;
-    justify-content: center;
-    padding: 0;
-    border-radius: var(--r-md);
-    border-bottom: 3px solid transparent;
-    color: var(--fam-text-muted);
-  }
-  [data-style='social'] .sidebar-item:hover {
-    background: var(--social-hover);
-    color: var(--fam-text-muted);
-  }
-  [data-style='social'] .sidebar-item-active,
-  [data-style='social'] .sidebar-item-active:hover {
-    background: none;
-    color: var(--fam-primary);
-    border-bottom-color: var(--fam-primary);
-    border-radius: 0;
-  }
-  [data-style='social'] .sidebar-item .sidebar-label {
-    display: none;
-  }
-  [data-style='social'] .sidebar-item-badge {
-    left: auto;
-    right: calc(50% - 20px);
-    top: 12px;
-    background: var(--fam-accent);
-  }
-
-  [data-style='social'] .btn.sidebar-new-post {
-    order: 2;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--social-round);
-    box-shadow: none;
-  }
-  [data-style='social'] .btn.sidebar-new-post svg {
-    stroke: var(--fam-text-title);
-  }
-  [data-style='social'] .btn.sidebar-new-post .sidebar-label {
-    display: none;
-  }
-
-  [data-style='social'] .sidebar-shortcuts-hint {
-    display: none;
-  }
-
-  [data-style='social'] .sidebar-footer {
-    order: 3;
-    border-top: none;
-    padding-top: 0;
-  }
-  [data-style='social'] .user-menu-sidebar .user-menu-trigger {
-    width: auto;
-    padding: 0;
-  }
-  [data-style='social'] .user-menu-name-inline {
-    display: none;
-  }
-  /* The menu now opens downwards from the top bar. */
-  [data-style='social'] .user-menu-sidebar .user-menu-dropdown {
-    top: calc(100% + 8px);
-    bottom: auto;
-    left: auto;
-    right: 0;
-  }
-
-  [data-style='social'] .app-shell-main {
-    min-height: calc(100vh - var(--social-bar-height));
-  }
-
-  /* Centred ~590px feed, 32px from the right column. */
-  [data-style='social'] .feed-layout {
-    padding-top: 16px;
-  }
-  [data-style='social'] .feed-column {
-    max-width: 590px;
-  }
-  [data-style='social'] .feed-side-panel {
-    top: calc(var(--social-bar-height) + 16px);
   }
 }
 
@@ -454,13 +90,10 @@
   color: var(--fam-primary);
 }
 
-/* ── Narrow screens: the tab bar moves to the top ───────────────────────── */
+/* ── Narrow screens: the skin of the top tab row ──────────────────────── */
 @media (max-width: 720px) {
   [data-style='social'] body {
     background: #c9ccd1;
-  }
-  [data-style='social'] .mobile-header {
-    border-bottom: none;
   }
   [data-style='social'] .mobile-header-wordmark {
     font-size: 28px;
@@ -478,36 +111,6 @@
     gap: 8px;
   }
 
-  [data-style='social'] .bottom-nav {
-    top: 61px;
-    bottom: auto;
-    padding: 0;
-    justify-content: stretch;
-    border-top: none;
-    border-bottom: 1px solid var(--fam-border);
-  }
-  [data-style='social'] .bottom-nav-item {
-    flex: 1;
-    min-height: 48px;
-    padding: 0;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
-  }
-  [data-style='social'] .bottom-nav-item > span:not(.bottom-nav-icon-wrap) {
-    display: none;
-  }
-  [data-style='social'] .bottom-nav-item-active {
-    border-bottom-color: var(--fam-primary);
-  }
-  [data-style='social'] .bottom-nav-fab {
-    position: fixed;
-    top: auto;
-    bottom: 24px;
-  }
-  [data-style='social'] .app-shell-main {
-    padding-top: 49px;
-    padding-bottom: 24px;
-  }
   /* Full-width blocks with 8px of page colour between them. */
   [data-style='social'] .feed-layout {
     padding: 0 0 80px;
