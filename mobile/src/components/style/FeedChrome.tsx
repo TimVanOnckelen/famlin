@@ -60,7 +60,7 @@ export function BevelFeedHeader({ title, tools }: { title: string; tools: FeedTo
 /**
  * Glossy '07: the feed's glossy navigation bar — search at the left, the brand
  * name centred, the accent "+" (new post) at the right, like the phone design.
- * The other tools are drawn as QuickLinks under it.
+ * The other tools are drawn as QuickLinks (a segmented control) under it.
  */
 export function GlossyFeedHeader({
   title,
@@ -102,6 +102,37 @@ export function GlossyFeedHeader({
       </View>
     </GlossBar>
   )
+}
+
+/**
+ * The header of a tab screen other than the feed (Photos, Profile) in the
+ * styles whose feed has its own bar, so switching tabs keeps that bar: Glossy
+ * '07's glossy navigation bar with the title centred, Famlin 95's window title
+ * bar. Every other style returns null and the screen keeps its own header.
+ */
+export function TabTitleBar({ title, icon }: { title: string; icon: IconName }) {
+  if (uiStyle.current === 'glossy') {
+    return (
+      <GlossBar style={styles.glossyBar} testID="glossy-nav-bar">
+        <View style={styles.glossySide} />
+        <Text style={styles.glossyTitle} numberOfLines={1} accessibilityRole="header">
+          {title}
+        </Text>
+        <View style={styles.glossySide} />
+      </GlossBar>
+    )
+  }
+  if (uiStyle.current === 'bevel') {
+    return (
+      <TitleBar style={styles.bevelBar} testID="bevel-title-bar">
+        <Icon name={icon} size={20} color={colors.titleBarText} />
+        <Text style={styles.bevelTitle} numberOfLines={1} accessibilityRole="header">
+          {title}
+        </Text>
+      </TitleBar>
+    )
+  }
+  return null
 }
 
 /** A family/circle filter chip for Famlin 95 (raised button, pressed while on), Glossy '07 (glossy pill) and Glass (grey pill). */
@@ -194,9 +225,59 @@ export function GlassFloatingButtons({
   )
 }
 
-/** Social/Glass: Favorites, Wiki and Members have no place in the design's header, so they sit in a quiet row. */
+/**
+ * Favorites, Wiki and Members (plus Notifications on Glossy) have no place in
+ * these styles' headers, so they sit in a row above the feed, drawn natively
+ * per style: Social a plain icon + label toolbar under the composer (like its
+ * design's composer actions), Glossy a glossy segmented control, Glass quiet
+ * pills.
+ */
 export function QuickLinks({ links }: { links: FeedTool[] }) {
   if (links.length === 0) return null
+  const current = uiStyle.current
+  if (current === 'social') {
+    return (
+      <View style={styles.toolbar} testID="feed-quick-links">
+        {links.map((link) => (
+          <TouchableOpacity
+            key={link.key}
+            style={styles.toolbarItem}
+            onPress={link.onPress}
+            accessibilityRole="button"
+            accessibilityLabel={link.label}
+          >
+            <Icon name={link.icon} size={18} color={colors.textMuted} />
+            <Text style={styles.toolbarText} numberOfLines={1}>
+              {link.label}
+            </Text>
+            {!!link.badge && <CountBadge count={link.badge} />}
+          </TouchableOpacity>
+        ))}
+      </View>
+    )
+  }
+  if (current === 'glossy') {
+    return (
+      <View style={styles.segmented} testID="feed-quick-links">
+        {links.map((link, index) => (
+          <TouchableOpacity
+            key={link.key}
+            style={[styles.segment, index > 0 && styles.segmentDivider]}
+            onPress={link.onPress}
+            accessibilityRole="button"
+            accessibilityLabel={link.label}
+          >
+            <View pointerEvents="none" style={styles.segmentSheen} />
+            <Icon name={link.icon} size={14} color={colors.white} />
+            <Text style={styles.segmentText} numberOfLines={1}>
+              {link.label}
+            </Text>
+            {!!link.badge && <CountBadge count={link.badge} />}
+          </TouchableOpacity>
+        ))}
+      </View>
+    )
+  }
   return (
     <View style={styles.links} testID="feed-quick-links">
       {links.map((link) => (
@@ -213,6 +294,14 @@ export function QuickLinks({ links }: { links: FeedTool[] }) {
           </Text>
         </TouchableOpacity>
       ))}
+    </View>
+  )
+}
+
+function CountBadge({ count }: { count: number }) {
+  return (
+    <View style={styles.countBadge}>
+      <Text style={styles.countBadgeText}>{count > 9 ? '9+' : count}</Text>
     </View>
   )
 }
@@ -381,6 +470,72 @@ const styles = StyleSheet.create({
     backgroundColor: colors.iconButtonBg === 'transparent' ? colors.chipBg : colors.iconButtonBg,
   },
   linkText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.textMuted, maxWidth: 120 },
+  // Social: the composer's action row — a hairline above, items sharing the width.
+  toolbar: {
+    flexDirection: 'row',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingTop: 6,
+  },
+  toolbarItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 36,
+    borderRadius: radii.sm,
+  },
+  toolbarText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textMuted, flexShrink: 1 },
+  // Glossy: one connected control, rounded only at its outer corners.
+  segmented: {
+    flexDirection: 'row',
+    marginHorizontal: 12,
+    marginTop: 8,
+    marginBottom: 4,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: colors.glossButtonEdge,
+    backgroundColor: colors.glossButtonFace,
+    overflow: 'hidden',
+  },
+  segment: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    height: 30,
+    paddingHorizontal: 4,
+  },
+  segmentDivider: { borderLeftWidth: 1, borderLeftColor: colors.glossButtonEdge },
+  segmentSheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '50%',
+    backgroundColor: 'rgba(255, 255, 255, 0.24)',
+  },
+  segmentText: {
+    fontFamily: fonts.bold,
+    fontSize: 12,
+    color: colors.white,
+    flexShrink: 1,
+    textShadowColor: 'rgba(0, 0, 0, 0.35)',
+    textShadowOffset: { width: 0, height: -1 },
+    textShadowRadius: 0,
+  },
+  countBadge: {
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 3,
+    backgroundColor: colors.badge,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countBadgeText: { fontFamily: fonts.bold, fontSize: 10, color: colors.white },
   composerBlock: { backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 10, gap: 8 },
   composerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   composerPill: {

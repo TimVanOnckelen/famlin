@@ -11,13 +11,11 @@ import { TaskbarTabBar } from './TaskbarTabBar'
 
 // Social's top tab row: each item carries a 3px bottom edge, the accent while
 // focused. The row's own look (white, border-bottom, no labels) comes from
-// MainTabs' screenOptions. On the Feed tab the feed's header (SocialHeader)
-// is drawn above the row, as in the design, so the row's own top safe-area
-// padding moves to that header.
+// MainTabs' screenOptions. The header (SocialHeader) is drawn above the row on
+// every tab, so the top chrome stays put while switching tabs, and the row's
+// own top safe-area padding moves to that header.
 function SocialTabBar(props: BottomTabBarProps) {
-  const focusedRoute = props.state.routes[props.state.index]
-  const focusedKey = focusedRoute?.key
-  const showHeader = focusedRoute?.name === 'Feed'
+  const focusedKey = props.state.routes[props.state.index]?.key
   const descriptors = Object.fromEntries(
     Object.entries(props.descriptors).map(([key, descriptor]) => [
       key,
@@ -33,18 +31,10 @@ function SocialTabBar(props: BottomTabBarProps) {
       },
     ])
   ) as BottomTabBarProps['descriptors']
-  const bar = (
-    <BottomTabBar
-      {...props}
-      descriptors={descriptors}
-      insets={showHeader ? { ...props.insets, top: 0 } : props.insets}
-    />
-  )
-  if (!showHeader) return bar
   return (
     <View>
       <SocialHeader />
-      {bar}
+      <BottomTabBar {...props} descriptors={descriptors} insets={{ ...props.insets, top: 0 }} />
     </View>
   )
 }

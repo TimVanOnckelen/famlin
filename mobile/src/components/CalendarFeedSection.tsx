@@ -15,6 +15,7 @@ import { Icon } from '@/components/Icon'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { formatDateTime } from '@/i18n/utils'
 import { profileSectionStyles } from '@/components/profileSectionStyles'
+import { Surface } from '@/components/style/Surface'
 import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 
@@ -102,7 +103,7 @@ export function CalendarFeedSection() {
   const shareUrl = (feed: CreatedCalendarFeed) => void Share.share({ message: feed.url }).catch(() => {})
 
   return (
-    <View style={styles.section}>
+    <Surface variant="section" style={styles.section}>
       <Text style={styles.sectionTitle}>{t('profile.calendarFeed.title')}</Text>
       <Text style={styles.description}>{t('profile.calendarFeed.description')}</Text>
 
@@ -201,7 +202,7 @@ export function CalendarFeedSection() {
           <Text style={styles.help}>{t('profile.calendarFeed.instructions')}</Text>
         </View>
       )}
-    </View>
+    </Surface>
   )
 }
 
