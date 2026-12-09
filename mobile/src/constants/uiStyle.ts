@@ -23,3 +23,10 @@ export const DEFAULT_LAYOUT: Readonly<ThemeLayout> = {
 // from the theme's cached layout; a style without one gets its own defaults,
 // so every theme without a `layout` looks exactly as before.
 export const uiLayout: { current: ThemeLayout } = { current: { ...DEFAULT_LAYOUT } }
+
+// Safe-area edges for a screen that is a tab of MainTabs. With the tab row at
+// the top, that row already pads the status bar (the navigator adds the top
+// inset to it), so the screen under it must not pad it a second time.
+export function tabScreenEdges(): ('top' | 'right' | 'bottom' | 'left')[] | undefined {
+  return uiLayout.current.mobileTabBar === 'top' ? ['left', 'right', 'bottom'] : undefined
+}

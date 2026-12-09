@@ -69,11 +69,11 @@ it('social draws the feed header ABOVE the tab row on Feed and hands it the top 
   expect(mockBar.mock.calls[0][0].insets.top).toBe(0)
 })
 
-it('social shows no header on other tabs and keeps the safe-area inset for the row', async () => {
+it('social keeps the header on other tabs too, so the top chrome does not jump', async () => {
   applyFixtureTheme('social', 'light')
-  const { queryByTestId } = await render(<StyledTabBar {...props('Photos')} />)
-  expect(queryByTestId('social-header')).toBeNull()
-  expect(mockBar.mock.calls[0][0].insets.top).toBe(47)
+  const { getByTestId } = await render(<StyledTabBar {...props('Photos')} />)
+  expect(getByTestId('social-header')).toBeTruthy()
+  expect(mockBar.mock.calls[0][0].insets.top).toBe(0)
 })
 
 it('famlin keeps the stock bar with props untouched', async () => {

@@ -3,7 +3,14 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 import { render, fireEvent } from '@testing-library/react-native'
 
-import { BevelFeedHeader, FilterChip, GlassFloatingButtons, QuickLinks, SocialComposer } from '../FeedChrome'
+import {
+  BevelFeedHeader,
+  FilterChip,
+  GlassFloatingButtons,
+  QuickLinks,
+  SocialComposer,
+  TabTitleBar,
+} from '../FeedChrome'
 import { SocialHeader } from '../SocialHeader'
 import { TitleBar, gradientSteps } from '../TitleBar'
 import { applyThemeTokens } from '../../../themes'
@@ -185,5 +192,44 @@ describe('social feed chrome', () => {
     )
     await fireEvent.press(getByLabelText('Favorites'))
     expect(open).toHaveBeenCalledTimes(1)
+  })
+
+  it('quick links are a toolbar on social and a segmented control on glossy, with the badge', async () => {
+    const links = [
+      { key: 'f', icon: 'bookmark' as const, label: 'Favorites', onPress: jest.fn() },
+      { key: 'n', icon: 'bell' as const, label: 'Notifications', onPress: jest.fn(), badge: 12 },
+    ]
+    applyFixtureTheme('social', 'light')
+    const social = await render(<QuickLinks links={links} />)
+    const toolbar = StyleSheet.flatten(social.getByTestId('feed-quick-links').props.style)
+    expect(toolbar.borderTopWidth).toBe(StyleSheet.hairlineWidth)
+    expect(toolbar.backgroundColor).toBeUndefined()
+    expect(social.getByText('9+')).toBeTruthy()
+    social.unmount()
+
+    applyFixtureTheme('glossy07', 'light')
+    const glossy = await render(<QuickLinks links={links} />)
+    const control = StyleSheet.flatten(glossy.getByTestId('feed-quick-links').props.style)
+    expect(control).toMatchObject({ borderRadius: 6, borderWidth: 1, overflow: 'hidden' })
+    expect(glossy.getByText('9+')).toBeTruthy()
+    applyThemeTokens('famlin', 'light')
+  })
+
+  it('tab title bar mirrors the feed bar on glossy and famlin 95, and is absent elsewhere', async () => {
+    applyFixtureTheme('glossy07', 'light')
+    const glossy = await render(<TabTitleBar title="Photos" icon="grid" />)
+    console.log('DBG', require('../../../constants/uiStyle').uiStyle.current, JSON.stringify(glossy.toJSON()).slice(0, 300))
+    expect(glossy.getByTestId('glossy-nav-bar')).toBeTruthy()
+    expect(glossy.getByText('Photos')).toBeTruthy()
+    glossy.unmount()
+
+    applyFixtureTheme('classic95', 'light')
+    const bevel = await render(<TabTitleBar title="Photos" icon="grid" />)
+    expect(bevel.getByTestId('bevel-title-bar')).toBeTruthy()
+    bevel.unmount()
+
+    applyThemeTokens('famlin', 'light')
+    const flat = await render(<TabTitleBar title="Photos" icon="grid" />)
+    expect(flat.toJSON()).toBeNull()
   })
 })

@@ -3,6 +3,7 @@ import { colors } from '@/constants/colors'
 import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
+import { uiStyle } from '../constants/uiStyle'
 
 // Styles shared by ProfileScreen and the profile sections split out of it
 // (e.g. CalendarFeedSection), so a section card looks the same wherever it's
@@ -10,13 +11,17 @@ import { elevation } from '../constants/elevation'
 // Only imported from the lazily loaded authenticated screens, so `colors`
 // already carries the server's branding when this module is evaluated.
 export const profileSectionStyles = {
-  section: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    padding: 16,
-    marginBottom: 16,
-    ...elevation.section,
-  } satisfies ViewStyle,
+  // Social: like the feed, sections are full-width blocks (the theme's
+  // `feedBlock` radius, 0 by default) with an 8px gap of page colour between.
+  section: (uiStyle.current === 'social'
+    ? { backgroundColor: colors.surface, borderRadius: radii.feedBlock, padding: 16, marginBottom: 8 }
+    : {
+        backgroundColor: colors.surface,
+        borderRadius: radii.lg,
+        padding: 16,
+        marginBottom: 16,
+        ...elevation.section,
+      }) satisfies ViewStyle,
   sectionTitle: {
     fontFamily: fonts.extrabold,
     fontSize: 12,

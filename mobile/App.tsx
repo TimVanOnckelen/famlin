@@ -35,6 +35,7 @@ import { parseConnectQr, isSameServer } from '@/utils/connectQr'
 import { usePendingConnectStore } from '@/stores/pendingConnectStore'
 import { useTranslation } from 'react-i18next'
 import { getThemeScheme } from '@/themes'
+import { markAppReady } from '@/utils/splashReady'
 
 const Stack = createNativeStackNavigator()
 const queryClient = new QueryClient({
@@ -208,7 +209,14 @@ function AppContent() {
     )
   }, [pendingConnectServer, initializing, user, signedInServer])
 
-  if (!fontsLoaded || initializing || isLoading || (user && !brandReady)) {
+  const loading = !fontsLoaded || initializing || isLoading || (user && !brandReady)
+  // Lets the animated splash (BrandedRoot) cover this loading gate and fade
+  // out onto the first real screen instead of onto the spinner below.
+  useEffect(() => {
+    if (!loading) markAppReady()
+  }, [loading])
+
+  if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg }}>
         <ActivityIndicator size="large" color={colors.primary} />

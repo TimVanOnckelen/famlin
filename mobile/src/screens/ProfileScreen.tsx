@@ -14,6 +14,7 @@ import {
 } from 'react-native'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAware'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { tabScreenEdges, uiStyle } from '@/constants/uiStyle'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useNavigation } from '@react-navigation/native'
@@ -51,6 +52,7 @@ import { setLanguage } from '@/utils/storage'
 import { formatDayMonth } from '@/i18n/utils'
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from '@/i18n'
 import { Surface } from '@/components/style/Surface'
+import { TabTitleBar } from '@/components/style/FeedChrome'
 
 export function ProfileScreen() {
   const { t, i18n: i18nInstance } = useTranslation()
@@ -244,13 +246,16 @@ export function ProfileScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={tabScreenEdges()}>
+      {styledBar && <TabTitleBar title={t('profile.title')} icon="user" />}
       <KeyboardAwareScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>{t('profile.title')}</Text>
-        </View>
+        {!styledBar && (
+          <View style={styles.header}>
+            <Text style={styles.headerTitle}>{t('profile.title')}</Text>
+          </View>
+        )}
 
-        <View style={styles.profileCard}>
+        <Surface variant="section" style={styles.profileCard}>
           <TouchableOpacity
             style={styles.avatarWrapper}
             onPress={pickAvatar}
@@ -273,7 +278,7 @@ export function ProfileScreen() {
               <Text style={styles.adminBadgeText}>{t('profile.adminBadge')}</Text>
             </View>
           )}
-        </View>
+        </Surface>
 
         {giftLists.length > 0 && (
           <Surface variant="section" style={styles.section}>
@@ -793,32 +798,45 @@ const modalStyles = StyleSheet.create({
   },
 })
 
+// Social draws the page like its feed: full-width white blocks on the page
+// colour (`feedGap`), the title and profile card being blocks too.
+const social = uiStyle.current === 'social'
+// Glossy and Famlin 95 give every tab the bar their feed has (TabTitleBar).
+const styledBar = uiStyle.current === 'glossy' || uiStyle.current === 'bevel'
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: social ? colors.feedGap : colors.bg,
   },
-  content: {
-    padding: 16,
-    paddingBottom: 40,
-  },
-  header: {
-    paddingTop: 4,
-    paddingBottom: 16,
-  },
+  content: social ? { paddingBottom: 40 } : { padding: 16, paddingBottom: 40 },
+  header: social
+    ? { backgroundColor: colors.surface, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, marginBottom: 8 }
+    : {
+        paddingTop: 4,
+        paddingBottom: 16,
+      },
   headerTitle: {
     fontFamily: fonts.black,
     fontSize: 27,
     color: colors.primary,
   },
-  profileCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.xl,
-    padding: 24,
-    alignItems: 'center',
-    ...elevation.raised,
-    marginBottom: 20,
-  },
+  profileCard: social
+    ? {
+        backgroundColor: colors.surface,
+        borderRadius: radii.feedBlock,
+        padding: 24,
+        alignItems: 'center',
+        marginBottom: 8,
+      }
+    : {
+        backgroundColor: colors.surface,
+        borderRadius: radii.xl,
+        padding: 24,
+        alignItems: 'center',
+        ...elevation.raised,
+        marginBottom: 20,
+      },
   avatarWrapper: {
     marginBottom: 14,
   },
