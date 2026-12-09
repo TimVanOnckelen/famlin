@@ -9,9 +9,9 @@ The mobile app can measure how smoothly its own feed scrolls and send the result
 
 ## Where it lives
 
-It is in every build, store releases included, as a visible setting: **Profile → Advanced → Report scrolling performance**. It's an explained, opt-in option rather than a hidden tester gesture, because stutter depends on the phone and the feed, so the reports that matter come from members' own phones — and because App Store guideline 2.3.1 forbids hidden features. The switch is held in memory only (`stores/scrollDiagnosticsStore.ts`), so restarting the app turns it off.
+It is in every build, store releases included, as a visible setting: **Profile → About → Advanced → Report scrolling performance**. It's an explained, opt-in option rather than a hidden tester gesture, because stutter depends on the phone and the feed, so the reports that matter come from members' own phones — and because App Store guideline 2.3.1 forbids hidden features. The switch is held in memory only (`stores/scrollDiagnosticsStore.ts`), so restarting the app turns it off.
 
-For App Review notes: *"Profile → Advanced → Report scrolling performance shows a bar above the feed that measures scroll smoothness. The member can send the result to their own Famlin server's administrator or share it via the share sheet; nothing is sent automatically, and nothing is sent to the developer."*
+For App Review notes: *"Profile → About → Advanced → Report scrolling performance shows a bar above the feed that measures scroll smoothness. The member can send the result to their own Famlin server's administrator or share it via the share sheet; nothing is sent automatically, and nothing is sent to the developer."*
 
 ## Recording a scroll
 

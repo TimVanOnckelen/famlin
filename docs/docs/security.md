@@ -194,7 +194,7 @@ Members can see these fields in their profile; admins see current device state o
 
 ### Scroll diagnostic reports
 
-A member who measures feed scrolling (Profile → Advanced) can send the report to the server's admins or share it themselves; nothing leaves the phone until they do. A report holds the phone model, OS and app version and frame/post counts — no content, names or server address. Reports are rate-limited to 10 per member per hour, deleted after 30 days, and never forwarded anywhere by the server.
+A member who measures feed scrolling (Profile → About → Advanced in the mobile app) can send the report to the server's admins or share it themselves; nothing leaves the phone until they do. A report holds the phone model, OS and app version and frame/post counts — no content, names or server address. Reports are rate-limited to 10 per member per hour, deleted after 30 days, and never forwarded anywhere by the server.
 
 ### Theme catalogs
 
