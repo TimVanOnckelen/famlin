@@ -4650,7 +4650,7 @@ paths:
       description: |
         Stores a diagnostic report for this server's admins, who read it on
         the admin UI's Diagnostics page. The mobile app sends one only when the
-        member records a feed scroll (Profile → Advanced) and taps "Send to
+        member records a feed scroll (Profile → About → Advanced) and taps "Send to
         admin". The server never forwards a report anywhere, and deletes it
         after 30 days. A member's own reports are part of their member export
         and are deleted with their account.
