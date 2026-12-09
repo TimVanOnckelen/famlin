@@ -95,6 +95,19 @@
     padding: 0 60px;
     height: 100%;
   }
+  /* Admin navigation links (issue #582): a compact group after the main
+     tabs, divided by a line instead of the sidebar's top border. */
+  [data-nav='topbar'] .sidebar-links {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 0 0 8px;
+    height: 60%;
+    border-top: none;
+    border-left: 1px solid var(--fam-border);
+  }
+  [data-nav='topbar'] .sidebar-links > li {
+    width: 48px;
+  }
   [data-nav='topbar'] .sidebar-nav > li {
     flex: 1;
     max-width: 112px;
