@@ -1,5 +1,55 @@
 # Changelog
 
+## [0.12.0](https://github.com/TimVanOnckelen/famlin/compare/v0.11.0...v0.12.0) (2026-12-09)
+
+
+### Features
+
+* add ProfileSettings and ProfileSectionScreen components ([d13fc4c](https://github.com/TimVanOnckelen/famlin/commit/d13fc4c32e3cd9d7f97f38defbe64f6bf5d61814))
+* admin-configurable navigation links to other family services ([37fac1b](https://github.com/TimVanOnckelen/famlin/commit/37fac1bf0bebccda6acfcd71fe93a485f693a0d3)), closes [#582](https://github.com/TimVanOnckelen/famlin/issues/582)
+* **admin:** show icon previews in the navigation link icon picker ([e7fc5e2](https://github.com/TimVanOnckelen/famlin/commit/e7fc5e276fd4e74833cb5ed2da9592a64ba199fd)), closes [#582](https://github.com/TimVanOnckelen/famlin/issues/582)
+* **api-client:** theme layouts, resolved per style ([d77f6b5](https://github.com/TimVanOnckelen/famlin/commit/d77f6b548c856392a866e4300fc45a0dd5092fb1))
+* community theme catalogs from GitHub ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([cb71960](https://github.com/TimVanOnckelen/famlin/commit/cb719600434f189b9738de04204da19b1634927c))
+* **mobile:** draw Classic 95 and Glass themes ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([b873cd4](https://github.com/TimVanOnckelen/famlin/commit/b873cd465f1b1c0b1ce6cde16a9c656e891901d2))
+* **mobile:** Social, Classic 95 and Glass phone layouts ([f0bc9a1](https://github.com/TimVanOnckelen/famlin/commit/f0bc9a18fa70651c278c01948f7f585654f97934))
+* **mobile:** tab bar placement follows the theme layout ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([754221e](https://github.com/TimVanOnckelen/famlin/commit/754221eb419c198a962534aa71795157b7fc708b))
+* move Social, Classic 95, Glass and Glossy '07 to the official theme catalog ([6b7c6e7](https://github.com/TimVanOnckelen/famlin/commit/6b7c6e7334af7495af72bfb75f4305f467f41843))
+* optimized the splash ([b5566c7](https://github.com/TimVanOnckelen/famlin/commit/b5566c785d377322829582703cf641b830f24cf3))
+* show catalog theme screenshots in the admin ([d677be9](https://github.com/TimVanOnckelen/famlin/commit/d677be9d7d244dea64460969d914b8097eb8e833))
+* theme catalogs from GitHub releases ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([3d312d7](https://github.com/TimVanOnckelen/famlin/commit/3d312d78df2807de06ffccd6e91e4b05ce106edb))
+* theme packages can set the menu layout ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([7fb4a1b](https://github.com/TimVanOnckelen/famlin/commit/7fb4a1bcc6b0b650ad649ccebefc60abc4162122))
+* theme store with the Social theme ([#542](https://github.com/TimVanOnckelen/famlin/issues/542) phases 1–4) ([8481935](https://github.com/TimVanOnckelen/famlin/commit/84819355a182f3fb49ecde00e3368f74ad9f754b))
+* theme store with the Social theme ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([356fede](https://github.com/TimVanOnckelen/famlin/commit/356fede9aae0595d88f188c80c2aec4c4da3933d))
+* **themes:** Classic 95 and Glass theme tokens ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([898de6c](https://github.com/TimVanOnckelen/famlin/commit/898de6c31880c07e0b499c5080062da3dba5f74d))
+* **themes:** Social theme follows the design ([8a9e321](https://github.com/TimVanOnckelen/famlin/commit/8a9e3219d1169b1ae335b30ed04854278ecf8cca))
+* **themes:** theme store and the Glossy '07 theme ([3120ca5](https://github.com/TimVanOnckelen/famlin/commit/3120ca59318eb26826b544116a80e0a58af2836f))
+* **web:** Classic 95 window and Glass floating layouts ([851fda3](https://github.com/TimVanOnckelen/famlin/commit/851fda32eca01c642c833372a9040c6351094b0b))
+* **web:** draw Classic 95 and Glass themes ([70e10ee](https://github.com/TimVanOnckelen/famlin/commit/70e10eef8c2df067d1a4dfe7fd21d930a405e110))
+* **web:** menu layout follows the theme layout ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([a854576](https://github.com/TimVanOnckelen/famlin/commit/a854576c797f9567667767c54e226374088300e5))
+* **website:** give the native apps more prominence on the landing page ([612057d](https://github.com/TimVanOnckelen/famlin/commit/612057df0661ee6ddc7960412d2b3d6d0c6591f0))
+* **website:** give the native apps more prominence on the landing page ([718c6da](https://github.com/TimVanOnckelen/famlin/commit/718c6da2c927245a5699662bc5abe2f8dd97d0d6))
+* **web:** Social theme nav column, composer card and search pill ([8deb98c](https://github.com/TimVanOnckelen/famlin/commit/8deb98ca9c2004ce7212db5c08252283e11336b2))
+
+
+### Bug Fixes
+
+* **admin:** call the link "Opens in" options New tab / Same tab ([468bb33](https://github.com/TimVanOnckelen/famlin/commit/468bb33e12efc72c49f4514e49803ce82399fbda)), closes [#582](https://github.com/TimVanOnckelen/famlin/issues/582)
+* align theme catalog validation with the catalog repo, redirect stale theme URLs ([83eecf9](https://github.com/TimVanOnckelen/famlin/commit/83eecf956753e871a47c03d5b59060d8b343956a))
+* catalog screenshots fail soft, stay out of backups, sync in the background ([5d29949](https://github.com/TimVanOnckelen/famlin/commit/5d29949dcb579d608847d4a9a471ff75c199bd93))
+* docs link, bevel face from the theme's surface on phones, author rules ([564d6fb](https://github.com/TimVanOnckelen/famlin/commit/564d6fb076388dfde9c3597da82ce54eba67f1ca))
+* keep theme version an integer, add packageVersion for installed themes ([64c52e6](https://github.com/TimVanOnckelen/famlin/commit/64c52e6ff885c9b91a60994bebfdb6b942dd8935))
+* **mobile:** keep react-native at 0.88.1 ([c6c0460](https://github.com/TimVanOnckelen/famlin/commit/c6c0460050d8fb9ba049d8ac73411d65b30e6dff))
+* **mobile:** pin react-native exactly again ([f4960bd](https://github.com/TimVanOnckelen/famlin/commit/f4960bdbffb9dccd641bc89bdd7e71a72ad43734))
+* optimized theme styling for custom themes ([ae1656f](https://github.com/TimVanOnckelen/famlin/commit/ae1656f462b01eba12e38ffd0bc2ec0298015c79))
+* pin the layout defaults without importing the HTTP client ([466c19b](https://github.com/TimVanOnckelen/famlin/commit/466c19b381cf3257d7c791fdc2ed62f5703c17b1))
+* **themes:** brand name in Classic 95 title bar, reset feed filter on logout ([40e8d3c](https://github.com/TimVanOnckelen/famlin/commit/40e8d3c52c6406fbb0c509038c9423e74a9e956a))
+* **themes:** keep generated Social CSS stable under Prettier ([82241d4](https://github.com/TimVanOnckelen/famlin/commit/82241d4e67e23dfe2ded7f558675c18246e98fcc))
+* update react-native to version 0.88.2 ([223a937](https://github.com/TimVanOnckelen/famlin/commit/223a9371ab92d8c2e12905746e2e4147d71eb45f))
+* **web:** first paint uses the stored theme layout ([b90a7c7](https://github.com/TimVanOnckelen/famlin/commit/b90a7c7656b53eacf37b07fed611d5742aab4fc7))
+* **web:** show navigation links as a compact group in the top bar layout ([a9675a3](https://github.com/TimVanOnckelen/famlin/commit/a9675a36151d3cf0421f2244632832be797a2404))
+* **web:** theme picker errors, keyboard and brand previews ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([5e1fa65](https://github.com/TimVanOnckelen/famlin/commit/5e1fa65afa15424fd583fbc2afe40ea79a34e261))
+* **web:** update theme store ref in an effect, not during render ([cdfa5e3](https://github.com/TimVanOnckelen/famlin/commit/cdfa5e32126f6c1ddab812188af3c5c33d983630))
+
 ## [0.11.0](https://github.com/TimVanOnckelen/famlin/compare/v0.10.1...v0.11.0) (2026-12-04)
 
 
