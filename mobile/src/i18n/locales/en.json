@@ -511,7 +511,10 @@
       "saveFailed": "Couldn't save your choice. Try again.",
       "currentTheme": "Theme: {{name}}",
       "change": "Change"
-    }
+    },
+    "account": "Account",
+    "about": "About",
+    "devicesShort": "Devices"
   },
   "tabs": {
     "feed": "Feed",

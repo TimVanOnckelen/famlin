@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { View, TouchableOpacity, StyleSheet } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +10,6 @@ import { PhotosScreen } from '@/screens/PhotosScreen'
 import { ProfileScreen } from '@/screens/ProfileScreen'
 import { Icon } from '@/components/Icon'
 import { StyledTabBar } from '@/components/style/StyledTabBar'
-import { FLOATING_BAR_CLEARANCE } from '@/components/style/FloatingTabBar'
 import { colors } from '@/constants/colors'
 import { fetchUnreadNotificationCount } from '@famlin/api-client'
 import { useChatEntry } from '@/hooks/useChatEntry'
@@ -64,11 +62,6 @@ export function MainTabs() {
   const social = uiLayout.current.mobileTabBar === 'top'
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
-  const insets = useSafeAreaInsets()
-  // The floating tab bar (Glass's default) floats over the screens: Feed pads
-  // its own list so posts scroll under it, the other tabs just end above it.
-  const glassSceneStyle =
-    uiLayout.current.mobileTabBar === 'floating' ? { paddingBottom: FLOATING_BAR_CLEARANCE + insets.bottom } : undefined
   const [activeTab, setActiveTab] = useState('Feed')
   const { showChat: chatAvailable, unreadTotal, openChat } = useChatEntry()
   // Social offers chat from the feed header (as in its design), so its tab row
@@ -116,7 +109,6 @@ export function MainTabs() {
           options={{
             tabBarIcon: ({ color }) => <PhotosIcon color={color} />,
             tabBarLabel: t('tabs.photos'),
-            ...(glassSceneStyle ? { sceneStyle: glassSceneStyle } : {}),
           }}
         />
         {showChat && (
@@ -159,7 +151,6 @@ export function MainTabs() {
           options={{
             tabBarIcon: ({ color }) => <ProfileIcon color={color} />,
             tabBarLabel: t('tabs.profile'),
-            ...(glassSceneStyle ? { sceneStyle: glassSceneStyle } : {}),
           }}
         />
       </Tab.Navigator>

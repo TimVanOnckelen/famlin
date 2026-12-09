@@ -26,7 +26,12 @@ export const uiLayout: { current: ThemeLayout } = { current: { ...DEFAULT_LAYOUT
 
 // Safe-area edges for a screen that is a tab of MainTabs. With the tab row at
 // the top, that row already pads the status bar (the navigator adds the top
-// inset to it), so the screen under it must not pad it a second time.
+// inset to it), so the screen under it must not pad it a second time. Under
+// the floating bar the content runs to the bottom edge, beneath the bar (the
+// screen pads its scroll content instead, see useTabBarClearance).
 export function tabScreenEdges(): ('top' | 'right' | 'bottom' | 'left')[] | undefined {
-  return uiLayout.current.mobileTabBar === 'top' ? ['left', 'right', 'bottom'] : undefined
+  const placement = uiLayout.current.mobileTabBar
+  if (placement === 'top') return ['left', 'right', 'bottom']
+  if (placement === 'floating') return ['top', 'left', 'right']
+  return undefined
 }

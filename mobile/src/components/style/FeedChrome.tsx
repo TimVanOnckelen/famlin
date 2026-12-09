@@ -165,12 +165,15 @@ export function FilterChip({
       </Button>
     )
   }
+  // Glass: a frosted pill (blur + translucent fill + glass edge, like the
+  // floating buttons) that turns solid in the accent while selected.
   return (
     <TouchableOpacity
       style={[styles.glassChip, active && (circle ? styles.glassChipCircleOn : styles.glassChipOn)]}
       onPress={onPress}
       accessibilityState={{ selected: active }}
     >
+      {!active && <GlassBackdrop radius={18} />}
       <Text style={[styles.glassChipText, active && styles.glassChipTextOn]}>{label}</Text>
     </TouchableOpacity>
   )
@@ -229,8 +232,8 @@ export function GlassFloatingButtons({
  * Favorites, Wiki and Members (plus Notifications on Glossy) have no place in
  * these styles' headers, so they sit in a row above the feed, drawn natively
  * per style: Social a plain icon + label toolbar under the composer (like its
- * design's composer actions), Glossy a glossy segmented control, Glass quiet
- * pills.
+ * design's composer actions), Glossy a glossy segmented control, Glass frosted
+ * pills like its filter chips.
  */
 export function QuickLinks({ links }: { links: FeedTool[] }) {
   if (links.length === 0) return null
@@ -270,6 +273,28 @@ export function QuickLinks({ links }: { links: FeedTool[] }) {
             <View pointerEvents="none" style={styles.segmentSheen} />
             <Icon name={link.icon} size={14} color={colors.white} />
             <Text style={styles.segmentText} numberOfLines={1}>
+              {link.label}
+            </Text>
+            {!!link.badge && <CountBadge count={link.badge} />}
+          </TouchableOpacity>
+        ))}
+      </View>
+    )
+  }
+  if (current === 'glass') {
+    return (
+      <View style={styles.links} testID="feed-quick-links">
+        {links.map((link) => (
+          <TouchableOpacity
+            key={link.key}
+            style={styles.glassLink}
+            onPress={link.onPress}
+            accessibilityRole="button"
+            accessibilityLabel={link.label}
+          >
+            <GlassBackdrop radius={17} />
+            <Icon name={link.icon} size={15} color={colors.primary} />
+            <Text style={styles.glassLinkText} numberOfLines={1}>
               {link.label}
             </Text>
             {!!link.badge && <CountBadge count={link.badge} />}
@@ -417,13 +442,16 @@ const styles = StyleSheet.create({
   bevelChipTextOn: { fontFamily: fonts.bold },
   glassChip: {
     height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 999,
+    paddingHorizontal: 16,
+    borderRadius: 18,
     justifyContent: 'center',
-    backgroundColor: colors.chipBg,
+    overflow: 'hidden',
+    backgroundColor: colors.floatBg,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
   },
-  glassChipOn: { backgroundColor: colors.primary },
-  glassChipCircleOn: { backgroundColor: colors.circle },
+  glassChipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  glassChipCircleOn: { backgroundColor: colors.circle, borderColor: colors.circle },
   glassChipText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textTitle },
   glassChipTextOn: { color: colors.white },
   glassTitle: {
@@ -470,6 +498,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.iconButtonBg === 'transparent' ? colors.chipBg : colors.iconButtonBg,
   },
   linkText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.textMuted, maxWidth: 120 },
+  glassLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 14,
+    borderRadius: 17,
+    overflow: 'hidden',
+    backgroundColor: colors.floatBg,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+  },
+  glassLinkText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textTitle, maxWidth: 140 },
   // Social: the composer's action row — a hairline above, items sharing the width.
   toolbar: {
     flexDirection: 'row',

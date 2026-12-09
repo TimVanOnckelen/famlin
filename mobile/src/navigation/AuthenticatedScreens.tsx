@@ -14,6 +14,7 @@ import { GroupMembersScreen } from '@/screens/GroupMembersScreen'
 import { SearchScreen } from '@/screens/SearchScreen'
 import { WikiScreen } from '@/screens/WikiScreen'
 import { ThemesScreen } from '@/screens/ThemesScreen'
+import { ProfileSectionScreen } from '@/screens/ProfileSectionScreen'
 import { WikiPageScreen } from '@/screens/WikiPageScreen'
 import { WikiEditorScreen } from '@/screens/WikiEditorScreen'
 import { ChatScreen } from '@/screens/ChatScreen'
@@ -122,6 +123,14 @@ export function renderAuthenticatedScreens(Stack: Stack) {
       <Stack.Screen
         name="Themes"
         component={ThemesScreen}
+        options={{
+          presentation: 'card',
+          animation: 'slide_from_right',
+        }}
+      />
+      <Stack.Screen
+        name="ProfileSection"
+        component={ProfileSectionScreen}
         options={{
           presentation: 'card',
           animation: 'slide_from_right',

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '../../constants/colors'
+import { uiLayout } from '../../constants/uiStyle'
 import { elevation } from '../../constants/elevation'
 import { fonts } from '../../constants/fonts'
 import { Icon } from '../Icon'
@@ -16,6 +17,16 @@ import { getTabItems } from './tabItems'
 // 62px search button, its 22px lift, and a margin. Screens add this (plus the
 // inset) as bottom padding so the last post isn't hidden underneath it.
 export const FLOATING_BAR_CLEARANCE = 62 + 22 + 24
+
+/**
+ * Bottom padding a tab screen's scroll content needs so its last item can
+ * scroll clear of the floating tab bar, while the content itself still runs
+ * underneath the bar (like the feed's). 0 for every other tab bar layout.
+ */
+export function useTabBarClearance(): number {
+  const insets = useSafeAreaInsets()
+  return uiLayout.current.mobileTabBar === 'floating' ? FLOATING_BAR_CLEARANCE + insets.bottom : 0
+}
 
 // Liquid Glass's floating tab bar (design `nav.glass` + search): a rounded pill
 // detached from the screen edges, blurred over the content that scrolls under

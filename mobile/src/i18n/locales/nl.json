@@ -511,7 +511,10 @@
       "saveFailed": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw.",
       "currentTheme": "Thema: {{name}}",
       "change": "Wijzigen"
-    }
+    },
+    "account": "Account",
+    "about": "Over",
+    "devicesShort": "Apparaten"
   },
   "tabs": {
     "feed": "Feed",

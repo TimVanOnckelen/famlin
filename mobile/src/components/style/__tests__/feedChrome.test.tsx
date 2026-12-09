@@ -106,7 +106,7 @@ describe('bevel feed header', () => {
 describe('glass feed chrome', () => {
   beforeEach(() => applyFixtureTheme('glass', 'light'))
 
-  it('chips are grey pills, the selected one filled with the accent', async () => {
+  it('chips are frosted glass pills, the selected one filled with the accent', async () => {
     const { getByText } = await render(
       <>
         <FilterChip label="All" active onPress={() => {}} />
@@ -114,7 +114,7 @@ describe('glass feed chrome', () => {
       </>
     )
     const off = StyleSheet.flatten(getByText('Cousins').parent!.props.style)
-    expect(off).toMatchObject({ height: 36, borderRadius: 999 })
+    expect(off).toMatchObject({ height: 36, borderRadius: 18, borderWidth: 1 })
     expect(off.backgroundColor).toBeTruthy()
     expect(StyleSheet.flatten(getByText('All').parent!.props.style).backgroundColor).not.toBe(off.backgroundColor)
   })
@@ -205,28 +205,28 @@ describe('social feed chrome', () => {
     expect(toolbar.borderTopWidth).toBe(StyleSheet.hairlineWidth)
     expect(toolbar.backgroundColor).toBeUndefined()
     expect(social.getByText('9+')).toBeTruthy()
-    social.unmount()
+    await social.unmount()
 
     applyFixtureTheme('glossy07', 'light')
     const glossy = await render(<QuickLinks links={links} />)
     const control = StyleSheet.flatten(glossy.getByTestId('feed-quick-links').props.style)
     expect(control).toMatchObject({ borderRadius: 6, borderWidth: 1, overflow: 'hidden' })
     expect(glossy.getByText('9+')).toBeTruthy()
+    await glossy.unmount()
     applyThemeTokens('famlin', 'light')
   })
 
   it('tab title bar mirrors the feed bar on glossy and famlin 95, and is absent elsewhere', async () => {
     applyFixtureTheme('glossy07', 'light')
     const glossy = await render(<TabTitleBar title="Photos" icon="grid" />)
-    console.log('DBG', require('../../../constants/uiStyle').uiStyle.current, JSON.stringify(glossy.toJSON()).slice(0, 300))
     expect(glossy.getByTestId('glossy-nav-bar')).toBeTruthy()
     expect(glossy.getByText('Photos')).toBeTruthy()
-    glossy.unmount()
+    await glossy.unmount()
 
     applyFixtureTheme('classic95', 'light')
     const bevel = await render(<TabTitleBar title="Photos" icon="grid" />)
     expect(bevel.getByTestId('bevel-title-bar')).toBeTruthy()
-    bevel.unmount()
+    await bevel.unmount()
 
     applyThemeTokens('famlin', 'light')
     const flat = await render(<TabTitleBar title="Photos" icon="grid" />)
