@@ -15,6 +15,7 @@ import { Image } from 'expo-image'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { tabScreenEdges, uiLayout, uiStyle } from '@/constants/uiStyle'
 import { FilterChip, TabTitleBar } from '@/components/style/FeedChrome'
+import { useTabBarClearance } from '@/components/style/FloatingTabBar'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -132,6 +133,7 @@ export function PhotosScreen() {
   const { t } = useTranslation()
   const brandName = getBranding()?.name ?? null
   const topBar = uiLayout.current.mobileTabBar === 'top'
+  const tabBarClearance = useTabBarClearance()
   const styledBar = uiStyle.current === 'glossy' || uiStyle.current === 'bevel'
   // The feed's styled chips, so the filter rows look the same on both tabs.
   const styledChips = styledBar || uiStyle.current === 'glass'
@@ -392,7 +394,7 @@ export function PhotosScreen() {
           maxToRenderPerBatch={4}
           windowSize={7}
           updateCellsBatchingPeriod={50}
-          contentContainerStyle={styles.gridContainer}
+          contentContainerStyle={[styles.gridContainer, !!tabBarClearance && { paddingBottom: tabBarClearance }]}
           refreshControl={
             <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />
           }

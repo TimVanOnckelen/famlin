@@ -13,6 +13,7 @@ import {
 } from '@famlin/api-client'
 
 import { ProfileScreen } from '@/screens/ProfileScreen'
+import { ProfileSectionScreen } from '@/screens/ProfileSectionScreen'
 import { useAuthStore } from '@/stores/authStore'
 import { resetServerFeatureCache } from '@/utils/serverFeatures'
 import en from '@/i18n/locales/en.json'
@@ -21,8 +22,16 @@ jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }))
-jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }))
-jest.mock('react-native-safe-area-context', () => ({ SafeAreaView: ({ children }: any) => children }))
+const mockNavigate = jest.fn()
+let mockRouteParams: object = {}
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn() }),
+  useRoute: () => ({ params: mockRouteParams }),
+}))
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: any) => children,
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}))
 jest.mock('@/components/KeyboardAware', () => ({ KeyboardAwareScrollView: ({ children }: any) => children }))
 jest.mock('@/components/Icon', () => ({ Icon: () => null }))
 jest.mock('@/components/Logo', () => ({ Logo: () => null }))
@@ -55,13 +64,12 @@ jest.mock('@famlin/api-client', () => ({
 const ALL = ['giftLists', 'deviceDiagnostics', 'memberExport', 'accountDeletion']
 
 // `serverInfo` primes the cache, as the feed has normally loaded it already.
-function renderProfile(serverInfo?: object) {
+function renderProfile(serverInfo?: object, section?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   if (serverInfo) client.setQueryData(['server-info', 'https://family.example'], serverInfo)
+  mockRouteParams = { section }
   return render(
-    <QueryClientProvider client={client}>
-      <ProfileScreen />
-    </QueryClientProvider>
+    <QueryClientProvider client={client}>{section ? <ProfileSectionScreen /> : <ProfileScreen />}</QueryClientProvider>
   )
 }
 
@@ -80,12 +88,12 @@ beforeEach(() => {
 })
 afterEach(() => jest.clearAllMocks())
 
-it('shows the export, delete, devices and gift list sections on a server that supports them', async () => {
+it('offers account, data, devices and gift lists on a server that supports them', async () => {
   jest.mocked(fetchServerInfo).mockResolvedValue({ version: '0.9.0', features: ALL } as never)
   await renderProfile()
-  expect(await screen.findByText('profile.exportButton')).toBeTruthy()
-  expect(screen.getByText('profile.deleteAccount')).toBeTruthy()
-  expect(await screen.findByText('profile.devices.title')).toBeTruthy()
+  expect(await screen.findByText('profile.yourData')).toBeTruthy()
+  expect(screen.getByText('profile.account')).toBeTruthy()
+  expect(await screen.findByText('profile.devicesShort')).toBeTruthy()
   expect(await screen.findByText('profile.myGiftLists')).toBeTruthy()
   expect(fetchMyGiftLists).toHaveBeenCalled()
   expect(fetchMyDevices).toHaveBeenCalled()
@@ -112,8 +120,8 @@ it('updates the capable-server shared chat push preference', async () => {
     serverUrl: 'https://family.example',
   })
 
-  await renderProfile({ version: '0.11.0', features: [...ALL, 'directMessages'] })
-  await fireEvent(screen.getByLabelText('profile.notifyDirectMessage'), 'valueChange', true)
+  await renderProfile({ version: '0.11.0', features: [...ALL, 'directMessages'] }, 'notifications')
+  await fireEvent(screen.getByLabelText('profile.notifyDirectMessage profile.push'), 'valueChange', true)
 
   await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ pushOnChitchat: true }))
 })
@@ -122,9 +130,10 @@ it('hides them, and never queries gift lists or devices, on a server that says i
   await renderProfile({ version: '0.9.0', features: ['stories'] })
   expect(await screen.findByText('profile.logout')).toBeTruthy()
   await new Promise((resolve) => setTimeout(resolve, 0))
-  expect(screen.queryByText('profile.exportButton')).toBeNull()
-  expect(screen.queryByText('profile.deleteAccount')).toBeNull()
-  expect(screen.queryByText('profile.devices.title')).toBeNull()
+  expect(screen.queryByText('profile.yourData')).toBeNull()
+  // No password and no account deletion: nothing to put on the Account screen.
+  expect(screen.queryByText('profile.account')).toBeNull()
+  expect(screen.queryByText('profile.devicesShort')).toBeNull()
   expect(screen.queryByText('profile.myGiftLists')).toBeNull()
   expect(fetchMyGiftLists).not.toHaveBeenCalled()
   expect(fetchMyDevices).not.toHaveBeenCalled()
@@ -137,14 +146,14 @@ it('on a server too old to say, hides 404ing sections and never asks a featurele
   await renderProfile({ version: '0.5.0' })
 
   // Export and delete stay offered: the server might have them.
-  expect(await screen.findByText('profile.exportButton')).toBeTruthy()
-  expect(screen.getByText('profile.deleteAccount')).toBeTruthy()
+  expect(await screen.findByText('profile.yourData')).toBeTruthy()
+  expect(screen.getByText('profile.account')).toBeTruthy()
   await waitFor(() => expect(fetchMyGiftLists).toHaveBeenCalledTimes(1))
   expect(screen.queryByText('profile.myGiftLists')).toBeNull()
   // deviceDiagnostics shipped with the `features` field, so a server
   // without it definitely lacks it: no request that could only 404.
   expect(fetchMyDevices).not.toHaveBeenCalled()
-  expect(screen.queryByText('profile.devices.title')).toBeNull()
+  expect(screen.queryByText('profile.devicesShort')).toBeNull()
 })
 
 it('remembers a gift-list 404, so reopening the profile asks again only after a restart', async () => {
@@ -165,7 +174,7 @@ it('explains a 404 from the native export downloader on a server too old to say'
     .mocked(File.downloadFileAsync)
     .mockRejectedValue(new Error('Unable to download a file: response has status: 404'))
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-  await renderProfile({ version: '0.5.0' })
+  await renderProfile({ version: '0.5.0' }, 'data')
 
   await fireEvent.press(await screen.findByText('profile.exportButton'))
   await waitFor(() => expect(alert).toHaveBeenCalledWith('common.error', 'profile.featureUnavailable'))
@@ -177,7 +186,7 @@ it('does not mistake another export failure that merely mentions 404 for a missi
   jest.mocked(getMyExportRequest).mockResolvedValue({ url: 'https://family.example/api/auth/me/export', headers: {} })
   jest.mocked(File.downloadFileAsync).mockRejectedValue(new Error('Disk full after 4040 bytes'))
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-  await renderProfile({ version: '0.5.0' })
+  await renderProfile({ version: '0.5.0' }, 'data')
 
   await fireEvent.press(await screen.findByText('profile.exportButton'))
   await waitFor(() => expect(alert).toHaveBeenCalledWith('common.error', 'profile.exportFailed'))
@@ -186,7 +195,7 @@ it('does not mistake another export failure that merely mentions 404 for a missi
 
 it('explains a 404 from account deletion on a server too old to say', async () => {
   jest.mocked(deleteAccount).mockRejectedValue(notFound())
-  await renderProfile({ version: '0.5.0' })
+  await renderProfile({ version: '0.5.0' }, 'account')
 
   await fireEvent.press(await screen.findByText('profile.deleteAccount'))
   await fireEvent.changeText(
@@ -201,7 +210,7 @@ it('explains a 404 from account deletion on a server too old to say', async () =
 it('switches the feed scroll diagnostics on and off from the Advanced section', async () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { useScrollDiagnosticsStore } = require('@/stores/scrollDiagnosticsStore')
-  await renderProfile({ features: ALL })
+  await renderProfile({ features: ALL }, 'about')
   expect(screen.getByText('profile.advanced')).toBeTruthy()
   expect(screen.getByText('scrollDiagnostics.settingDescription')).toBeTruthy()
 
@@ -210,4 +219,12 @@ it('switches the feed scroll diagnostics on and off from the Advanced section', 
 
   await fireEvent(screen.getByTestId('scroll-diagnostics-switch'), 'valueChange', false)
   expect(useScrollDiagnosticsStore.getState().enabled).toBe(false)
+})
+
+it('opens each settings group on its own screen', async () => {
+  await renderProfile({ version: '0.9.0', features: ALL })
+  await fireEvent.press(await screen.findByText('profile.yourData'))
+  expect(mockNavigate).toHaveBeenCalledWith('ProfileSection', { section: 'data' })
+  await fireEvent.press(screen.getByText('profile.about'))
+  expect(mockNavigate).toHaveBeenCalledWith('ProfileSection', { section: 'about' })
 })

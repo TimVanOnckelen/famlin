@@ -511,7 +511,10 @@
       "saveFailed": "无法保存你的选择，请重试。",
       "currentTheme": "主题：{{name}}",
       "change": "更改"
-    }
+    },
+    "account": "账户",
+    "about": "关于",
+    "devicesShort": "设备"
   },
   "tabs": {
     "feed": "动态",

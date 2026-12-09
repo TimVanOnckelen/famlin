@@ -511,7 +511,10 @@
       "saveFailed": "No se pudo guardar tu elección. Inténtalo de nuevo.",
       "currentTheme": "Tema: {{name}}",
       "change": "Cambiar"
-    }
+    },
+    "account": "Cuenta",
+    "about": "Acerca de",
+    "devicesShort": "Dispositivos"
   },
   "tabs": {
     "feed": "Inicio",

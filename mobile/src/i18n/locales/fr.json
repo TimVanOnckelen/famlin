@@ -511,7 +511,10 @@
       "saveFailed": "Impossible d'enregistrer votre choix. Réessayez.",
       "currentTheme": "Thème : {{name}}",
       "change": "Modifier"
-    }
+    },
+    "account": "Compte",
+    "about": "À propos",
+    "devicesShort": "Appareils"
   },
   "tabs": {
     "feed": "Fil",

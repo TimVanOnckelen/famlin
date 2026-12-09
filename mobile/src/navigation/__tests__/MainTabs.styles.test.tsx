@@ -64,11 +64,11 @@ it('bevel: the taskbar carries "+", so there is no FAB', async () => {
   expect(queryByLabelText('newPost.title')).toBeNull()
 })
 
-it('glass: other tabs end above the floating bar', async () => {
+it('glass: every tab runs under the floating bar (each pads its own scroll content)', async () => {
   applyFixtureTheme('glass', 'light')
   await render(<MainTabs />)
-  expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
-  expect(mockScreens.find((s) => s.name === 'Profile')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
+  expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toBeUndefined()
+  expect(mockScreens.find((s) => s.name === 'Profile')!.options.sceneStyle).toBeUndefined()
 })
 
 describe('layout overrides', () => {
@@ -79,16 +79,9 @@ describe('layout overrides', () => {
     expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toBeUndefined()
   })
 
-  it('a floating layout pads the other tabs under any style', async () => {
+  it('a floating layout keeps the regular tabs under any style', async () => {
     applyThemeTokens('social', 'light', fixtureTokens('social'), { mobileTabBar: 'floating' })
     await render(<MainTabs />)
     expect(names()).toEqual(['Feed', 'Photos', 'Chat', 'Profile'])
-    expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toEqual({ paddingBottom: 108 + 34 })
-  })
-
-  it('a bottom layout gives glass no floating padding', async () => {
-    applyThemeTokens('glass', 'light', fixtureTokens('glass'), { mobileTabBar: 'bottom' })
-    await render(<MainTabs />)
-    expect(mockScreens.find((s) => s.name === 'Photos')!.options.sceneStyle).toBeUndefined()
   })
 })
