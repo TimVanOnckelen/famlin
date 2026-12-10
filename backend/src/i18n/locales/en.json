@@ -7,6 +7,7 @@
     "userAlreadyExists": "User already exists",
     "noLocalPasswordSet": "No local password set",
     "currentPasswordIncorrect": "Current password is incorrect",
+    "currentPasswordRequired": "Enter your current password to change your email address",
     "userNotFound": "User not found",
     "missingOrInvalidAuthHeader": "Missing or invalid authorization header",
     "unauthorized": "Unauthorized",

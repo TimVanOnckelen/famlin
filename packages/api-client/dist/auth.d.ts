@@ -41,6 +41,7 @@ export interface NotificationPrefs {
 export interface UpdateMeBody extends NotificationPrefs {
     name?: string;
     email?: string;
+    currentPassword?: string;
     avatarUrl?: string | null;
     uiTheme?: string | null;
 }

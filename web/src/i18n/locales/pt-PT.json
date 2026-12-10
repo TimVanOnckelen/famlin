@@ -204,6 +204,8 @@
     "detailsSaved": "Os teus dados foram guardados",
     "detailsFailed": "Não foi possível guardar os teus dados",
     "emailInUse": "Este endereço de email já está a ser usado",
+    "emailChangePassword": "Introduza a sua palavra-passe atual para alterar o endereço de email",
+    "emailChangePasswordWrong": "A palavra-passe atual está incorreta",
     "title": "Perfil",
     "changePhoto": "Mudar fotografia de perfil",
     "photoUploadFailed": "Não foi possível carregar a tua fotografia. Tenta outra vez.",

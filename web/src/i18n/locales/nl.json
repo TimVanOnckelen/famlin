@@ -204,6 +204,8 @@
     "detailsSaved": "Je gegevens zijn opgeslagen",
     "detailsFailed": "Je gegevens konden niet worden opgeslagen",
     "emailInUse": "Dit e-mailadres is al in gebruik",
+    "emailChangePassword": "Voer je huidige wachtwoord in om je e-mailadres te wijzigen",
+    "emailChangePasswordWrong": "Huidig wachtwoord is onjuist",
     "title": "Profiel",
     "changePhoto": "Profielfoto wijzigen",
     "photoUploadFailed": "Je foto kon niet geüpload worden. Probeer opnieuw.",

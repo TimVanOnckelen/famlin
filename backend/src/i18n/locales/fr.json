@@ -7,6 +7,7 @@
     "userAlreadyExists": "Cet utilisateur existe déjà",
     "noLocalPasswordSet": "Aucun mot de passe local n'est défini",
     "currentPasswordIncorrect": "Le mot de passe actuel est incorrect",
+    "currentPasswordRequired": "Saisissez votre mot de passe actuel pour modifier votre adresse e-mail",
     "userNotFound": "Utilisateur introuvable",
     "missingOrInvalidAuthHeader": "En-tête d'autorisation manquant ou invalide",
     "unauthorized": "Non autorisé",

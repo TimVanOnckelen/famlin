@@ -904,9 +904,58 @@ export default async function authRoutes(fastify: FastifyInstance) {
     }
   })
 
+  // Password guesses through the email-change check below get the same
+  // budget as POST /change-password, without limiting ordinary profile and
+  // preference updates on this route.
+  const checkEmailChangeLimit = fastify.createRateLimit({ max: 10, timeWindow: '15 minutes' })
+
   fastify.patch('/me', { preHandler: [fastify.authenticate] }, async (request, reply) => {
-    const body = updateUserBodySchema.parse(request.body)
-    const emailConflict = () => reply.status(409).send({ error: getT(request)('errors.emailAlreadyInUse') })
+    const { currentPassword, ...body } = updateUserBodySchema.parse(request.body)
+    const t = getT(request)
+    const emailConflict = () => reply.status(409).send({ error: t('errors.emailAlreadyInUse') })
+    if (body.email !== undefined) {
+      const current = await prisma.user.findUnique({
+        where: { id: request.user!.id },
+        select: { email: true, passwordHash: true },
+      })
+      if (!current) return reply.status(401).send({ error: t('errors.unauthorized') })
+      // Clients send the address along with every profile save, so only a
+      // different one counts as a change.
+      if (body.email === current.email.toLowerCase()) {
+        delete body.email
+      } else {
+        // The email is the account's login identity: federated sign-in
+        // (OIDC, Apple) matches an account on it alone. Whoever can change it
+        // can sign in as this user with their own identity, so an API token
+        // must never be able to (it would become a full session carrying the
+        // owner's admin rights, outliving the token), and a session has to
+        // prove it knows the password — a stolen session token alone must
+        // not be enough to survive a password change.
+        if (request.authMethod !== 'session') {
+          return reply.status(403).send({ error: t('errors.sessionRequired') })
+        }
+        if (current.passwordHash) {
+          const limit = await checkEmailChangeLimit(request)
+          if (!limit.isAllowed && limit.isExceeded) {
+            reply.header('retry-after', limit.ttlInSeconds)
+            throw Object.assign(new Error(`Rate limit exceeded, retry in ${limit.ttlInSeconds} seconds`), {
+              statusCode: 429,
+            })
+          }
+          // 403, not 401: clients treat a 401 as "this session is gone".
+          if (!currentPassword) {
+            return reply
+              .status(403)
+              .send({ error: t('errors.currentPasswordRequired'), code: 'currentPasswordRequired' })
+          }
+          if (!(await bcrypt.compare(currentPassword, current.passwordHash))) {
+            return reply
+              .status(403)
+              .send({ error: t('errors.currentPasswordIncorrect'), code: 'currentPasswordIncorrect' })
+          }
+        }
+      }
+    }
     if (body.email !== undefined) {
       const existing = await prisma.user.findFirst({
         where: { email: { equals: body.email, mode: 'insensitive' }, id: { not: request.user!.id } },

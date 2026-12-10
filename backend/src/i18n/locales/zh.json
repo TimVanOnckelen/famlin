@@ -7,6 +7,7 @@
     "userAlreadyExists": "用户已存在",
     "noLocalPasswordSet": "尚未设置本地密码",
     "currentPasswordIncorrect": "当前密码不正确",
+    "currentPasswordRequired": "请输入当前密码以更改电子邮箱地址",
     "userNotFound": "未找到用户",
     "missingOrInvalidAuthHeader": "缺少授权请求头或格式无效",
     "unauthorized": "未登录或凭据无效",

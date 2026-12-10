@@ -358,7 +358,20 @@ paths:
                   type: string
                   format: email
                   maxLength: 254
-                  description: Sign-in email; trimmed and lowercased. Must not belong to another user (case-insensitive).
+                  description: |
+                    Sign-in email; trimmed and lowercased. Must not belong to
+                    another user (case-insensitive). Changing it to a
+                    different address is only possible from a normal login
+                    session (an API token gets a 403), and needs
+                    `currentPassword` when the account has a password.
+                    Sending the unchanged address is not a change.
+                currentPassword:
+                  type: string
+                  maxLength: 200
+                  description: |
+                    The account's current password. Required when `email`
+                    changes and the account has a password (`hasPassword`);
+                    ignored otherwise. At most 10 attempts per 15 minutes.
                 avatarUrl:
                   type: string
                   nullable: true
@@ -403,6 +416,14 @@ paths:
           description: Email address is already in use by another user. No profile changes are applied.
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            The email change was refused and no profile changes are applied:
+            the request used an API token, or (with `code`
+            `currentPasswordRequired` / `currentPasswordIncorrect`) the
+            current password was missing or wrong.
+        '429':
+          description: Too many email-change attempts with a password; retry after the `Retry-After` header.
     delete:
       operationId: deleteMe
       tags: [Account]
