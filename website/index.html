@@ -4,239 +4,204 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Famlin · A private family app you host yourself</title>
-<meta name="description" content="Famlin is an open-source family app you run on your own server: a chronological feed of photos, milestones, stories, trips, polls and gift lists, with apps for iOS, Android and the browser.">
+<meta name="description" content="Famlin is an open-source family app you run on your own server: a chronological feed of photos, milestones, stories, trips, chat, polls and gift lists, with apps for iOS, Android and the browser.">
 <link rel="icon" href="/favicon.ico">
 <meta property="og:title" content="Famlin · A private family app you host yourself">
-<meta property="og:description" content="An open-source family app you run on your own server. Photos, milestones, stories, trips, polls and gift lists, for iOS, Android and the browser.">
+<meta property="og:description" content="An open-source family app you run on your own server. Photos, milestones, stories, trips, chat, polls and gift lists, for iOS, Android and the browser.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://famlin.app/assets/images/screenshots/feed.webp">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://famlin.app/assets/images/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://famlin.app/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #13252d; --text: #33474f; --muted: #5d7480; --line: #dbe5e9;
-    --bg: #f6f9fa; --paper: #fff; --brand: #006e94; --brand-dark: #00557a;
-    --tint: #e6f3f8; --warm: #fbf4ea;
+    --ink: #13252d; --text: #33474f; --muted: #4d626c; --line: #dbe7eb; --sand: #eadfcb;
+    --bg: #fffaf2; --paper: #fff; --brand: #006e94; --brand-dark: #00557a;
+    --tint: #e6f3f8; --amber: #ffc46b; --amber-ink: #1c1300; --peach: #fbe6c4;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); font-family: 'Nunito', system-ui, sans-serif; color: var(--text); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); font-family: 'Nunito', system-ui, sans-serif; color: var(--text); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   a { color: var(--brand); }
-  img { max-width: 100%; }
-  h1, h2, h3 { color: var(--ink); margin: 0; line-height: 1.15; }
-  h2 { font-size: 34px; font-weight: 900; letter-spacing: -0.8px; }
-  h3 { font-size: 19px; font-weight: 800; }
+  a:hover { color: var(--brand-dark); }
+  img { display: block; max-width: 100%; height: auto; }
+  button { font-family: inherit; cursor: pointer; }
+  h1, h2, h3 { color: var(--ink); margin: 0; }
+  h2 { font-size: clamp(30px, 3.6vw, 46px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
   p { margin: 0; }
   code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.86em; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  section { padding: 72px 0; }
-  .lead { font-size: 19px; color: var(--muted); max-width: 620px; margin-top: 12px; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 640px; margin-top: 12px; }
+  [hidden] { display: none !important; }
 
-  .project-note { background: #e6f3f8; color: #0f4f6b; text-align: center; padding: 10px 20px; font-size: 14px; font-weight: 700; line-height: 1.5; border-bottom: 1px solid #c9e4ee; }
+  .project-note { background: var(--tint); color: #0f4f6b; text-align: center; padding: 10px 20px; font-size: 14px; font-weight: 700; line-height: 1.5; border-bottom: 1px solid #c9e4ee; }
 
   /* nav */
-  .nav { position: sticky; top: 0; z-index: 50; background: rgba(246,249,250,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-  .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+  .nav { position: sticky; top: 0; z-index: 50; background: rgba(255,250,242,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .nav .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding-top: 12px; padding-bottom: 12px; }
   .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--brand); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .brand-name { font-size: 22px; font-weight: 900; color: var(--brand); letter-spacing: -0.6px; }
-  .nav-links { display: flex; align-items: center; gap: 4px; }
-  .nav-links a { font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 8px; }
-  .nav-links a:hover { background: var(--tint); }
+  .brand-mark { width: 38px; height: 38px; border-radius: 11px; background: var(--brand); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .brand-name { font-size: 23px; font-weight: 900; color: var(--brand); letter-spacing: -0.6px; }
+  .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; font-size: 15.5px; font-weight: 800; }
+  .nav-links a { color: var(--ink); text-decoration: none; padding: 10px 0; }
+  .nav-links a:hover { color: var(--brand); }
+  .nav-links a.nav-cta { background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 100px; }
+  .nav-links a.nav-cta:hover { background: #24404b; }
 
   /* buttons */
-  .btn { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; padding: 13px 22px; border-radius: 10px; text-decoration: none; border: 1.5px solid transparent; }
-  .btn-primary { background: var(--brand); color: #fff; }
-  .btn-primary:hover { background: var(--brand-dark); }
-  .btn-ghost { background: var(--paper); color: var(--ink); border-color: var(--line); }
-  .btn-ghost:hover { border-color: #b9cbd2; }
-  .nav .btn { padding: 9px 16px; font-size: 15px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 900; padding: 15px 28px; border-radius: 100px; text-decoration: none; border: 1.5px solid transparent; }
+  .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 10px 24px rgba(0,110,148,0.28); }
+  .btn-primary:hover { background: var(--brand-dark); color: #fff; }
+  .btn-ghost { background: var(--paper); color: var(--ink); border-color: #d9cdb8; }
+  .btn-ghost:hover { border-color: #b9a988; color: var(--ink); }
+  .btn-dark { background: var(--ink); color: #fff; border-radius: 14px; font-size: 17px; }
+  .btn-dark:hover { background: #24404b; color: #fff; }
 
   /* hero */
-  .hero { padding: 64px 0 48px; overflow-x: clip; }
-  .hero .wrap { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 48px; align-items: center; }
-  .hero h1 { font-size: 52px; font-weight: 900; letter-spacing: -1.8px; line-height: 1.05; }
+  .hero { padding-top: 40px; text-align: center; }
+  .hero .wrap { display: flex; flex-direction: column; align-items: center; }
+  .eyebrow { font-size: 14px; font-weight: 800; letter-spacing: 0.4px; color: #8a4b00; background: #fdebc8; padding: 6px 16px; border-radius: 100px; }
+  .hero h1 { margin-top: 22px; font-size: clamp(42px, 6.4vw, 84px); font-weight: 900; letter-spacing: -0.035em; line-height: 1; max-width: 980px; }
   .hero h1 span { color: var(--brand); }
-  .hero .lead { font-size: 20px; color: var(--text); margin-top: 20px; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-  .hero-family { margin-top: 16px; font-size: 17px; font-weight: 800; color: var(--ink); }
-  .store-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 0; margin-top: 20px; }
-  .store-badges a { display: block; line-height: 0; }
-  .store-badges .badge-apple { margin-right: 10px; }
-  .store-badges .badge-apple img { height: 40px; width: auto; }
-  /* Google's PNG carries its own clear space (41 of 250 px on every side); at 60px tall the visible badge is 40px, like Apple's */
-  .store-badges .badge-google { margin: -10px 0 -10px -10px; }
-  .store-badges .badge-google img { height: 60px; width: auto; }
-  .hero-meta { margin-top: 22px; font-size: 13px; color: var(--muted); }
-  .hero-meta a { font-weight: 700; }
-  .hero-demo { margin-top: 12px; font-size: 14px; color: var(--muted); }
-  .admin-demo { margin-top: 14px; font-size: 16px; font-weight: 800; }
-  .hero-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
-  .hero-langs li { background: var(--tint); color: var(--brand-dark); font-weight: 700; padding: 3px 10px; border-radius: 100px; }
-  .hero-langs li:first-child { background: none; color: var(--muted); font-weight: 600; padding-left: 0; }
-  .hero-visual { position: relative; margin-right: -150px; padding: 36px 0 36px 60px; }
-  .hero-visual::before { content: ""; position: absolute; top: 0; bottom: 24px; left: 36px; right: -600px; border-radius: 32px 0 0 32px; background: linear-gradient(135deg, #fbf1e1 0%, #f6e3c8 100%); }
-  .hero-visual .browser { position: absolute; z-index: 1; top: 100px; left: 260px; width: 540px; margin-top: 0; box-shadow: 0 30px 70px rgba(70,45,10,0.18); }
-  .phone { width: 280px; margin: 0 auto; border-radius: 40px; padding: 9px; background: #1b2d35; box-shadow: 0 24px 60px rgba(19,37,45,0.18); }
-  .phone img { display: block; width: 100%; height: auto; border-radius: 31px; }
-  .hero-visual .phone { position: relative; z-index: 2; width: 260px; margin: 0; border-radius: 38px; padding: 8px; box-shadow: 0 30px 70px rgba(19,37,45,0.34); transform: rotate(-2deg); }
-  .hero-visual .phone img { border-radius: 30px; }
+  .hero-lead { margin-top: 24px; font-size: clamp(18px, 1.7vw, 22px); max-width: 660px; }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+  .hero-note { margin-top: 14px; font-size: 14.5px; color: #5a6b72; }
+  .hero-stage { width: 100%; max-width: 1040px; margin-top: 52px; padding: 56px 16px 0; border-radius: 40px 40px 0 0; background: var(--peach); display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 3vw, 44px); overflow: hidden; }
+  .hero-phone { width: 24%; max-width: 230px; min-width: 96px; margin-bottom: -60px; border-radius: 30px 30px 0 0; padding: 7px 7px 0; background: var(--ink); }
+  .hero-phone img { width: 100%; border-radius: 24px 24px 0 0; }
+  .hero-phone.left { transform: rotate(-5deg); }
+  .hero-phone.right { transform: rotate(5deg); }
+  .hero-phone.center { width: 30%; max-width: 290px; min-width: 120px; margin-bottom: -90px; border-radius: 36px 36px 0 0; padding: 8px 8px 0; box-shadow: 0 30px 70px rgba(80,50,0,0.3); z-index: 1; }
+  .hero-phone.center img { border-radius: 29px 29px 0 0; }
 
-  /* how it works */
-  .how { padding: 64px 0; background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .steps { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .steps li { border: 1px solid var(--line); border-radius: 14px; padding: 22px; background: var(--bg); }
-  .step-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--tint); color: var(--brand); }
-  .step-num { display: block; margin-top: 16px; font-size: 13px; font-weight: 800; color: var(--brand); text-transform: uppercase; letter-spacing: 0.6px; }
-  .steps h3 { margin-top: 4px; }
-  .steps p { margin-top: 6px; font-size: 15.5px; color: var(--muted); }
+  /* tour */
+  .tour { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 80px 0; }
+  .tour-body { display: flex; flex-wrap: wrap; gap: 40px 64px; margin-top: 36px; align-items: center; }
+  .tour-tabs { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .tour-tab { text-align: left; border-radius: 18px; padding: 16px 22px; border: 2px solid var(--line); background: var(--paper); color: var(--text); }
+  .tour-tab:hover { border-color: #a9cbd8; }
+  .tour-tab strong { display: block; font-size: 21px; font-weight: 900; color: var(--ink); line-height: 1.3; }
+  .tour-tab span { display: block; margin-top: 4px; font-size: 16.5px; line-height: 1.55; }
+  .tour-tab a { font-weight: 800; }
+  .js .tour-tab[aria-pressed="false"] span { display: none; }
+  .tour-tab[aria-pressed="true"] { border-color: var(--brand); background: var(--tint); }
+  .tour-phone { flex: 0 1 300px; min-width: 200px; margin: 0 auto; border-radius: 40px; padding: 9px; background: var(--ink); box-shadow: 0 24px 60px rgba(19,37,45,0.22); }
+  .tour-phone img { width: 100%; border-radius: 31px; }
+  .tour-more { margin-top: 32px; font-size: 16.5px; color: var(--muted); }
+  .tour-more a { font-weight: 800; }
 
-  /* principles */
-  .principles { padding: 40px 0 0; }
-  .principles ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .principles li { padding: 20px 20px 20px 0; font-size: 15px; color: var(--muted); }
-  .principles li + li { padding-left: 20px; border-left: 1px solid var(--line); }
-  .principles strong { display: block; color: var(--ink); font-size: 16px; }
+  /* the deal */
+  .deal { background: var(--amber); color: var(--amber-ink); padding: 80px 0; }
+  .deal h2 { color: var(--amber-ink); font-size: clamp(34px, 5.2vw, 72px); letter-spacing: -0.035em; line-height: 1; max-width: 900px; }
+  .deal-lead { margin-top: 18px; font-size: 20px; font-weight: 700; max-width: 600px; }
+  .deal dl { margin: 28px 0 0; border-bottom: 2px solid var(--amber-ink); }
+  .deal dl > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 32px; padding: 20px 0; border-top: 2px solid var(--amber-ink); }
+  .deal dt { flex: 1 1 300px; font-size: 20px; font-weight: 700; }
+  .deal dd { margin: 0; flex: 2 1 380px; font-size: clamp(26px, 3.6vw, 46px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
 
-  /* feature rows */
-  .rows { display: flex; flex-direction: column; gap: 56px; margin-top: 48px; }
-  .row { display: grid; grid-template-columns: minmax(0, 540px) 210px; justify-content: center; gap: 72px; align-items: center; }
-  .row:nth-child(even) { grid-template-columns: 210px minmax(0, 540px); }
-  .row:nth-child(even) .shot { order: -1; }
-  .row h3 { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 10px; }
-  .row p + p { margin-top: 10px; }
-  .row .shot { border-radius: 26px; padding: 6px; background: #1b2d35; }
-  .row .shot img { display: block; width: 100%; height: auto; border-radius: 21px; }
-  .row ul { margin: 12px 0 0; padding-left: 20px; }
-  .row li { margin: 4px 0; }
-
-  .browser { margin-top: 40px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); box-shadow: 0 18px 48px rgba(19,37,45,0.10); }
-  .browser-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #f1f5f7; }
-  .browser-bar i { width: 10px; height: 10px; border-radius: 5px; background: #d3dde1; }
-  .browser-bar span { margin-left: 10px; font-size: 13px; color: var(--muted); background: var(--paper); border-radius: 6px; padding: 3px 12px; }
-  .browser img { display: block; width: 100%; height: auto; }
-  .browser-caption { margin-top: 12px; font-size: 15px; color: var(--muted); text-align: center; }
-  @media (max-width: 600px) { .browser { margin-top: 28px; } .browser-bar span { display: none; } }
-
-  /* more features */
-  .more { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .grid-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 40px; margin-top: 40px; }
-  .grid-list h3 { font-size: 17px; margin-bottom: 4px; }
-  .grid-list p { font-size: 15.5px; color: var(--muted); }
+  /* get started */
+  .start { padding: 88px 0; }
+  .who { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 24px; padding: 6px; background: #f1e6d2; border-radius: 16px; }
+  .who button { border: 0; border-radius: 11px; padding: 12px 22px; font-size: 16.5px; font-weight: 900; color: var(--ink); background: transparent; }
+  .who button[aria-pressed="true"] { background: var(--paper); box-shadow: 0 1px 4px rgba(80,50,0,0.15); }
+  .path { display: flex; flex-wrap: wrap; gap: 40px; margin-top: 32px; align-items: flex-start; }
+  .path + .path { margin-top: 64px; }
+  .path-title { flex: 1 1 100%; font-size: 24px; font-weight: 900; }
+  .js .path-title { display: none; }
+  .steps { flex: 1 1 360px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
+  .steps li { display: flex; gap: 14px; }
+  .steps li::before { content: counter(step); counter-increment: step; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--brand); color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .steps { counter-reset: step; }
+  .steps strong { color: var(--ink); }
+  .path-side { flex: 1 1 400px; min-width: 0; }
+  .terminal-box { position: relative; }
+  .terminal { margin: 0; background: var(--ink); color: #cfdde2; border-radius: 16px; padding: 22px 24px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px; line-height: 1.9; overflow-x: auto; white-space: pre; }
+  .terminal .c { color: #8fa5ae; }
+  .terminal .p { color: #6fd3a8; user-select: none; }
+  .copy { position: absolute; top: 10px; right: 10px; border: 1px solid #3c5a66; background: #1d353f; color: #e6f0f3; font-size: 13px; font-weight: 800; padding: 8px 14px; border-radius: 9px; }
+  .copy:hover { background: #27424d; }
+  .path-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 15.5px; font-weight: 800; }
+  .handoff { margin-top: 22px; padding: 18px 20px; border: 1.5px dashed #d9cdb8; border-radius: 16px; background: var(--paper); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; font-size: 16px; }
+  .handoff strong { color: var(--ink); display: block; }
+  .handoff a { flex: none; font-weight: 900; text-decoration: none; background: var(--tint); padding: 11px 18px; border-radius: 12px; }
+  .stores { flex: 1 1 320px; min-width: 0; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+  .stores .plain { font-weight: 800; font-size: 15.5px; text-align: center; padding: 10px; }
+  .stores small { font-size: 14.5px; color: var(--muted); text-align: center; }
 
   /* admin */
-  .admin .wrap { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start; }
-  .admin-shot { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); margin-top: 28px; }
-  .admin-shot img { display: block; width: 100%; height: auto; }
-  .checks { list-style: none; padding: 0; margin: 0; }
-  .checks li { padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .checks li:first-child { padding-top: 0; }
-  .checks strong { color: var(--ink); }
+  .admin { padding: 24px 0 88px; }
+  .admin h2 { max-width: 820px; }
+  .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 40px; margin-top: 36px; }
+  .admin-grid p { padding: 18px 0; border-top: 1px solid var(--sand); }
+  .admin-grid strong { color: var(--ink); }
+  .admin-demo { margin-top: 20px; font-weight: 800; }
 
-  /* install */
-  .install { background: var(--warm); }
-  .install .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: start; }
-  .install .wrap > *, .admin .wrap > *, .hero .wrap > * { min-width: 0; }
-  .install ol { padding-left: 22px; margin: 24px 0 0; }
-  .install ol li { margin-bottom: 14px; }
-  .install ol strong { color: var(--ink); }
-  .terminal { background: #13252d; color: #cfdde2; border-radius: 12px; padding: 22px 24px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px; line-height: 1.9; overflow-x: auto; white-space: pre; }
-  .terminal .c { color: #7d949d; }
-  .terminal .p { color: #6fd3a8; user-select: none; }
-  .install-links { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 16px; font-size: 15px; font-weight: 700; }
+  /* faq */
+  .faq { background: var(--paper); border-top: 1px solid var(--line); padding: 80px 0; }
+  .faq .wrap { max-width: 860px; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq details:first-of-type { margin-top: 28px; border-top: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; font-size: 19px; font-weight: 800; color: var(--ink); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: var(--brand); font-weight: 900; font-size: 22px; line-height: 1.3; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { padding: 0 0 20px; max-width: 720px; }
 
-  /* docs */
-  .docs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
-  .doc-col { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
-  .doc-col h3 { font-size: 17px; margin-bottom: 4px; }
-  .doc-col > p { font-size: 14.5px; color: var(--muted); margin-bottom: 14px; }
-  .doc-col ul { list-style: none; margin: 0; padding: 0; }
-  .doc-col li { border-top: 1px solid var(--line); }
-  .doc-col li a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 15.5px; font-weight: 700; color: var(--ink); text-decoration: none; }
-  .doc-col li a::after { content: '→'; color: var(--brand); }
-  .doc-col li a:hover { color: var(--brand); }
-  .docs-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-
-  /* get the app */
-  .apps .box { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 40px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
-  .apps .actions { display: flex; flex-direction: column; gap: 10px; }
-  .apps .actions .btn { justify-content: center; }
-  .apps .trademarks { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; }
-  .apps small { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; text-align: center; }
+  /* closing */
+  .closing { background: var(--brand); color: #e3f3f9; padding: 88px 24px; text-align: center; }
+  .closing h2 { margin: 0 auto; font-size: clamp(34px, 4.6vw, 60px); letter-spacing: -0.03em; line-height: 1.05; color: #fff; max-width: 800px; }
+  .closing p { margin: 18px auto 0; font-size: 19px; max-width: 560px; }
+  .closing .hero-actions { margin-top: 30px; }
+  .closing .btn-light { background: #fff; color: var(--brand-dark); }
+  .closing .btn-outline { color: #fff; border-color: rgba(255,255,255,0.7); }
+  .closing .meta { margin-top: 22px; font-size: 14.5px; }
+  .closing .meta a { color: #fff; font-weight: 800; }
 
   /* footer */
   footer { background: #13252d; color: #9fb3bb; font-size: 15px; }
-  footer .wrap { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; padding-top: 48px; padding-bottom: 40px; }
-  footer h4 { margin: 0 0 12px; font-size: 13px; font-weight: 800; color: #6f8a94; text-transform: uppercase; letter-spacing: 0.6px; }
+  footer .wrap { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; padding-top: 48px; padding-bottom: 40px; max-width: 1080px; }
+  footer h4 { margin: 0 0 12px; font-size: 13px; font-weight: 800; color: #8fa5ae; text-transform: uppercase; letter-spacing: 0.6px; }
   footer a { color: #cddbe0; text-decoration: none; display: block; padding: 3px 0; font-weight: 600; }
   footer a:hover { color: #fff; }
   footer .brand-name { color: #fff; }
   footer .bottom { border-top: 1px solid #253942; }
-  footer .bottom .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 18px; padding-bottom: 18px; font-size: 14px; color: #6f8a94; }
+  footer .bottom .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 18px; padding-bottom: 18px; font-size: 14px; color: #8fa5ae; }
+  footer .trademarks { max-width: 1080px; margin: 0 auto; padding: 0 24px 24px; font-size: 12px; color: #8fa5ae; }
 
   :focus-visible { outline: 3px solid #4fb3d4; outline-offset: 2px; border-radius: 6px; }
 
   @media (max-width: 900px) {
-    section { padding: 56px 0; }
-    .hero .wrap, .admin .wrap, .install .wrap, .apps .box { grid-template-columns: 1fr; gap: 36px; }
-    .hero { padding-top: 40px; }
-    .hero h1 { font-size: 40px; letter-spacing: -1.2px; }
-    .hero-visual { margin-right: -24px; padding: 32px 0 32px 48px; }
-    .hero-visual .phone { width: 230px; }
-    .hero-visual .browser { top: 90px; left: 220px; width: 520px; }
-    .steps { gap: 14px; }
-    .principles ul { grid-template-columns: 1fr 1fr; }
-    .principles li:nth-child(3) { padding-left: 0; border-left: 0; }
-    .principles li:nth-child(n+3) { border-top: 1px solid var(--line); }
-    .row, .row:nth-child(even) { grid-template-columns: minmax(0, 1fr) 180px; gap: 32px; }
-    .row:nth-child(even) .shot { order: 0; }
-    .grid-list, .docs-grid { grid-template-columns: 1fr 1fr; }
     footer .wrap { grid-template-columns: 1fr 1fr; }
     .nav-links .hide-sm { display: none; }
   }
   @media (max-width: 600px) {
     body { font-size: 16px; }
     .wrap { padding: 0 18px; }
-    h2 { font-size: 28px; }
-    .lead, .hero .lead { font-size: 17px; }
-    .hero h1 { font-size: 34px; }
-    .hero-actions .btn { flex: 1 1 100%; justify-content: center; }
-    .hero-visual { margin-right: -18px; padding: 24px 0 24px 32px; }
-    .hero-visual::before { left: 14px; border-radius: 22px 0 0 22px; }
-    .hero-visual .phone { width: 180px; border-radius: 28px; padding: 6px; }
-    .hero-visual .phone img { border-radius: 22px; }
-    .hero-visual .browser { top: 70px; left: 170px; width: 340px; }
-    .how { padding: 48px 0; }
-    .steps { grid-template-columns: 1fr; }
-    .principles ul { grid-template-columns: 1fr; }
-    .principles li, .principles li + li { padding: 14px 0; border-left: 0; }
-    .principles li + li { border-top: 1px solid var(--line); }
-    .rows { gap: 52px; }
-    .row, .row:nth-child(even) { grid-template-columns: 1fr; gap: 20px; }
-    .row .shot { width: 200px; margin: 0 auto; order: 2 !important; }
-    .row h3 { font-size: 23px; }
-    .grid-list, .docs-grid { grid-template-columns: 1fr; gap: 22px; }
-    .apps .box { padding: 26px 20px; }
-    .terminal { font-size: 12.5px; padding: 18px; }
-    .nav .wrap { height: 58px; gap: 8px; }
-    .brand-name { font-size: 20px; }
-    .nav .btn { display: none; }
-    footer .wrap { grid-template-columns: 1fr 1fr; }
+    .hero-actions .btn { flex: 1 1 100%; }
+    .hero-stage { border-radius: 24px 24px 0 0; padding-top: 32px; }
+    .tour, .deal, .faq { padding: 56px 0; }
+    .start { padding: 56px 0; }
+    .tour-phone { flex-basis: 240px; }
+    .terminal { font-size: 12.5px; padding: 48px 18px 18px; }
     footer .about { grid-column: 1 / -1; }
   }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
+<script>document.documentElement.className = 'js';</script>
 </head>
 <body>
 
-<div class="project-note">✨ Famlin is young and actively developed — open source, self-hosted, and shaped by the families using it. Back up your server like you would any home service.</div>
+<div class="project-note">Famlin is young and actively developed: open source, self-hosted, and shaped by the families using it. Back up your server like you would any home service.</div>
 
 <nav class="nav" aria-label="Main">
   <div class="wrap">
     <a href="/" class="brand" aria-label="Famlin home">
       <span class="brand-mark">
-        <svg width="20" height="20" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <path d="M24 6 Q25.6 6 26.9 6.95 L40.4 17.4 Q42 18.65 42 20.7 L42 38 Q42 42 38 42 L10 42 Q6 42 6 38 L6 20.7 Q6 18.65 7.6 17.4 L21.1 6.95 Q22.4 6 24 6 Z" fill="#fff"/>
           <circle cx="24" cy="20.5" r="2.6" fill="#006e94"/>
           <path d="M18.5 42 L18.5 31 Q18.5 26 24 26 Q29.5 26 29.5 31 L29.5 42 Z" fill="#006e94"/>
@@ -245,12 +210,11 @@
       <span class="brand-name">Famlin</span>
     </a>
     <div class="nav-links">
-      <a href="#features" class="hide-sm">Features</a>
-      <a href="#download">Get the app</a>
+      <a href="#features" class="hide-sm">Tour</a>
+      <a href="#start">Get started</a>
       <a href="/docs/">Docs</a>
-      <a href="https://demo.famlin.app/" class="hide-sm">Demo</a>
       <a href="/support/" class="hide-sm">Support</a>
-      <a href="#install" class="btn btn-primary">Self-host</a>
+      <a href="https://demo.famlin.app/" class="nav-cta">Try the demo</a>
     </div>
   </div>
 </nav>
@@ -260,144 +224,127 @@
   <!-- Hero -->
   <header class="hero" id="top">
     <div class="wrap">
-      <div class="hero-copy">
-        <h1>A private place for your family, <span>on a server you own.</span></h1>
-        <p class="lead">Famlin is an open-source family app you host yourself. Share photos, milestones, trips and the small everyday stuff with the people who actually care, in plain chronological order. No ads, no recommendations, no company in between.</p>
-        <p class="hero-family">Your family installs the app from the App Store or Google Play. No setup on their side.</p>
-        <div class="hero-actions">
-          <a href="#install" class="btn btn-primary">Set up your server</a>
-          <a href="https://demo.famlin.app/" class="btn btn-ghost">Try the live demo</a>
-        </div>
-        <p class="hero-demo">The demo is a read-only sample family. No sign-up: the login screen fills in a demo account.</p>
-        <div class="store-badges">
-          <a href="https://apps.apple.com/us/app/famlin/id6786783660" class="badge-apple"><img src="/assets/images/badges/app-store.svg" alt="Download on the App Store" width="120" height="40"></a>
-          <a href="https://play.google.com/store/apps/details?id=be.xeweb.famlin" class="badge-google"><img src="/assets/images/badges/google-play.png" alt="Get it on Google Play" width="646" height="250"></a>
-        </div>
-        <p class="hero-meta">Free and MIT-licensed · <a href="https://github.com/TimVanOnckelen/famlin">Source on GitHub</a></p>
-        <ul class="hero-langs" aria-label="App languages">
-          <li>The apps speak</li>
-          <li lang="en">English</li>
-          <li lang="nl">Nederlands</li>
-          <li lang="fr">Français</li>
-          <li lang="es">Español</li>
-          <li lang="pt-PT">Português</li>
-          <li lang="zh-Hans">中文</li>
-        </ul>
+      <p class="eyebrow">Free · open source · on a server you own</p>
+      <h1>The family feed that's <span>actually just family.</span></h1>
+      <p class="hero-lead">Birthdays, first steps, road trips and Tuesday's dinner. Shared with the people who care, in the order it happened. No ads, no algorithm, no strangers.</p>
+      <div class="hero-actions">
+        <a href="https://demo.famlin.app/" class="btn btn-primary">Step inside a sample family</a>
+        <a href="#start" class="btn btn-ghost">Set up your own</a>
       </div>
-      <div class="hero-visual">
-        <div class="phone">
-          <img src="/assets/images/screenshots/feed.webp" alt="The Famlin feed on a phone: a birthday milestone post and a photo post, with a filter for each family" width="640" height="1392" fetchpriority="high">
-        </div>
-        <div class="browser">
-          <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>famlin.yourfamily.example</span></div>
-          <img src="/assets/images/screenshots/web-feed.webp" alt="The Famlin web app in a browser, showing stories, a gift list and a poll in one family's feed" width="1800" height="1125" loading="lazy">
-        </div>
+      <p class="hero-note">The demo is a read-only sample family. No sign-up: the login screen fills in a demo account.</p>
+      <div class="hero-stage">
+        <div class="hero-phone left"><img src="/assets/images/screenshots/trips.webp" alt="A Famlin trip journal with check-ins from Provence" width="640" height="1392"></div>
+        <div class="hero-phone center"><img src="/assets/images/screenshots/feed.webp" alt="The Famlin feed on a phone: a birthday milestone post and a photo post, with a filter for each family" width="640" height="1392" fetchpriority="high"></div>
+        <div class="hero-phone right"><img src="/assets/images/screenshots/story.webp" alt="A Famlin story: a birthday photo with reaction buttons and a private reply field" width="640" height="1386"></div>
       </div>
     </div>
   </header>
 
-  <!-- How it works -->
-  <section class="how" id="how-it-works" aria-labelledby="how-title">
+  <!-- Tour -->
+  <section class="tour" id="features" aria-labelledby="tour-title">
     <div class="wrap">
-      <h2 id="how-title">How it works</h2>
-      <p class="lead">You do the setup once. Everyone else just downloads an app.</p>
-      <ol class="steps">
-        <li>
-          <span class="step-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></span>
-          <span class="step-num">Step 1</span>
-          <h3>You run Famlin on your own server</h3>
-          <p>A small VPS, a NAS or a Raspberry Pi. One installer sets it up, and you only do it once.</p>
-        </li>
-        <li>
-          <span class="step-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-          <span class="step-num">Step 2</span>
-          <h3>You invite your family</h3>
-          <p>Send each person an invite link from the admin panel. Nobody gets in without one.</p>
-        </li>
-        <li>
-          <span class="step-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
-          <span class="step-num">Step 3</span>
-          <h3>They install the app</h3>
-          <p>From the App Store or Google Play. They enter your server address once, and they're in.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <div class="principles">
-    <div class="wrap">
-      <ul>
-        <li><strong>Your server, your data</strong>A home server, a NAS or a small VPS. Photos stay on your disk or your own S3 bucket.</li>
-        <li><strong>Invite-only</strong>Nobody finds you by search. People join through a link you send them.</li>
-        <li><strong>Newest first, that's it</strong>The feed is in order of posting. Nothing gets boosted or buried.</li>
-        <li><strong>Works for every generation</strong>Grandma downloads it from the App Store, enters your server address once, and she's in. No app? The browser works too.</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- Main features -->
-  <section id="features">
-    <div class="wrap">
-      <h2>What your family gets</h2>
-      <p class="lead">One app for several families. Grandma can follow both sides of the family in one feed, and still see which family each post came from.</p>
-
-      <div class="rows">
-        <div class="row">
-          <div>
-            <h3>A shared feed</h3>
-            <p>Post text, photos and videos to one family or several at once. Everyone can react, comment (with photos of their own) and @mention someone so they get a notification. Big moments like a birthday or a first day of school can be posted as a milestone, so they stand out.</p>
-            <p>Save posts to your favorites, search older posts, and get an "On this day" reminder of what you shared in earlier years.</p>
-            <p><a href="/docs/sharing-updates">How the feed works →</a></p>
-          </div>
-          <div class="shot"><img src="/assets/images/screenshots/post.webp" alt="A Famlin post with two barbecue photos, likes and comments from the family" width="640" height="1386" loading="lazy"></div>
+      <h2 id="tour-title">Take the tour</h2>
+      <p class="lead">Pick a moment. This is what your family sees.</p>
+      <div class="tour-body">
+        <div class="tour-tabs">
+          <button type="button" class="tour-tab" aria-pressed="true" data-shot="feed" data-alt="The Famlin feed with a birthday milestone post">
+            <strong>Emma turns six</strong>
+            <span>Post photos and videos to one family or several at once. Big moments become milestones that stand out, and come back as "On this day" next year.</span>
+          </button>
+          <button type="button" class="tour-tab" aria-pressed="false" data-shot="post" data-alt="A Famlin post with two barbecue photos, likes and comments from the family">
+            <strong>Grandpa fires up the barbecue</strong>
+            <span>Everyone reacts, comments with photos of their own, and @mentions whoever forgot the salad.</span>
+          </button>
+          <button type="button" class="tour-tab" aria-pressed="false" data-shot="trips" data-alt="A Famlin trip journal with check-ins and a day counter">
+            <strong>Seven days in Provence</strong>
+            <span>Everyone on the trip checks in from each stop. Back home, the family reads one journal instead of thirty loose posts.</span>
+          </button>
+          <button type="button" class="tour-tab" aria-pressed="false" data-shot="gift-list" data-alt="A Famlin gift list showing who you are buying for and your own wishlist">
+            <strong>Who buys for whom this Christmas</strong>
+            <span>Wishlists with links and photos, and a secret draw with exclusions. You only ever see who you are buying for.</span>
+          </button>
+          <button type="button" class="tour-tab" aria-pressed="false" data-shot="story" data-alt="A Famlin story: a birthday photo with reaction buttons and a private reply field">
+            <strong>A quick photo from the party</strong>
+            <span>Stories disappear after 24 hours unless you pin them. Viewers react or reply privately.</span>
+          </button>
+          <button type="button" class="tour-tab" aria-pressed="false" data-shot="chat" data-alt="The Famlin chat list with a family chat and private messages">
+            <strong>"When was the last time you called me?"</strong>
+            <span>A family chat for the quick back-and-forth, and private messages with anyone you share a family with. No phone numbers needed.</span>
+          </button>
         </div>
-
-        <div class="row">
-          <div>
-            <h3>Trips, written together</h3>
-            <p>Start a trip with a destination, dates and the people coming along. While you travel, everyone on the trip can check in from each stop with a place name, a note and photos. Back home, the family sees one journal with a day counter and a timeline instead of thirty loose posts.</p>
-            <p><a href="/docs/trips">How trips work →</a></p>
-          </div>
-          <div class="shot"><img src="/assets/images/screenshots/trips.webp" alt="A Famlin trip journal with check-ins and a day counter" width="640" height="1392" loading="lazy"></div>
-        </div>
-
-        <div class="row">
-          <div>
-            <h3>Polls and gift lists</h3>
-            <p>Ask the family a question and watch the votes come in: which weekend, which restaurant, which name for the dog.</p>
-            <p>For the holidays, start a gift list. Everyone adds wishes with a link or a photo, and Famlin can run a secret draw (with exclusions, so partners don't get each other). You only ever see who <em>you</em> are buying for.</p>
-            <p><a href="/docs/gift-lists">How gift lists work →</a></p>
-          </div>
-          <div class="shot"><img src="/assets/images/screenshots/gift-list.webp" alt="A Famlin gift list showing who you are buying for and your own wishlist" width="640" height="1386" loading="lazy"></div>
-        </div>
-
-        <div class="row">
-          <div>
-            <h3>Stories and chat</h3>
-            <p>Share a quick photo as a story that disappears after 24 hours, or pin it as a highlight to keep it around. Viewers can react or send you a private reply.</p>
-            <p>Keep quick back-and-forth in an enabled family chat or start a private one-to-one message with someone you currently share a family with. Direct access follows live family membership.</p>
-            <p><a href="/docs/stories">How stories work →</a> · <a href="/docs/chat">Chat and direct messages →</a></p>
-          </div>
-          <div class="shot"><img src="/assets/images/screenshots/story.webp" alt="A Famlin story: a birthday photo with reaction buttons and a private reply field" width="640" height="1386" loading="lazy"></div>
+        <div class="tour-phone">
+          <img id="tour-shot" src="/assets/images/screenshots/feed.webp" alt="The Famlin feed with a birthday milestone post" width="640" height="1392" loading="lazy">
         </div>
       </div>
+      <p class="tour-more">Plus polls, circles for smaller groups, shared albums, a family wiki, your Immich library, themes and a full web app for the laptop. <a href="/docs/features">See every feature →</a></p>
     </div>
   </section>
 
-  <!-- More features -->
-  <section class="more" aria-labelledby="more-title">
+  <!-- The deal -->
+  <section class="deal" aria-labelledby="deal-title">
     <div class="wrap">
-      <h2 id="more-title">And the rest</h2>
-      <div class="grid-list">
-        <div><h3>Circles</h3><p>A smaller group inside a family, like just the grandparents, for posts that aren't for everyone. Members can always see who is in a circle.</p></div>
-        <div><h3>Shared albums</h3><p>One album the whole family adds photos to, for a wedding, a reunion or a summer at the cottage.</p></div>
-        <div><h3>Your existing photo library</h3><p>Link albums from Immich or a folder on your server. Famlin can also copy uploaded photos into Immich, and Immich's face recognition then tags who's in them: on the post, and as a filter in Photos.</p></div>
-        <div><h3>Share from any app</h3><p>On your phone, tap Share → Famlin in Photos, Google Photos or WhatsApp and the photo lands in a new post.</p></div>
-        <div><h3>A real web app</h3><p>Everything in the browser on a laptop, with keyboard shortcuts. No install needed, so you can send a link to anyone.</p></div>
-        <div><h3>Photos, done properly</h3><p>HEIC from iPhones works everywhere, big photos are resized for viewing, and the original is kept on your server.</p></div>
-        <div><h3>Notifications you control</h3><p>Push and email, with controls for new posts, comments, reactions, chat (family chats and direct messages), stories and gift lists.</p></div>
-        <div><h3>Your own copy</h3><p>Any member can download everything they can see as a zip: posts, comments and the photos that go with them.</p></div>
-        <div><h3>Five languages</h3><p>The apps, the web app and the admin panel come in English, Dutch, French, European Portuguese and Simplified Chinese. Each person picks their own.</p></div>
+      <h2 id="deal-title">Your kids' childhood is not content.</h2>
+      <p class="deal-lead">So Famlin makes a different deal than the apps you are used to. All of it fits in four lines.</p>
+      <dl>
+        <div><dt>Where do the photos live?</dt><dd>On your disk.</dd></div>
+        <div><dt>Who can see them?</dt><dd>People you invited.</dd></div>
+        <div><dt>What decides the order?</dt><dd>The clock. Newest first.</dd></div>
+        <div><dt>Who makes money from it?</dt><dd>Nobody. It's MIT-licensed.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Get started -->
+  <section class="start" id="start" aria-labelledby="start-title">
+    <div class="wrap">
+      <h2 id="start-title">What brings you here?</h2>
+      <div class="who" id="who" hidden>
+        <button type="button" aria-pressed="true" data-path="install">I want this for my family</button>
+        <button type="button" aria-pressed="false" data-path="download">Someone invited me</button>
+      </div>
+
+      <div class="path" id="install">
+        <h3 class="path-title">I want this for my family</h3>
+        <ol class="steps">
+          <li><span><strong>Run the installer</strong> on a small VPS (a few euros a month is plenty), a NAS or a Raspberry Pi. It sets up Docker, HTTPS and automatic updates.</span></li>
+          <li><span><strong>Open <code>/admin</code></strong>, create your family in the setup wizard and pick how people sign in.</span></li>
+          <li><span><strong>Send invite links.</strong> Everyone else just installs the app, or opens it in a browser.</span></li>
+        </ol>
+        <div class="path-side">
+          <div class="terminal-box">
+            <div class="terminal" role="region" aria-label="Install commands"><span class="c"># on a fresh Debian/Ubuntu server</span>
+<span class="p">$ </span><span id="install-cmd">curl -fsSL https://famlin.app/install.sh | sh</span>
+
+<span class="c"># prefer to read it first?</span>
+<span class="p">$ </span>curl -fsSLO https://famlin.app/install.sh
+<span class="p">$ </span>less install.sh &amp;&amp; sh install.sh</div>
+            <button type="button" class="copy" id="copy-cmd" hidden>Copy</button>
+          </div>
+          <div class="path-links">
+            <a href="/docs/choose-installation">Home Assistant, Umbrel, CasaOS, Synology →</a>
+            <a href="/docs/server-setup">Manual setup</a>
+            <a href="/docs/maintenance">Updates &amp; backups</a>
+          </div>
+          <div class="handoff">
+            <span><strong>Not the technical one in the family?</strong>Send this page to whoever fixes the Wi-Fi.</span>
+            <a id="handoff" href="mailto:?subject=Could%20you%20set%20this%20up%20for%20our%20family%3F&amp;body=I%20found%20Famlin%2C%20a%20private%20family%20app%20you%20host%20yourself%3A%20photos%2C%20milestones%2C%20trips%20and%20chat%2C%20without%20ads%20or%20an%20algorithm.%20Could%20you%20set%20it%20up%20for%20us%3F%0A%0Ahttps%3A%2F%2Ffamlin.app%2F%0A%0AThere%20is%20a%20live%20demo%20at%20https%3A%2F%2Fdemo.famlin.app%2F">Send it to them</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="path" id="download">
+        <h3 class="path-title">Someone invited me</h3>
+        <ol class="steps">
+          <li><span><strong>Get the free app</strong> from the App Store or Google Play.</span></li>
+          <li><span><strong>Tap your invite link</strong> or scan the QR code your family sent. The app finds the right server by itself.</span></li>
+          <li><span><strong>You're in.</strong> No app? Your family's address works in any browser too.</span></li>
+        </ol>
+        <div class="stores">
+          <a href="https://apps.apple.com/us/app/famlin/id6786783660" class="btn btn-dark">App Store (iPhone, iPad)</a>
+          <a href="https://play.google.com/store/apps/details?id=be.xeweb.famlin" class="btn btn-dark">Google Play (Android)</a>
+          <a href="https://github.com/TimVanOnckelen/famlin/releases/latest" class="plain">Android APK without Google Play</a>
+          <small>Just curious? Enter <code>demo.famlin.app</code> as the server and sign in with <code>test@example.com</code> / <code>test123456</code>.</small>
+        </div>
       </div>
     </div>
   </section>
@@ -405,122 +352,60 @@
   <!-- Admin -->
   <section class="admin" aria-labelledby="admin-title">
     <div class="wrap">
-      <div>
-        <h2 id="admin-title">For whoever runs the server</h2>
-        <p class="lead">Running Famlin for your family should take an evening to set up and a few minutes a month after that. Everything is managed from a web admin panel; you don't need to edit config files after the first start.</p>
-        <p class="admin-demo"><a href="https://demo.famlin.app/admin">Look around the admin panel in the demo →</a></p>
-        <div class="admin-shot">
-          <img src="/assets/images/screenshots/admin-status.webp" width="1200" height="1266" alt="The Famlin admin panel's system status page with backups, disk space and jobs" loading="lazy">
-        </div>
+      <h2 id="admin-title">An evening to set up. Minutes a month after.</h2>
+      <p class="lead">Everything is managed from a web admin panel. You don't need to edit config files after the first start.</p>
+      <div class="admin-grid">
+        <p><strong>One container plus Postgres.</strong> amd64 and arm64: a cheap VPS, a Raspberry Pi 4 or 5, a Synology NAS, Home Assistant, Umbrel or CasaOS.</p>
+        <p><strong>Sign-in your way.</strong> Email and password, Sign in with Apple, or any OpenID Connect provider: Google, Microsoft, Authentik, Keycloak.</p>
+        <p><strong>Backups that tell you when they fail.</strong> Scheduled, optionally encrypted, with an email if one fails or the disk runs low.</p>
+        <p><strong>Plays with your stack.</strong> Immich albums and face tags, S3-compatible storage, webhooks, an API and a calendar feed.</p>
+        <p><strong>Make it yours.</strong> Your family's name, logo and colour, plus installable themes. The phone apps pick it up.</p>
+        <p><strong>No lock-in.</strong> Export everything as one zip and restore it on a fresh server. Any member can download their own copy.</p>
       </div>
-      <ul class="checks">
-        <li><strong>Sign-in your way.</strong> Email and password, Sign in with Apple, or any OpenID Connect provider: Google, Microsoft, Authentik, Keycloak and others.</li>
-        <li><strong>Families and invites.</strong> Create families, send invite links, decide which post types each family can use.</li>
-        <li><strong>Your name and colours.</strong> Give the app your family's name, logo and colour. The web app and the phone apps pick it up.</li>
-        <li><strong>Scheduled backups.</strong> Daily or weekly database dumps plus a mirror of all photos, with an email if a backup fails or the disk runs low.</li>
-        <li><strong>Storage where you want it.</strong> A Docker volume, a NAS share, or any S3-compatible bucket.</li>
-        <li><strong>Move or restore in one go.</strong> Export everything as one zip, and restore it on a fresh server.</li>
-        <li><strong>Moderation.</strong> Edit or remove posts and comments, and resend a notification that didn't arrive.</li>
-      </ul>
+      <p class="admin-demo"><a href="https://demo.famlin.app/admin">Look around the admin panel in the demo →</a></p>
     </div>
   </section>
 
-  <!-- Install -->
-  <section class="install" id="install">
+  <!-- FAQ -->
+  <section class="faq" id="faq" aria-labelledby="faq-title">
     <div class="wrap">
-      <div>
-        <h2>Install</h2>
-        <p class="lead">Famlin is one Docker container plus Postgres. It runs on amd64 and arm64, so a cheap VPS, a Raspberry Pi 4 or 5 or a Synology NAS all work.</p>
-        <ol>
-          <li><strong>Run the installer</strong> on a fresh Debian or Ubuntu server (a few euros a month is plenty). It sets up Docker, HTTPS and automatic updates.</li>
-          <li><strong>Open <code>/admin</code></strong> and create the first admin account. Then pick how people sign in.</li>
-          <li><strong>Invite your family.</strong> They install the app and enter your server's address, or just open it in a browser.</li>
-        </ol>
-      </div>
-      <div>
-        <div class="terminal" role="region" aria-label="Install commands"><span class="c"># on a fresh Debian/Ubuntu server</span>
-<span class="p">$ </span>curl -fsSL https://famlin.app/install.sh | sh
-
-<span class="c"># prefer to read it first?</span>
-<span class="p">$ </span>curl -fsSLO https://famlin.app/install.sh
-<span class="p">$ </span>less install.sh &amp;&amp; sh install.sh</div>
-        <div class="install-links">
-          <a href="/docs/choose-installation">Choose your installation</a>
-          <a href="/docs/server-setup">Manual setup</a>
-          <a href="/docs/admin-configuration">After the first start</a>
-          <a href="/docs/maintenance">Updates &amp; backups</a>
-        </div>
-      </div>
+      <h2 id="faq-title">Fair questions</h2>
+      <details>
+        <summary>Do I need to be technical?</summary>
+        <p>One person does: whoever runs the server. On a VPS that is one command; on Home Assistant, Umbrel or CasaOS it is a few clicks. Everyone else installs an app and taps an invite link.</p>
+      </details>
+      <details>
+        <summary>What does it cost?</summary>
+        <p>Famlin and its apps are free and MIT-licensed. You only pay for where it runs: a small VPS of a few euros a month, or nothing extra on a NAS or Raspberry Pi you already own.</p>
+      </details>
+      <details>
+        <summary>Will grandma manage?</summary>
+        <p>She downloads the app from the App Store or Google Play and taps the link you sent her. No app? The same address works in a browser. The apps come in English, Dutch, French, Spanish, Portuguese and Chinese.</p>
+      </details>
+      <details>
+        <summary>Can I try it without installing anything?</summary>
+        <p>Yes. <a href="https://demo.famlin.app/">The live demo</a> is a read-only sample family, and the login screen fills in a demo account for you.</p>
+      </details>
+      <details>
+        <summary>What if I want to stop, or move to another server?</summary>
+        <p>Export everything as one zip and restore it on a fresh server in one go. Every member can also download their own copy of what they can see.</p>
+      </details>
+      <details>
+        <summary>Who is behind it?</summary>
+        <p>Famlin is an open-source hobby project by Tim Van Onckelen, shaped by the families using it. The <a href="https://github.com/TimVanOnckelen/famlin">source is on GitHub</a>, where you can follow releases, report bugs and join the discussion.</p>
+      </details>
     </div>
   </section>
 
-  <!-- Docs -->
-  <section id="docs" aria-labelledby="docs-title">
-    <div class="wrap">
-      <h2 id="docs-title">Documentation</h2>
-      <p class="lead">Everything is written down: how to install and run a server, how the features work for your family, and how the code fits together if you want to change it.</p>
-      <div class="docs-grid">
-        <div class="doc-col">
-          <h3>Using Famlin</h3>
-          <p>For everyone in the family.</p>
-          <ul>
-            <li><a href="/docs/">Getting started &amp; the apps</a></li>
-            <li><a href="/docs/sharing-updates">Feed &amp; updates</a></li>
-            <li><a href="/docs/stories">Stories</a></li>
-            <li><a href="/docs/photos-and-albums">Photos &amp; albums</a></li>
-            <li><a href="/docs/chat">Chat and direct messages</a></li>
-            <li><a href="/docs/search-and-favorites">Search &amp; favorites</a></li>
-            <li><a href="/docs/notifications-and-profile">Notifications &amp; profile</a></li>
-            <li><a href="/docs/trips">Trips</a></li>
-            <li><a href="/docs/gift-lists">Gift lists &amp; the draw</a></li>
-            <li><a href="/support/">Support &amp; common questions</a></li>
-          </ul>
-        </div>
-        <div class="doc-col">
-          <h3>Self-hosting</h3>
-          <p>For the person running the server.</p>
-          <ul>
-            <li><a href="/docs/server-setup">Server setup</a></li>
-            <li><a href="/docs/admin-configuration">Admin configuration</a></li>
-            <li><a href="/docs/inviting-family">Inviting family</a></li>
-            <li><a href="/docs/managing-users-and-content">Users, families &amp; content</a></li>
-            <li><a href="/docs/storage">Storage &amp; S3</a></li>
-            <li><a href="/docs/maintenance">Updates, backups &amp; restore</a></li>
-            <li><a href="/docs/security">Security</a></li>
-          </ul>
-        </div>
-        <div class="doc-col">
-          <h3>Developers</h3>
-          <p>For contributors and your own scripts.</p>
-          <ul>
-            <li><a href="/docs/developers/quick-start">Local development</a></li>
-            <li><a href="/docs/developers/architecture">Architecture</a></li>
-            <li><a href="/docs/developers/api">Using the API</a></li>
-            <li><a href="/docs/developers/api-reference/famlin-api">API reference</a></li>
-            <li><a href="/docs/developers/contributing">Contributing</a></li>
-          </ul>
-        </div>
-      </div>
+  <!-- Closing -->
+  <section class="closing" aria-labelledby="closing-title">
+    <h2 id="closing-title">Give your family a home of its own.</h2>
+    <p>Look around the Miller family's feed first. It takes ten seconds and no account.</p>
+    <div class="hero-actions">
+      <a href="https://demo.famlin.app/" class="btn btn-light">Open the live demo</a>
+      <a href="#start" class="btn btn-outline">Install Famlin</a>
     </div>
-  </section>
-
-  <!-- Apps -->
-  <section class="apps" id="download" aria-labelledby="apps-title">
-    <div class="wrap">
-      <div class="box">
-        <div>
-          <h2 id="apps-title">Get the app</h2>
-          <p class="lead">The apps are free. On first launch they ask for your server's address, so the same download works for every family. Prefer the browser? Every Famlin server also serves the full web app at its own address.</p>
-          <p class="lead" style="font-size:16px;">Want to try an app first? Enter <code>demo.famlin.app</code> as the server address and sign in with <code>test@example.com</code> / <code>test123456</code>.</p>
-        </div>
-        <div class="actions">
-          <a href="https://apps.apple.com/us/app/famlin/id6786783660" class="btn btn-primary">App Store (iPhone, iPad)</a>
-          <a href="https://play.google.com/store/apps/details?id=be.xeweb.famlin" class="btn btn-primary">Google Play (Android)</a>
-          <a href="https://github.com/TimVanOnckelen/famlin/releases/latest" class="btn btn-ghost">Android APK without Google Play</a>
-        </div>
-      </div>
-      <p class="trademarks">Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
-    </div>
+    <p class="meta">Free and MIT-licensed · iOS, Android and web · <a href="https://github.com/TimVanOnckelen/famlin">Star it on GitHub</a></p>
   </section>
 
 </main>
@@ -568,7 +453,68 @@
       <span>Open source · MIT license</span>
     </div>
   </div>
+  <p class="trademarks">Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
 </footer>
+
+<script>
+(function () {
+  // Tour: swap the phone screenshot for the picked moment
+  var shot = document.getElementById('tour-shot');
+  var tabs = document.querySelectorAll('.tour-tab');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t === tab)); });
+      shot.src = '/assets/images/screenshots/' + tab.dataset.shot + '.webp';
+      shot.alt = tab.dataset.alt;
+    });
+  });
+
+  // Get started: one path at a time; #install and #download keep working as links
+  var who = document.getElementById('who');
+  var buttons = who.querySelectorAll('button');
+  function show(path) {
+    buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.path === path)); });
+    ['install', 'download'].forEach(function (id) { document.getElementById(id).hidden = id !== path; });
+  }
+  function fromHash() {
+    var id = location.hash.slice(1);
+    if (id === 'install' || id === 'download') {
+      show(id);
+      document.getElementById('start').scrollIntoView();
+    }
+  }
+  who.hidden = false;
+  show('install');
+  buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.path); }); });
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+
+  // Copy the install command
+  var copy = document.getElementById('copy-cmd');
+  if (navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener('click', function () {
+      navigator.clipboard.writeText(document.getElementById('install-cmd').textContent).then(function () {
+        copy.textContent = 'Copied';
+        setTimeout(function () { copy.textContent = 'Copy'; }, 2000);
+      });
+    });
+  }
+
+  // Hand the page to the family's tech person: native share sheet where there is one, email otherwise
+  var handoff = document.getElementById('handoff');
+  if (navigator.share) {
+    handoff.addEventListener('click', function (event) {
+      event.preventDefault();
+      navigator.share({
+        title: 'Famlin',
+        text: 'A private family app you host yourself. Could you set it up for us?',
+        url: 'https://famlin.app/'
+      }).catch(function () {});
+    });
+  }
+})();
+</script>
 
 </body>
 </html>
