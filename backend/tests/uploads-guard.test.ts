@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import fsp from 'fs/promises'
+import http from 'http'
 import path from 'path'
 import sharp from 'sharp'
 import { waitForUploadReady, buildTestApp, createUser, authHeader } from './helpers.js'
@@ -95,6 +96,47 @@ describe('/uploads/ auth guard — non-canonical paths', () => {
   ])('does not serve family media unauthenticated via %s', async (_label, makeUrl) => {
     const res = await app.inject({ method: 'GET', url: makeUrl() })
     expect(res.statusCode).not.toBe(200)
+  })
+
+  // The route is matched on the raw URL (find-my-way doesn't resolve `..`),
+  // so these reach the /uploads/* handler while normalizing to a path outside
+  // /uploads/ — which the access hook skips. The filler segment is exactly as
+  // long as "uploads", so slicing the prefix length off the normalized path
+  // used to yield the bare storage key.
+  it.each([
+    ['dot-dot escape', () => `/uploads/../aaaaaaa/${filename}`],
+    ['percent-encoded dot-dot escape', () => `/uploads/%2e%2e/aaaaaaa/${filename}`],
+    ['encoded separator after dot-dot', () => `/uploads/..%2faaaaaaa/${filename}`],
+    ['dot-dot escape into originals', () => `/uploads/../aaaaaaa/originals/${uuid}.jpg`],
+  ])('does not serve family media via a path leaving /uploads/: %s', async (_label, makeUrl) => {
+    const member = await createUser()
+    for (const headers of [{}, authHeader(member)]) {
+      const res = await app.inject({ method: 'GET', url: makeUrl(), headers })
+      expect(res.statusCode).not.toBe(200)
+    }
+  })
+
+  // app.inject() parses the URL and resolves a literal `..` before the router
+  // sees it, which a real connection doesn't — so the plain spelling has to be
+  // sent over a socket, exactly as an attacker would (`curl --path-as-is`).
+  it('does not serve a literal dot-dot escape sent over a real connection', async () => {
+    const address = await app.listen({ port: 0, host: '127.0.0.1' })
+    const port = Number(new URL(address).port)
+    const member = await createUser()
+    for (const requestPath of [`/uploads/../aaaaaaa/${filename}`, `/uploads/../aaaaaaa/originals/${uuid}.jpg`]) {
+      for (const headers of [{}, authHeader(member)]) {
+        const status = await new Promise<number>((resolve, reject) => {
+          http
+            .request({ host: '127.0.0.1', port, path: requestPath, headers }, (res) => {
+              res.resume()
+              resolve(res.statusCode ?? 0)
+            })
+            .on('error', reject)
+            .end()
+        })
+        expect(status).not.toBe(200)
+      }
+    }
   })
 
   it('never serves uploads/originals/, even to an authenticated member', async () => {
