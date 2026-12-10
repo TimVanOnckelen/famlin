@@ -63,7 +63,7 @@
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "node-addon-api": "8.9.2",
-    "node-gyp": "13.1.0",
+    "node-gyp": "13.2.0",
     "nodemon": "^3.1.14",
     "prisma": "^7.10.1",
     "tsx": "^4.23.15",
