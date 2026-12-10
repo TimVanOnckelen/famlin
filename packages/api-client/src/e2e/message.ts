@@ -20,6 +20,9 @@ import {
   type E2ePublicIdentity,
 } from './types'
 
+/** Same shape as the backend's `encryptedUploadPathSchema`: `/uploads/<uuid>.bin`. */
+export const ENCRYPTED_UPLOAD_PATH = /^\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.bin$/
+
 const WRAP_INFO = 'famlin-e2e-v1/message-key'
 
 function contentAad(conversationId: string, authorId: string): Uint8Array {
@@ -232,6 +235,11 @@ export function decryptMessage({
     if (!isRecord(a) || !strings(a, ['url', 'key', 'nonce', 'mime']) || typeof a.size !== 'number') {
       throw new E2eError('corrupt')
     }
+    // The sender picks this URL and the server can't see it: clients fetch it
+    // with the reader's media token appended, so anything but one of our own
+    // encrypted uploads (e.g. "@evil.example/x") would hand that token to
+    // another host.
+    if (!ENCRYPTED_UPLOAD_PATH.test(a.url as string)) throw new E2eError('corrupt')
   }
   return content as unknown as E2eMessageContentV1
 }

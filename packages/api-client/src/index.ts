@@ -359,6 +359,7 @@ export {
   decryptMessage,
   parseMessagePayload,
   newMessageId,
+  ENCRYPTED_UPLOAD_PATH,
   generateRecoveryCode,
   formatRecoveryCode,
   normalizeRecoveryCode,

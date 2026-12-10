@@ -1,4 +1,6 @@
 import { type E2eIdentityKeys, type E2eMessageContentV1, type E2eMessagePayloadV1, type E2ePublicIdentity } from './types';
+/** Same shape as the backend's `encryptedUploadPathSchema`: `/uploads/<uuid>.bin`. */
+export declare const ENCRYPTED_UPLOAD_PATH: RegExp;
 /** A random message id for E2eMessageContentV1.mid. */
 export declare function newMessageId(): string;
 export interface EncryptMessageInput {

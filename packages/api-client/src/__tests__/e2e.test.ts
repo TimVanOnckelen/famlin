@@ -214,7 +214,13 @@ describe('messages', () => {
       recipients: [publicIdentity(tim)],
       content: {
         mid: 'm',
-        attachment: { url: '/uploads/abc.bin', key: 'k', nonce: 'n', mime: 'image/jpeg', size: 12 },
+        attachment: {
+          url: '/uploads/0f8fad5b-d9cb-469f-a165-70867728950e.bin',
+          key: 'k',
+          nonce: 'n',
+          mime: 'image/jpeg',
+          size: 12,
+        },
       },
     })
     const content = decryptMessage({
@@ -224,7 +230,32 @@ describe('messages', () => {
       senderIdentity: publicIdentity(mom),
       myKeys: [tim],
     })
-    expect(content.attachment?.url).toBe('/uploads/abc.bin')
+    expect(content.attachment?.url).toBe('/uploads/0f8fad5b-d9cb-469f-a165-70867728950e.bin')
+  })
+  it.each([
+    '@evil.example/x',
+    '.evil.example/x',
+    'https://evil.example/x.bin',
+    '/uploads/photo.jpg',
+    '/uploads/../x.bin',
+  ])('rejects an attachment url that is not an encrypted upload: %s', (url) => {
+    const payload = encryptMessage({
+      conversationId,
+      sender: mom,
+      recipients: [publicIdentity(tim)],
+      content: { mid: 'm', attachment: { url, key: 'k', nonce: 'n', mime: 'image/jpeg', size: 12 } },
+    })
+    expectCode(
+      () =>
+        decryptMessage({
+          payload,
+          conversationId,
+          authorId: 'user-mom',
+          senderIdentity: publicIdentity(mom),
+          myKeys: [tim],
+        }),
+      'corrupt'
+    )
   })
 })
 

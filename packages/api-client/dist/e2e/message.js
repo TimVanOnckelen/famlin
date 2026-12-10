@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.ENCRYPTED_UPLOAD_PATH = void 0;
 exports.newMessageId = newMessageId;
 exports.encryptMessage = encryptMessage;
 exports.parseMessagePayload = parseMessagePayload;
@@ -7,6 +8,8 @@ exports.decryptMessage = decryptMessage;
 const encoding_1 = require("./encoding");
 const primitives_1 = require("./primitives");
 const types_1 = require("./types");
+/** Same shape as the backend's `encryptedUploadPathSchema`: `/uploads/<uuid>.bin`. */
+exports.ENCRYPTED_UPLOAD_PATH = /^\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.bin$/;
 const WRAP_INFO = 'famlin-e2e-v1/message-key';
 function contentAad(conversationId, authorId) {
     return (0, encoding_1.canonical)(['famlin-e2e-v1/message-content', conversationId, authorId]);
@@ -166,6 +169,12 @@ function decryptMessage({ payload: raw, conversationId, authorId, senderIdentity
         if (!isRecord(a) || !strings(a, ['url', 'key', 'nonce', 'mime']) || typeof a.size !== 'number') {
             throw new types_1.E2eError('corrupt');
         }
+        // The sender picks this URL and the server can't see it: clients fetch it
+        // with the reader's media token appended, so anything but one of our own
+        // encrypted uploads (e.g. "@evil.example/x") would hand that token to
+        // another host.
+        if (!exports.ENCRYPTED_UPLOAD_PATH.test(a.url))
+            throw new types_1.E2eError('corrupt');
     }
     return content;
 }

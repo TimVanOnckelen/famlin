@@ -1,7 +1,7 @@
 export { E2E_MESSAGE_ENCRYPTION, E2eError } from './types';
 export type { E2eAttachmentV1, E2eErrorCode, E2eIdentityKeys, E2eKeyEntryV1, E2eMessageContentV1, E2eMessagePayloadV1, E2ePublicIdentity, E2eRecoveryBackupV1, E2eTransferPayloadV1, } from './types';
 export { generateIdentity, publicIdentity, assertKeysMatchIdentity, safetyCode } from './identity';
-export { encryptMessage, decryptMessage, parseMessagePayload, newMessageId } from './message';
+export { encryptMessage, decryptMessage, parseMessagePayload, newMessageId, ENCRYPTED_UPLOAD_PATH } from './message';
 export type { EncryptMessageInput, DecryptMessageInput } from './message';
 export { generateRecoveryCode, formatRecoveryCode, normalizeRecoveryCode, sealRecoveryBackup, openRecoveryBackup, } from './recovery';
 export { createTransferRequest, parseTransferQr, sealTransfer, openTransfer } from './transfer';

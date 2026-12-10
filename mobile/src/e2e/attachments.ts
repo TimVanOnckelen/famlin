@@ -1,6 +1,7 @@
 import * as ImageManipulator from 'expo-image-manipulator'
 import { Directory, File, Paths } from 'expo-file-system'
 import {
+  ENCRYPTED_UPLOAD_PATH,
   decryptAttachment,
   encryptAttachment,
   uploadEncryptedAttachment,
@@ -92,6 +93,9 @@ function decryptedFileName(attachment: E2eAttachmentV1): string {
  * authenticate; the caller keeps the inline thumbnail and offers a retry.
  */
 export function loadEncryptedPhoto(attachment: E2eAttachmentV1): Promise<string> {
+  // decryptMessage already refuses any other URL; checked again here because
+  // getUploadUrl appends the reader's media token to whatever it fetches.
+  if (!ENCRYPTED_UPLOAD_PATH.test(attachment.url)) return Promise.reject(new Error('Invalid encrypted attachment URL'))
   const name = decryptedFileName(attachment)
   const existing = inFlight.get(name)
   if (existing) return existing
