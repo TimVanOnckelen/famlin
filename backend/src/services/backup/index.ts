@@ -4,7 +4,7 @@ import type { StorageBackend } from '../storage/types.js'
 import { uploadsDir } from '../../config.js'
 import { prisma } from '../../db.js'
 import { getAllSettings, type ServerSettings } from '../settings.js'
-import { recordJobRun } from '../jobRuns.js'
+import { claimScheduledRun, recordJobRun } from '../jobRuns.js'
 import { deleteDbDumps, dumpDatabase, pruneDbDumps } from './dbDump.js'
 import { mirrorUploads, type MirrorResult } from './mirror.js'
 import { pruneBackupArchives, writeBackupArchive } from './archive.js'
@@ -183,5 +183,9 @@ export async function runScheduledBackupIfDue(now = new Date()): Promise<BackupR
   const status = await prisma.jobStatus.findUnique({ where: { job: 'backup' }, select: { lastStartedAt: true } })
   if (!isBackupDue(now, settings, status?.lastStartedAt ?? null)) return null
   if (isBackupRunning()) return null
+  // Every replica reaches this point in the same minute: only the one that
+  // claims the tick backs up. A backup still running elsewhere (they can take
+  // long) blocks a new one for up to six hours.
+  if (!(await claimScheduledRun('backup', HOUR_MS - 5 * 60_000, 6 * HOUR_MS))) return null
   return runBackup('scheduled', now)
 }

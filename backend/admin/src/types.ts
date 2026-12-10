@@ -122,6 +122,7 @@ export type JobId =
   | 'updateCheck'
   | 'pruneDiagnosticReports'
   | 'pruneWebhookDeliveries'
+  | 'pruneNotifications'
   | 'mediaMirror'
   | 'themeCatalogCheck'
 

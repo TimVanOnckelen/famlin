@@ -738,7 +738,8 @@
         "pruneDiagnosticReports": "Prune diagnostic reports",
         "mediaMirror": "Immich upload mirror",
         "themeCatalogCheck": "Theme catalog check",
-        "pruneWebhookDeliveries": "Prune webhook deliveries"
+        "pruneWebhookDeliveries": "Prune webhook deliveries",
+        "pruneNotifications": "Prune notification history"
       }
     },
     "migrations": {
