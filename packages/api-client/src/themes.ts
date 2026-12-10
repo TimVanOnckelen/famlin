@@ -1,4 +1,4 @@
-import { api } from './client'
+import { api, getCurrentMediaToken, getCurrentServerUrl } from './client'
 import { FLAT_LAYOUT, resolveThemeLayout, type ThemeLayout } from './themeLayout'
 
 export type { ThemeLayout, WebNav } from './themeLayout'
@@ -81,11 +81,21 @@ export interface ServerThemes {
 }
 
 // A theme as the store lists it (GET /api/themes).
+// An installed theme's author screenshot (GET /api/themes only). `device`
+// says whether it shows the desktop or the phone layout; absent when the
+// catalog didn't say.
+export interface ThemeScreenshot {
+  n: number
+  alt: Record<string, string>
+  device?: 'desktop' | 'mobile'
+}
+
 export interface ThemeSummary extends ThemeOption {
   // The theme's integer revision (an installed theme's: install/update counter).
   version: number
   // Installed themes only, and only in GET /api/themes (not server-info).
   tokens?: ThemeTokens
+  screenshots?: ThemeScreenshot[]
   // Localised text, keyed by language code; `en` is always present.
   name: Record<string, string>
   description: Record<string, string>
@@ -95,6 +105,24 @@ export interface ThemeSummary extends ThemeOption {
 export interface ThemeCatalog {
   default: string
   offered: ThemeSummary[]
+}
+
+// The image URL of a theme's screenshot, for an <img>/<Image> source: like
+// getUploadUrl() it carries the media token, since those can't send headers.
+// `version` (the theme's revision) changes the URL when the theme is updated.
+export function themeScreenshotUrl(themeId: string, n: number, version: number): string {
+  const token = getCurrentMediaToken()
+  const path = `/api/themes/${encodeURIComponent(themeId)}/screenshots/${n}?v=${version}`
+  return `${getCurrentServerUrl() ?? ''}${path}${token ? `&token=${encodeURIComponent(token)}` : ''}`
+}
+
+// A theme's screenshots for one platform: the ones of that platform's own
+// device first (phone shots on mobile, desktop shots on web), then the rest,
+// each group in the author's order.
+export function screenshotsFor(screenshots: ThemeScreenshot[] | undefined, platform: ThemePlatform): ThemeScreenshot[] {
+  const own = platform === 'mobile' ? 'mobile' : 'desktop'
+  const list = screenshots ?? []
+  return [...list.filter((s) => s.device === own), ...list.filter((s) => s.device !== own)]
 }
 
 // Only on servers that list `uiThemes`: check serverSupports() first.

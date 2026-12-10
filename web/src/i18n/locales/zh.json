@@ -891,7 +891,16 @@
       "default": "默认"
     },
     "community": "社区",
-    "by": "作者：{{name}}"
+    "by": "作者：{{name}}",
+    "screenshots": "{{name}} 的截图",
+    "screenshotOpen": "放大截图：{{alt}}",
+    "screenshotCaption": "{{alt}}（第 {{n}} 张，共 {{total}} 张）",
+    "screenshotPrevious": "上一张",
+    "screenshotNext": "下一张",
+    "screenshotDevice": {
+      "desktop": "电脑",
+      "mobile": "手机"
+    }
   },
   "navLinks": {
     "title": "家庭链接"

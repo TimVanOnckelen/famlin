@@ -911,7 +911,16 @@
     "useServerDefault": "使用服务器默认主题（{{theme}}）",
     "footer": "每个主题都会保留你家庭的配色。此处提供哪些主题由服务器管理员决定。",
     "community": "社区",
-    "by": "作者：{{name}}"
+    "by": "作者：{{name}}",
+    "screenshots": "{{name}} 的截图",
+    "screenshotOpen": "放大截图：{{alt}}",
+    "screenshotCaption": "{{alt}}（第 {{n}} 张，共 {{total}} 张）",
+    "screenshotPrevious": "上一张",
+    "screenshotNext": "下一张",
+    "screenshotDevice": {
+      "desktop": "电脑",
+      "mobile": "手机"
+    }
   },
   "navLinks": {
     "title": "家庭链接"

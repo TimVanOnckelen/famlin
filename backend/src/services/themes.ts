@@ -11,6 +11,7 @@ import {
   type ThemeLayoutOverrides,
   WEB_NAV_VALUES,
 } from './themeCatalogs/tokens.js'
+import { screenshotInfo, storedScreenshotIndexes, type ScreenshotDevice } from './themeCatalogs/screenshots.js'
 
 // Opt-in member themes (issue #542, server feature `uiThemes`).
 //
@@ -69,6 +70,13 @@ export function resolveLayout(style: string, overrides?: ThemeLayoutOverrides | 
   return out
 }
 
+export interface ThemeScreenshot {
+  n: number
+  alt: Record<string, string>
+  // Absent when the catalog didn't say (older catalogs).
+  device?: ScreenshotDevice
+}
+
 export interface ThemeDefinition {
   id: string
   // An integer revision: built-ins' own, installed themes' install/update counter.
@@ -84,6 +92,9 @@ export interface ThemeDefinition {
   catalogId?: string | null
   availableVersion?: string | null
   tokens?: ReturnType<typeof mobileTokens>
+  // Installed themes, only in GET /api/themes: the stored author screenshots
+  // of the installed version, served by GET /api/themes/:id/screenshots/:n.
+  screenshots?: ThemeScreenshot[]
   style: string
   // Fully resolved (style defaults plus the package's overrides).
   layout: ThemeLayout
@@ -156,7 +167,8 @@ export function themeConfigFrom(
 
 // Installed themes as registry entries. Every package is parsed, so a row whose
 // package no longer validates is left out of every surface (server-info and
-// /api/themes alike); the mobile tokens are attached only when wanted.
+// /api/themes alike); the mobile tokens and the screenshots are attached only
+// when wanted (the store's list).
 async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinition[]> {
   const rows = await prisma.installedTheme.findMany({
     orderBy: { installedAt: 'asc' },
@@ -179,12 +191,18 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
       description: Record<string, string>
       tags: string[]
       author?: unknown
+      screenshots?: Parameters<typeof screenshotInfo>[0]['screenshots']
     }
     const author = themeAuthorSchema.safeParse(manifest.author)
     const level = Math.max(RUNTIME_THEME_LEVEL, STYLE_LEVEL[manifest.style] ?? RUNTIME_THEME_LEVEL)
     const parsed = themePackageSchema.safeParse(row.package)
     if (!parsed.success) continue
     const tokens: ThemeDefinition['tokens'] | undefined = withTokens ? mobileTokens(parsed.data) : undefined
+    // Stored per catalog: none once the catalog is deleted (catalogId null).
+    const screenshots =
+      withTokens && row.catalogId
+        ? (await storedScreenshotIndexes(row.catalogId, row.id, row.version)).map((n) => screenshotInfo(manifest, n))
+        : undefined
     definitions.push({
       id: row.id,
       version: row.revision,
@@ -202,12 +220,14 @@ async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinitio
       catalogId: row.catalogId,
       availableVersion: row.availableVersion,
       ...(tokens ? { tokens } : {}),
+      ...(screenshots?.length ? { screenshots } : {}),
     })
   }
   return definitions
 }
 
-// Built-ins first, then installed themes in install order.
+// Built-ins first, then installed themes in install order. `withTokens` is the
+// store's detail: mobile tokens and screenshots.
 export async function getRegistry(withTokens = false): Promise<ThemeDefinition[]> {
   return [...BUILTIN_THEMES, ...(await installedDefinitions(withTokens))]
 }
@@ -235,6 +255,7 @@ const summary = (theme: ThemeDefinition) => ({
   description: theme.description,
   tags: theme.tags,
   ...(theme.tokens ? { tokens: theme.tokens } : {}),
+  ...(theme.screenshots ? { screenshots: theme.screenshots } : {}),
 })
 
 const definitions = (ids: string[], registry: readonly ThemeDefinition[]) =>

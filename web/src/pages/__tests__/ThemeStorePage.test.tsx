@@ -267,4 +267,38 @@ describe('ThemeStorePage', () => {
     const famlin = screen.getByRole('heading', { name: 'Famlin' }).closest('article') as HTMLElement
     expect(famlin).toHaveTextContent('by Famlin')
   })
+
+  it("shows an installed theme's screenshots, desktop first, and opens them larger", async () => {
+    const sunset: ThemeSummary = {
+      ...summary('sunset', 'flat', 'Sunset', []),
+      version: 3,
+      source: 'catalog',
+      screenshots: [
+        { n: 0, alt: { en: 'Sunset on a phone' }, device: 'mobile' },
+        { n: 1, alt: { en: 'Sunset feed' }, device: 'desktop' },
+      ],
+    }
+    setup(null, { default: 'famlin', offered: [offered[0], sunset] })
+    const card = (await screen.findByRole('heading', { name: 'Sunset' })).closest('article') as HTMLElement
+    const list = within(card).getByRole('list', { name: 'Screenshots of Sunset' })
+    const buttons = within(list).getAllByRole('button')
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Enlarge screenshot: Sunset feed',
+      'Enlarge screenshot: Sunset on a phone',
+    ])
+    expect(buttons[0].querySelector('img')?.getAttribute('src')).toContain('/api/themes/sunset/screenshots/1?v=3')
+    // The built-in theme has none.
+    const famlin = screen.getByRole('heading', { name: 'Famlin' }).closest('article') as HTMLElement
+    expect(within(famlin).queryByRole('list')).toBeNull()
+
+    await userEvent.click(buttons[0])
+    const dialog = screen.getByRole('dialog', { name: 'Sunset' })
+    expect(within(dialog).getByRole('img', { name: 'Sunset feed' })).toBeInTheDocument()
+    expect(dialog).toHaveTextContent('Sunset feed (1 of 2)')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Next' }))
+    expect(within(dialog).getByRole('img', { name: 'Sunset on a phone' })).toBeInTheDocument()
+    expect(dialog).toHaveTextContent('Phone')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
 })

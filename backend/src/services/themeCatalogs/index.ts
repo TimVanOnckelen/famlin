@@ -9,6 +9,8 @@ import { getAllSettings, updateSettings } from '../settings.js'
 import { BUILTIN_THEMES, DEFAULT_THEME_ID } from '../themes.js'
 import {
   removeCatalogScreenshots,
+  SCREENSHOT_DEVICES,
+  screenshotInfo,
   storedScreenshotIndexes,
   sweepOrphanCatalogScreenshots,
   syncCatalogScreenshots,
@@ -70,7 +72,10 @@ export const catalogEntrySchema = z.object({
     .max(4)
     .optional(),
   author: themeAuthorSchema.optional().catch(undefined),
-  // Author-supplied previews, shown in the admin's catalog overview only.
+  // Author-supplied previews, shown in the admin's catalog overview and, for
+  // installed themes, in the members' theme store. `device` says whether one
+  // shows the desktop or the phone layout (optional: older catalogs lack it,
+  // and an unknown value is dropped, never the screenshot).
   // Fail-soft: an invalid list drops the screenshots, never the catalog.
   screenshots: z
     .array(
@@ -78,6 +83,7 @@ export const catalogEntrySchema = z.object({
         asset: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,100}\.(png|webp)$/),
         sha256: z.string().regex(SHA256_RE),
         alt: localized(200),
+        device: z.enum(SCREENSHOT_DEVICES).optional().catch(undefined),
       })
     )
     .max(3)
@@ -162,7 +168,7 @@ export async function catalogDto(row: CatalogRow) {
   const shots = await Promise.all(
     entries.map(async (e) => {
       const stored = await storedScreenshotIndexes(row.id, e.id, e.version)
-      return stored.map((n) => ({ n, alt: e.screenshots?.[n]?.alt ?? e.name }))
+      return stored.map((n) => screenshotInfo(e, n))
     })
   )
   return {

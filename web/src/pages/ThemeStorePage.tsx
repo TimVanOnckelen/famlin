@@ -15,6 +15,7 @@ import {
 } from '@famlin/api-client'
 import { AppShell } from '@/components/AppShell'
 import { Icon } from '@/components/Icon'
+import { ThemeScreenshots } from '@/components/ThemeScreenshots'
 import { ThemeThumb } from '@/components/ThemeThumb'
 import { useAuthStore } from '@/stores/authStore'
 import { WEB_THEME_LEVEL, applyTheme } from '@/utils/theme'
@@ -242,6 +243,12 @@ export function ThemeStorePage({
                   </div>
                   {theme.author && <ThemeAuthorLine author={theme.author} />}
                   <p className="theme-store-blurb">{localizedThemeText(theme.description, i18n.language)}</p>
+                  <ThemeScreenshots
+                    themeId={theme.id}
+                    version={theme.version}
+                    name={label}
+                    screenshots={theme.screenshots}
+                  />
                   <div className="theme-store-actions">
                     {active ? (
                       <span className="theme-store-inuse">

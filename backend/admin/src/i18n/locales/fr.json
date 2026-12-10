@@ -1162,7 +1162,7 @@
     },
     "catalogs": {
       "title": "Catalogues",
-      "description": "Un catalogue est un dépôt GitHub dont la dernière version liste des thèmes de la communauté. Les thèmes ne contiennent que des couleurs, des formes et des polices, jamais de code. Installez ceux que vous voulez, puis proposez-les ci-dessus.",
+      "description": "Un catalogue est un dépôt GitHub dont la dernière version liste des thèmes de la communauté. Les thèmes ne contiennent que des couleurs, des formes et des polices, jamais de code. Installez ceux que vous voulez, puis proposez-les dans l'onglet Sur ce serveur.",
       "addTitle": "Ajouter un catalogue",
       "repoLabel": "Dépôt GitHub",
       "repoHint": "Écrivez-le sous la forme propriétaire/dépôt ou collez l'URL du dépôt. La dernière version est utilisée.",
@@ -1209,8 +1209,46 @@
       "screenshotNext": "Suivant",
       "by": "par {{name}}",
       "addOfficial": "Ajouter le catalogue officiel de Famlin",
-      "officialHint": "Le catalogue officiel contient les thèmes Social, Classic 95, Glass et Glossy '07. Famlin ne contacte GitHub qu'après votre clic sur ce bouton."
-    }
+      "officialHint": "Le catalogue officiel contient les thèmes Social, Classic 95, Glass et Glossy '07. Famlin ne contacte GitHub qu'après votre clic sur ce bouton.",
+      "filters": {
+        "all": "Tous les thèmes",
+        "installed": "Installés",
+        "updates": "Mise à jour disponible",
+        "notInstalled": "Non installés"
+      },
+      "counts": "{{total}} thèmes, {{installed}} installés",
+      "updatesCount_one": "{{count}} mise à jour",
+      "updatesCount_other": "{{count}} mises à jour",
+      "showThemes": "Afficher les thèmes ({{count}})",
+      "hideThemes": "Masquer les thèmes"
+    },
+    "tabs": {
+      "server": "Sur ce serveur",
+      "catalogs": "Catalogues"
+    },
+    "searchPlaceholder": "Rechercher des thèmes",
+    "filterLabel": "Afficher",
+    "filters": {
+      "all": "Tous les thèmes",
+      "offered": "Proposés",
+      "notOffered": "Non proposés",
+      "community": "Communauté",
+      "builtin": "Intégrés"
+    },
+    "summary": "{{offered}} sur {{total}} proposés",
+    "shownOf": "{{shown}} sur {{total}} affichés",
+    "offerShown": "Proposer tous ceux affichés",
+    "unofferShown": "Ne proposer aucun de ceux affichés",
+    "showAll_one": "Tout afficher ({{count}})",
+    "showAll_other": "Tout afficher ({{count}})",
+    "noMatch": "Aucun thème ne correspond à la recherche ou au filtre.",
+    "table": {
+      "offered": "Proposé",
+      "theme": "Thème",
+      "author": "Auteur"
+    },
+    "offerNamed": "Proposer {{name}}",
+    "defaultBadge": "Par défaut"
   },
   "navLinks": {
     "title": "Liens de navigation",

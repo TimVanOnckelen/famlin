@@ -1162,7 +1162,7 @@
     },
     "catalogs": {
       "title": "主题目录",
-      "description": "目录是一个 GitHub 仓库，其最新发布版本列出社区主题。主题仅包含颜色、形状和字体，绝不包含代码。安装需要的主题，然后在上方提供给成员。",
+      "description": "目录是一个 GitHub 仓库，其最新发布版本列出社区主题。主题仅包含颜色、形状和字体，绝不包含代码。安装需要的主题，然后在“本服务器”标签页中提供给成员。",
       "addTitle": "添加目录",
       "repoLabel": "GitHub 仓库",
       "repoHint": "格式为 所有者/仓库，或粘贴仓库网址。将使用最新发布版本。",
@@ -1209,8 +1209,46 @@
       "screenshotNext": "下一张",
       "by": "作者：{{name}}",
       "addOfficial": "添加 Famlin 官方目录",
-      "officialHint": "官方目录包含 Social、Classic 95、Glass 和 Glossy '07 主题。只有在你点击此按钮后，Famlin 才会联系 GitHub。"
-    }
+      "officialHint": "官方目录包含 Social、Classic 95、Glass 和 Glossy '07 主题。只有在你点击此按钮后，Famlin 才会联系 GitHub。",
+      "filters": {
+        "all": "所有主题",
+        "installed": "已安装",
+        "updates": "有可用更新",
+        "notInstalled": "未安装"
+      },
+      "counts": "{{total}} 个主题，已安装 {{installed}} 个",
+      "updatesCount_one": "{{count}} 个更新",
+      "updatesCount_other": "{{count}} 个更新",
+      "showThemes": "显示主题（{{count}}）",
+      "hideThemes": "隐藏主题"
+    },
+    "tabs": {
+      "server": "本服务器",
+      "catalogs": "目录"
+    },
+    "searchPlaceholder": "搜索主题",
+    "filterLabel": "显示",
+    "filters": {
+      "all": "所有主题",
+      "offered": "已提供",
+      "notOffered": "未提供",
+      "community": "社区",
+      "builtin": "内置"
+    },
+    "summary": "已提供 {{offered}} / {{total}}",
+    "shownOf": "显示 {{shown}} / {{total}}",
+    "offerShown": "提供所有显示的主题",
+    "unofferShown": "取消提供所有显示的主题",
+    "showAll_one": "显示全部 {{count}} 个",
+    "showAll_other": "显示全部 {{count}} 个",
+    "noMatch": "没有符合搜索或筛选条件的主题。",
+    "table": {
+      "offered": "已提供",
+      "theme": "主题",
+      "author": "作者"
+    },
+    "offerNamed": "提供 {{name}}",
+    "defaultBadge": "默认"
   },
   "navLinks": {
     "title": "导航链接",

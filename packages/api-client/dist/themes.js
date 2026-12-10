@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DEFAULT_UI_THEME = exports.resolveThemeLayout = exports.WEB_NAV_VALUES = exports.THEME_LAYOUT_KEYS = exports.STYLE_LAYOUT_DEFAULTS = void 0;
 exports.themeAuthorUrl = themeAuthorUrl;
+exports.themeScreenshotUrl = themeScreenshotUrl;
+exports.screenshotsFor = screenshotsFor;
 exports.fetchThemes = fetchThemes;
 exports.resolveUiTheme = resolveUiTheme;
 exports.isCommunityTheme = isCommunityTheme;
@@ -25,6 +27,22 @@ const GITHUB_LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 // The author's GitHub profile, or null when no (valid) login is given.
 function themeAuthorUrl(author) {
     return author?.github && GITHUB_LOGIN_RE.test(author.github) ? `https://github.com/${author.github}` : null;
+}
+// The image URL of a theme's screenshot, for an <img>/<Image> source: like
+// getUploadUrl() it carries the media token, since those can't send headers.
+// `version` (the theme's revision) changes the URL when the theme is updated.
+function themeScreenshotUrl(themeId, n, version) {
+    const token = (0, client_1.getCurrentMediaToken)();
+    const path = `/api/themes/${encodeURIComponent(themeId)}/screenshots/${n}?v=${version}`;
+    return `${(0, client_1.getCurrentServerUrl)() ?? ''}${path}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
+}
+// A theme's screenshots for one platform: the ones of that platform's own
+// device first (phone shots on mobile, desktop shots on web), then the rest,
+// each group in the author's order.
+function screenshotsFor(screenshots, platform) {
+    const own = platform === 'mobile' ? 'mobile' : 'desktop';
+    const list = screenshots ?? [];
+    return [...list.filter((s) => s.device === own), ...list.filter((s) => s.device !== own)];
 }
 // Only on servers that list `uiThemes`: check serverSupports() first.
 async function fetchThemes() {
