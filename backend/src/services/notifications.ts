@@ -415,3 +415,23 @@ export async function resendPostPush(postId: string, triggeredByAdminId: string)
 
   return { recipientCount: recipients.length, ...result }
 }
+
+// Notification history and the push delivery log grow by a row per recipient
+// per event and were never trimmed; on a busy family they become the largest
+// tables by far and slow every post or story deletion that has to clear its
+// references in them. Nobody scrolls back this far: the in-app list is
+// newest-first and the push log is a troubleshooting aid.
+export const NOTIFICATION_RETENTION_DAYS = 365
+export const PUSH_LOG_RETENTION_DAYS = 90
+
+/** Deletes notification history and push-log rows past their retention. */
+export async function pruneNotifications(now: Date = new Date()): Promise<{ notifications: number; pushLog: number }> {
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
+  const notifications = await prisma.notification.deleteMany({
+    where: { createdAt: { lt: daysAgo(NOTIFICATION_RETENTION_DAYS) } },
+  })
+  const pushLog = await prisma.pushDeliveryLog.deleteMany({
+    where: { createdAt: { lt: daysAgo(PUSH_LOG_RETENTION_DAYS) } },
+  })
+  return { notifications: notifications.count, pushLog: pushLog.count }
+}

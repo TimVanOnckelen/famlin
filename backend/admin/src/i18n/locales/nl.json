@@ -738,7 +738,8 @@
         "pruneDiagnosticReports": "Diagnoserapporten opruimen",
         "mediaMirror": "Immich-uploadspiegel",
         "themeCatalogCheck": "Themacatalogus controleren",
-        "pruneWebhookDeliveries": "Webhook-leveringen opschonen"
+        "pruneWebhookDeliveries": "Webhook-leveringen opschonen",
+        "pruneNotifications": "Meldingsgeschiedenis opschonen"
       }
     },
     "migrations": {

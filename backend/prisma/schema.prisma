@@ -237,6 +237,7 @@ model Post {
   @@index([groupId, createdAt])
   @@index([crossPostId])
   @@index([circleId])
+  @@index([authorId])
 }
 
 // Generic per-user state against a post, owned by that post's
@@ -298,6 +299,8 @@ model Comment {
   likes          Like[]
 
   @@index([postId, createdAt])
+  @@index([parentId])
+  @@index([authorId])
 }
 
 model ChatConversation {
@@ -361,6 +364,7 @@ model ChatMessage {
   @@index([conversationId, createdAt])
   @@index([replyToMessageId])
   @@index([authorId])
+  @@index([refPostId])
 }
 
 // One row per (conversation, user) — the timestamp of that user's last read.
@@ -495,6 +499,11 @@ model Notification {
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
+  @@index([relatedPostId])
+  @@index([relatedStoryId])
+  @@index([relatedChatConversationId])
+  // The daily pruneNotifications job deletes by age.
+  @@index([createdAt])
 }
 
 // Delivery telemetry for one push-notification send attempt (one Expo API
@@ -829,6 +838,7 @@ model Story {
   @@index([expiresAt, pinnedAt])
   @@index([crossStoryId])
   @@index([circleId])
+  @@index([authorId])
 }
 
 // Per-viewer "seen by" receipt, visible only to the story's author. Only

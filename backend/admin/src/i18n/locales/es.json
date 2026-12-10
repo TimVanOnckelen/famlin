@@ -738,7 +738,8 @@
         "pruneDiagnosticReports": "Limpieza de informes de diagnóstico",
         "mediaMirror": "Reflejo de subidas en Immich",
         "themeCatalogCheck": "Comprobación de catálogos de temas",
-        "pruneWebhookDeliveries": "Depurar entregas de webhooks"
+        "pruneWebhookDeliveries": "Depurar entregas de webhooks",
+        "pruneNotifications": "Depurar el historial de notificaciones"
       }
     },
     "migrations": {

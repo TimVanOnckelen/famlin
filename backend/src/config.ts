@@ -47,6 +47,15 @@ const envSchema = z.object({
   // Where generated secrets live (secrets/jwt_secret). Optional; defaults to
   // `data` next to the server, where the famlin-data volume mounts.
   DATA_DIR: z.string().optional(),
+  // Postgres connections the API may hold at once (the driver's own default
+  // is 10). Raise it together with Postgres' max_connections for a busy
+  // instance; every replica opens its own pools.
+  DB_POOL_MAX: z.coerce.number().int().min(2).max(500).default(20),
+  // A separate, smaller pool for media storage operations, which hold a
+  // connection for as long as a file is being written or converted (see
+  // services/storage/locks.ts). Also the number of uploads that can be
+  // stored at the same moment; more wait their turn.
+  DB_STORAGE_POOL_MAX: z.coerce.number().int().min(2).max(100).default(8),
 })
 
 export const config = envSchema.parse(process.env)

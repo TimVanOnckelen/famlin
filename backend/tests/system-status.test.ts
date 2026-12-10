@@ -188,6 +188,7 @@ describe('admin status routes', () => {
       'updateCheck',
       'pruneDiagnosticReports',
       'pruneWebhookDeliveries',
+      'pruneNotifications',
       'themeCatalogCheck',
       'mediaMirror',
     ])
