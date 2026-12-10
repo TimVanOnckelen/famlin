@@ -911,7 +911,16 @@
     "useServerDefault": "Utiliser le thème par défaut du serveur ({{theme}})",
     "footer": "Les couleurs de votre famille sont conservées dans chaque thème. L'administrateur du serveur choisit les thèmes proposés ici.",
     "community": "Communauté",
-    "by": "par {{name}}"
+    "by": "par {{name}}",
+    "screenshots": "Captures d'écran de {{name}}",
+    "screenshotOpen": "Agrandir la capture d'écran : {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} sur {{total}})",
+    "screenshotPrevious": "Précédent",
+    "screenshotNext": "Suivant",
+    "screenshotDevice": {
+      "desktop": "Ordinateur",
+      "mobile": "Téléphone"
+    }
   },
   "navLinks": {
     "title": "Liens de la famille"

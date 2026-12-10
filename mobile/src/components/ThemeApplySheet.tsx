@@ -1,14 +1,18 @@
 import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Modal, Pressable, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import type { ThemeScreenshot } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
 import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
+import { ThemeScreenshotStrip } from './ThemeScreenshotStrip'
 
 interface ThemeApplySheetProps {
   visible: boolean
   themeName: string
+  // The theme's author screenshots, when it is an installed one that has them.
+  screenshots?: { themeId: string; version: number; list: ThemeScreenshot[] }
   saving: boolean
   // True once the choice is saved and the member asked to restart: the app
   // can't restart itself in a store build, so it says what to do instead.
@@ -24,6 +28,7 @@ interface ThemeApplySheetProps {
 export function ThemeApplySheet({
   visible,
   themeName,
+  screenshots,
   saving,
   saved,
   error,
@@ -54,6 +59,14 @@ export function ThemeApplySheet({
           ) : (
             <>
               <Text style={styles.title}>{t('themeStore.sheetTitle', { name: themeName })}</Text>
+              {screenshots && (
+                <ThemeScreenshotStrip
+                  themeId={screenshots.themeId}
+                  version={screenshots.version}
+                  name={themeName}
+                  screenshots={screenshots.list}
+                />
+              )}
               <Text style={styles.description}>{t('themeStore.sheetBody')}</Text>
               <TouchableOpacity
                 style={[styles.primary, saving && styles.disabled]}

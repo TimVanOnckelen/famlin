@@ -889,7 +889,16 @@
       "default": "Standaard"
     },
     "community": "Community",
-    "by": "door {{name}}"
+    "by": "door {{name}}",
+    "screenshots": "Schermafbeeldingen van {{name}}",
+    "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
+    "screenshotPrevious": "Vorige",
+    "screenshotNext": "Volgende",
+    "screenshotDevice": {
+      "desktop": "Computer",
+      "mobile": "Telefoon"
+    }
   },
   "navLinks": {
     "title": "Familielinks"

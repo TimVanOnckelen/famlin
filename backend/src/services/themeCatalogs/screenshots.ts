@@ -6,7 +6,9 @@ import { prisma } from '../../db.js'
 import { downloadAsset, sha256Hex, type ReleaseAsset } from './github.js'
 
 // Catalog screenshots (issue #542): author-supplied preview images listed in
-// catalog.json, shown only in the admin's catalog overview. Each one is
+// catalog.json, shown in the admin's catalog overview and, for an installed
+// theme, in the members' theme store (GET /api/themes/:id/screenshots/:n,
+// routes/themes.ts). Each one is
 // downloaded, checked against its sha256, decoded and re-encoded to WebP
 // (never served as received) and stored under
 // uploads/themes/_catalogs/<catalogId>/<themeId>/<version>/<n>.webp. A theme
@@ -20,10 +22,24 @@ export const CATALOGS_DIR_NAME = '_catalogs'
 export const catalogsRoot = path.join(uploadsDir, 'themes', CATALOGS_DIR_NAME)
 export const SCREENSHOT_INDEX_RE = /^[0-2]$/
 
+export const SCREENSHOT_DEVICES = ['desktop', 'mobile'] as const
+export type ScreenshotDevice = (typeof SCREENSHOT_DEVICES)[number]
+
 export interface ScreenshotEntry {
   id: string
   version: string
-  screenshots?: { asset: string; sha256: string; alt: Record<string, string> }[]
+  screenshots?: { asset: string; sha256: string; alt: Record<string, string>; device?: ScreenshotDevice }[]
+}
+
+// What a client is told about stored screenshot `n` of a catalog entry (or an
+// installed theme's manifest, which is the entry it was installed from).
+export function screenshotInfo(
+  entry: { name: Record<string, string>; screenshots?: ScreenshotEntry['screenshots'] },
+  n: number
+): { n: number; alt: Record<string, string>; device?: ScreenshotDevice } {
+  const shot = entry.screenshots?.[n]
+  const device = SCREENSHOT_DEVICES.find((d) => d === shot?.device)
+  return { n, alt: shot?.alt ?? entry.name, ...(device ? { device } : {}) }
 }
 
 export const screenshotDir = (catalogId: string, themeId: string, version: string) =>
@@ -119,7 +135,9 @@ async function syncEntry(
 }
 
 // Downloads/refreshes every listed screenshot of a catalog and prunes what is
-// no longer listed. Never throws.
+// no longer listed. The screenshots of the version a theme is *installed* at
+// are kept too (until it is updated or removed), so the members' store keeps
+// showing what they would actually get while an update is pending. Never throws.
 export function syncCatalogScreenshots(
   catalogId: string,
   entries: ScreenshotEntry[],
@@ -134,15 +152,21 @@ export function syncCatalogScreenshots(
       const fetchShot = (name: string) =>
         downloadAsset(repo.owner, repo.repo, byName.get(name)!, repo.token, SCREENSHOT_MAX_BYTES)
       const root = path.join(catalogsRoot, catalogId)
-      const wantedVersions = new Map(entries.map((e) => [e.id, e.version]))
+      const wantedVersions = new Map(entries.map((e) => [e.id, new Set([e.version])]))
+      const installed = await prisma.installedTheme.findMany({
+        where: { catalogId },
+        select: { id: true, version: true },
+      })
+      // Also when the entry is gone from the catalog: the theme stays installed.
+      for (const t of installed) wantedVersions.set(t.id, (wantedVersions.get(t.id) ?? new Set()).add(t.version))
       for (const themeId of await fsp.readdir(root).catch(() => [])) {
-        const version = wantedVersions.get(themeId)
-        if (!version) {
+        const versions = wantedVersions.get(themeId)
+        if (!versions) {
           await fsp.rm(path.join(root, themeId), { recursive: true, force: true })
           continue
         }
         for (const v of await fsp.readdir(path.join(root, themeId)).catch(() => [])) {
-          if (v !== version) await fsp.rm(path.join(root, themeId, v), { recursive: true, force: true })
+          if (!versions.has(v)) await fsp.rm(path.join(root, themeId, v), { recursive: true, force: true })
         }
       }
       for (const entry of entries) {

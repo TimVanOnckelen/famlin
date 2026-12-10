@@ -911,7 +911,16 @@
     "useServerDefault": "Standaard van de server gebruiken ({{theme}})",
     "footer": "De kleuren van je familie blijven in elk thema behouden. Je serverbeheerder bepaalt welke thema's hier beschikbaar zijn.",
     "community": "Community",
-    "by": "door {{name}}"
+    "by": "door {{name}}",
+    "screenshots": "Schermafbeeldingen van {{name}}",
+    "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
+    "screenshotPrevious": "Vorige",
+    "screenshotNext": "Volgende",
+    "screenshotDevice": {
+      "desktop": "Computer",
+      "mobile": "Telefoon"
+    }
   },
   "navLinks": {
     "title": "Familielinks"

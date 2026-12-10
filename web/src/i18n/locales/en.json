@@ -889,7 +889,16 @@
       "default": "Default"
     },
     "community": "Community",
-    "by": "by {{name}}"
+    "by": "by {{name}}",
+    "screenshots": "Screenshots of {{name}}",
+    "screenshotOpen": "Enlarge screenshot: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} of {{total}})",
+    "screenshotPrevious": "Previous",
+    "screenshotNext": "Next",
+    "screenshotDevice": {
+      "desktop": "Desktop",
+      "mobile": "Phone"
+    }
   },
   "navLinks": {
     "title": "Family links"
