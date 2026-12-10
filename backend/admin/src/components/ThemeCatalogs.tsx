@@ -11,8 +11,13 @@ import { StateMessage } from '@famlin/ui/common/state-message'
 import { themeAuthorUrl, type ThemeAuthor } from '@famlin/api-client'
 import { api, ApiError, type AdminThemeCatalog, type CatalogTheme } from '../api/client'
 import { useAdminDialogs } from './AdminDialogs'
+import { ShowAllButton, ThemeListToolbar } from './ThemeListToolbar'
 import {
+  THEME_LIST_PAGE,
+  catalogCounts,
   catalogErrorKey,
+  filterCatalogThemes,
+  type CatalogFilter,
   catalogStatus,
   catalogThemeAction,
   hasOfficialCatalog,
@@ -104,7 +109,7 @@ function ScreenshotRow({ catalogId, theme, name }: { catalogId: string; theme: C
   const current = open === null ? null : open
   return (
     <>
-      <ul className="flex basis-full flex-wrap gap-2" aria-label={t('themes.catalogs.screenshots', { name })}>
+      <ul className="flex flex-wrap gap-1.5" aria-label={t('themes.catalogs.screenshots', { name })}>
         {shots.map((shot, i) => (
           <li key={shot.n}>
             {urls[i] ? (
@@ -114,10 +119,10 @@ function ScreenshotRow({ catalogId, theme, name }: { catalogId: string; theme: C
                 onClick={() => setOpen(i)}
                 aria-label={t('themes.catalogs.screenshotOpen', { alt: altOf(i) })}
               >
-                <img src={urls[i]!} alt={altOf(i)} className="h-20 w-auto object-cover" />
+                <img src={urls[i]!} alt={altOf(i)} className="h-12 w-auto object-cover" />
               </button>
             ) : (
-              <div className="h-20 w-32 animate-pulse rounded-md border bg-muted" aria-hidden="true" />
+              <div className="h-12 w-20 animate-pulse rounded-md border bg-muted" aria-hidden="true" />
             )}
           </li>
         ))}
@@ -185,13 +190,18 @@ function AuthorLine({ author }: { author: ThemeAuthor }) {
   )
 }
 
+const CATALOG_FILTERS: CatalogFilter[] = ['all', 'installed', 'updates', 'notInstalled']
+
 function CatalogCard({
   catalog,
   onChanged,
+  initiallyOpen,
 }: {
   catalog: AdminThemeCatalog
   // Called after anything that can change which themes are installed.
   onChanged: (themesChanged: boolean) => Promise<void>
+  // The theme list starts open when there is only one catalog.
+  initiallyOpen: boolean
 }) {
   const { t, i18n } = useTranslation()
   const dialogs = useAdminDialogs()
@@ -199,7 +209,15 @@ function CatalogCard({
   const [error, setError] = useState('')
   const [replacing, setReplacing] = useState(false)
   const [token, setToken] = useState('')
+  const [open, setOpen] = useState(initiallyOpen)
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState<CatalogFilter>('all')
+  const [showAll, setShowAll] = useState(false)
   const status = catalogStatus(catalog)
+  const counts = catalogCounts(catalog.themes)
+  const matching = filterCatalogThemes(catalog.themes, search, filter)
+  const shown = showAll ? matching : matching.slice(0, THEME_LIST_PAGE)
+  const listId = `catalog-themes-${catalog.id}`
   const language = i18n.language
 
   const run = async (key: string, action: () => Promise<void>, themesChanged: boolean) => {
@@ -257,6 +275,12 @@ function CatalogCard({
           {t(`themes.catalogs.status.${status}`)}
         </Badge>
         {catalog.latestRelease && <Badge variant="outline">{catalog.latestRelease}</Badge>}
+        <span className="text-sm text-muted-foreground">
+          {t('themes.catalogs.counts', { total: counts.total, installed: counts.installed })}
+        </span>
+        {counts.updates > 0 && (
+          <Badge variant="accent">{t('themes.catalogs.updatesCount', { count: counts.updates })}</Badge>
+        )}
         <span className="flex-1" />
         <Button
           type="button"
@@ -336,19 +360,51 @@ function CatalogCard({
         )}
       </div>
 
+      {catalog.themes.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? t('themes.catalogs.hideThemes') : t('themes.catalogs.showThemes', { count: counts.total })}
+          </Button>
+        </div>
+      )}
+      {open && catalog.themes.length > 0 && (
+        <ThemeListToolbar
+          search={search}
+          onSearch={(value) => {
+            setSearch(value)
+            setShowAll(false)
+          }}
+          searchLabel={t('themes.searchPlaceholder')}
+          filter={filter}
+          onFilter={(value) => {
+            setFilter(value)
+            setShowAll(false)
+          }}
+          filters={CATALOG_FILTERS.map((value) => ({ value, label: t(`themes.catalogs.filters.${value}`) }))}
+          filterLabel={t('themes.filterLabel')}
+          summary={t('themes.shownOf', { shown: matching.length, total: counts.total })}
+        />
+      )}
       {catalog.themes.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('themes.catalogs.noThemes')}</p>
+      ) : !open ? null : matching.length === 0 ? (
+        <StateMessage variant="empty" className="empty">
+          {t('themes.noMatch')}
+        </StateMessage>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {catalog.themes.map((theme) => {
+        <ul className="catalog-theme-list" id={listId}>
+          {shown.map((theme) => {
             const action = catalogThemeAction(theme)
             const name = localizedText(theme.name, language, theme.id)
             return (
-              <li
-                key={theme.id}
-                className="flex flex-wrap items-center gap-2"
-                data-testid={`catalog-theme-${theme.id}`}
-              >
+              <li key={theme.id} className="catalog-theme-row" data-testid={`catalog-theme-${theme.id}`}>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="flex flex-wrap items-center gap-2">
                     <strong>{name}</strong>
@@ -360,10 +416,11 @@ function CatalogCard({
                     )}
                   </span>
                   {theme.author && <AuthorLine author={theme.author} />}
-                  <span className="text-xs text-muted-foreground">
+                  <span className="theme-table-description" title={localizedText(theme.description, language, '')}>
                     {localizedText(theme.description, language, '')}
                   </span>
                 </div>
+                <ScreenshotRow catalogId={catalog.id} theme={theme} name={name} />
                 {action === 'install' && (
                   <Button
                     type="button"
@@ -398,22 +455,36 @@ function CatalogCard({
                     {t('themes.catalogs.removeTheme')}
                   </Button>
                 )}
-                <ScreenshotRow catalogId={catalog.id} theme={theme} name={name} />
               </li>
             )
           })}
         </ul>
       )}
+      {open && !showAll && <ShowAllButton total={matching.length} onClick={() => setShowAll(true)} />}
     </div>
   )
+}
+
+// Totals over every catalog, for the Catalogs tab's label.
+export interface CatalogsSummary {
+  themes: number
+  updates: number
 }
 
 // Community themes: catalogs are GitHub repositories whose latest release
 // lists themes (tokens only, never code). Rendered outside the offered-themes
 // form because it has forms of its own.
-export function ThemeCatalogs({ onThemesChanged }: { onThemesChanged: () => Promise<void> | void }) {
+export function ThemeCatalogs({
+  onThemesChanged,
+  onSummary,
+}: {
+  onThemesChanged: () => Promise<void> | void
+  onSummary?: (summary: CatalogsSummary) => void
+}) {
   const { t } = useTranslation()
   const [catalogs, setCatalogs] = useState<AdminThemeCatalog[] | null>(null)
+  // The add form folds away once there is a catalog.
+  const [showAdd, setShowAdd] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [repo, setRepo] = useState('')
   const [token, setToken] = useState('')
@@ -432,6 +503,12 @@ export function ThemeCatalogs({ onThemesChanged }: { onThemesChanged: () => Prom
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    if (!catalogs || !onSummary) return
+    const all = catalogs.flatMap((c) => c.themes)
+    onSummary({ themes: all.length, updates: catalogCounts(all).updates })
+  }, [catalogs, onSummary])
 
   const changed = async (themesChanged: boolean) => {
     await load()
@@ -463,6 +540,7 @@ export function ThemeCatalogs({ onThemesChanged }: { onThemesChanged: () => Prom
       await api.addThemeCatalog(body)
       setRepo('')
       setToken('')
+      setShowAdd(false)
       await load()
     } catch (err) {
       setAddError(errorText(err, t))
@@ -472,7 +550,7 @@ export function ThemeCatalogs({ onThemesChanged }: { onThemesChanged: () => Prom
   }
 
   return (
-    <SectionCard className="mt-4" title={t('themes.catalogs.title')} description={t('themes.catalogs.description')}>
+    <SectionCard title={t('themes.catalogs.title')} description={t('themes.catalogs.description')}>
       {catalogs && !hasOfficialCatalog(catalogs) && (
         <div className="flex flex-col gap-2" data-testid="official-catalog">
           <p className="text-sm text-muted-foreground">{t('themes.catalogs.officialHint')}</p>
@@ -483,38 +561,51 @@ export function ThemeCatalogs({ onThemesChanged }: { onThemesChanged: () => Prom
           </div>
         </div>
       )}
-      <form onSubmit={(e) => void add(e)} className="flex flex-col gap-3" aria-label={t('themes.catalogs.addTitle')}>
-        <FormField
-          label={t('themes.catalogs.repoLabel')}
-          htmlFor="theme-catalog-repo"
-          hint={t('themes.catalogs.repoHint')}
-        >
-          <Input
-            id="theme-catalog-repo"
-            value={repo}
-            placeholder="owner/repo"
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(e) => setRepo(e.target.value)}
-          />
-        </FormField>
-        <TokenField
-          id="theme-catalog-token"
-          label={t('themes.catalogs.tokenLabel')}
-          value={token}
-          onChange={setToken}
-        />
-        {addError && (
-          <p className="text-sm font-medium text-destructive" role="alert">
-            {addError}
-          </p>
-        )}
+      {catalogs && catalogs.length > 0 && !showAdd ? (
         <div>
-          <Button type="submit" disabled={adding || !parsed}>
-            {adding ? t('themes.catalogs.adding') : t('themes.catalogs.add')}
+          <Button type="button" variant="secondary" onClick={() => setShowAdd(true)}>
+            {t('themes.catalogs.addTitle')}
           </Button>
         </div>
-      </form>
+      ) : (
+        <form onSubmit={(e) => void add(e)} className="flex flex-col gap-3" aria-label={t('themes.catalogs.addTitle')}>
+          <FormField
+            label={t('themes.catalogs.repoLabel')}
+            htmlFor="theme-catalog-repo"
+            hint={t('themes.catalogs.repoHint')}
+          >
+            <Input
+              id="theme-catalog-repo"
+              value={repo}
+              placeholder="owner/repo"
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(e) => setRepo(e.target.value)}
+            />
+          </FormField>
+          <TokenField
+            id="theme-catalog-token"
+            label={t('themes.catalogs.tokenLabel')}
+            value={token}
+            onChange={setToken}
+          />
+          {addError && (
+            <p className="text-sm font-medium text-destructive" role="alert">
+              {addError}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <Button type="submit" disabled={adding || !parsed}>
+              {adding ? t('themes.catalogs.adding') : t('themes.catalogs.add')}
+            </Button>
+            {catalogs && catalogs.length > 0 && (
+              <Button type="button" variant="secondary" onClick={() => setShowAdd(false)}>
+                {t('common.cancel')}
+              </Button>
+            )}
+          </div>
+        </form>
+      )}
 
       {loadError ? (
         <StateMessage variant="error" className="error" role="alert">
@@ -530,7 +621,9 @@ export function ThemeCatalogs({ onThemesChanged }: { onThemesChanged: () => Prom
       ) : catalogs.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('themes.catalogs.empty')}</p>
       ) : (
-        catalogs.map((catalog) => <CatalogCard key={catalog.id} catalog={catalog} onChanged={changed} />)
+        catalogs.map((catalog) => (
+          <CatalogCard key={catalog.id} catalog={catalog} onChanged={changed} initiallyOpen={catalogs.length === 1} />
+        ))
       )}
     </SectionCard>
   )

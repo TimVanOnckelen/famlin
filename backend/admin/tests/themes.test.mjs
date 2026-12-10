@@ -25,6 +25,11 @@ const {
   tokenPatch,
   hasOfficialCatalog,
   OFFICIAL_THEME_CATALOG,
+  themeMatches,
+  filterAvailableThemes,
+  setOfferedMany,
+  filterCatalogThemes,
+  catalogCounts,
 } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 
 test('localized text prefers the exact tag, then the primary subtag, then en', () => {
@@ -138,4 +143,66 @@ test('the official catalog is defined once and recognised case-insensitively', (
     ]),
     true
   )
+})
+
+const t = (id, extra = {}) => ({
+  id,
+  name: { en: id[0].toUpperCase() + id.slice(1), nl: `${id}-nl` },
+  description: { en: `The ${id} look` },
+  tags: [],
+  ...extra,
+})
+
+test('theme search matches every word in id, any-language name, description, tags and author', () => {
+  const sunset = t('sunset', { tags: ['colourful'], author: { name: 'Jane Doe' } })
+  assert.equal(themeMatches(sunset, ''), true)
+  assert.equal(themeMatches(sunset, '  SUN  '), true)
+  assert.equal(themeMatches(sunset, 'sunset-nl'), true)
+  assert.equal(themeMatches(sunset, 'colourful jane'), true)
+  assert.equal(themeMatches(sunset, 'look'), true)
+  assert.equal(themeMatches(sunset, 'sunset glass'), false)
+})
+
+test('available themes filter by offered state and source', () => {
+  const themes = [
+    t('famlin', { source: 'builtin' }),
+    t('sunset', { source: 'catalog' }),
+    t('glass', { source: 'catalog' }),
+  ]
+  const choice = { offered: ['famlin', 'sunset'], default: 'famlin' }
+  const ids = (filter, query = '') => filterAvailableThemes(themes, choice, query, filter).map((x) => x.id)
+  assert.deepEqual(ids('all'), ['famlin', 'sunset', 'glass'])
+  assert.deepEqual(ids('offered'), ['famlin', 'sunset'])
+  assert.deepEqual(ids('notOffered'), ['glass'])
+  assert.deepEqual(ids('community'), ['sunset', 'glass'])
+  assert.deepEqual(ids('builtin'), ['famlin'])
+  assert.deepEqual(ids('community', 'gla'), ['glass'])
+  // famlin counts as offered even when the list leaves it out.
+  assert.deepEqual(
+    filterAvailableThemes(themes, { offered: [], default: 'famlin' }, '', 'offered').map((x) => x.id),
+    ['famlin']
+  )
+})
+
+test('offering several themes at once keeps famlin and fixes the default', () => {
+  const choice = { offered: ['famlin', 'sunset'], default: 'sunset' }
+  assert.deepEqual(setOfferedMany(choice, ['glass', 'social'], true).offered, ['famlin', 'sunset', 'glass', 'social'])
+  const none = setOfferedMany(choice, ['famlin', 'sunset'], false)
+  assert.deepEqual(none, { offered: ['famlin'], default: 'famlin' })
+})
+
+test('catalog themes filter by install state, and the header counts them', () => {
+  const themes = [
+    t('sunset', { version: '1.0.0', installedVersion: null }),
+    t('glass', { version: '1.1.0', installedVersion: '1.0.0' }),
+    t('social', { version: '1.0.0', installedVersion: '1.0.0' }),
+    t('dune', { version: '1.0.0', installedVersion: '1.0.0', availableVersion: '2.0.0' }),
+  ]
+  const ids = (filter, query = '') => filterCatalogThemes(themes, query, filter).map((x) => x.id)
+  assert.deepEqual(ids('all'), ['sunset', 'glass', 'social', 'dune'])
+  assert.deepEqual(ids('installed'), ['glass', 'social', 'dune'])
+  assert.deepEqual(ids('updates'), ['glass', 'dune'])
+  assert.deepEqual(ids('notInstalled'), ['sunset'])
+  assert.deepEqual(ids('installed', 'soc'), ['social'])
+  assert.deepEqual(catalogCounts(themes), { total: 4, installed: 3, updates: 2 })
 })

@@ -9,23 +9,36 @@ import { FormField } from '@famlin/ui/common/form-field'
 import { SelectField } from '@famlin/ui/common/select-field'
 import { SaveBar } from '@famlin/ui/common/save-bar'
 import { StateMessage } from '@famlin/ui/common/state-message'
+import { Checkbox } from '@famlin/ui/checkbox'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@famlin/ui/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@famlin/ui/tabs'
 import { api, ApiError, type AdminThemes } from '../api/client'
-import { CheckboxField } from './CheckboxField'
 import { Icon } from './Icon'
-import { ThemeCatalogs } from './ThemeCatalogs'
+import { ThemeCatalogs, type CatalogsSummary } from './ThemeCatalogs'
+import { ShowAllButton, ThemeListToolbar } from './ThemeListToolbar'
 import {
   ALWAYS_OFFERED_THEME,
+  THEME_LIST_PAGE,
   buildSaveBody,
+  filterAvailableThemes,
   localizedText,
   normalizeChoice,
   sameChoice,
+  setOfferedMany,
   themeErrorKey,
   toggleOffered,
+  type OfferedFilter,
   type ThemesChoice,
 } from '../lib/themes'
 
-// Which themes members may pick, and which one is the server default. The
-// admin UI itself is never themed.
+const FORM_ID = 'themes-offer-form'
+const OFFERED_FILTERS: OfferedFilter[] = ['all', 'offered', 'notOffered', 'community', 'builtin']
+
+// Which themes members may pick, and which one is the server default (tab
+// "On this server"), and the catalogs themes are installed from (tab
+// "Catalogs"). Both lists can grow long, so each has a search, a filter and
+// shows the first THEME_LIST_PAGE rows until "Show all". The admin UI itself
+// is never themed.
 export function ThemesPage() {
   const { t, i18n } = useTranslation()
   const [data, setData] = useState<AdminThemes | null>(null)
@@ -35,6 +48,11 @@ export function ThemesPage() {
   const [saveError, setSaveError] = useState('')
   const [justSaved, setJustSaved] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [tab, setTab] = useState('server')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState<OfferedFilter>('all')
+  const [showAll, setShowAll] = useState(false)
+  const [catalogsSummary, setCatalogsSummary] = useState<CatalogsSummary | null>(null)
 
   const load = useCallback(async () => {
     setLoadError('')
@@ -135,93 +153,201 @@ export function ThemesPage() {
     }
   }
 
+  const offeredCount = data.available.filter(
+    (theme) => theme.id === ALWAYS_OFFERED_THEME || choice.offered.includes(theme.id)
+  ).length
+  const matching = filterAvailableThemes(data.available, choice, search, filter)
+  const shown = showAll ? matching : matching.slice(0, THEME_LIST_PAGE)
+  const bulkIds = matching.map((theme) => theme.id).filter((id) => id !== ALWAYS_OFFERED_THEME)
+  const allShownOffered = bulkIds.every((id) => choice.offered.includes(id))
+  const noneShownOffered = bulkIds.every((id) => !choice.offered.includes(id))
+
   return (
     <>
-      <form onSubmit={(e) => void submit(e)}>
-        <PageHeader title={t('themes.title')} />
-        <p className="md-hint">{t('themes.description')}</p>
+      <PageHeader title={t('themes.title')} />
+      <p className="md-hint">{t('themes.description')}</p>
 
-        <SectionCard title={t('themes.availableTitle')} description={t('themes.offeredLabel')}>
-          <div className="flex flex-col gap-4">
-            {data.available.map((theme) => {
-              const locked = theme.id === ALWAYS_OFFERED_THEME
-              const description = localizedText(theme.description, language, '')
-              return (
-                <div key={theme.id} className="flex flex-col gap-1" data-testid={`theme-${theme.id}`}>
-                  <CheckboxField
-                    label={
-                      <span className="flex flex-wrap items-center gap-2">
-                        <strong>{nameOf(theme.id)}</strong>
-                        {theme.source === 'catalog' && <Badge variant="accent">{t('themes.catalogs.community')}</Badge>}
-                        {theme.tags.map((tag) => (
-                          <Badge key={tag} variant="secondary">
-                            {tag}
-                          </Badge>
-                        ))}
-                      </span>
-                    }
-                    hint={locked ? `${description} ${t('themes.alwaysOffered')}`.trim() : description}
-                    checked={locked || choice.offered.includes(theme.id)}
-                    disabled={locked}
-                    onChange={(checked) => update(toggleOffered(choice, theme.id, checked))}
-                  />
-                </div>
-              )
-            })}
-          </div>
-        </SectionCard>
+      <Tabs value={tab} onValueChange={(value) => setTab(String(value))}>
+        <TabsList variant="line" className="group-tabs" aria-label={t('themes.title')}>
+          <TabsTrigger value="server">
+            {t('themes.tabs.server')}
+            <span className="tab-count">{data.available.length}</span>
+          </TabsTrigger>
+          <TabsTrigger value="catalogs">
+            {t('themes.tabs.catalogs')}
+            {catalogsSummary && <span className="tab-count">{catalogsSummary.themes}</span>}
+            {catalogsSummary && catalogsSummary.updates > 0 && (
+              <Badge variant="accent">{t('themes.catalogs.updatesCount', { count: catalogsSummary.updates })}</Badge>
+            )}
+          </TabsTrigger>
+        </TabsList>
 
-        <SectionCard title={t('themes.defaultTitle')}>
-          <FormField label={t('themes.defaultLabel')} hint={t('themes.defaultHint')}>
-            <SelectField
-              aria-label={t('themes.defaultLabel')}
-              items={choice.offered.map((id) => ({ value: id, label: nameOf(id) }))}
-              value={choice.default}
-              onValueChange={(value) => update({ ...choice, default: value })}
-            />
-          </FormField>
-        </SectionCard>
-
-        {(dirty || justSaved || saveError) && (
-          <SaveBar
-            actions={
-              <>
-                {dirty && (
-                  <Button
-                    variant="secondary"
-                    type="button"
-                    className="secondary"
-                    disabled={saving}
-                    onClick={() => saved && update(saved)}
-                  >
-                    {t('serverSettings.discard')}
-                  </Button>
-                )}
-                <Button type="submit" disabled={saving || !dirty}>
-                  {saving ? t('serverSettings.saving') : t('serverSettings.saveSettings')}
-                </Button>
-              </>
-            }
-          >
-            <span
-              className={`save-bar-msg${saveError ? ' err' : justSaved ? ' ok' : ''}`}
-              role={saveError ? 'alert' : 'status'}
-            >
-              {saveError ? (
-                saveError
-              ) : justSaved ? (
-                <>
-                  <Icon name="check" size={15} /> {t('serverSettings.saved')}
-                </>
+        {/* keepMounted: unsaved ticks and the catalogs' state survive switching tabs. */}
+        <TabsContent value="server" keepMounted>
+          <form id={FORM_ID} onSubmit={(e) => void submit(e)}>
+            <SectionCard title={t('themes.availableTitle')} description={t('themes.offeredLabel')}>
+              <ThemeListToolbar
+                search={search}
+                onSearch={(value) => {
+                  setSearch(value)
+                  setShowAll(false)
+                }}
+                searchLabel={t('themes.searchPlaceholder')}
+                filter={filter}
+                onFilter={(value) => {
+                  setFilter(value)
+                  setShowAll(false)
+                }}
+                filters={OFFERED_FILTERS.map((value) => ({ value, label: t(`themes.filters.${value}`) }))}
+                filterLabel={t('themes.filterLabel')}
+                summary={t('themes.summary', {
+                  offered: offeredCount,
+                  total: data.available.length,
+                })}
+                actions={
+                  bulkIds.length > 1 && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={allShownOffered}
+                        onClick={() => update(setOfferedMany(choice, bulkIds, true))}
+                      >
+                        {t('themes.offerShown')}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={noneShownOffered}
+                        onClick={() => update(setOfferedMany(choice, bulkIds, false))}
+                      >
+                        {t('themes.unofferShown')}
+                      </Button>
+                    </>
+                  )
+                }
+              />
+              {matching.length === 0 ? (
+                <StateMessage variant="empty" className="empty">
+                  {t('themes.noMatch')}
+                </StateMessage>
               ) : (
-                t('serverSettings.unsavedChanges')
+                <Table className="theme-table">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-24">{t('themes.table.offered')}</TableHead>
+                      <TableHead>{t('themes.table.theme')}</TableHead>
+                      <TableHead className="hidden md:table-cell">{t('themes.table.author')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {shown.map((theme) => {
+                      const locked = theme.id === ALWAYS_OFFERED_THEME
+                      const name = nameOf(theme.id)
+                      const description = localizedText(theme.description, language, '')
+                      const checkboxId = `theme-offer-${theme.id}`
+                      return (
+                        <TableRow key={theme.id} data-testid={`theme-${theme.id}`}>
+                          <TableCell>
+                            <Checkbox
+                              id={checkboxId}
+                              aria-label={t('themes.offerNamed', { name })}
+                              checked={locked || choice.offered.includes(theme.id)}
+                              disabled={locked}
+                              onCheckedChange={(checked) => update(toggleOffered(choice, theme.id, checked))}
+                            />
+                          </TableCell>
+                          <TableCell className="theme-table-main">
+                            <div className="theme-table-title">
+                              <label htmlFor={checkboxId}>
+                                <strong>{name}</strong>
+                              </label>
+                              {theme.id === choice.default && (
+                                <Badge variant="success">{t('themes.defaultBadge')}</Badge>
+                              )}
+                              {theme.source === 'catalog' && (
+                                <Badge variant="accent">{t('themes.catalogs.community')}</Badge>
+                              )}
+                              {theme.tags.map((tag) => (
+                                <Badge key={tag} variant="secondary">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                            <span className="theme-table-description" title={description}>
+                              {locked ? `${description} ${t('themes.alwaysOffered')}`.trim() : description}
+                            </span>
+                          </TableCell>
+                          <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
+                            {theme.author?.name ?? ''}
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
               )}
-            </span>
-          </SaveBar>
-        )}
-      </form>
+              {!showAll && <ShowAllButton total={matching.length} onClick={() => setShowAll(true)} />}
+            </SectionCard>
 
-      <ThemeCatalogs onThemesChanged={refreshAvailable} />
+            <SectionCard title={t('themes.defaultTitle')}>
+              <FormField label={t('themes.defaultLabel')} hint={t('themes.defaultHint')}>
+                <SelectField
+                  aria-label={t('themes.defaultLabel')}
+                  items={choice.offered.map((id) => ({ value: id, label: nameOf(id) }))}
+                  value={choice.default}
+                  onValueChange={(value) => update({ ...choice, default: value })}
+                />
+              </FormField>
+            </SectionCard>
+          </form>
+        </TabsContent>
+
+        <TabsContent value="catalogs" keepMounted>
+          <ThemeCatalogs onThemesChanged={refreshAvailable} onSummary={setCatalogsSummary} />
+        </TabsContent>
+      </Tabs>
+
+      {/* Outside the tabs (and the form, via form=) so unsaved changes stay visible on either tab. */}
+      {(dirty || justSaved || saveError) && (
+        <SaveBar
+          actions={
+            <>
+              {dirty && (
+                <Button
+                  variant="secondary"
+                  type="button"
+                  className="secondary"
+                  disabled={saving}
+                  onClick={() => saved && update(saved)}
+                >
+                  {t('serverSettings.discard')}
+                </Button>
+              )}
+              <Button type="submit" form={FORM_ID} disabled={saving || !dirty}>
+                {saving ? t('serverSettings.saving') : t('serverSettings.saveSettings')}
+              </Button>
+            </>
+          }
+        >
+          <span
+            className={`save-bar-msg${saveError ? ' err' : justSaved ? ' ok' : ''}`}
+            role={saveError ? 'alert' : 'status'}
+          >
+            {saveError ? (
+              saveError
+            ) : justSaved ? (
+              <>
+                <Icon name="check" size={15} /> {t('serverSettings.saved')}
+              </>
+            ) : (
+              t('serverSettings.unsavedChanges')
+            )}
+          </span>
+        </SaveBar>
+      )}
     </>
   )
 }

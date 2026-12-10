@@ -2294,3 +2294,56 @@
     font-weight: 700;
   }
 }
+
+/* Themes page (ThemesPage.tsx, ThemeCatalogs.tsx): compact rows for long lists. */
+@layer components {
+  .theme-list-toolbar .theme-list-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+  .theme-table td {
+    vertical-align: top;
+  }
+  .theme-table-main {
+    white-space: normal;
+  }
+  .theme-table-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+  }
+  .theme-table-title label {
+    display: inline;
+    margin: 0;
+    cursor: pointer;
+  }
+  .theme-table td.theme-table-main {
+    text-align: left;
+  }
+  .theme-table-description {
+    display: block;
+    max-width: 60ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  .catalog-theme-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .catalog-theme-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .catalog-theme-row:first-child {
+    border-top: 0;
+  }
+}
