@@ -1162,7 +1162,7 @@
     },
     "catalogs": {
       "title": "Catalogi",
-      "description": "Een catalogus is een GitHub-repository waarvan de nieuwste release communitythema's opsomt. Thema's bevatten alleen kleuren, vormen en lettertypen, nooit code. Installeer de thema's die je wilt en bied ze hierboven aan.",
+      "description": "Een catalogus is een GitHub-repository waarvan de nieuwste release communitythema's opsomt. Thema's bevatten alleen kleuren, vormen en lettertypen, nooit code. Installeer de thema's die je wilt en bied ze aan op het tabblad Op deze server.",
       "addTitle": "Een catalogus toevoegen",
       "repoLabel": "GitHub-repository",
       "repoHint": "Schrijf het als eigenaar/repo of plak de URL van de repository. De nieuwste release wordt gebruikt.",
@@ -1209,8 +1209,46 @@
       "screenshotNext": "Volgende",
       "by": "door {{name}}",
       "addOfficial": "Voeg de officiële Famlin-catalogus toe",
-      "officialHint": "De officiële catalogus bevat de thema's Social, Classic 95, Glas en Glossy '07. Famlin neemt pas contact op met GitHub nadat je op deze knop klikt."
-    }
+      "officialHint": "De officiële catalogus bevat de thema's Social, Classic 95, Glas en Glossy '07. Famlin neemt pas contact op met GitHub nadat je op deze knop klikt.",
+      "filters": {
+        "all": "Alle thema's",
+        "installed": "Geïnstalleerd",
+        "updates": "Update beschikbaar",
+        "notInstalled": "Niet geïnstalleerd"
+      },
+      "counts": "{{total}} thema's, {{installed}} geïnstalleerd",
+      "updatesCount_one": "{{count}} update",
+      "updatesCount_other": "{{count}} updates",
+      "showThemes": "Thema's tonen ({{count}})",
+      "hideThemes": "Thema's verbergen"
+    },
+    "tabs": {
+      "server": "Op deze server",
+      "catalogs": "Catalogi"
+    },
+    "searchPlaceholder": "Thema's zoeken",
+    "filterLabel": "Tonen",
+    "filters": {
+      "all": "Alle thema's",
+      "offered": "Aangeboden",
+      "notOffered": "Niet aangeboden",
+      "community": "Community",
+      "builtin": "Ingebouwd"
+    },
+    "summary": "{{offered}} van {{total}} aangeboden",
+    "shownOf": "{{shown}} van {{total}} getoond",
+    "offerShown": "Alle getoonde aanbieden",
+    "unofferShown": "Geen getoonde aanbieden",
+    "showAll_one": "Alle {{count}} tonen",
+    "showAll_other": "Alle {{count}} tonen",
+    "noMatch": "Geen thema's gevonden voor deze zoekopdracht of filter.",
+    "table": {
+      "offered": "Aangeboden",
+      "theme": "Thema",
+      "author": "Maker"
+    },
+    "offerNamed": "{{name}} aanbieden",
+    "defaultBadge": "Standaard"
   },
   "navLinks": {
     "title": "Navigatielinks",

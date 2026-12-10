@@ -1162,7 +1162,7 @@
     },
     "catalogs": {
       "title": "Catálogos",
-      "description": "Um catálogo é um repositório do GitHub cuja versão mais recente lista temas da comunidade. Os temas contêm apenas cores, formas e tipos de letra, nunca código. Instale os que quiser e ofereça-os acima.",
+      "description": "Um catálogo é um repositório do GitHub cuja versão mais recente lista temas da comunidade. Os temas contêm apenas cores, formas e tipos de letra, nunca código. Instale os que quiser e disponibilize-os no separador Neste servidor.",
       "addTitle": "Adicionar um catálogo",
       "repoLabel": "Repositório do GitHub",
       "repoHint": "Escreva como proprietário/repo ou cole o URL do repositório. É usada a versão mais recente.",
@@ -1209,8 +1209,46 @@
       "screenshotNext": "Seguinte",
       "by": "por {{name}}",
       "addOfficial": "Adicionar o catálogo oficial do Famlin",
-      "officialHint": "O catálogo oficial inclui os temas Social, Classic 95, Glass e Glossy '07. O Famlin só contacta o GitHub depois de clicar neste botão."
-    }
+      "officialHint": "O catálogo oficial inclui os temas Social, Classic 95, Glass e Glossy '07. O Famlin só contacta o GitHub depois de clicar neste botão.",
+      "filters": {
+        "all": "Todos os temas",
+        "installed": "Instalados",
+        "updates": "Atualização disponível",
+        "notInstalled": "Não instalados"
+      },
+      "counts": "{{total}} temas, {{installed}} instalados",
+      "updatesCount_one": "{{count}} atualização",
+      "updatesCount_other": "{{count}} atualizações",
+      "showThemes": "Mostrar temas ({{count}})",
+      "hideThemes": "Ocultar temas"
+    },
+    "tabs": {
+      "server": "Neste servidor",
+      "catalogs": "Catálogos"
+    },
+    "searchPlaceholder": "Pesquisar temas",
+    "filterLabel": "Mostrar",
+    "filters": {
+      "all": "Todos os temas",
+      "offered": "Disponibilizados",
+      "notOffered": "Não disponibilizados",
+      "community": "Comunidade",
+      "builtin": "Integrados"
+    },
+    "summary": "{{offered}} de {{total}} disponibilizados",
+    "shownOf": "{{shown}} de {{total}} mostrados",
+    "offerShown": "Disponibilizar todos os mostrados",
+    "unofferShown": "Não disponibilizar nenhum dos mostrados",
+    "showAll_one": "Mostrar todos os {{count}}",
+    "showAll_other": "Mostrar todos os {{count}}",
+    "noMatch": "Nenhum tema corresponde à pesquisa ou ao filtro.",
+    "table": {
+      "offered": "Disponibilizado",
+      "theme": "Tema",
+      "author": "Autor"
+    },
+    "offerNamed": "Disponibilizar {{name}}",
+    "defaultBadge": "Predefinido"
   },
   "navLinks": {
     "title": "Ligações de navegação",

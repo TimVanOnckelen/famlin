@@ -1162,7 +1162,7 @@
     },
     "catalogs": {
       "title": "Catalogs",
-      "description": "A catalog is a GitHub repository whose latest release lists community themes. Themes contain colours, shapes and fonts only, never code. Install the ones you want, then offer them above.",
+      "description": "A catalog is a GitHub repository whose latest release lists community themes. Themes contain colours, shapes and fonts only, never code. Install the ones you want, then offer them on the On this server tab.",
       "addTitle": "Add a catalog",
       "repoLabel": "GitHub repository",
       "repoHint": "Written as owner/repo, or paste the repository URL. The latest release is used.",
@@ -1209,8 +1209,46 @@
       "screenshotNext": "Next",
       "by": "by {{name}}",
       "addOfficial": "Add the official Famlin catalog",
-      "officialHint": "The official catalog holds the Social, Classic 95, Glass and Glossy '07 themes. Famlin contacts GitHub only after you click this button."
-    }
+      "officialHint": "The official catalog holds the Social, Classic 95, Glass and Glossy '07 themes. Famlin contacts GitHub only after you click this button.",
+      "filters": {
+        "all": "All themes",
+        "installed": "Installed",
+        "updates": "Update available",
+        "notInstalled": "Not installed"
+      },
+      "counts": "{{total}} themes, {{installed}} installed",
+      "updatesCount_one": "{{count}} update",
+      "updatesCount_other": "{{count}} updates",
+      "showThemes": "Show themes ({{count}})",
+      "hideThemes": "Hide themes"
+    },
+    "tabs": {
+      "server": "On this server",
+      "catalogs": "Catalogs"
+    },
+    "searchPlaceholder": "Search themes",
+    "filterLabel": "Show",
+    "filters": {
+      "all": "All themes",
+      "offered": "Offered",
+      "notOffered": "Not offered",
+      "community": "Community",
+      "builtin": "Built in"
+    },
+    "summary": "{{offered}} of {{total}} offered",
+    "shownOf": "{{shown}} of {{total}} shown",
+    "offerShown": "Offer all shown",
+    "unofferShown": "Offer none shown",
+    "showAll_one": "Show all {{count}}",
+    "showAll_other": "Show all {{count}}",
+    "noMatch": "No themes match the search or filter.",
+    "table": {
+      "offered": "Offered",
+      "theme": "Theme",
+      "author": "Author"
+    },
+    "offerNamed": "Offer {{name}}",
+    "defaultBadge": "Default"
   },
   "navLinks": {
     "title": "Navigation links",

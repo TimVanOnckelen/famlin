@@ -156,3 +156,86 @@ export function themeScreenshotPath(catalogId: string, themeId: string, n: numbe
 export function stepScreenshot(index: number, total: number, delta: 1 | -1): number {
   return total <= 0 ? 0 : (index + delta + total) % total
 }
+
+// ---- finding themes in long lists ---------------------------------------
+
+// How many rows a theme list shows before "Show all".
+export const THEME_LIST_PAGE = 12
+
+interface SearchableTheme {
+  id: string
+  name: Record<string, string>
+  description: Record<string, string>
+  tags: string[]
+  author?: { name: string }
+}
+
+// Case-insensitive match of every word of `query` against the theme's id,
+// name and description (any language), tags and author.
+export function themeMatches(theme: SearchableTheme, query: string): boolean {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return true
+  const haystack = [
+    theme.id,
+    ...Object.values(theme.name),
+    ...Object.values(theme.description),
+    ...theme.tags,
+    theme.author?.name ?? '',
+  ]
+    .join('\n')
+    .toLowerCase()
+  return words.every((word) => haystack.includes(word))
+}
+
+export type OfferedFilter = 'all' | 'offered' | 'notOffered' | 'community' | 'builtin'
+
+// The themes on this server that match the search and the filter, in order.
+export function filterAvailableThemes<T extends SearchableTheme & { source?: string }>(
+  themes: T[],
+  choice: ThemesChoice,
+  query: string,
+  filter: OfferedFilter
+): T[] {
+  return themes.filter((theme) => {
+    if (!themeMatches(theme, query)) return false
+    const offered = theme.id === ALWAYS_OFFERED_THEME || choice.offered.includes(theme.id)
+    if (filter === 'offered') return offered
+    if (filter === 'notOffered') return !offered
+    if (filter === 'community') return theme.source === 'catalog'
+    if (filter === 'builtin') return theme.source !== 'catalog'
+    return true
+  })
+}
+
+// Ticks or unticks several themes at once (`famlin` stays offered).
+export function setOfferedMany(choice: ThemesChoice, ids: string[], offered: boolean): ThemesChoice {
+  return ids.reduce((next, id) => toggleOffered(next, id, offered), choice)
+}
+
+export type CatalogFilter = 'all' | 'installed' | 'updates' | 'notInstalled'
+
+// A catalog's themes that match the search and the install-state filter.
+export function filterCatalogThemes<
+  T extends SearchableTheme & { version: string; installedVersion: string | null; availableVersion?: string | null },
+>(themes: T[], query: string, filter: CatalogFilter): T[] {
+  return themes.filter((theme) => {
+    if (!themeMatches(theme, query)) return false
+    const action = catalogThemeAction(theme)
+    if (filter === 'installed') return action !== 'install'
+    if (filter === 'updates') return action === 'update'
+    if (filter === 'notInstalled') return action === 'install'
+    return true
+  })
+}
+
+// Totals for a catalog's header.
+export function catalogCounts(
+  themes: { version: string; installedVersion: string | null; availableVersion?: string | null }[]
+): { total: number; installed: number; updates: number } {
+  const actions = themes.map(catalogThemeAction)
+  return {
+    total: themes.length,
+    installed: actions.filter((a) => a !== 'install').length,
+    updates: actions.filter((a) => a === 'update').length,
+  }
+}
