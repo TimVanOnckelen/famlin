@@ -1,8 +1,8 @@
 import { api } from './client'
 import { FLAT_LAYOUT, resolveThemeLayout, type ThemeLayout } from './themeLayout'
 
-export type { ThemeLayout } from './themeLayout'
-export { STYLE_LAYOUT_DEFAULTS, THEME_LAYOUT_KEYS, resolveThemeLayout } from './themeLayout'
+export type { ThemeLayout, WebNav } from './themeLayout'
+export { STYLE_LAYOUT_DEFAULTS, THEME_LAYOUT_KEYS, WEB_NAV_VALUES, resolveThemeLayout } from './themeLayout'
 
 // Opt-in member themes (issue #542, server feature `uiThemes`). A member's
 // choice lives on their account (`User.uiTheme`, `null` = the server

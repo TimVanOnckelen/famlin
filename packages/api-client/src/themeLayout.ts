@@ -6,10 +6,17 @@
 // A theme package may set any of these; what it leaves out comes from its
 // style (STYLE_LAYOUT_DEFAULTS), so a theme without a `layout` looks exactly
 // as its style always did.
+// Every webNav value, in the order they were added (sidebar/topbar first).
+export const WEB_NAV_VALUES = ['sidebar', 'topbar', 'dock', 'rail', 'header', 'drawer'] as const
+export type WebNav = (typeof WEB_NAV_VALUES)[number]
+
 export interface ThemeLayout {
-  // Web, wide screens: the left sidebar or a top bar. On narrow screens a
-  // top bar also moves the bottom tab bar to the top.
-  webNav: 'sidebar' | 'topbar'
+  // Web, wide screens: the left sidebar, a top bar, a floating dock of icons
+  // at the bottom, a slim icon-only rail, a centred header with a slide-out
+  // menu, or only a menu button with a slide-out menu. On narrow screens a top
+  // bar also moves the bottom tab bar to the top. A client that doesn't know
+  // a value draws the style's default (resolveThemeLayout ignores it).
+  webNav: WebNav
   // Mobile app: the tab bar at the bottom (drawn in the style's own skin),
   // as a row at the top, or as a floating pill.
   mobileTabBar: 'bottom' | 'top' | 'floating'
@@ -40,7 +47,7 @@ export const STYLE_LAYOUT_DEFAULTS: Record<string, ThemeLayout> = {
 }
 
 const LAYOUT_VALUES: { [K in keyof ThemeLayout]: readonly ThemeLayout[K][] } = {
-  webNav: ['sidebar', 'topbar'],
+  webNav: WEB_NAV_VALUES,
   mobileTabBar: ['bottom', 'top', 'floating'],
   webShortcutsColumn: [true, false],
   webComposerCard: [true, false],

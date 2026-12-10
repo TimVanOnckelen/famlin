@@ -9,6 +9,7 @@ import {
   themePackageSchema,
   type CatalogThemeStyle,
   type ThemeLayoutOverrides,
+  WEB_NAV_VALUES,
 } from './themeCatalogs/tokens.js'
 
 // Opt-in member themes (issue #542, server feature `uiThemes`).
@@ -36,7 +37,7 @@ export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass', 'glossy', 'socia
 // style. The same table as STYLE_LAYOUT_DEFAULTS in
 // packages/api-client/src/themes.ts: keep in step (pinned by a test).
 export interface ThemeLayout {
-  webNav: 'sidebar' | 'topbar'
+  webNav: (typeof WEB_NAV_VALUES)[number]
   mobileTabBar: 'bottom' | 'top' | 'floating'
   webShortcutsColumn: boolean
   webComposerCard: boolean
@@ -285,7 +286,7 @@ export function injectThemeIntoHtml(
     `data-theme="${escapeAttr(theme.id)}"`,
     theme.style !== 'flat' ? `data-style="${escapeAttr(theme.style)}"` : '',
     theme.hasDark ? 'data-theme-dark=""' : '',
-    theme.layout.webNav === 'topbar' ? 'data-nav="topbar"' : '',
+    theme.layout.webNav !== 'sidebar' ? `data-nav="${escapeAttr(theme.layout.webNav)}"` : '',
   ]
     .filter(Boolean)
     .join(' ')

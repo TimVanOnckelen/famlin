@@ -1,4 +1,4 @@
-import { type CSSProperties, ReactNode, useState } from 'react'
+import { type CSSProperties, ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -81,6 +81,9 @@ export function AppShell({
   const branding = useBranding()
   const [apiTokensOpen, setApiTokensOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  // The slide-out menu of the `header` and `drawer` layouts (wide screens):
+  // the page it was opened on, so going to another page closes it.
+  const [menuOpenOn, setMenuOpenOn] = useState<NavView | null>(null)
 
   // Same ['chat-unread'] cache key + `enabled: !!onChat` convention the old
   // top header/BottomNav used — skipped on ChatPage itself, which doesn't
@@ -156,8 +159,24 @@ export function AppShell({
 
   const brandName = branding?.name ?? t('common.appName')
   const themeStyle = useThemeStyle()
+  const webNav = useThemeLayout().webNav
   // The search pill belongs to the top bar layout, whatever the style.
-  const hasTopBar = useThemeLayout().webNav === 'topbar'
+  const hasTopBar = webNav === 'topbar'
+  // These two hide the menu behind a button that slides the sidebar in.
+  const hasMenuButton = webNav === 'header' || webNav === 'drawer'
+
+  const menuOpen = hasMenuButton && menuOpenOn === active
+  const setMenuOpen = (open: boolean) => setMenuOpenOn(open ? active : null)
+
+  // Escape closes the slide-out menu while it is open.
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpenOn(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
   const navLinks = useNavLinks()
 
   const navItems: {
@@ -217,7 +236,45 @@ export function AppShell({
         {t('a11y.skipToContent')}
       </a>
 
-      <nav className="sidebar" aria-label={brandName}>
+      {hasMenuButton && (
+        <div className="shell-header">
+          <button
+            type="button"
+            className="shell-menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="app-sidebar"
+            aria-label={menuOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <Icon name={menuOpen ? 'x' : 'menu'} size={20} />
+          </button>
+          {webNav === 'header' && (
+            <div className="shell-header-brand">
+              <BrandIcon size={28} />
+              <span className="sidebar-wordmark">{brandName}</span>
+            </div>
+          )}
+          {webNav === 'header' && notificationsNav && (
+            <button
+              type="button"
+              className="shell-header-action"
+              onClick={notificationsNav}
+              aria-label={t('tabs.notifications')}
+              aria-current={active === 'notifications' ? 'page' : undefined}
+            >
+              <span className="bottom-nav-icon-wrap">
+                <Icon name="bell" size={20} />
+                {hasUnreadNotifications && <span className="bottom-nav-badge" aria-hidden />}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+      {hasMenuButton && menuOpen && (
+        <div className="shell-menu-backdrop" aria-hidden onClick={() => setMenuOpen(false)} />
+      )}
+
+      <nav id="app-sidebar" className={`sidebar${menuOpen ? ' sidebar-open' : ''}`} aria-label={brandName}>
         <div className="sidebar-brand">
           <BrandIcon size={32} />
           <span className="sidebar-wordmark">{brandName}</span>
@@ -265,7 +322,10 @@ export function AppShell({
           <button
             type="button"
             className="btn btn-primary sidebar-new-post"
-            onClick={onNewPost}
+            onClick={() => {
+              setMenuOpen(false)
+              onNewPost()
+            }}
             title={t('shortcuts.hint', { label: t('feed.newPost'), keys: 'n' })}
           >
             <Icon name="plus" size={18} color="white" strokeWidth={2.5} />

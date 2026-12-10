@@ -530,7 +530,9 @@
     "deleteFailed": "The post couldn't be deleted. Try again."
   },
   "a11y": {
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",

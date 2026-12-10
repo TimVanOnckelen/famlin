@@ -163,6 +163,14 @@ describe('resolveThemeLayout', () => {
     ).toEqual({ webNav: 'topbar', mobileTabBar: 'floating', webShortcutsColumn: false, webComposerCard: false })
   })
 
+  it('accepts the dock, rail, header and drawer menus, and falls back for one it does not know', () => {
+    for (const webNav of ['dock', 'rail', 'header', 'drawer']) {
+      expect(resolveThemeLayout('flat', { webNav }).webNav).toBe(webNav)
+    }
+    // What an older client does with a menu a newer server sends: the style's own.
+    expect(resolveThemeLayout('social', { webNav: 'carousel' }).webNav).toBe('topbar')
+  })
+
   it('is carried by resolveUiTheme', () => {
     const resolved = resolveUiTheme({
       themes: {

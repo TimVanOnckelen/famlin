@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from 'react'
-import { DEFAULT_UI_THEME } from '@famlin/api-client'
+import { DEFAULT_UI_THEME, type WebNav } from '@famlin/api-client'
 import { isThemeCssPath } from '@/utils/theme'
 import './ThemeThumb.css'
 
@@ -62,8 +62,9 @@ export function ThemeThumb({
   cssUrl?: string
   community?: boolean
   // Where the theme puts the navigation on web: the miniature draws a top
-  // bar or a left sidebar to match. Omitted = the style's own mock, as drawn.
-  webNav?: 'topbar' | 'sidebar'
+  // bar or a left sidebar to match (the other menus draw the style's own
+  // mock). Omitted = the style's own mock, as drawn.
+  webNav?: WebNav
 }) {
   const kind = thumbKind(id, style)
   useEffect(() => {

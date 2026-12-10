@@ -91,6 +91,14 @@ describe('applyTheme layout (data-nav)', () => {
     expect(nav()).toBeNull()
   })
 
+  it('puts the dock, rail, header and drawer menus on <html> as data-nav', () => {
+    for (const webNav of ['dock', 'rail', 'header', 'drawer'] as const) {
+      applyTheme({ id: 'a', style: 'flat', hasDark: false, fellBack: false, layout: { webNav } }, { remember: true })
+      expect(nav()).toBe(webNav)
+      expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY)!).layout.webNav).toBe(webNav)
+    }
+  })
+
   it('removes data-nav again for a sidebar theme', () => {
     applyTheme({ id: 'social', style: 'social', hasDark: false, fellBack: false }, { remember: false })
     applyTheme({ id: 'famlin', style: 'flat', hasDark: false, fellBack: false }, { remember: false })
@@ -113,6 +121,22 @@ describe('theme-boot.js', () => {
     localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ id: 'x', style: 'bevel', dark: false }))
     runBoot()
     expect(root.getAttribute('data-nav')).toBeNull()
+  })
+
+  it('draws a remembered or server-injected dock, rail, header or drawer', () => {
+    for (const webNav of ['dock', 'rail', 'header', 'drawer']) {
+      localStorage.setItem(
+        THEME_STORAGE_KEY,
+        JSON.stringify({ id: 'x', style: 'flat', dark: false, layout: { webNav } })
+      )
+      runBoot()
+      expect(root.getAttribute('data-nav')).toBe(webNav)
+      localStorage.clear()
+      root.setAttribute('data-nav', webNav)
+      runBoot()
+      expect(root.getAttribute('data-nav')).toBe(webNav)
+      root.removeAttribute('data-nav')
+    }
   })
 
   it('keeps the server-injected data-nav when nothing is remembered', () => {
