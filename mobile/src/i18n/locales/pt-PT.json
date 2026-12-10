@@ -888,7 +888,8 @@
       "needsRestore": "As suas mensagens não são encriptadas porque este telemóvel ainda não tem as suas chaves.",
       "setUp": "Configurar mensagens encriptadas",
       "restore": "Restaurar as suas mensagens encriptadas",
-      "serverDisabled": "Sem encriptação ponto a ponto. O administrador deste servidor, e qualquer pessoa com acesso ao servidor ou às suas cópias de segurança, pode ler as mensagens desta conversa."
+      "serverDisabled": "Sem encriptação ponto a ponto. O administrador deste servidor, e qualquer pessoa com acesso ao servidor ou às suas cópias de segurança, pode ler as mensagens desta conversa.",
+      "unsupported": "A encriptação não está disponível neste servidor de momento, por isso as mensagens não são encriptadas."
     },
     "error": {
       "noKeyForMe": "Esta mensagem foi enviada para o seu telemóvel ou chaves anteriores, por isso não pode ser lida aqui.",
@@ -994,6 +995,15 @@
       "statusIos": "Guardadas automaticamente no seu Porta-chaves do iCloud, se estiver ativo. Também são restauradas num iPhone novo.",
       "statusAndroid": "Guardadas automaticamente com a sua cópia de segurança da Google.",
       "statusAndroidNoLock": "Ative um bloqueio de ecrã para que a sua cópia da Google as possa guardar em segurança."
+    },
+    "downgrade": {
+      "title": "Enviar sem encriptação?",
+      "message": "As mensagens com {{name}} estavam encriptadas ponto a ponto. Esta não estará, e o servidor pode lê-la. Continue apenas se estava à espera disto.",
+      "send": "Enviar sem encriptação"
+    },
+    "sendBlocked": {
+      "changed": "Não enviada: o código de segurança de {{name}} mudou. Compare o código de segurança ou dispense o aviso acima e envie novamente.",
+      "rolledBack": "Não enviada: o servidor apresentou para {{name}} um código de segurança mais antigo do que aquele em que este telemóvel confia. As mensagens encriptadas para {{name}} ficam bloqueadas até o servidor voltar a mostrar o código atual."
     }
   },
   "familyAdmin": {

@@ -21,6 +21,16 @@ export interface DmRow {
   result?: DecryptResult
 }
 
+// Conversations whose encryption this device switched off itself, this app
+// session. Only that exempts a fallback from confirmation: the server's
+// `encryptionDisabledById` is its own claim and could name me falsely.
+const turnedOffHere = new Set<string>()
+
+export function rememberEncryptionChoice(conversationId: string, enabled: boolean) {
+  if (enabled) turnedOffHere.delete(conversationId)
+  else turnedOffHere.add(conversationId)
+}
+
 function isSystem(message: ChatConversationMessage): boolean {
   return message.kind === 'SYSTEM_ENCRYPTION_DISABLED' || message.kind === 'SYSTEM_ENCRYPTION_ENABLED'
 }
@@ -44,7 +54,11 @@ export function useDmCrypto(conversation: ChatConversation | undefined, items: C
     [peerId, peerQuery.data]
   )
 
+  const pin = peerId ? meta.contacts[peerId] : undefined
+  const encryptedBefore = !!pin || items.some((message) => message.encryption === E2E_MESSAGE_ENCRYPTION)
   const decision: SendDecision = decideSend({
+    encryptedBefore,
+    disabledByMe: !!conversation && turnedOffHere.has(conversation.id),
     status: e2e.status,
     peerIdentityCount: peerQuery.isError ? undefined : peerQuery.data?.length,
     encryptionDisabledAt: conversation?.encryptionDisabledAt,
@@ -94,7 +108,6 @@ export function useDmCrypto(conversation: ChatConversation | undefined, items: C
     [latestPeer, latestMine]
   )
 
-  const pin = peerId ? meta.contacts[peerId] : undefined
   const evaluation = useMemo(
     () => (latestPeer && loaded ? evaluateContactPin(pin, latestPeer) : null),
     [latestPeer, loaded, pin]
@@ -116,5 +129,7 @@ export function useDmCrypto(conversation: ChatConversation | undefined, items: C
       if (peerId && evaluation) void setContactPin(peerId, { ...evaluation.pin, acknowledged: true })
     },
     queryClient,
+    /** The pin as stored right now, for the send path's key check. */
+    getPin: () => (peerId ? useE2eKeysStore.getState().meta.contacts[peerId] : undefined),
   }
 }

@@ -888,7 +888,8 @@
       "needsRestore": "Vos messages ne sont pas chiffrés car ce téléphone n'a pas encore vos clés.",
       "setUp": "Configurer les messages chiffrés",
       "restore": "Restaurer vos messages chiffrés",
-      "serverDisabled": "Non chiffré de bout en bout. L'administrateur de ce serveur, ainsi que toute personne ayant accès au serveur ou à ses sauvegardes, peut lire les messages de cette conversation."
+      "serverDisabled": "Non chiffré de bout en bout. L'administrateur de ce serveur, ainsi que toute personne ayant accès au serveur ou à ses sauvegardes, peut lire les messages de cette conversation.",
+      "unsupported": "Le chiffrement n'est pas disponible sur ce serveur pour le moment, les messages ne sont donc pas chiffrés."
     },
     "error": {
       "noKeyForMe": "Ce message a été envoyé à votre ancien téléphone ou à vos anciennes clés, il ne peut pas être lu ici.",
@@ -994,6 +995,15 @@
       "statusIos": "Enregistré automatiquement dans votre trousseau iCloud, s'il est activé. Restauré aussi sur un nouvel iPhone.",
       "statusAndroid": "Enregistré automatiquement avec votre sauvegarde Google.",
       "statusAndroidNoLock": "Activez un verrouillage d'écran pour que votre sauvegarde Google puisse les stocker en sécurité."
+    },
+    "downgrade": {
+      "title": "Envoyer sans chiffrement ?",
+      "message": "Les messages avec {{name}} étaient chiffrés de bout en bout. Celui-ci ne le sera pas et le serveur pourra le lire. Ne continuez que si vous vous y attendiez.",
+      "send": "Envoyer sans chiffrement"
+    },
+    "sendBlocked": {
+      "changed": "Non envoyé : le code de sécurité de {{name}} a changé. Comparez le code de sécurité ou fermez l'avis ci-dessus, puis renvoyez.",
+      "rolledBack": "Non envoyé : le serveur a proposé pour {{name}} un code de sécurité plus ancien que celui auquel ce téléphone fait confiance. Les messages chiffrés à {{name}} restent bloqués jusqu'à ce que le serveur affiche à nouveau le code actuel."
     }
   },
   "familyAdmin": {

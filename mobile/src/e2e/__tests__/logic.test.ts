@@ -9,7 +9,7 @@ import { decideSend } from '../sendRule'
 import { computeE2eStatus } from '../status'
 import { clearE2eCache } from '../cache'
 import { decryptChatPayload, decryptErrorKey, dedupeByMid } from '../decrypt'
-import { evaluateContactPin, isSafetyCodeVerified } from '../contactPin'
+import { checkPeerAgainstPin, evaluateContactPin, isSafetyCodeVerified } from '../contactPin'
 import { chatConversationPreview } from '@/utils/chatConversations'
 import { shouldShowBackupReminder } from '../backupReminder'
 import { parseSafetyQr, safetyQrPayload } from '../safetyQr'
@@ -22,23 +22,37 @@ describe('decideSend', () => {
   })
 
   it('sends plaintext with a reason for each way encryption is unavailable', () => {
-    expect(decideSend({ ...ready, status: 'unsupported' })).toEqual({ kind: 'plaintext', reason: 'unsupported' })
+    expect(decideSend({ ...ready, status: 'unsupported' })).toEqual({
+      kind: 'plaintext',
+      reason: 'unsupported',
+      confirm: false,
+    })
     expect(decideSend({ ...ready, status: 'needsSetup', setupFailed: true })).toEqual({
       kind: 'plaintext',
       reason: 'needsSetup',
+      confirm: false,
     })
-    expect(decideSend({ ...ready, status: 'needsRestore' })).toEqual({ kind: 'plaintext', reason: 'needsRestore' })
-    expect(decideSend({ ...ready, peerIdentityCount: 0 })).toEqual({ kind: 'plaintext', reason: 'peerNoKey' })
+    expect(decideSend({ ...ready, status: 'needsRestore' })).toEqual({
+      kind: 'plaintext',
+      reason: 'needsRestore',
+      confirm: false,
+    })
+    expect(decideSend({ ...ready, peerIdentityCount: 0 })).toEqual({
+      kind: 'plaintext',
+      reason: 'peerNoKey',
+      confirm: false,
+    })
     expect(decideSend({ ...ready, encryptionDisabledAt: '2026-01-01T00:00:00Z' })).toEqual({
       kind: 'plaintext',
       reason: 'disabled',
+      confirm: false,
     })
   })
 
   it('explains an opt-out before missing keys', () => {
     expect(
       decideSend({ status: 'needsSetup', peerIdentityCount: 0, encryptionDisabledAt: '2026-01-01T00:00:00Z' })
-    ).toEqual({ kind: 'plaintext', reason: 'disabled' })
+    ).toEqual({ kind: 'plaintext', reason: 'disabled', confirm: false })
   })
 
   it('waits instead of silently sending plaintext while anything is still loading', () => {
@@ -46,6 +60,32 @@ describe('decideSend', () => {
     // Keys are being created silently: hold the message rather than send it in the clear.
     expect(decideSend({ ...ready, status: 'needsSetup' })).toEqual({ kind: 'wait' })
     expect(decideSend({ ...ready, peerIdentityCount: undefined })).toEqual({ kind: 'wait' })
+  })
+
+  it('asks before falling back to plaintext in a conversation that was encrypted before', () => {
+    const before = { ...ready, encryptedBefore: true }
+    // Every one of these can be the server's doing: an empty identity list,
+    // a dropped feature id, a policy flag, a fake opt-out or a fake key version of mine.
+    for (const input of [
+      { ...before, peerIdentityCount: 0 },
+      { ...before, status: 'unsupported' as const },
+      { ...before, serverEncryptionDisabled: true },
+      { ...before, encryptionDisabledAt: '2026-01-01T00:00:00Z' },
+      { ...before, status: 'needsRestore' as const },
+    ]) {
+      expect(decideSend(input)).toMatchObject({ kind: 'plaintext', confirm: true })
+    }
+  })
+
+  it("doesn't ask when this device turned encryption off itself, or nothing was ever encrypted", () => {
+    const off = { ...ready, encryptionDisabledAt: '2026-01-01T00:00:00Z' }
+    expect(decideSend({ ...off, encryptedBefore: true, disabledByMe: true })).toMatchObject({ confirm: false })
+    expect(decideSend({ ...ready, peerIdentityCount: 0, encryptedBefore: false })).toMatchObject({ confirm: false })
+    // A different fallback than the one this device chose still asks.
+    expect(decideSend({ ...ready, peerIdentityCount: 0, encryptedBefore: true, disabledByMe: true })).toMatchObject({
+      reason: 'peerNoKey',
+      confirm: true,
+    })
   })
 })
 
@@ -306,5 +346,39 @@ describe('backup reminder', () => {
     const meta = (ago: number) => ({ contacts: {}, encryptedSent: 9, backupReminderDismissedAt: now - ago })
     expect(shouldShowBackupReminder({ meta: meta(29 * day), hasBackup: false, now })).toBe(false)
     expect(shouldShowBackupReminder({ meta: meta(30 * day), hasBackup: false, now })).toBe(true)
+  })
+})
+
+describe('checking the peer key before sealing', () => {
+  const pin = { version: 2, signPublicKey: 'sign-2', boxPublicKey: 'box-2', acknowledged: true }
+  const pinned = { version: 2, signPublicKey: 'sign-2', boxPublicKey: 'box-2' }
+
+  it('seals to the pinned key, or to anyone on first sight', () => {
+    expect(checkPeerAgainstPin(pin, pinned)).toBe('ok')
+    expect(checkPeerAgainstPin(undefined, pinned)).toBe('ok')
+  })
+
+  it('blocks a key that differs from the pin until the change is acknowledged', () => {
+    expect(checkPeerAgainstPin(pin, { ...pinned, boxPublicKey: 'attacker' })).toBe('changed')
+    expect(checkPeerAgainstPin(pin, { ...pinned, signPublicKey: 'attacker' })).toBe('changed')
+    expect(checkPeerAgainstPin(pin, { version: 3, signPublicKey: 'sign-3', boxPublicKey: 'box-3' })).toBe('changed')
+    // The conversation pinned the new key but the notice is still up.
+    expect(checkPeerAgainstPin({ ...pin, acknowledged: false }, pinned)).toBe('changed')
+    // Dismissed: the new key is the pin now.
+    const next = { version: 3, signPublicKey: 'sign-3', boxPublicKey: 'box-3' }
+    const acknowledged = { ...evaluateContactPin(pin, next).pin, acknowledged: true }
+    expect(checkPeerAgainstPin(acknowledged, next)).toBe('ok')
+  })
+
+  it('never seals to an older version, even after the notice is dismissed', () => {
+    const older = { version: 1, signPublicKey: 'sign-1', boxPublicKey: 'box-1' }
+    expect(checkPeerAgainstPin(pin, older)).toBe('rolledBack')
+    const dismissed = { ...evaluateContactPin(pin, older).pin, acknowledged: true }
+    expect(checkPeerAgainstPin(dismissed, older)).toBe('rolledBack')
+  })
+
+  it('accepts a legacy pin without a box key while the signing key matches', () => {
+    const legacy = { version: 2, signPublicKey: 'sign-2', acknowledged: true }
+    expect(checkPeerAgainstPin(legacy, pinned)).toBe('ok')
   })
 })

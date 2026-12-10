@@ -888,7 +888,8 @@
       "needsRestore": "Tus mensajes no están cifrados porque este teléfono aún no tiene tus claves.",
       "setUp": "Configurar mensajes cifrados",
       "restore": "Restaurar tus mensajes cifrados",
-      "serverDisabled": "Sin cifrado de extremo a extremo. El administrador de este servidor, y cualquiera con acceso al servidor o a sus copias de seguridad, puede leer los mensajes de esta conversación."
+      "serverDisabled": "Sin cifrado de extremo a extremo. El administrador de este servidor, y cualquiera con acceso al servidor o a sus copias de seguridad, puede leer los mensajes de esta conversación.",
+      "unsupported": "El cifrado no está disponible en este servidor ahora mismo, así que los mensajes no se cifran."
     },
     "error": {
       "noKeyForMe": "Este mensaje se envió a tu teléfono o claves anteriores, así que no se puede leer aquí.",
@@ -994,6 +995,15 @@
       "statusIos": "Se guarda automáticamente en tu llavero de iCloud, si está activado. También se restaura en un iPhone nuevo.",
       "statusAndroid": "Se guarda automáticamente con tu copia de seguridad de Google.",
       "statusAndroidNoLock": "Activa un bloqueo de pantalla para que tu copia de Google pueda guardarlas de forma segura."
+    },
+    "downgrade": {
+      "title": "¿Enviar sin cifrar?",
+      "message": "Los mensajes con {{name}} estaban cifrados de extremo a extremo. Este no lo estará y el servidor podrá leerlo. Continúa solo si lo esperabas.",
+      "send": "Enviar sin cifrar"
+    },
+    "sendBlocked": {
+      "changed": "No enviado: el código de seguridad de {{name}} ha cambiado. Compara el código de seguridad o descarta el aviso de arriba y vuelve a enviarlo.",
+      "rolledBack": "No enviado: el servidor ofreció para {{name}} un código de seguridad más antiguo que el que este teléfono considera de confianza. Los mensajes cifrados a {{name}} seguirán bloqueados hasta que el servidor vuelva a mostrar el código actual."
     }
   },
   "familyAdmin": {

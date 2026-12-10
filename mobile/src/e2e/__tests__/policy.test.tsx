@@ -17,6 +17,7 @@ describe('server direct-message policy', () => {
     expect(decideSend({ ...ready, serverEncryptionDisabled: true })).toEqual({
       kind: 'plaintext',
       reason: 'serverDisabled',
+      confirm: false,
     })
     for (const override of [
       { status: 'unsupported' as const },
@@ -29,6 +30,7 @@ describe('server direct-message policy', () => {
       expect(decideSend({ ...ready, ...override, serverEncryptionDisabled: true })).toEqual({
         kind: 'plaintext',
         reason: 'serverDisabled',
+        confirm: false,
       })
     }
     expect(decideSend({ ...ready, serverEncryptionDisabled: false })).toEqual({ kind: 'encrypt' })

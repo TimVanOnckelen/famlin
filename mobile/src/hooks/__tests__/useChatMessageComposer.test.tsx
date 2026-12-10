@@ -147,3 +147,35 @@ describe('a photo picked while the conversation was encrypted', () => {
     expect(hook.result.current.text).toBe('look')
   })
 })
+
+it('uploads and sends nothing until beforeSend agrees, and keeps held photos local until then', async () => {
+  mockSend.mockResolvedValue(undefined)
+  mockUpload.mockResolvedValue({ urls: ['/uploads/held.jpg'] })
+  mockLaunchLibrary.mockResolvedValue({
+    canceled: false,
+    assets: [{ uri: 'file:///held.jpg', width: 4, height: 3 }],
+  })
+  const beforeSend = jest.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true)
+  const hook = await renderHook(() => useChatMessageComposer({ send: mockSend, holdUploads: true, beforeSend }))
+
+  await act(async () => {
+    await hook.result.current.pickAttachment()
+  })
+  // Picked, but not uploaded: nothing has reached the server yet.
+  expect(mockPick).not.toHaveBeenCalled()
+  expect(mockUpload).not.toHaveBeenCalled()
+
+  await act(async () => {
+    hook.result.current.setText('hi')
+    expect(await hook.result.current.submit()).toBe(false)
+  })
+  expect(mockUpload).not.toHaveBeenCalled()
+  expect(mockSend).not.toHaveBeenCalled()
+  expect(hook.result.current.attachment).not.toBeNull()
+
+  await act(async () => {
+    expect(await hook.result.current.submit()).toBe(true)
+  })
+  expect(mockUpload).toHaveBeenCalledTimes(1)
+  expect(mockSend).toHaveBeenCalledWith({ content: 'hi', attachmentUrl: '/uploads/held.jpg' })
+})

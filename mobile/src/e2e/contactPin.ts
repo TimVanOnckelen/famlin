@@ -47,3 +47,24 @@ export function evaluateContactPin(
 export function isSafetyCodeVerified(pin: E2eContactPin | undefined, currentSafetyCode: string | null): boolean {
   return !!pin?.verifiedSafetyCode && pin.verifiedSafetyCode === currentSafetyCode
 }
+
+export type PeerKeyCheck = 'ok' | 'changed' | 'rolledBack'
+
+/**
+ * Whether a message may be sealed to `peer`, the identity the server just
+ * served. A key that differs from the pinned one, or a pending change the
+ * user hasn't acknowledged, blocks the send: otherwise the message would
+ * already be sealed to a server-chosen key before the notice even showed. An
+ * older version than the pin is never accepted. No pin yet is trust on first
+ * sight, which the conversation then pins.
+ */
+export function checkPeerAgainstPin(pin: E2eContactPin | undefined, peer: PinnedIdentity): PeerKeyCheck {
+  if (!pin) return 'ok'
+  if (peer.version < pin.version) return 'rolledBack'
+  const same =
+    peer.version === pin.version &&
+    peer.signPublicKey === pin.signPublicKey &&
+    (pin.boxPublicKey === undefined || peer.boxPublicKey === pin.boxPublicKey)
+  if (!same) return 'changed'
+  return pin.acknowledged ? 'ok' : 'changed'
+}

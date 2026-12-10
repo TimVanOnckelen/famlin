@@ -47,8 +47,9 @@ import { formatRelativeDate } from '@/i18n/utils'
 import { isVideoUrl } from '@/utils/media'
 import { chatConversationTitle } from '@/utils/chatConversations'
 import { prependChatMessageToCache, removeChatMessageFromCache } from '@/utils/chatCache'
-import { useDmCrypto, type DmRow } from '@/e2e/useDmCrypto'
-import { sendEncryptedMessage } from '@/e2e/send'
+import type { PlaintextReason } from '@/e2e/sendRule'
+import { rememberEncryptionChoice, useDmCrypto, type DmRow } from '@/e2e/useDmCrypto'
+import { E2eSendBlockedError, sendEncryptedMessage } from '@/e2e/send'
 import { decryptErrorKey } from '@/e2e/decrypt'
 import { getCachedContent } from '@/e2e/cache'
 import { useE2eKeysStore } from '@/e2e/keysStore'
@@ -64,6 +65,8 @@ export function DirectMessageScreen() {
   const userId = useAuthStore((state) => state.user?.id)
   const insets = useSafeAreaInsets()
   const [replyTarget, setReplyTarget] = useState<ChatConversationMessage | null>(null)
+  // The fallback reason the user agreed to send unencrypted under, for as long as this screen is open.
+  const confirmedPlaintext = useRef<string | null>(null)
   const flatListRef = useRef<FlatList<DmRow>>(null)
   const conversationsQuery = useQuery({
     queryKey: chatConversationsQueryKey(),
@@ -96,6 +99,7 @@ export function DirectMessageScreen() {
 
   const encryptionMutation = useMutation({
     mutationFn: (enabled: boolean) => setChatConversationEncryption(conversationId, enabled),
+    onMutate: (enabled: boolean) => rememberEncryptionChoice(conversationId, enabled),
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: chatConversationsQueryKey() }),
@@ -138,20 +142,57 @@ export function DirectMessageScreen() {
     ])
   }
 
+  // A fallback to plaintext in a conversation that was encrypted before, and
+  // not by this user's own choice, could be the server's doing: ask first.
+  const confirmPlaintext = decision.kind === 'plaintext' && decision.confirm
+  function beforeSend(): Promise<boolean> {
+    if (decision.kind !== 'plaintext' || !decision.confirm) return Promise.resolve(true)
+    if (confirmedPlaintext.current === decision.reason) return Promise.resolve(true)
+    const reason = decision.reason
+    return new Promise((resolve) => {
+      Alert.alert(
+        t('e2e.downgrade.title'),
+        `${t(`e2e.banner.${reason}`, { name: title })}\n\n${t('e2e.downgrade.message', { name: title })}`,
+        [
+          { text: t('common.cancel'), style: 'cancel', onPress: () => resolve(false) },
+          {
+            text: t('e2e.downgrade.send'),
+            style: 'destructive',
+            onPress: () => {
+              confirmedPlaintext.current = reason
+              resolve(true)
+            },
+          },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) }
+      )
+    })
+  }
+
   async function send(body: ComposerSendBody) {
     const replyToMessageId = replyTarget?.id
     let created
     if (decision.kind === 'wait') throw new Error(t('e2e.stillChecking'))
     if (decision.kind === 'encrypt' && e2e.latestKeys && crypto.peerId) {
-      created = await sendEncryptedMessage({
-        queryClient,
-        conversationId,
-        sender: e2e.latestKeys,
-        peerId: crypto.peerId,
-        text: body.content,
-        photo: body.localPhoto,
-        replyToMessageId,
-      })
+      try {
+        created = await sendEncryptedMessage({
+          queryClient,
+          conversationId,
+          sender: e2e.latestKeys,
+          peerId: crypto.peerId,
+          getPin: crypto.getPin,
+          text: body.content,
+          photo: body.localPhoto,
+          replyToMessageId,
+        })
+      } catch (error) {
+        if (error instanceof E2eSendBlockedError) {
+          throw new Error(
+            t(error.code === 'rolledBack' ? 'e2e.sendBlocked.rolledBack' : 'e2e.sendBlocked.changed', { name: title })
+          )
+        }
+        throw error
+      }
       void useE2eKeysStore.getState().noteEncryptedSend()
     } else {
       created = await sendChatConversationMessage(conversationId, {
@@ -316,7 +357,7 @@ export function DirectMessageScreen() {
             ]}
           />
         )}
-        {decision.kind === 'plaintext' && decision.reason !== 'unsupported' && (
+        {decision.kind === 'plaintext' && (decision.reason !== 'unsupported' || decision.confirm) && (
           <PlaintextBanner
             reason={decision.reason}
             name={title}
@@ -326,7 +367,13 @@ export function DirectMessageScreen() {
         )}
         {decision.kind === 'wait' && <E2eNotice icon="lock" message={t('e2e.stillChecking')} />}
         {encrypting && <E2eNotice icon="lock" message={t('e2e.banner.encrypted')} />}
-        <ChatComposer send={send} encrypted={encrypting} disabled={decision.kind === 'wait'} />
+        <ChatComposer
+          send={send}
+          encrypted={encrypting}
+          disabled={decision.kind === 'wait'}
+          holdUploads={confirmPlaintext}
+          beforeSend={beforeSend}
+        />
       </KeyboardAvoidingView>
     </SafeAreaView>
   )
@@ -353,7 +400,7 @@ function PlaintextBanner({
   onTurnOn,
   onRestore,
 }: {
-  reason: 'disabled' | 'peerNoKey' | 'needsSetup' | 'needsRestore' | 'serverDisabled'
+  reason: PlaintextReason
   name: string
   onTurnOn: () => void
   onRestore: () => void

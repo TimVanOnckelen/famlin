@@ -21,8 +21,18 @@ export function useChatMessageComposer({
   send,
   encrypted = false,
   disabled = false,
+  holdUploads = false,
+  beforeSend,
 }: {
   send: (body: ComposerSendBody) => Promise<unknown>
+  /**
+   * Keep a picked photo/video on the device until send time instead of
+   * uploading it on pick, so nothing reaches the server before `beforeSend`
+   * agreed.
+   */
+  holdUploads?: boolean
+  /** Asked before anything is uploaded or sent; false cancels and keeps the draft. */
+  beforeSend?: () => Promise<boolean>
   /** End-to-end encrypted conversation: photos only, uploaded encrypted at send time. */
   encrypted?: boolean
   /** Nothing may be sent yet (e.g. still unknown whether the conversation can be encrypted). */
@@ -55,13 +65,17 @@ export function useChatMessageComposer({
   })
 
   async function pickAttachment() {
-    if (encrypted) {
+    if (encrypted || holdUploads) {
       const picked = await ImagePicker.launchImageLibraryAsync({
+        // Photos only, as in an encrypted conversation: the picker's video
+        // size and length checks run only on the upload-on-pick path.
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         quality: 0.8,
       })
       const asset = picked.canceled ? null : picked.assets[0]
-      if (asset) setAttachment({ uri: asset.uri, isVideo: false, width: asset.width, height: asset.height })
+      if (asset) {
+        setAttachment({ uri: asset.uri, isVideo: false, width: asset.width, height: asset.height })
+      }
       return
     }
     const result = await upload.pick()
@@ -79,6 +93,7 @@ export function useChatMessageComposer({
     // device; if encryption has since been turned off it still has to go up.
     const needsUpload = !encrypted && !!current && !current.uploadedUrl
     if ((!content && !current) || upload.uploading || sending || disabled) return false
+    if (beforeSend && !(await beforeSend())) return false
     setSending(true)
     try {
       let uploadedUrl = current?.uploadedUrl

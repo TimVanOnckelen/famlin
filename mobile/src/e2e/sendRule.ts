@@ -16,7 +16,13 @@ export type PlaintextReason =
 
 export type SendDecision =
   | { kind: 'encrypt' }
-  | { kind: 'plaintext'; reason: PlaintextReason }
+  /**
+   * `confirm`: this conversation was encrypted before and the fallback isn't
+   * the user's own choice. Every input that causes a fallback comes from the
+   * server, so such a downgrade is never applied silently: the user confirms
+   * it before anything leaves unencrypted.
+   */
+  | { kind: 'plaintext'; reason: PlaintextReason; confirm: boolean }
   /** Not enough is known yet: don't send, so nothing leaves unencrypted by accident. */
   | { kind: 'wait' }
 
@@ -27,6 +33,13 @@ export type SendDecision =
  * reason is what the conversation banner shows.
  */
 export function decideSend(input: {
+  /** Either side used encryption here before: the peer is pinned or the conversation holds v1 messages. */
+  encryptedBefore?: boolean
+  /**
+   * I turned encryption off for this conversation myself, as this device
+   * knows it (never the server's `encryptionDisabledById`, which it could fake).
+   */
+  disabledByMe?: boolean
   status: E2eStatus
   /** How many identity versions the other person published; undefined while loading. */
   peerIdentityCount: number | undefined
@@ -36,6 +49,15 @@ export function decideSend(input: {
   /** The server's policy says encryption is off (DMs stay on). Beats every other reason. */
   serverEncryptionDisabled?: boolean
 }): SendDecision {
+  const decision = decideSendKind(input)
+  if (decision.kind !== 'plaintext') return decision
+  const ownChoice = decision.reason === 'disabled' && !!input.disabledByMe
+  return { ...decision, confirm: !!input.encryptedBefore && !ownChoice }
+}
+
+type RawDecision = { kind: 'encrypt' } | { kind: 'plaintext'; reason: PlaintextReason } | { kind: 'wait' }
+
+function decideSendKind(input: Parameters<typeof decideSend>[0]): RawDecision {
   if (input.serverEncryptionDisabled) return { kind: 'plaintext', reason: 'serverDisabled' }
   if (input.status === 'unsupported') return { kind: 'plaintext', reason: 'unsupported' }
   if (input.status === 'loading') return { kind: 'wait' }

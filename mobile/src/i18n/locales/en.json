@@ -888,7 +888,8 @@
       "needsRestore": "Your messages are not encrypted because this phone doesn't have your keys yet.",
       "setUp": "Set up encrypted messages",
       "restore": "Restore your encrypted messages",
-      "serverDisabled": "Not end-to-end encrypted. This server's administrator, and anyone with access to the server or its backups, can read messages in this conversation."
+      "serverDisabled": "Not end-to-end encrypted. This server's administrator, and anyone with access to the server or its backups, can read messages in this conversation.",
+      "unsupported": "Encryption isn't available from this server right now, so messages are not encrypted."
     },
     "error": {
       "noKeyForMe": "This message was sent to your previous phone or keys, so it can't be read here.",
@@ -994,6 +995,15 @@
       "statusIos": "Automatically saved in your iCloud Keychain, if it's turned on. It also restores on a new iPhone.",
       "statusAndroid": "Automatically saved with your Google backup.",
       "statusAndroidNoLock": "Turn on a screen lock so your Google backup can store it securely."
+    },
+    "downgrade": {
+      "title": "Send without encryption?",
+      "message": "Messages with {{name}} were end-to-end encrypted before. This one won't be, and the server can read it. Only continue if you expected this.",
+      "send": "Send unencrypted"
+    },
+    "sendBlocked": {
+      "changed": "Not sent: {{name}}'s security code changed. Compare the safety code or dismiss the notice above, then send again.",
+      "rolledBack": "Not sent: the server offered an older security code for {{name}} than the one this phone trusts. Encrypted messages to {{name}} stay blocked until the server shows the current code again."
     }
   },
   "familyAdmin": {

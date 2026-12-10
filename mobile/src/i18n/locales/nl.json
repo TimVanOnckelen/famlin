@@ -888,7 +888,8 @@
       "needsRestore": "Je berichten zijn niet versleuteld omdat deze telefoon je sleutels nog niet heeft.",
       "setUp": "Versleutelde berichten instellen",
       "restore": "Je versleutelde berichten terugzetten",
-      "serverDisabled": "Niet end-to-end versleuteld. De beheerder van deze server, en iedereen met toegang tot de server of de back-ups ervan, kan de berichten in dit gesprek lezen."
+      "serverDisabled": "Niet end-to-end versleuteld. De beheerder van deze server, en iedereen met toegang tot de server of de back-ups ervan, kan de berichten in dit gesprek lezen.",
+      "unsupported": "Versleuteling is nu niet beschikbaar via deze server, dus berichten worden niet versleuteld."
     },
     "error": {
       "noKeyForMe": "Dit bericht is naar je vorige telefoon of sleutels gestuurd en kan hier niet gelezen worden.",
@@ -994,6 +995,15 @@
       "statusIos": "Automatisch bewaard in je iCloud-sleutelhanger, als die aan staat. Wordt ook teruggezet op een nieuwe iPhone.",
       "statusAndroid": "Automatisch bewaard met je Google-back-up.",
       "statusAndroidNoLock": "Zet een schermvergrendeling aan zodat je Google-back-up ze veilig kan bewaren."
+    },
+    "downgrade": {
+      "title": "Versturen zonder versleuteling?",
+      "message": "Berichten met {{name}} waren eerder end-to-end versleuteld. Dit bericht niet, en de server kan het lezen. Ga alleen door als je dit verwachtte.",
+      "send": "Onversleuteld versturen"
+    },
+    "sendBlocked": {
+      "changed": "Niet verstuurd: de beveiligingscode van {{name}} is gewijzigd. Vergelijk de veiligheidscode of sluit de melding hierboven en verstuur opnieuw.",
+      "rolledBack": "Niet verstuurd: de server gaf een oudere beveiligingscode voor {{name}} dan de code die deze telefoon vertrouwt. Versleutelde berichten aan {{name}} blijven geblokkeerd tot de server de huidige code weer toont."
     }
   },
   "familyAdmin": {

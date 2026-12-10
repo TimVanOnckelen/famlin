@@ -15,14 +15,18 @@ export function ChatComposer({
   send,
   encrypted,
   disabled,
+  holdUploads,
+  beforeSend,
 }: {
   send: (body: ComposerSendBody) => Promise<unknown>
   encrypted?: boolean
   disabled?: boolean
+  holdUploads?: boolean
+  beforeSend?: () => Promise<boolean>
 }) {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
-  const composer = useChatMessageComposer({ send, encrypted, disabled })
+  const composer = useChatMessageComposer({ send, encrypted, disabled, holdUploads, beforeSend })
 
   return (
     <View>
