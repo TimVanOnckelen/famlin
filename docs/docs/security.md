@@ -158,6 +158,8 @@ A photo uploaded to a circle post is circle-private, but a photo in a **linked I
 
 An unhighlighted story stops being visible after 24 hours and is permanently deleted by a job running every 10 minutes. Deletion covers its database rows, served image, thumbnail, and original upload. Story photos must be fresh uploads owned by their author, so deletion cannot remove media used by another post.
 
+A photo or video a member is allowed to see is cached on their own device for up to a day (`Cache-Control: private, max-age=86400`; never by a shared proxy or CDN), so a feed doesn't download every photo again. The consequence: someone removed from a family can still open media their browser or app already downloaded, for up to a day, but can't fetch anything new. That is no more than they could already have saved while they were a member.
+
 Stories follow the same family and circle rules as posts, including direct media URLs. Only the author sees the viewer list. A private reply is readable only by its sender and the story's author; no API, admin screen, push log, or export exposes it to anyone else except someone with direct database access.
 
 ### Exports

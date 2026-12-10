@@ -54,6 +54,8 @@
 // stream fast and the resulting file trivially predictable in tests.
 import { ZipArchive, type Archiver } from 'archiver'
 import fs from 'fs'
+import fsp from 'node:fs/promises'
+import os from 'node:os'
 import { prisma } from '../db.js'
 import { uploadsDir } from '../config.js'
 import { uploadAssetKey } from './uploads.js'
@@ -80,134 +82,257 @@ export type MediaLocation = 'archive' | 'storage' | 'mirror'
 // stream, so headers can be sent before/while archiver produces bytes.
 // `onError` is attached as soon as the archive exists: a media entry can fail
 // (and fail the archive) while the rest is still being built.
+// Rows read per query while spooling a table. Bounds the export's memory to
+// one batch of one table, whatever the size of the family's history.
+const EXPORT_BATCH_SIZE = 1000
+// Upper bound on the snapshot transaction. Reading even a very large database
+// in batches takes minutes at most; the media that makes an export slow is
+// streamed after the transaction has ended.
+const EXPORT_SNAPSHOT_TIMEOUT_MS = 30 * 60_000
+
+type PageArgs = { take: number; orderBy: { id: 'asc' }; cursor?: { id: string }; skip?: number }
+
+// Writes one table to `file` as a JSON array, a batch at a time, and returns
+// how many rows the table holds (`keep` filters what is written, not what is
+// counted). Paging by id inside the caller's REPEATABLE READ transaction, so
+// every page sees the same snapshot.
+async function spoolTable<T extends { id: string }>(
+  file: string,
+  fetchPage: (args: PageArgs) => Promise<T[]>,
+  keep?: (row: T) => boolean
+): Promise<number> {
+  const handle = await fsp.open(file, 'wx', 0o600)
+  try {
+    let total = 0
+    let written = 0
+    let cursor: string | undefined
+    await handle.write('[')
+    for (;;) {
+      const page = await fetchPage({
+        take: EXPORT_BATCH_SIZE,
+        orderBy: { id: 'asc' },
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      })
+      total += page.length
+      const rows = keep ? page.filter(keep) : page
+      if (rows.length) {
+        const chunk = rows.map((row) => JSON.stringify(row)).join(',\n')
+        await handle.write((written ? ',\n' : '\n') + chunk)
+        written += rows.length
+      }
+      if (page.length < EXPORT_BATCH_SIZE) break
+      cursor = page[page.length - 1].id
+    }
+    await handle.write(written ? '\n]' : ']')
+    return total
+  } finally {
+    await handle.close()
+  }
+}
+
 export async function buildExportArchive(
   includeMedia: boolean,
   onError: (err: Error) => void,
   // `trigger`: what made a scheduled-job archive ('scheduled', 'manual', 'safety').
   options: { mediaLocation?: Exclude<MediaLocation, 'archive'>; trigger?: string } = {}
 ): Promise<Archiver> {
-  const [
-    users,
-    groups,
-    circles,
-    posts,
-    postInteractions,
-    comments,
-    reactions,
-    favorites,
-    chatConversations,
-    chatConversationParticipants,
-    chatMessages,
-    chatReads,
-    mediaAlbumLinks,
-    mediaPersonLinks,
-    uploads,
-    highlights,
-    liveStories,
-    giftListItems,
-    giftListGuests,
-    giftDrawAssignments,
-    wikiPages,
-    mediaMirrorTargets,
-    mediaMirrors,
-    themeCatalogs,
-    installedThemes,
-  ] = await Promise.all([
-    prisma.user.findMany({
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        avatarUrl: true,
-        passwordHash: true,
-        tokenVersion: true,
-        isAdmin: true,
-        createdAt: true,
-        emailOnNewPost: true,
-        emailOnNewComment: true,
-        emailOnNewLike: true,
-        pushOnNewPost: true,
-        pushOnNewComment: true,
-        pushOnNewLike: true,
-        pushOnChitchat: true,
-        pushOnStory: true,
-        pushOnGiftList: true,
-        uiTheme: true,
-      },
-    }),
-    prisma.group.findMany({
-      include: {
-        members: true,
-      },
-    }),
-    prisma.circle.findMany({
-      include: {
-        members: true,
-      },
-    }),
-    prisma.post.findMany(),
-    prisma.postInteraction.findMany(),
-    prisma.comment.findMany(),
-    prisma.like.findMany(),
-    prisma.favorite.findMany(),
-    prisma.chatConversation.findMany(),
-    prisma.chatConversationParticipant.findMany(),
-    prisma.chatMessage.findMany(),
-    prisma.chatRead.findMany(),
-    prisma.mediaAlbumLink.findMany(),
-    prisma.mediaPersonLink.findMany(),
-    prisma.upload.findMany(),
-    prisma.story.findMany({
-      where: { pinnedAt: { not: null } },
-      select: {
-        id: true,
-        authorId: true,
-        groupId: true,
-        circleId: true,
-        crossStoryId: true,
-        imageUrl: true,
-        createdAt: true,
-        expiresAt: true,
-        pinnedAt: true,
-        reactions: { select: { id: true, userId: true, type: true, createdAt: true } },
-      },
-    }),
-    prisma.story.findMany({ where: { pinnedAt: null }, select: { imageUrl: true } }),
-    prisma.giftListItem.findMany(),
-    prisma.giftListGuest.findMany(),
-    // Secret Santa pairings: a backup must restore a gift list exactly, so
-    // they're in the archive — the one place the full set leaves the
-    // database (an admin-only download, never a member-facing response).
-    prisma.giftDrawAssignment.findMany(),
-    prisma.wikiPage.findMany(),
-    // The upload mirror's per-family config and per-upload state (issue
-    // #420): restoring the "Famlin added this" flags keeps a restored
-    // server from ever removing album assets it didn't put there.
-    prisma.mediaMirrorTarget.findMany(),
-    prisma.mediaMirror.findMany(),
-    // Theme catalogs (issue #542): the followed repos WITHOUT their token (a
-    // credential, re-entered after a restore) and the installed themes; their
-    // font files ride along in uploads/themes/ below.
-    prisma.themeCatalog.findMany({ omit: { token: true } }),
-    prisma.installedTheme.findMany(),
-  ])
-  // Per-family branding is family identity, not server config: its Setting
-  // rows travel with the archive (the logo files ride along in
-  // uploads/branding/ below). Every other Setting row stays excluded.
-  const branding = await prisma.setting.findMany({
-    where: { key: { in: [...BRANDING_SETTING_KEYS] } },
-    select: { key: true, value: true },
-  })
-  // Server settings minus credentials (RESTORABLE_SETTING_KEYS). Only rows an
-  // admin actually saved: an unset one keeps following the default.
-  const settings = await prisma.setting.findMany({
-    where: { key: { in: [...RESTORABLE_SETTING_KEYS] } },
-    select: { key: true, value: true },
-    orderBy: { key: 'asc' },
-  })
+  // The data files are spooled to a private scratch directory first and added
+  // to the archive from disk: a table is never held in memory whole, and the
+  // database is read in ONE snapshot (REPEATABLE READ) so a row can't
+  // reference something deleted between two queries, which would make the
+  // archive unrestorable. The transaction ends before any media is streamed.
+  const scratch = await fsp.mkdtemp(path.join(os.tmpdir(), 'famlin-export-'))
+  let scratchRemoved = false
+  const removeScratch = () => {
+    if (scratchRemoved) return
+    scratchRemoved = true
+    fsp.rm(scratch, { recursive: true, force: true }).catch(() => {})
+  }
+  try {
+    return await buildFromSnapshot(scratch, removeScratch, includeMedia, onError, options)
+  } catch (err) {
+    removeScratch()
+    throw err
+  }
+}
+
+async function buildFromSnapshot(
+  scratch: string,
+  removeScratch: () => void,
+  includeMedia: boolean,
+  onError: (err: Error) => void,
+  options: { mediaLocation?: Exclude<MediaLocation, 'archive'>; trigger?: string }
+): Promise<Archiver> {
+  // Archive entry name -> scratch file, in the order they go into the zip.
+  const dataFiles: { name: string; file: string }[] = []
+  const counts: Record<string, number> = {}
+  let liveOnlyKeys = new Set<string>()
+
+  await prisma.$transaction(
+    async (tx) => {
+      const table = async <T extends { id: string }>(
+        countKey: string,
+        name: string,
+        fetchPage: (args: PageArgs) => Promise<T[]>,
+        keep?: (row: T) => boolean
+      ) => {
+        const file = path.join(scratch, name)
+        counts[countKey] = await spoolTable(file, fetchPage, keep)
+        dataFiles.push({ name: `data/${name}`, file })
+      }
+      const small = async (countKey: string, name: string, rows: unknown[]) => {
+        const file = path.join(scratch, name)
+        await fsp.writeFile(file, JSON.stringify(rows, null, 2), { mode: 0o600, flag: 'wx' })
+        counts[countKey] = rows.length
+        dataFiles.push({ name: `data/${name}`, file })
+      }
+
+      await table('users', 'users.json', (page) =>
+        tx.user.findMany({
+          ...page,
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            avatarUrl: true,
+            passwordHash: true,
+            tokenVersion: true,
+            isAdmin: true,
+            createdAt: true,
+            emailOnNewPost: true,
+            emailOnNewComment: true,
+            emailOnNewLike: true,
+            pushOnNewPost: true,
+            pushOnNewComment: true,
+            pushOnNewLike: true,
+            pushOnChitchat: true,
+            pushOnStory: true,
+            pushOnGiftList: true,
+            uiTheme: true,
+          },
+        })
+      )
+      await table('groups', 'groups.json', (page) => tx.group.findMany({ ...page, include: { members: true } }))
+      await table('circles', 'circles.json', (page) => tx.circle.findMany({ ...page, include: { members: true } }))
+      await table('posts', 'posts.json', (page) => tx.post.findMany(page))
+      await table('postInteractions', 'post-interactions.json', (page) => tx.postInteraction.findMany(page))
+      await table('comments', 'comments.json', (page) => tx.comment.findMany(page))
+      await table('reactions', 'reactions.json', (page) => tx.like.findMany(page))
+      await table('favorites', 'favorites.json', (page) => tx.favorite.findMany(page))
+      await table('chatConversations', 'chat-conversations.json', (page) => tx.chatConversation.findMany(page))
+      await table('chatConversationParticipants', 'chat-conversation-participants.json', (page) =>
+        tx.chatConversationParticipant.findMany(page)
+      )
+      await table('chatMessages', 'chat-messages.json', (page) => tx.chatMessage.findMany(page))
+      await table('chatReads', 'chat-reads.json', (page) => tx.chatRead.findMany(page))
+      await table('mediaAlbumLinks', 'media-album-links.json', (page) => tx.mediaAlbumLink.findMany(page))
+      await table('mediaPersonLinks', 'media-person-links.json', (page) => tx.mediaPersonLink.findMany(page))
+
+      // Highlights only; a live story is about to be deleted anyway.
+      const highlights = await tx.story.findMany({
+        where: { pinnedAt: { not: null } },
+        orderBy: { id: 'asc' },
+        select: {
+          id: true,
+          authorId: true,
+          groupId: true,
+          circleId: true,
+          crossStoryId: true,
+          imageUrl: true,
+          createdAt: true,
+          expiresAt: true,
+          pinnedAt: true,
+          reactions: { select: { id: true, userId: true, type: true, createdAt: true } },
+        },
+      })
+      await small('highlights', 'highlights.json', highlights)
+
+      // Per-family branding is family identity, not server config: its Setting
+      // rows travel with the archive (the logo files ride along in
+      // uploads/branding/ below). Every other Setting row stays excluded.
+      await small(
+        'branding',
+        'branding.json',
+        await tx.setting.findMany({
+          where: { key: { in: [...BRANDING_SETTING_KEYS] } },
+          select: { key: true, value: true },
+        })
+      )
+      // Server settings minus credentials (RESTORABLE_SETTING_KEYS). Only rows
+      // an admin actually saved: an unset one keeps following the default.
+      await small(
+        'settings',
+        'settings.json',
+        await tx.setting.findMany({
+          where: { key: { in: [...RESTORABLE_SETTING_KEYS] } },
+          select: { key: true, value: true },
+          orderBy: { key: 'asc' },
+        })
+      )
+      await table('giftListGuests', 'gift-list-guests.json', (page) => tx.giftListGuest.findMany(page))
+      await table('giftListItems', 'gift-list-items.json', (page) => tx.giftListItem.findMany(page))
+      // Secret Santa pairings: a backup must restore a gift list exactly, so
+      // they're in the archive — the one place the full set leaves the
+      // database (an admin-only download, never a member-facing response).
+      await table('giftDrawAssignments', 'gift-draw-assignments.json', (page) => tx.giftDrawAssignment.findMany(page))
+      await table('wikiPages', 'wiki-pages.json', (page) => tx.wikiPage.findMany(page))
+      // The upload mirror's per-family config and per-upload state (issue
+      // #420): restoring the "Famlin added this" flags keeps a restored
+      // server from ever removing album assets it didn't put there.
+      await table('mediaMirrorTargets', 'media-mirror-targets.json', (page) => tx.mediaMirrorTarget.findMany(page))
+      await table('mediaMirrors', 'media-mirrors.json', (page) => tx.mediaMirror.findMany(page))
+      // Theme catalogs (issue #542): the followed repos WITHOUT their token (a
+      // credential, re-entered after a restore) and the installed themes; their
+      // font files ride along in uploads/themes/ below.
+      await table('themeCatalogs', 'theme-catalogs.json', (page) =>
+        tx.themeCatalog.findMany({ ...page, omit: { token: true } })
+      )
+      await table('installedThemes', 'installed-themes.json', (page) => tx.installedTheme.findMany(page))
+
+      // A live story's photo shares the uploads/ directory with everything
+      // else, so skip every rendition of it (served copy, thumbnail, original,
+      // derived) by asset key — and its Upload row, so a restore doesn't
+      // recreate an authorization row for a file that isn't in the archive. A
+      // cross-post sibling that is pinned keeps the file in. A live photo's
+      // motion clip follows its still.
+      const liveStories = await tx.story.findMany({ where: { pinnedAt: null }, select: { imageUrl: true } })
+      const pinnedKeys = new Set(highlights.map((s) => uploadAssetKey(s.imageUrl)))
+      const storyKeys = [...new Set([...pinnedKeys, ...liveStories.map((s) => uploadAssetKey(s.imageUrl))])]
+      const motion = storyKeys.length
+        ? await tx.upload.findMany({
+            where: { assetKey: { in: storyKeys }, motionAssetKey: { not: null } },
+            select: { assetKey: true, motionAssetKey: true },
+          })
+        : []
+      for (const upload of motion)
+        if (pinnedKeys.has(upload.assetKey) && upload.motionAssetKey) pinnedKeys.add(upload.motionAssetKey)
+      liveOnlyKeys = new Set(liveStories.map((s) => uploadAssetKey(s.imageUrl)).filter((key) => !pinnedKeys.has(key)))
+      for (const upload of motion)
+        if (liveOnlyKeys.has(upload.assetKey) && upload.motionAssetKey && !pinnedKeys.has(upload.motionAssetKey))
+          liveOnlyKeys.add(upload.motionAssetKey)
+      await table(
+        'uploads',
+        'uploads.json',
+        (page) => tx.upload.findMany(page),
+        (upload) => !liveOnlyKeys.has(upload.assetKey)
+      )
+    },
+    { isolationLevel: 'RepeatableRead', maxWait: 30_000, timeout: EXPORT_SNAPSHOT_TIMEOUT_MS }
+  )
 
   const archive: Archiver = new ZipArchive({ store: true })
   archive.on('error', onError)
+  // The scratch files hold password hashes: gone as soon as the archive has
+  // been read, failed or been abandoned (abort() destroys the stream).
+  archive.on('end', removeScratch)
+  archive.on('close', removeScratch)
+  archive.on('error', removeScratch)
+  // abort() on an archive nobody reads emits none of those.
+  const abort = archive.abort.bind(archive)
+  archive.abort = () => {
+    removeScratch()
+    return abort()
+  }
 
   const requiredMedia: { key: string; size: number }[] = []
 
@@ -222,84 +347,10 @@ export async function buildExportArchive(
     requiredMedia,
     exportedAt: new Date().toISOString(),
     serverVersion: pkg.version,
-    counts: {
-      users: users.length,
-      groups: groups.length,
-      circles: circles.length,
-      posts: posts.length,
-      postInteractions: postInteractions.length,
-      comments: comments.length,
-      reactions: reactions.length,
-      favorites: favorites.length,
-      chatConversations: chatConversations.length,
-      chatConversationParticipants: chatConversationParticipants.length,
-      chatMessages: chatMessages.length,
-      chatReads: chatReads.length,
-      mediaAlbumLinks: mediaAlbumLinks.length,
-      mediaPersonLinks: mediaPersonLinks.length,
-      uploads: uploads.length,
-      highlights: highlights.length,
-      giftListItems: giftListItems.length,
-      giftListGuests: giftListGuests.length,
-      giftDrawAssignments: giftDrawAssignments.length,
-      wikiPages: wikiPages.length,
-      mediaMirrorTargets: mediaMirrorTargets.length,
-      mediaMirrors: mediaMirrors.length,
-      themeCatalogs: themeCatalogs.length,
-      installedThemes: installedThemes.length,
-      branding: branding.length,
-      settings: settings.length,
-    },
+    counts,
   }
 
-  archive.append(JSON.stringify(users, null, 2), { name: 'data/users.json' })
-  archive.append(JSON.stringify(groups, null, 2), { name: 'data/groups.json' })
-  archive.append(JSON.stringify(circles, null, 2), { name: 'data/circles.json' })
-  archive.append(JSON.stringify(posts, null, 2), { name: 'data/posts.json' })
-  archive.append(JSON.stringify(postInteractions, null, 2), { name: 'data/post-interactions.json' })
-  archive.append(JSON.stringify(comments, null, 2), { name: 'data/comments.json' })
-  archive.append(JSON.stringify(reactions, null, 2), { name: 'data/reactions.json' })
-  archive.append(JSON.stringify(favorites, null, 2), { name: 'data/favorites.json' })
-  archive.append(JSON.stringify(chatConversations, null, 2), { name: 'data/chat-conversations.json' })
-  archive.append(JSON.stringify(chatConversationParticipants, null, 2), {
-    name: 'data/chat-conversation-participants.json',
-  })
-  archive.append(JSON.stringify(chatMessages, null, 2), { name: 'data/chat-messages.json' })
-  archive.append(JSON.stringify(chatReads, null, 2), { name: 'data/chat-reads.json' })
-  archive.append(JSON.stringify(mediaAlbumLinks, null, 2), { name: 'data/media-album-links.json' })
-  archive.append(JSON.stringify(mediaPersonLinks, null, 2), { name: 'data/media-person-links.json' })
-  archive.append(JSON.stringify(highlights, null, 2), { name: 'data/highlights.json' })
-  archive.append(JSON.stringify(branding, null, 2), { name: 'data/branding.json' })
-  archive.append(JSON.stringify(settings, null, 2), { name: 'data/settings.json' })
-  archive.append(JSON.stringify(giftListGuests, null, 2), { name: 'data/gift-list-guests.json' })
-  archive.append(JSON.stringify(giftListItems, null, 2), { name: 'data/gift-list-items.json' })
-  archive.append(JSON.stringify(giftDrawAssignments, null, 2), { name: 'data/gift-draw-assignments.json' })
-  archive.append(JSON.stringify(wikiPages, null, 2), { name: 'data/wiki-pages.json' })
-  archive.append(JSON.stringify(mediaMirrorTargets, null, 2), { name: 'data/media-mirror-targets.json' })
-  archive.append(JSON.stringify(mediaMirrors, null, 2), { name: 'data/media-mirrors.json' })
-  archive.append(JSON.stringify(themeCatalogs, null, 2), { name: 'data/theme-catalogs.json' })
-  archive.append(JSON.stringify(installedThemes, null, 2), { name: 'data/installed-themes.json' })
-
-  // A live story's photo shares the uploads/ directory with everything else,
-  // so skip every rendition of it (served copy, thumbnail, original, derived)
-  // by asset key — and its Upload row, so a restore doesn't recreate an
-  // authorization row for a file that isn't in the archive. A cross-post
-  // sibling that is pinned keeps the file in.
-  const pinnedKeys = new Set(highlights.map((s) => uploadAssetKey(s.imageUrl)))
-  for (const upload of uploads)
-    if (pinnedKeys.has(upload.assetKey) && upload.motionAssetKey) pinnedKeys.add(upload.motionAssetKey)
-  const liveOnlyKeys = new Set(liveStories.map((s) => uploadAssetKey(s.imageUrl)).filter((key) => !pinnedKeys.has(key)))
-  for (const upload of uploads)
-    if (liveOnlyKeys.has(upload.assetKey) && upload.motionAssetKey && !pinnedKeys.has(upload.motionAssetKey))
-      liveOnlyKeys.add(upload.motionAssetKey)
-  archive.append(
-    JSON.stringify(
-      uploads.filter((u) => !liveOnlyKeys.has(u.assetKey)),
-      null,
-      2
-    ),
-    { name: 'data/uploads.json' }
-  )
+  for (const { name, file } of dataFiles) archive.file(file, { name })
 
   for await (const object of getStorage().list()) {
     if (archive.destroyed) break

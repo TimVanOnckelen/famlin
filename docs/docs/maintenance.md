@@ -169,6 +169,15 @@ To encrypt the download, enter a **passphrase** (at least 10 characters) before 
 
 **Large exports behind a proxy or CDN.** The download streams straight to disk in your browser, but an export with media can be many gigabytes, and a proxy or CDN in front of Famlin (Cloudflare in particular) may cut a response that large or that long off partway — the download then fails. Download it over your local network instead, straight from the server's own address and port (for example `http://192.168.1.10:3000/admin`), bypassing the CDN, or copy the `famlin-backups` folder as described above.
 
+## What Famlin cleans up by itself
+
+A daily job (04:55, **Prune notification history** on the admin status page) deletes history that only ever grows:
+
+- **In-app notifications** older than **365 days**. Posts, comments, photos and chat are never touched; only the entries in members' notification lists disappear.
+- **Push delivery log** rows older than **90 days** (the **Push notification log** page in the admin UI).
+
+Neither is part of a backup, and neither can be turned off or changed in the admin UI. Diagnostic reports and webhook delivery attempts are already removed after 30 days by their own jobs.
+
 ## Moving media between local and S3 storage
 
 Famlin can move all uploaded media between the local uploads volume and an S3-compatible bucket, or between two local folders, while it keeps running. The step-by-step guide, including the **Admin → Storage** page, lives on the [Storage](./storage.md#moving-an-existing-installation-between-local-and-s3) page.
