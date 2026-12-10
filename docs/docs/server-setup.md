@@ -56,6 +56,7 @@ Everything else—login methods, allowed emails, notifications, media integratio
 - `DATABASE_URL` is built automatically from the bundled database settings and stored password. Set it directly on the `famlin-backend` service only when [using an external database](./maintenance.md#using-an-external-database).
 - `PORT=3000` and `NODE_ENV=production` are already set in the compose file.
 - `UPLOADS_DIR`, `DATA_DIR`, and `BACKUPS_DIR` default to the container paths used by the `famlin-uploads`, `famlin-data`, and `famlin-backups` volumes. Normally, mount storage at those paths instead of changing the variables. `DATA_DIR` is always local disk, even when media uses S3.
+- `DB_POOL_MAX` (default `20`) and `DB_STORAGE_POOL_MAX` (default `8`) set how many database connections the backend may open: the first for requests, the second for writing uploaded files. They are separate on purpose, so a burst of uploads can never use up the connections ordinary requests need. The defaults suit a family server. Raise `DB_POOL_MAX` only if requests queue under load, and keep the sum of both (times the number of Famlin containers on one database) below Postgres' `max_connections`, which is 100 by default.
 - `STORAGE_DRIVER`, `S3_*`, and `STORAGE_FALLBACK_*` configure media storage and online migration. Leave them unset for the default local volume; see [Storage](./storage.md).
 
 </details>
