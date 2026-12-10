@@ -92,6 +92,10 @@ A post link inside the feed is added only when the admin has set the [public add
 
 The OIDC client secret, the SMTP password and the Immich API keys (the read key and the optional upload key) are write-only. The admin UI and the admin API report only whether each one is set, so an admin session or admin token that leaks cannot be used to read them. Changing the server a secret is sent to (issuer URL, SMTP host, Immich URL) without entering the secret again removes it, which stops a stolen session from redirecting a saved secret to another host. They are stored unencrypted in the database, so keep database backups as private as the database itself. See [Saved secrets](./admin-configuration.md#saved-secrets).
 
+### Changing your email address
+
+Your email address is what you sign in with, and SSO and Sign in with Apple find your account by it. Changing it therefore asks for your current password, and an API token can never change it. If your account has no password because you only ever sign in through SSO, the change needs no password; ask an admin to set one if you want that extra check.
+
 ### SSO and Sign in with Apple
 
 **SSO requires a verified email.** Famlin matches SSO accounts by email and rejects a login when the identity provider explicitly reports `email_verified: false`. Keep email verification enabled at providers that allow self-registration or user-editable email addresses.

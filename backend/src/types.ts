@@ -394,6 +394,9 @@ export const notificationPrefsSchema = z.object({
 export const updateUserBodySchema = notificationPrefsSchema.extend({
   name: z.string().trim().min(1).max(100).optional(),
   email: z.string().trim().email().max(254).toLowerCase().optional(),
+  // Required to change `email` on an account that has a password (see the
+  // PATCH /me route); never stored.
+  currentPassword: z.string().max(200).optional(),
   avatarUrl: uploadPathSchema.optional().nullable(),
   // A theme id the server offers (checked in the route), or null for the
   // server default (issue #542).

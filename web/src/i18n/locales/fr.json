@@ -204,6 +204,8 @@
     "detailsSaved": "Tes informations ont été enregistrées",
     "detailsFailed": "Impossible d'enregistrer tes informations",
     "emailInUse": "Cette adresse e-mail est déjà utilisée",
+    "emailChangePassword": "Saisissez votre mot de passe actuel pour modifier votre adresse e-mail",
+    "emailChangePasswordWrong": "Le mot de passe actuel est incorrect",
     "title": "Profil",
     "changePhoto": "Changer la photo de profil",
     "photoUploadFailed": "Ta photo n'a pas pu être envoyée. Réessaie.",

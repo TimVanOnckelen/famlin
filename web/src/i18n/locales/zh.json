@@ -204,6 +204,8 @@
     "detailsSaved": "你的信息已保存",
     "detailsFailed": "无法保存你的信息",
     "emailInUse": "此电子邮箱地址已被使用",
+    "emailChangePassword": "请输入当前密码以更改电子邮箱地址",
+    "emailChangePasswordWrong": "当前密码不正确",
     "title": "我的",
     "changePhoto": "更换头像",
     "photoUploadFailed": "头像上传失败，请重试。",

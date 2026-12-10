@@ -102,6 +102,10 @@ export interface NotificationPrefs {
 export interface UpdateMeBody extends NotificationPrefs {
   name?: string
   email?: string
+  // Needed to change `email` when the account has a password
+  // (`user.hasPassword`); the server answers 403 with `code`
+  // `currentPasswordRequired`/`currentPasswordIncorrect` otherwise.
+  currentPassword?: string
   avatarUrl?: string | null
   // A theme id the server currently offers, or null for the server default
   // (feature `uiThemes`).

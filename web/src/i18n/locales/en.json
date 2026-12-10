@@ -204,6 +204,8 @@
     "detailsSaved": "Your details have been saved",
     "detailsFailed": "Could not save your details",
     "emailInUse": "This email address is already in use",
+    "emailChangePassword": "Enter your current password to change your email address",
+    "emailChangePasswordWrong": "Current password is incorrect",
     "title": "Profile",
     "changePhoto": "Change profile photo",
     "photoUploadFailed": "Your photo couldn't be uploaded. Try again.",

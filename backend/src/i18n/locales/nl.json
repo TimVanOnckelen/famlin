@@ -7,6 +7,7 @@
     "userAlreadyExists": "Gebruiker bestaat al",
     "noLocalPasswordSet": "Geen lokaal wachtwoord ingesteld",
     "currentPasswordIncorrect": "Huidig wachtwoord is onjuist",
+    "currentPasswordRequired": "Voer je huidige wachtwoord in om je e-mailadres te wijzigen",
     "userNotFound": "Gebruiker niet gevonden",
     "missingOrInvalidAuthHeader": "Ontbrekende of ongeldige autorisatieheader",
     "unauthorized": "Niet geautoriseerd",

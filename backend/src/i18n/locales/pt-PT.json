@@ -7,6 +7,7 @@
     "userAlreadyExists": "O utilizador já existe",
     "noLocalPasswordSet": "Não foi definida nenhuma palavra-passe local",
     "currentPasswordIncorrect": "A palavra-passe atual está incorreta",
+    "currentPasswordRequired": "Introduza a sua palavra-passe atual para alterar o endereço de email",
     "userNotFound": "Utilizador não encontrado",
     "missingOrInvalidAuthHeader": "Cabeçalho de autorização em falta ou inválido",
     "unauthorized": "Não autorizado",

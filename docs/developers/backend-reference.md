@@ -394,6 +394,18 @@ for export filtering; member exports include the paired motion asset too.
 `email` (trimmed, lowercased, valid email, at most 254 characters). Email
 availability is checked case-insensitively against other users; unique
 constraint conflicts are also returned as HTTP 409 to handle concurrent
-updates. A conflict applies neither field. Web exposes these fields in the
+updates. A conflict applies neither field.
+
+The email is the account's sign-in identity, and SSO and Sign in with Apple
+match an account on it alone, so changing it to a different address is
+guarded: it is refused for an API token (403 `errors.sessionRequired`), and
+an account with a password must send `currentPassword` (403 with `code`
+`currentPasswordRequired` or `currentPasswordIncorrect`, never 401, which
+clients treat as a lost session; 10 attempts per 15 minutes). Sending the
+unchanged address, as the web form does on every save, is not a change. An
+account without a password (SSO only) can still change its address from a
+session.
+
+Web exposes these fields in the
 profile's Personal details section and updates its authenticated user state
 from the successful response.
