@@ -16,6 +16,7 @@ import {
   themeConfigFrom,
   type ThemeDefinition,
 } from '../src/services/themes.js'
+import { WEB_NAV_VALUES, themeLayoutSchema } from '../src/services/themeCatalogs/tokens.js'
 import { SUPPORTED_LANGUAGES } from '../src/i18n/index.js'
 
 // Famlin ships no themes besides `famlin`: Social, Classic 95, Glass and
@@ -390,6 +391,18 @@ describe('theme layouts', () => {
     expect(STYLE_LAYOUT_DEFAULTS).toEqual(clientDefaults)
   })
 
+  it('keeps the webNav values in step with the api-client copy', async () => {
+    const { WEB_NAV_VALUES: clientValues } = await import('../../packages/api-client/src/themeLayout.js')
+    expect([...WEB_NAV_VALUES]).toEqual([...clientValues])
+  })
+
+  it('accepts the dock, rail, header and drawer menus in a package, and nothing unknown', () => {
+    for (const webNav of ['dock', 'rail', 'header', 'drawer']) {
+      expect(themeLayoutSchema.safeParse({ webNav }).success).toBe(true)
+    }
+    expect(themeLayoutSchema.safeParse({ webNav: 'hamburger' }).success).toBe(false)
+  })
+
   it('resolves defaults per style, overrides and unknown styles', () => {
     expect(resolveLayout('social')).toEqual({
       webNav: 'topbar',
@@ -420,5 +433,14 @@ describe('theme layouts', () => {
     expect(injectThemeIntoHtml(html, { offered: ['famlin', 'unshipped'], default: 'unshipped' }, reg)).not.toContain(
       'data-nav'
     )
+  })
+
+  it('puts every other non-sidebar menu on the html as data-nav', () => {
+    for (const webNav of ['dock', 'rail', 'header', 'drawer'] as const) {
+      const theme: ThemeDefinition = { ...retro, id: 'menu', layout: resolveLayout('flat', { webNav }) }
+      expect(
+        injectThemeIntoHtml(html, { offered: ['famlin', 'menu'], default: 'menu' }, [...BUILTIN_THEMES, theme])
+      ).toContain(`data-nav="${webNav}"`)
+    }
   })
 })

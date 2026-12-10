@@ -530,7 +530,9 @@
     "deleteFailed": "无法删除帖子，请重试。"
   },
   "a11y": {
-    "skipToContent": "跳转到主要内容"
+    "skipToContent": "跳转到主要内容",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单"
   },
   "shortcuts": {
     "title": "键盘快捷键",

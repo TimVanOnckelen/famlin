@@ -530,7 +530,9 @@
     "deleteFailed": "Não foi possível eliminar a publicação. Tenta outra vez."
   },
   "a11y": {
-    "skipToContent": "Saltar para o conteúdo"
+    "skipToContent": "Saltar para o conteúdo",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "shortcuts": {
     "title": "Atalhos de teclado",

@@ -23,8 +23,8 @@
       id: root.getAttribute('data-theme') || 'famlin',
       style: root.getAttribute('data-style') || 'flat',
       dark: root.hasAttribute('data-theme-dark'),
-      // The server-injected top bar; absent = the sidebar.
-      layout: { webNav: root.getAttribute('data-nav') === 'topbar' ? 'topbar' : 'sidebar' },
+      // The server-injected menu (top bar, dock, ...); absent = the sidebar.
+      layout: { webNav: root.getAttribute('data-nav') || 'sidebar' },
       // A server-default installed theme arrives with its link already in the page.
       cssUrl: (document.querySelector('link[data-theme-css]') || {}).getAttribute
         ? document.querySelector('link[data-theme-css]').getAttribute('href')
@@ -73,8 +73,10 @@
   else root.removeAttribute('data-theme-dark')
   // Where the menus go: a stored theme without a layout (an older build wrote
   // it) gets its style's default, like resolveThemeLayout() in api-client.
+  // Keep the list in step with WEB_NAV_VALUES in packages/api-client.
+  var navs = ['sidebar', 'topbar', 'dock', 'rail', 'header', 'drawer']
   var nav = theme.layout && theme.layout.webNav
-  if (nav !== 'topbar' && nav !== 'sidebar') nav = theme.style === 'social' ? 'topbar' : 'sidebar'
-  if (nav === 'topbar') root.setAttribute('data-nav', 'topbar')
+  if (navs.indexOf(nav) === -1) nav = theme.style === 'social' ? 'topbar' : 'sidebar'
+  if (nav !== 'sidebar') root.setAttribute('data-nav', nav)
   else root.removeAttribute('data-nav')
 })()

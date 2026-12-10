@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DEFAULT_UI_THEME = exports.resolveThemeLayout = exports.THEME_LAYOUT_KEYS = exports.STYLE_LAYOUT_DEFAULTS = void 0;
+exports.DEFAULT_UI_THEME = exports.resolveThemeLayout = exports.WEB_NAV_VALUES = exports.THEME_LAYOUT_KEYS = exports.STYLE_LAYOUT_DEFAULTS = void 0;
 exports.themeAuthorUrl = themeAuthorUrl;
 exports.themeScreenshotUrl = themeScreenshotUrl;
 exports.screenshotsFor = screenshotsFor;
@@ -13,6 +13,7 @@ const themeLayout_1 = require("./themeLayout");
 var themeLayout_2 = require("./themeLayout");
 Object.defineProperty(exports, "STYLE_LAYOUT_DEFAULTS", { enumerable: true, get: function () { return themeLayout_2.STYLE_LAYOUT_DEFAULTS; } });
 Object.defineProperty(exports, "THEME_LAYOUT_KEYS", { enumerable: true, get: function () { return themeLayout_2.THEME_LAYOUT_KEYS; } });
+Object.defineProperty(exports, "WEB_NAV_VALUES", { enumerable: true, get: function () { return themeLayout_2.WEB_NAV_VALUES; } });
 Object.defineProperty(exports, "resolveThemeLayout", { enumerable: true, get: function () { return themeLayout_2.resolveThemeLayout; } });
 // Opt-in member themes (issue #542, server feature `uiThemes`). A member's
 // choice lives on their account (`User.uiTheme`, `null` = the server

@@ -3,8 +3,14 @@
 // with no imports, so the backend's test can pin its copy of the defaults
 // against this one without pulling in the HTTP client.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.STYLE_LAYOUT_DEFAULTS = exports.FLAT_LAYOUT = exports.THEME_LAYOUT_KEYS = void 0;
+exports.STYLE_LAYOUT_DEFAULTS = exports.FLAT_LAYOUT = exports.THEME_LAYOUT_KEYS = exports.WEB_NAV_VALUES = void 0;
 exports.resolveThemeLayout = resolveThemeLayout;
+// Where a theme puts the menus, independent of how they look (the style).
+// A theme package may set any of these; what it leaves out comes from its
+// style (STYLE_LAYOUT_DEFAULTS), so a theme without a `layout` looks exactly
+// as its style always did.
+// Every webNav value, in the order they were added (sidebar/topbar first).
+exports.WEB_NAV_VALUES = ['sidebar', 'topbar', 'dock', 'rail', 'header', 'drawer'];
 exports.THEME_LAYOUT_KEYS = ['webNav', 'mobileTabBar', 'webShortcutsColumn', 'webComposerCard'];
 exports.FLAT_LAYOUT = {
     webNav: 'sidebar',
@@ -22,7 +28,7 @@ exports.STYLE_LAYOUT_DEFAULTS = {
     glossy: exports.FLAT_LAYOUT,
 };
 const LAYOUT_VALUES = {
-    webNav: ['sidebar', 'topbar'],
+    webNav: exports.WEB_NAV_VALUES,
     mobileTabBar: ['bottom', 'top', 'floating'],
     webShortcutsColumn: [true, false],
     webComposerCard: [true, false],

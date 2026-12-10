@@ -530,7 +530,9 @@
     "deleteFailed": "Het bericht kon niet worden verwijderd. Probeer het opnieuw."
   },
   "a11y": {
-    "skipToContent": "Ga naar de inhoud"
+    "skipToContent": "Ga naar de inhoud",
+    "openMenu": "Menu openen",
+    "closeMenu": "Menu sluiten"
   },
   "shortcuts": {
     "title": "Sneltoetsen",

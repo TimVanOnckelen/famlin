@@ -15,8 +15,8 @@ A theme is **data only**. It is made of:
 - **Elevation**: how strong shadows are.
 - **Type**: the font stack used for text on the web app.
 - Optionally, **font files** (web app only).
-- Optionally, a **layout**: where the menus go (side or top bar on the web, tab bar position in the phone apps), see [Layout](#layout).
-- A choice of one **built-in style**: `flat`, `social`, `bevel`, `glass` or `glossy`. The style decides the overall treatment (for example flat cards, bevelled retro panels, frosted glass, shiny glossy buttons) and is drawn by Famlin itself. The tokens then tune that style with your colours, corners and shadows.
+- Optionally, a **layout**: where the menus go (a sidebar, top bar, floating dock, icon rail, centred header or slide-out drawer on the web, and the tab bar position in the phone apps), see [Layout](#layout).
+- A choice of one **built-in style**: `flat`, `social`, `bevel`, `glass` or `glossy`. The style decides the overall treatment (for example flat cards, bevelled retro panels, frosted glass, shiny glossy buttons) and is drawn by Famlin itself. The tokens then tune that style with your colours, corners and shadows. See [Styles](#styles) for a screenshot of each.
 
 A theme can **not** contain custom CSS, scripts or markup, and cannot invent new layouts: it can only choose between the placements Famlin already offers (see [Layout](#layout)). That is deliberate:
 
@@ -29,6 +29,50 @@ A theme can **not** contain custom CSS, scripts or markup, and cannot invent new
 2. Change the colours, corners and shadows to taste, keeping to the [contrast rules](#contrast-rules).
 3. Run `npm run validate` and [preview it](#previewing-and-testing-locally).
 4. [Publish it](#publishing-your-theme): open a pull request to the community catalog, or publish your own catalog as a GitHub Release.
+
+## Styles
+
+Every theme picks one built-in **style** in `theme.json` (`"style": "flat"`). The style is the part of the look you cannot express with colours alone: bevelled borders, frosted glass, glossy gradients, the shape of the navigation. Your tokens then colour and shape it. The screenshots below are the real Famlin web app with one theme from the [community catalog](https://github.com/TimVanOnckelen/famlin-themes) per style; with your own colours, corners and shadows the same style can look very different.
+
+Pick the style that is closest to the look you want, then change the tokens. Where the menus go is a separate choice, the [layout](#layout), which works with every style.
+
+### `flat`
+
+Plain cards on a flat background, a left sidebar, and no decoration beyond your own colours, corners and shadows. The most flexible style: most themes start here. Shown with the Sunset theme.
+
+![The flat style: the Famlin feed with a left sidebar and plain cards, in warm orange colours](./img/themes/style-flat.webp)
+
+### `social`
+
+A familiar social-network look: a top bar with a search field and icon tabs, a shortcuts column on the left, and a "What's on your mind?" card above the feed. Shown with the Social theme.
+
+![The social style: a top bar with search and icon tabs, a shortcuts column and a composer card above the posts](./img/themes/style-social.webp)
+
+### `bevel`
+
+A retro desktop: the whole app is drawn as one window with a title bar, raised and sunken bevelled panels, and a navigation tree. Set the `bevelLight`, `bevelShadow` and `bevelDark` colour tokens to colour the bevels. Shown with the Classic 95 theme.
+
+![The bevel style: the app as a grey window with a title bar, bevelled panels and square corners](./img/themes/style-bevel.webp)
+
+### `glass`
+
+Frosted, translucent panels over a soft gradient (`glassFrom` to `glassTo`), with large rounded corners and a floating tab bar in the phone apps. This is also the style that recolours milestone, trip and other tinted cards for a dark appearance, so pick it if your theme has a `dark` block with a dark background. Shown with the Glass theme, light and dark.
+
+![The glass style: frosted panels over a soft blue-lilac gradient](./img/themes/style-glass.webp)
+
+![The glass style's dark appearance: frosted panels over a deep blue gradient](./img/themes/style-glass-dark.webp)
+
+### `glossy`
+
+Shiny, gradient buttons and bars, a pinstriped background and a navigation bar with the server's name, after the first smartphones. Shown with the Glossy '07 theme.
+
+![The glossy style: a pinstriped background, a glossy title bar and shiny blue buttons](./img/themes/style-glossy.webp)
+
+:::tip[Dark themes]
+
+The `flat`, `social`, `bevel` and `glossy` styles draw some cards in fixed light colours (milestones are cream, for example). On a dark background those cards keep their light colours, so a theme whose `light` block is dark will have hard-to-read milestones. For a dark look, use the `glass` style with a `dark` block.
+
+:::
 
 ## The theme package
 
@@ -229,7 +273,7 @@ A theme's **style** decides how things look; its **layout** decides where the me
 
 | Key | Values | Meaning |
 | --- | --- | --- |
-| `webNav` | `"sidebar"`, `"topbar"` | Web app, wide screens: the navigation is a left sidebar or a bar across the top. A top bar also moves the narrow-screen tab bar from the bottom to the top, as a row of icons. |
+| `webNav` | `"sidebar"`, `"topbar"`, `"dock"`, `"rail"`, `"header"`, `"drawer"` | Web app, wide screens: where the navigation goes, see [Web menus](#web-menus) below. A top bar also moves the narrow-screen tab bar from the bottom to the top, as a row of icons; the other menus keep the narrow-screen header and bottom tab bar. |
 | `mobileTabBar` | `"bottom"`, `"top"`, `"floating"` | Phone apps. `bottom` is the bar at the bottom, drawn in the style's own skin (a bevelled taskbar for `bevel`, a glossy bar for `glossy`, the standard bar otherwise). `top` is a row of tabs at the top of the screen (on the feed, under its header). `floating` is a floating pill. |
 | `webShortcutsColumn` | `true`, `false` | Web feed, wide screens: a left column with shortcuts (members, photos, favourites) and your families. |
 | `webComposerCard` | `true`, `false` | Web feed: an inline "What's on your mind?" card above the posts that opens the composer. |
@@ -260,6 +304,49 @@ So a theme with no `layout` looks exactly as its style always has. Example: a fl
 ```
 
 (The other required fields are left out here; `layout` sits next to `style` in the full package shown above.) The server sends every client the complete, resolved layout. Apps that predate layouts ignore the field and use the layout of the theme's style, which is an acceptable fallback.
+
+### Web menus
+
+These are the six values of `webNav`, shown with the Sunset theme (`flat` style). They work with every style, and on narrow screens (720 pixels or less) every menu becomes the compact header and bottom tab bar.
+
+| `webNav` | What it looks like |
+| --- | --- |
+| `sidebar` | A left sidebar with icons and labels. The default for every style except `social`. Between 721 and 1100 pixels wide it shrinks to icons only. |
+| `topbar` | A bar across the top: brand and a search field on the left, icon tabs in the middle, the new post button and avatar on the right. The default for `social`. |
+| `dock` | A floating pill of round icon buttons at the bottom centre of the screen, ending in a round new post button. The brand sits top left and the avatar top right, so the feed gets the whole width. Matches the phone apps' `floating` tab bar. |
+| `rail` | A slim column of round icon buttons on the left, without labels at any width (each shows its name on hover). |
+| `header` | A light header with a round menu button on the left, the brand in the centre and notifications on the right. The menu button slides the full menu in from the left. |
+| `drawer` | Only a round menu button in the top left corner; it slides the full menu in from the left. The most minimal menu. |
+
+**`sidebar`**
+
+![The sidebar menu: a left column with icons and labels](./img/themes/style-flat.webp)
+
+**`topbar`**
+
+![The top bar menu: brand, search, icon tabs and the avatar in one bar across the top](./img/themes/nav-topbar.webp)
+
+**`dock`**
+
+![The dock menu: a floating pill of round icons at the bottom centre, the brand top left and the avatar top right](./img/themes/nav-dock.webp)
+
+**`rail`**
+
+![The rail menu: a slim column of round icons on the left](./img/themes/nav-rail.webp)
+
+**`header`** (menu open)
+
+![The header menu: a centred brand with a menu button and notifications, and the menu slid open below it](./img/themes/nav-header.webp)
+
+**`drawer`** (menu open)
+
+![The drawer menu: the full menu slid in from the left over a dimmed feed](./img/themes/nav-drawer.webp)
+
+:::note[Which Famlin versions draw them]
+
+`sidebar` and `topbar` work on every Famlin version with theme layouts. `dock`, `rail`, `header` and `drawer` need a Famlin release newer than 0.12.0. A Famlin server older than that refuses to install a package that names one of them (the admin sees "theme invalid"); nothing that is already installed changes. If you want your theme to install on older servers as well, keep `webNav` at `sidebar` or `topbar` until most servers have updated.
+
+:::
 
 ## Contrast rules
 

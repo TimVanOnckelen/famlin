@@ -105,6 +105,68 @@ describe('AppShell search pill (top bar layout)', () => {
   })
 })
 
+describe('AppShell slide-out menu (header and drawer layouts)', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-nav')
+  })
+
+  it('has no menu button under the sidebar, top bar, dock or rail', async () => {
+    for (const nav of [null, 'topbar', 'dock', 'rail']) {
+      if (nav) document.documentElement.setAttribute('data-nav', nav)
+      const view = renderShell()
+      await screen.findAllByRole('button', { name: 'Photos' })
+      expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull()
+      view.unmount()
+    }
+  })
+
+  it('opens and closes the sidebar from the menu button, and with Escape', async () => {
+    document.documentElement.setAttribute('data-nav', 'drawer')
+    renderShell()
+    const button = await screen.findByRole('button', { name: 'Open menu' })
+    const sidebar = document.getElementById('app-sidebar')!
+    expect(button).toHaveAttribute('aria-controls', 'app-sidebar')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(sidebar).not.toHaveClass('sidebar-open')
+
+    await userEvent.click(button)
+    expect(sidebar).toHaveClass('sidebar-open')
+    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
+
+    await userEvent.keyboard('{Escape}')
+    expect(sidebar).not.toHaveClass('sidebar-open')
+  })
+
+  it('closes when the backdrop is clicked or a new post is started', async () => {
+    document.documentElement.setAttribute('data-nav', 'drawer')
+    const { onNewPost } = renderShell()
+    const sidebar = document.getElementById('app-sidebar')!
+    await userEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
+    await userEvent.click(document.querySelector('.shell-menu-backdrop')!)
+    expect(sidebar).not.toHaveClass('sidebar-open')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    await userEvent.click(sidebar.querySelector('.sidebar-new-post')!)
+    expect(onNewPost).toHaveBeenCalled()
+    expect(sidebar).not.toHaveClass('sidebar-open')
+  })
+
+  it('shows the centred brand and a notifications button only in the header layout', async () => {
+    document.documentElement.setAttribute('data-nav', 'drawer')
+    const first = renderShell()
+    await screen.findByRole('button', { name: 'Open menu' })
+    expect(document.querySelector('.shell-header-brand')).toBeNull()
+    expect(document.querySelector('.shell-header-action')).toBeNull()
+    first.unmount()
+
+    document.documentElement.setAttribute('data-nav', 'header')
+    renderShell()
+    await screen.findByRole('button', { name: 'Open menu' })
+    expect(document.querySelector('.shell-header-brand')).not.toBeNull()
+    expect(document.querySelector('.shell-header-action')).toHaveAccessibleName('Notifications')
+  })
+})
+
 describe('AppShell navigation', () => {
   it('marks the active tab with aria-current and styles it active', async () => {
     renderShell({ active: 'photos' })

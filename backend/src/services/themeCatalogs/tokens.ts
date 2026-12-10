@@ -121,8 +121,14 @@ const packageFont = z.strictObject({
 // optional; what a package leaves out comes from its style's defaults
 // (STYLE_LAYOUT_DEFAULTS in services/themes.ts). Same grammar as the
 // reference validator in famlin-themes.
+// Every webNav a package may name. Famlin servers before the dock, rail,
+// header and drawer layouts only accept sidebar/topbar and refuse to install a
+// package that names another one (themeInvalid), so nothing older breaks.
+// Keep in step with WEB_NAV_VALUES in packages/api-client/src/themeLayout.ts.
+export const WEB_NAV_VALUES = ['sidebar', 'topbar', 'dock', 'rail', 'header', 'drawer'] as const
+
 export const themeLayoutSchema = z.strictObject({
-  webNav: z.enum(['sidebar', 'topbar']).optional(),
+  webNav: z.enum(WEB_NAV_VALUES).optional(),
   mobileTabBar: z.enum(['bottom', 'top', 'floating']).optional(),
   webShortcutsColumn: z.boolean().optional(),
   webComposerCard: z.boolean().optional(),

@@ -1,10 +1,17 @@
-import { DEFAULT_UI_THEME, resolveThemeLayout, type ResolvedTheme, type ThemeLayout } from '@famlin/api-client'
+import {
+  DEFAULT_UI_THEME,
+  WEB_NAV_VALUES,
+  resolveThemeLayout,
+  type ResolvedTheme,
+  type ThemeLayout,
+  type WebNav,
+} from '@famlin/api-client'
 
 // Opt-in member themes (issue #542). The theme is drawn through attributes
 // on <html>: `data-theme` (the theme id), `data-style` (its built-in style)
 // and `data-scheme="dark"` (its dark variant, when the device prefers dark).
-// Where the menus go is a separate axis, the theme's layout: `data-nav="topbar"`
-// when its webNav is a top bar (nothing for the sidebar). The other layout
+// Where the menus go is a separate axis, the theme's layout: `data-nav` holds
+// its webNav (topbar, dock, rail, header or drawer; nothing for the sidebar). The other layout
 // flags (shortcuts column, composer card) are read through useThemeLayout().
 // The default `famlin` theme is "no attributes", so index.css's :root values
 // apply untouched for every member who never picks a theme.
@@ -73,6 +80,12 @@ const darkQuery = () =>
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null
 
+// The menu on <html> (what public/theme-boot.js or the server drew); absent
+// or unknown = the sidebar.
+function navFromDom(value: string | null): WebNav {
+  return (WEB_NAV_VALUES as readonly string[]).includes(value ?? '') ? (value as WebNav) : 'sidebar'
+}
+
 let current: StoredTheme = { id: DEFAULT_UI_THEME, style: 'flat', dark: false }
 let listening = false
 let appliedLayout: ThemeLayout | null = null
@@ -99,7 +112,7 @@ export function getThemeLayout(): ThemeLayout {
   }
   const fromDom = resolveThemeLayout(style, {
     ...(stored && typeof stored === 'object' ? stored : {}),
-    webNav: root.getAttribute('data-nav') === 'topbar' ? 'topbar' : 'sidebar',
+    webNav: navFromDom(root.getAttribute('data-nav')),
   })
   // useSyncExternalStore needs the same object back while nothing changed.
   const key = JSON.stringify(fromDom)
@@ -127,7 +140,7 @@ function applyThemeAttributes(theme: StoredTheme) {
   toggle('data-scheme', theme.dark && darkQuery()?.matches ? 'dark' : null)
   toggle('data-theme-dark', theme.dark ? '' : null)
   const layout = theme.layout ?? resolveThemeLayout(theme.style)
-  toggle('data-nav', layout.webNav === 'topbar' ? 'topbar' : null)
+  toggle('data-nav', layout.webNav === 'sidebar' ? null : layout.webNav)
   if (!appliedLayout || THEME_LAYOUT_FIELDS.some((key) => appliedLayout![key] !== layout[key])) {
     appliedLayout = layout
     layoutListeners.forEach((listener) => listener())

@@ -530,7 +530,9 @@
     "deleteFailed": "La publication n'a pas pu être supprimée. Réessaie."
   },
   "a11y": {
-    "skipToContent": "Aller au contenu"
+    "skipToContent": "Aller au contenu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
   },
   "shortcuts": {
     "title": "Raccourcis clavier",

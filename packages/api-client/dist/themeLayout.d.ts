@@ -1,5 +1,7 @@
+export declare const WEB_NAV_VALUES: readonly ['sidebar', 'topbar', 'dock', 'rail', 'header', 'drawer'];
+export type WebNav = (typeof WEB_NAV_VALUES)[number];
 export interface ThemeLayout {
-    webNav: 'sidebar' | 'topbar';
+    webNav: WebNav;
     mobileTabBar: 'bottom' | 'top' | 'floating';
     webShortcutsColumn: boolean;
     webComposerCard: boolean;
