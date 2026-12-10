@@ -38,7 +38,7 @@ import {
   fetchNotificationConfig,
   NotificationPrefs,
 } from '@/api/auth'
-import { useServerInfo, useServerFeatureSupport } from '@/hooks/useServerInfo'
+import { useServerInfo, useServerFeatureSupport, useDirectMessagesSupport } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from '@/i18n'
 
@@ -91,7 +91,7 @@ export function NotificationSettings() {
   const { user, updateUser } = useAuthStore()
   const queryClient = useQueryClient()
   const { showPush, showEmail } = useProfileAvailability()
-  const directMessagesSupport = useServerFeatureSupport('directMessages')
+  const directMessagesSupport = useDirectMessagesSupport()
 
   const updatePrefs = useMutation({
     mutationFn: (prefs: NotificationPrefs) => updateMe(prefs),

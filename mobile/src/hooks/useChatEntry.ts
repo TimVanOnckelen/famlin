@@ -8,7 +8,7 @@ import {
 } from '@famlin/api-client'
 
 import { Group } from '@/types'
-import { useServerFeatureSupport } from '@/hooks/useServerInfo'
+import { useDirectMessagesSupport } from '@/hooks/useServerInfo'
 import { chatEntryTarget, chatUnreadTotal } from '@/utils/chatNavigation'
 
 // Chat's entry point and unread total, shared by the Chat tab (MainTabs) and
@@ -16,7 +16,7 @@ import { chatEntryTarget, chatUnreadTotal } from '@/utils/chatNavigation'
 // ['groups']/['chat-unread'] caches FeedScreen already populates.
 export function useChatEntry() {
   const navigation = useNavigation<any>()
-  const directMessagesSupport = useServerFeatureSupport('directMessages')
+  const directMessagesSupport = useDirectMessagesSupport()
 
   const { data: groups } = useQuery({ queryKey: ['groups'], queryFn: fetchGroups })
   const { data: legacyChatUnreadCounts } = useQuery({

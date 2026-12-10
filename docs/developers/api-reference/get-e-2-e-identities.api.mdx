@@ -1,0 +1,72 @@
+---
+id: get-e-2-e-identities
+title: "Get a member's public key identities"
+description: "All versions, newest first, never the recovery backup. Allowed for"
+sidebar_label: "Get a member's public key identities"
+hide_title: true
+hide_table_of_contents: true
+api: eJztVttu20YQ/ZXBvsQ2aMl1/cQWBRTUTd2mtWE7CAJLCEfkSNx4ubvdWcpmBQH9iH5hv6SYJW3LVZq89KVF9SKSe5kztzNnrZyngFE7e1apXC0pnh7TWUU26qiJVaYiLlnlN+rUVofRHZKtgGwZOi+H1CxTFXEZdP+aq4kxsKLA2lnOwNIdcYSFDhzlbUUBYk0QqHQrCh3Msbxt/Qgmxrg7qmDhwtR2rg1MZgFo0xdA2zlLwDUGbZeAsMBGm+4rcLGmcKeZ4OToZAQTC9T42E2t0RyhIbSc7LVMAWpksC4CU4TWb3kxmlqVKY8BG4oUxN21stiQypWcPKtUprR45zHWKlOBfml1oErlMbSUKS5ralDlaxU7L6c4ClC12cxkM3tnmVjWj4+O5O95zC7audEl6O2wl85GslE2o/dGlylJ4w8sJ9a7Ft38A5VR3AiS0nRLvn6Av4ssU1vmnpYxBOzE20gNf/76IdNbG7WNtKQgBlgvbe/aj9R9FMLc3X96QxkII1WTuLuaqYULDUaVqwojHUbdkNpsMhV1NLLv9Jj6y4dy7tSm/2Xq5OiL3Sz8pJm1XWag7QqNrjKgey9ZzsAFCLRyt1RBGShdh+afSxKF4MLHPHwO8Pu2QXsYCCucG8ogBrRsJD6w0pjqvJiUJfl4+BrtssUlFVATVhRgryBbjAtriv1RCqyr6PMWz9MDGmiwrLWlR+OQIIPcMoLi8nTy7fvzn1+/K6DBcMuAUJwcfVn0vQt3QUeCuXGlBHBOJbZMCS5TEEYIrWXQFuT2Q2dNN66ocdC4imCPiaCQlXNrugKchWKMXo+xjfW4v+BQ24UTxzJF99j4lP5HUKkonjr2Zgj3bKtS0oeH0jjZLY1LYteGkhJ9LFxrq/+T/99L/iZTDcXaDYMwjYRYq1wlk3RM44Eyu/G659WNylSPop8ZbTAqV3WMnvPxeIGN0XY0oBqVrtmJ8TvXBnB3Fr5Le6Eib1zXSFnJ6GAq2yDMJZfPCQOFSSuQbmbby1dSan01bW96TLAAUsOUkvd+0w6YCXgKnFKOZUnMEN0tWdgrek/ee4zvR6NRkcHAy5I3SeUdzQG93weZ3ghMLFMBfnh7DYvgGiguzq+u4Slzxi21LUbw0sUaMEgt2NgXBTYEd9jlU1uIFy7oX1Nf5fAyoYavE6hvChnakjJJf/J1yOcQycnFmcqe5pMq2xAkrH91+jTJkOHQUJJ07x2TKAfNcHl6dS23QWull1L9FfDHb78/4ZXVWNPUusVCl1paxs21oaRfhtiwaJARvNXiMdx8NNKzvXFFKzJCDyx29pMWghItzFttKuge6iWN2V64MeASteXYr/bS6AUPzoymdmpFlA10BZqBS+elGTs4OFgG13poqJlT4Fr7g4McHmxKN6a+7B2RTp7ax3sspLMMe8mkJt5PJ+dknF1CdFk6JgqNxKp1kljAIPwJscY4tV70oLg+gisiuHkjEzgFdnJxthuOnlPaWEsb9nybJUQr+ZAUZ0LqgpDN0HicKiVT3nFsMHHzoO1eUQQcfH/B4HsZdkvdcyn2rGDWT7z/L9a6AzFEuo9jb1CnACX2Wg+kd6PQa+HUY1KPWlGUYT5IylmmasdRdq7Xc2R6E8xmI59/aSkIZc0ytcKgZWQkAqs0y3Ol8gUapk8Edu9yYOx9+DuwD3rVCqYVmlbeVKZuRUk+yN7NbJOpfggmBP1iPya3ju2MbyHXx1Hw6vRabTZ/Auzhm/8=
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Get a member's public key identities"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/e2e/identity/{userId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+All versions, newest first, never the recovery backup. Allowed for
+yourself and for anyone sharing a family; otherwise 404. An empty
+list means the user has not set up encryption.
+
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-e-2-e-identities.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-e-2-e-identities.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-e-2-e-identities.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

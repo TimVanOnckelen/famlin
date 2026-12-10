@@ -29,7 +29,7 @@ import type { ProfileSection } from '@/screens/ProfileSectionScreen'
 import { useAuthStore } from '@/stores/authStore'
 import { updateMe } from '@/api/auth'
 import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
-import { useServerFeatureSupport } from '@/hooks/useServerInfo'
+import { useDirectMessagePolicy, useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { useThemeCatalog } from '@/hooks/useThemeCatalog'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { setLanguage } from '@/utils/storage'
@@ -54,6 +54,11 @@ export function ProfileScreen() {
   const { user, logout, updateUser } = useAuthStore()
   const availability = useProfileAvailability()
   const giftListsSupport = useServerFeatureSupport('giftLists')
+  // "Encrypted messages": shown wherever the server does E2E DMs, and also
+  // when an admin turned encryption off, so the member learns why.
+  const e2eSupport = useServerFeatureSupport('e2eDirectMessages')
+  const { encryptionDisabledByAdmin } = useDirectMessagePolicy()
+  const showEncryption = e2eSupport === 'supported' || encryptionDisabledByAdmin
   const theme = useThemeCatalog(i18nInstance.language || 'en')
   const [languageModalVisible, setLanguageModalVisible] = useState(false)
   const tabBarClearance = useTabBarClearance()
@@ -126,6 +131,12 @@ export function ProfileScreen() {
       icon: 'calendar',
       label: t('profile.calendarFeed.title'),
       onPress: open('calendar'),
+    },
+    showEncryption && {
+      key: 'encryption',
+      icon: 'shield',
+      label: t('e2e.title'),
+      onPress: open('encryption'),
     },
     availability.showExport && { key: 'data', icon: 'download', label: t('profile.yourData'), onPress: open('data') },
     availability.showDevices && {

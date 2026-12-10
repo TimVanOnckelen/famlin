@@ -9,6 +9,7 @@ import { uiStyle } from '@/constants/uiStyle'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAware'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
+import { E2eProfileSection } from '@/components/E2eProfileSection'
 import {
   AboutSettings,
   AccountSettings,
@@ -17,12 +18,13 @@ import {
   NotificationSettings,
 } from '@/components/profile/ProfileSettings'
 
-export type ProfileSection = 'notifications' | 'account' | 'calendar' | 'data' | 'devices' | 'about'
+export type ProfileSection = 'notifications' | 'account' | 'calendar' | 'encryption' | 'data' | 'devices' | 'about'
 
 const SECTIONS: Record<ProfileSection, { titleKey: string; Body: React.ComponentType }> = {
   notifications: { titleKey: 'profile.notifications', Body: NotificationSettings },
   account: { titleKey: 'profile.account', Body: AccountSettings },
   calendar: { titleKey: 'profile.calendarFeed.title', Body: CalendarFeedSection },
+  encryption: { titleKey: 'e2e.title', Body: E2eProfileSection },
   data: { titleKey: 'profile.yourData', Body: DataSettings },
   devices: { titleKey: 'profile.devicesShort', Body: DevicesSettings },
   about: { titleKey: 'profile.about', Body: AboutSettings },

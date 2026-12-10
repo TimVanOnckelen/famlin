@@ -143,9 +143,9 @@ Call `POST /api/chat/conversations/{id}/read` after displaying the latest page, 
 
 ### Conversation response compatibility
 
-Generalized messages carry `encryption` and nullable `encryptedPayload` fields for future formats. Current servers write `encryption: "none"` and do not accept encryption input; this is **not** an end-to-end-encryption feature.
+Generalized messages carry `encryption` and nullable `encryptedPayload` fields. `none` is a plaintext message. `v1` is an end-to-end encrypted private message (server feature `e2eDirectMessages`): `content` and `attachmentUrl` are `null` and only the participants' app can open `encryptedPayload`. The format is specified in [E2E encryption protocol](./e2e-encryption.md). An API token never holds the keys needed to read these messages.
 
-Clients support only `none`. For any other marker, render a generic unsupported-message placeholder instead of inferring text or media content, including in inbox previews.
+A client that doesn't implement a marker, `v1` included, must render a generic unsupported or encrypted placeholder instead of inferring text or media content, including in inbox previews.
 
 The old-server path is additive: do not probe generalized conversation routes blindly. `directMessages` appears only on supporting servers; otherwise use the existing family inbox and `/api/chat/groups/...` endpoints. Their `ChatMessage` response schema and behavior remain the compatibility contract for installed clients.
 

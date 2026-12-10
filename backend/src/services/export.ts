@@ -110,6 +110,7 @@ export async function buildExportArchive(
     wikiPages,
     mediaMirrorTargets,
     mediaMirrors,
+    e2eIdentities,
     themeCatalogs,
     installedThemes,
   ] = await Promise.all([
@@ -185,6 +186,7 @@ export async function buildExportArchive(
     // server from ever removing album assets it didn't put there.
     prisma.mediaMirrorTarget.findMany(),
     prisma.mediaMirror.findMany(),
+    prisma.e2eIdentity.findMany(),
     // Theme catalogs (issue #542): the followed repos WITHOUT their token (a
     // credential, re-entered after a restore) and the installed themes; their
     // font files ride along in uploads/themes/ below.
@@ -245,6 +247,7 @@ export async function buildExportArchive(
       wikiPages: wikiPages.length,
       mediaMirrorTargets: mediaMirrorTargets.length,
       mediaMirrors: mediaMirrors.length,
+      e2eIdentities: e2eIdentities.length,
       themeCatalogs: themeCatalogs.length,
       installedThemes: installedThemes.length,
       branding: branding.length,
@@ -266,6 +269,8 @@ export async function buildExportArchive(
   })
   archive.append(JSON.stringify(chatMessages, null, 2), { name: 'data/chat-messages.json' })
   archive.append(JSON.stringify(chatReads, null, 2), { name: 'data/chat-reads.json' })
+  // Public keys + password-wrapped recovery backups: ciphertext only.
+  archive.append(JSON.stringify(e2eIdentities, null, 2), { name: 'data/e2e-identities.json' })
   archive.append(JSON.stringify(mediaAlbumLinks, null, 2), { name: 'data/media-album-links.json' })
   archive.append(JSON.stringify(mediaPersonLinks, null, 2), { name: 'data/media-person-links.json' })
   archive.append(JSON.stringify(highlights, null, 2), { name: 'data/highlights.json' })
