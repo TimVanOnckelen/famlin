@@ -295,7 +295,16 @@ export async function buildApp() {
     // authenticates and authorizes them. POST /api/uploads keeps its limit.
     config: { rateLimit: false },
     async handler(request, reply) {
-      const requestedFile = requestPathname(request.raw.url).slice('/uploads/'.length)
+      // The router matched the RAW url, which it doesn't normalize, while the
+      // access hook above decides from the normalized path. A raw
+      // `/uploads/../xxxxxxx/<file>` matches this route but normalizes to a
+      // path outside /uploads/, so the hook never ran for it: refuse here
+      // rather than slice a storage key out of a path nobody authorized.
+      const pathname = requestPathname(request.raw.url)
+      if (!pathname.startsWith('/uploads/')) {
+        return reply.status(404).send({ error: getT(request)('errors.notFound') })
+      }
+      const requestedFile = pathname.slice('/uploads/'.length)
       try {
         const storage = getStorage()
         const canonical = /^([0-9a-f-]{36})\.(jpg|mp4)$/i.exec(requestedFile)
