@@ -15,7 +15,7 @@ import { ManagementError } from './services/familyManagement.js'
 import { TooManyAttachmentsError } from './services/settings.js'
 import { ZodError } from 'zod'
 import { DERIVED_DIR_NAME, resolveStoredHeicRendition } from './services/uploadVariants.js'
-import { canReadUpload } from './services/uploads.js'
+import { canReadUpload, isUploadSettled } from './services/uploads.js'
 import { resolveMissingThumbnail } from './services/thumbnailBackfill.js'
 import { uploadSourceKey } from './services/uploadSources.js'
 import { BRANDING_DIR_NAME, BRANDING_FILE_RE, brandingDir, getBranding } from './services/branding/index.js'
@@ -287,6 +287,8 @@ export async function buildApp() {
     }
   })
 
+  const UPLOAD_CACHE_CONTROL = 'private, max-age=86400'
+
   fastify.route({
     method: ['GET', 'HEAD'],
     url: '/uploads/*',
@@ -370,7 +372,16 @@ export async function buildApp() {
             contentType: rendition
               ? 'image/jpeg'
               : (types[path.extname(requestedFile).toLowerCase()] ?? 'application/octet-stream'),
-            cacheControl: 'private, max-age=0',
+            // A stored upload never changes under its URL once its
+            // conversion is done (isUploadSettled), so from then on the
+            // viewer's own cache may reuse it for a
+            // day instead of asking again on every view: with max-age=0
+            // each image in a feed or gallery cost a request, an
+            // authorization query and a storage round trip per render.
+            // `private` keeps it out of shared caches; a member removed from
+            // a family loses access here at once and to what their own
+            // device already holds within the day.
+            cacheControl: (await isUploadSettled(requestedFile)) ? UPLOAD_CACHE_CONTROL : 'private, max-age=0',
           })
         )
           return

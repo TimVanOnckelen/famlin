@@ -47,8 +47,23 @@ export interface PhotoItem {
 // album ever waits on the provider crawl — new assets show up one page-load
 // after the TTL instead of making that page-load slow.
 interface AlbumAssetsCacheEntry {
-  assets: MediaAssetSummary[]
+  // Newest capture first (ties: asset id descending) — the timeline's own
+  // order, established once per crawl instead of once per requested page.
+  assets: SortedAlbumAsset[]
   expiresAt: number
+}
+interface SortedAlbumAsset {
+  asset: MediaAssetSummary
+  takenAt: string
+}
+
+function sortAlbumAssets(assets: MediaAssetSummary[]): SortedAlbumAsset[] {
+  return assets
+    .map((asset) => ({ asset, takenAt: asset.takenAt ?? asset.addedAt ?? new Date(0).toISOString() }))
+    .sort((a, b) => {
+      if (a.takenAt !== b.takenAt) return a.takenAt < b.takenAt ? 1 : -1
+      return a.asset.id < b.asset.id ? 1 : a.asset.id > b.asset.id ? -1 : 0
+    })
 }
 const ALBUM_ASSETS_CACHE_TTL_MS = 60 * 1000
 const albumAssetsCache = new Map<string, AlbumAssetsCacheEntry>()
@@ -58,16 +73,16 @@ async function fetchAndCacheAlbumAssets(
   key: string,
   provider: string,
   externalAlbumId: string
-): Promise<MediaAssetSummary[]> {
+): Promise<SortedAlbumAsset[]> {
   const mediaProvider = getMediaProvider(provider)
   if (!mediaProvider) return []
 
-  const assets = await mediaProvider.listAlbumAssets(externalAlbumId)
+  const assets = sortAlbumAssets(await mediaProvider.listAlbumAssets(externalAlbumId))
   albumAssetsCache.set(key, { assets, expiresAt: Date.now() + ALBUM_ASSETS_CACHE_TTL_MS })
   return assets
 }
 
-async function listAlbumAssetsCached(provider: string, externalAlbumId: string): Promise<MediaAssetSummary[]> {
+async function listAlbumAssetsCached(provider: string, externalAlbumId: string): Promise<SortedAlbumAsset[]> {
   const key = `${provider}:${externalAlbumId}`
   const cached = albumAssetsCache.get(key)
   if (cached) {
@@ -136,6 +151,11 @@ function uploadAssetType(url: string): 'IMAGE' | 'VIDEO' {
   return UPLOAD_EXTENSION_TYPE[ext] ?? 'IMAGE'
 }
 
+const MEDIA_PROXY_URL_RE = /^\/api\/(?:media|immich)\/assets\/([^/]+)\/([^/]+)\//
+// Posts read per round on the post side; most carry at least one photo, so
+// one round normally fills a page.
+const POST_BATCH_MIN = 30
+
 export type PhotoTimelineResult =
   { ok: true; items: PhotoItem[]; nextCursor: string | null } | { ok: false; status: number; errorKey: string }
 
@@ -162,39 +182,24 @@ export async function getGroupPhotoTimeline(
     if (!anyMapping) return { ok: false, status: 404, errorKey: 'errors.mediaPersonLinkNotFound' }
   }
 
-  const [links, posts] = await Promise.all([
-    prisma.mediaAlbumLink.findMany({ where: { groupId } }),
-    // Bounded at family scale: one findMany filtered to the group, selecting
-    // only the columns a post-upload PhotoItem needs. Unbounded is fine here
-    // — a family group's total post count stays in the tens/hundreds, not
-    // millions — but this would need a date-window filter (or its own
-    // pagination source) if that assumption ever stops holding.
-    prisma.post.findMany({
-      where: {
-        AND: [await visiblePostsWhereFor([groupId], viewerId), { uploadedAssetUrls: { isEmpty: false } }],
-      },
-      select: { id: true, createdAt: true, uploadedAssetUrls: true },
-    }),
-  ])
+  // An unparseable cursor is treated as "start from the top" rather than a
+  // 400 — cursors are opaque to clients, so a malformed one can only come
+  // from a stale/corrupted value, and refusing the whole request over it
+  // would be a worse experience than just restarting the feed.
+  const cursor = options.cursor ? decodeCursor(options.cursor) : null
+  // "Comes after the cursor" in the timeline's order: newest capture first,
+  // ties by id descending (stable between items sharing a timestamp, e.g.
+  // several uploads on one post).
+  const isAfterCursor = (takenAt: string, id: string) =>
+    !cursor || takenAt < cursor.takenAt || (takenAt === cursor.takenAt && id < cursor.id)
+  // Each source below contributes at most this many items past the cursor.
+  // The page is the first `take` of them merged, and one extra anywhere
+  // means there is a next page — so no source is ever read in full, however
+  // large the library gets.
+  const want = options.take + 1
 
-  // Posts that embed a provider asset via its media-proxy URL (picked from
-  // the linked-album picker). Maps `${linkId}:${assetId}` to the embedding
-  // post and the verbatim stored URL, so the album item below can carry its
-  // post context — that's what lets clients offer like/comment/favorite on
-  // an album photo that was posted. First post wins if several embed the
-  // same asset.
-  const postByProxyAsset = new Map<string, { postId: string; assetUrl: string }>()
-  const MEDIA_PROXY_URL_RE = /^\/api\/(?:media|immich)\/assets\/([^/]+)\/([^/]+)\//
-  for (const post of posts) {
-    for (const url of post.uploadedAssetUrls) {
-      const match = MEDIA_PROXY_URL_RE.exec(url)
-      if (!match) continue
-      const key = `${match[1]}:${match[2]}`
-      if (!postByProxyAsset.has(key)) postByProxyAsset.set(key, { postId: post.id, assetUrl: url })
-    }
-  }
-
-  const items: PhotoItem[] = []
+  const links = await prisma.mediaAlbumLink.findMany({ where: { groupId } })
+  const candidates: PhotoItem[] = []
 
   // Album side — per-link fail-soft: a failing provider/album (network
   // error, misconfigured source, deleted album) logs and contributes zero
@@ -226,13 +231,25 @@ export async function getGroupPhotoTimeline(
           // below from their post — skip the album copy (issue #420).
           mirroredAssetIds(link.provider, link.externalAlbumId),
         ])
-        for (const asset of assets) {
+        const itemId = (assetId: string) => `album:${link.id}:${assetId}`
+        // The list is already in timeline order (and within one link the
+        // item id orders like the asset id), so the first asset past the
+        // cursor is found by bisection rather than by scanning the album.
+        let low = 0
+        let high = assets.length
+        while (low < high) {
+          const mid = (low + high) >> 1
+          if (isAfterCursor(assets[mid].takenAt, itemId(assets[mid].asset.id))) high = mid
+          else low = mid + 1
+        }
+        let taken = 0
+        for (let index = low; index < assets.length && taken < want; index++) {
+          const { asset, takenAt } = assets[index]
           if (personAssetIds && !personAssetIds.has(asset.id)) continue
           if (mirrored.has(asset.id)) continue
-          const takenAt = asset.takenAt ?? asset.addedAt ?? new Date(0).toISOString()
-          const postRef = postByProxyAsset.get(`${link.id}:${asset.id}`)
-          items.push({
-            id: `album:${link.id}:${asset.id}`,
+          taken++
+          candidates.push({
+            id: itemId(asset.id),
             source: 'album',
             type: asset.type,
             takenAt,
@@ -244,7 +261,6 @@ export async function getGroupPhotoTimeline(
             albumName: link.albumName,
             linkId: link.id,
             assetId: asset.id,
-            ...(postRef ? { postId: postRef.postId, postAssetUrl: postRef.assetUrl } : {}),
           })
         }
       } catch (err) {
@@ -253,71 +269,137 @@ export async function getGroupPhotoTimeline(
     })
   )
 
-  // Post-upload side. When person-filtering, a direct upload only matches
-  // through the face data Immich has for its mirrored copy (issue #420's
-  // upload mirror, see mirrorPeople.ts) — without the mirror, none match.
-  let personUploadKeys: Set<string> | null = null
-  if (options.personId) {
-    const keys = posts.flatMap((post) => uploadKeysIn(post.uploadedAssetUrls.filter((u) => u.startsWith('/uploads/'))))
-    personUploadKeys = await mirroredUploadKeysWithPerson(keys, options.personId).catch((err) => {
-      console.warn('photoTimeline: person filter failed for mirrored uploads:', err)
-      return new Set<string>()
-    })
+  // Post-upload side: the group's posts that carry media, read newest first
+  // in batches from the cursor's timestamp down, until enough photos are
+  // collected. (A post's photos all share its createdAt, so everything at or
+  // before the cursor's timestamp is fetched and the exact position is
+  // settled per item by isAfterCursor.)
+  const visible = await visiblePostsWhereFor([groupId], viewerId)
+  const cursorDate = cursor ? new Date(cursor.takenAt) : null
+  const postsWhere = {
+    AND: [
+      visible,
+      { uploadedAssetUrls: { isEmpty: false } },
+      ...(cursorDate && !Number.isNaN(cursorDate.getTime()) ? [{ createdAt: { lte: cursorDate } }] : []),
+    ],
   }
-  for (const post of posts) {
-    post.uploadedAssetUrls.forEach((url, index) => {
-      // Only bare /uploads/... paths. A media-proxy URL
-      // (/api/media/assets/... or the legacy /api/immich/assets/...)
-      // stored in a post's uploadedAssetUrls is an album asset the client
-      // picked from the linked-album picker — it's already covered by the
-      // album side above, so including it again here would duplicate it
-      // in the merged feed.
-      if (!url.startsWith('/uploads/')) return
-      if (personUploadKeys && !uploadKeysIn(url).some((key) => personUploadKeys.has(key))) return
-      items.push({
-        id: `post:${post.id}:${index}`,
-        source: 'post',
-        type: uploadAssetType(url),
-        takenAt: post.createdAt.toISOString(),
-        width: null,
-        height: null,
-        // Uploads have no separate renditions — clients already render
-        // post photos straight off this one URL.
-        thumbnailUrl: url,
-        previewUrl: url,
-        originalUrl: url,
-        postId: post.id,
-      })
+  const batchSize = Math.max(want, POST_BATCH_MIN)
+  let postItems = 0
+  let lastPostId: string | undefined
+  for (;;) {
+    const posts = await prisma.post.findMany({
+      where: postsWhere,
+      select: { id: true, createdAt: true, uploadedAssetUrls: true },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: batchSize,
+      ...(lastPostId ? { cursor: { id: lastPostId }, skip: 1 } : {}),
     })
+    if (posts.length === 0) break
+    lastPostId = posts[posts.length - 1].id
+
+    // When person-filtering, a direct upload only matches through the face
+    // data Immich has for its mirrored copy (issue #420's upload mirror, see
+    // mirrorPeople.ts) — without the mirror, none match.
+    let personUploadKeys: Set<string> | null = null
+    if (options.personId) {
+      const keys = posts.flatMap((post) =>
+        uploadKeysIn(post.uploadedAssetUrls.filter((u) => u.startsWith('/uploads/')))
+      )
+      personUploadKeys = await mirroredUploadKeysWithPerson(keys, options.personId).catch((err) => {
+        console.warn('photoTimeline: person filter failed for mirrored uploads:', err)
+        return new Set<string>()
+      })
+    }
+    for (const post of posts) {
+      const takenAt = post.createdAt.toISOString()
+      post.uploadedAssetUrls.forEach((url, index) => {
+        // Only bare /uploads/... paths. A media-proxy URL
+        // (/api/media/assets/... or the legacy /api/immich/assets/...)
+        // stored in a post's uploadedAssetUrls is an album asset the client
+        // picked from the linked-album picker — it's already covered by the
+        // album side above, so including it again here would duplicate it
+        // in the merged feed.
+        if (!url.startsWith('/uploads/')) return
+        if (personUploadKeys && !uploadKeysIn(url).some((key) => personUploadKeys.has(key))) return
+        const id = `post:${post.id}:${index}`
+        if (!isAfterCursor(takenAt, id)) return
+        postItems++
+        candidates.push({
+          id,
+          source: 'post',
+          type: uploadAssetType(url),
+          takenAt,
+          width: null,
+          height: null,
+          // Uploads have no separate renditions — clients already render
+          // post photos straight off this one URL.
+          thumbnailUrl: url,
+          previewUrl: url,
+          originalUrl: url,
+          postId: post.id,
+        })
+      })
+    }
+    // Whole posts only, so a post's photos are never split across the
+    // boundary of what was fetched.
+    if (postItems >= want || posts.length < batchSize) break
   }
 
   // Newest capture first; tiebreak descending by id for a stable order
   // between items sharing an exact timestamp (e.g. several uploads on the
   // same post).
-  items.sort((a, b) => {
+  candidates.sort((a, b) => {
     if (a.takenAt !== b.takenAt) return a.takenAt < b.takenAt ? 1 : -1
     return a.id < b.id ? 1 : -1
   })
 
-  let startIndex = 0
-  if (options.cursor) {
-    const decoded = decodeCursor(options.cursor)
-    // An unparseable cursor is treated as "start from the top" rather than a
-    // 400 — cursors are opaque to clients, so a malformed one can only come
-    // from a stale/corrupted value, and refusing the whole request over it
-    // would be a worse experience than just restarting the feed.
-    if (decoded) {
-      startIndex = items.findIndex(
-        (item) => item.takenAt < decoded.takenAt || (item.takenAt === decoded.takenAt && item.id < decoded.id)
-      )
-      if (startIndex === -1) startIndex = items.length
-    }
-  }
-
-  const page = items.slice(startIndex, startIndex + options.take)
-  const hasMore = startIndex + options.take < items.length
+  const page = candidates.slice(0, options.take)
+  const hasMore = candidates.length > options.take
   const last = page[page.length - 1]
   const nextCursor = hasMore && last ? encodeCursor(last.takenAt, last.id) : null
+
+  // Posts that embed one of this page's album assets via its media-proxy URL
+  // (picked from the linked-album picker): the album item carries that post
+  // and the verbatim stored URL — that's what lets clients offer
+  // like/comment/favorite on an album photo that was posted. The oldest post
+  // wins if several embed the same asset.
+  const albumItems = page.filter((item) => item.source === 'album')
+  if (albumItems.length > 0) {
+    const prefixes = albumItems.flatMap((item) => [
+      `/api/media/assets/${item.linkId}/${item.assetId}/`,
+      `/api/immich/assets/${item.linkId}/${item.assetId}/`,
+    ])
+    const embedding = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT p."id" FROM "Post" p
+      WHERE p."groupId" = ${groupId}
+        AND EXISTS (
+          SELECT 1 FROM unnest(p."uploadedAssetUrls") AS url, unnest(${prefixes}::text[]) AS prefix
+          WHERE starts_with(url, prefix)
+        )`
+    if (embedding.length > 0) {
+      const posts = await prisma.post.findMany({
+        where: { AND: [visible, { id: { in: embedding.map((row) => row.id) } }] },
+        select: { id: true, uploadedAssetUrls: true },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      })
+      const postByProxyAsset = new Map<string, { postId: string; assetUrl: string }>()
+      for (const post of posts) {
+        for (const url of post.uploadedAssetUrls) {
+          const match = MEDIA_PROXY_URL_RE.exec(url)
+          if (!match) continue
+          const key = `${match[1]}:${match[2]}`
+          if (!postByProxyAsset.has(key)) postByProxyAsset.set(key, { postId: post.id, assetUrl: url })
+        }
+      }
+      for (const item of albumItems) {
+        const postRef = postByProxyAsset.get(`${item.linkId}:${item.assetId}`)
+        if (postRef) {
+          item.postId = postRef.postId
+          item.postAssetUrl = postRef.assetUrl
+        }
+      }
+    }
+  }
 
   return { ok: true, items: page, nextCursor }
 }

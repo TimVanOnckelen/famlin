@@ -233,6 +233,73 @@ describe('GET /api/media/groups/:groupId/photos', () => {
     expect(new Set(seen).size).toBe(5) // disjoint pages — no id repeated across pages
   })
 
+  // Neither source is read in full any more: albums are entered at the
+  // cursor, posts are fetched in batches. This walks a library larger than
+  // one batch, with posts and album assets interleaved, sharing timestamps,
+  // and some posts carrying no direct upload at all, and expects exactly the
+  // order a full sort of everything gives.
+  it('pages a large mixed library in full-sort order without loading it whole', async () => {
+    const member = await createUser()
+    const group = await createGroupWithMember(member)
+    const at = (minute: number) => new Date(Date.UTC(2024, 4, 1, 0, minute)).toISOString()
+
+    const assets = Array.from({ length: 80 }, (_, i) => asset(`asset-${String(i).padStart(3, '0')}`, at(i * 2)))
+    __registerMediaProviderForTests(
+      makeFakeProvider(FAKE_PROVIDER_ID, {
+        async listAlbumAssets() {
+          return assets
+        },
+      })
+    )
+    const link = await prisma.mediaAlbumLink.create({
+      data: { groupId: group.id, provider: FAKE_PROVIDER_ID, externalAlbumId: 'big-album', albumName: 'Big' },
+    })
+
+    const expected: Array<{ takenAt: string; id: string }> = assets.map((a) => ({
+      takenAt: a.takenAt!,
+      id: `album:${link.id}:${a.id}`,
+    }))
+    const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+    for (let i = 0; i < 90; i++) {
+      // Every third post only embeds an album asset: no item of its own.
+      const urls =
+        i % 3 === 0
+          ? [`/api/media/assets/${link.id}/asset-000/preview.jpg`]
+          : [`/uploads/${uuid(i * 2)}.jpg`, `/uploads/${uuid(i * 2 + 1)}.jpg`]
+      // Pairs of posts share a timestamp, which also collides with an asset's.
+      const createdAt = new Date(at(Math.floor(i / 2) * 2))
+      const post = await prisma.post.create({
+        data: { authorId: member.id, groupId: group.id, content: `p${i}`, uploadedAssetUrls: urls, createdAt },
+      })
+      urls.forEach((url, index) => {
+        if (url.startsWith('/uploads/'))
+          expected.push({ takenAt: createdAt.toISOString(), id: `post:${post.id}:${index}` })
+      })
+    }
+    expected.sort((a, b) => (a.takenAt !== b.takenAt ? (a.takenAt < b.takenAt ? 1 : -1) : a.id < b.id ? 1 : -1))
+
+    const seen: string[] = []
+    let cursor: string | undefined
+    for (let page = 0; page < 50; page++) {
+      const res = await app.inject({
+        method: 'GET',
+        url: `/api/media/groups/${group.id}/photos?take=17${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+        headers: authHeader(member),
+      })
+      expect(res.statusCode).toBe(200)
+      const body = res.json() as {
+        items: Array<{ id: string; postId?: string; postAssetUrl?: string }>
+        nextCursor: string | null
+      }
+      seen.push(...body.items.map((i) => i.id))
+      const embedded = body.items.find((i) => i.id === `album:${link.id}:asset-000`)
+      if (embedded) expect(embedded.postAssetUrl).toBe(`/api/media/assets/${link.id}/asset-000/preview.jpg`)
+      if (!body.nextCursor) break
+      cursor = body.nextCursor
+    }
+    expect(seen).toEqual(expected.map((item) => item.id))
+  })
+
   it('fails soft: a throwing provider still yields the post uploads', async () => {
     const member = await createUser()
     const group = await createGroupWithMember(member)

@@ -41,6 +41,8 @@ type UploadRow = {
   chatConversationId: string | null
   participantUserIds: string[]
   livePhoto?: { assetKey: string } | null
+  // Optional like livePhoto: callers building a row by hand needn't set it.
+  processingStatus?: string
 }
 
 // Who an upload is for, as set by the site that attaches it:
@@ -52,11 +54,17 @@ export type UploadScope = { groupIds: string[]; circleId?: string | null } | typ
 export const SERVER_WIDE = 'server-wide' as const
 
 // Every /uploads/ request pays this lookup, so the rows are cached and
-// invalidated on write (the getAllSettings pattern) rather than given a TTL:
-// a stale "unbound" row would make a freshly posted photo unreadable to
-// everyone else until it expired.
-const rowCache = new Map<string, UploadRow | null>()
+// invalidated on write (the getAllSettings pattern), which is what keeps a
+// freshly posted photo from staying "unbound" and unreadable to everyone
+// else. The short expiry below only covers writes this process can't see.
+const rowCache = new Map<string, { row: UploadRow | null; expiresAt: number }>()
 const ROW_CACHE_MAX = 5000
+// Writes in this process invalidate the entry at once (below). The expiry is
+// for a write made by another replica, which this process never hears about:
+// without it a row cached as "unbound" just before the post was published
+// elsewhere would stay unreadable to everyone but its uploader, and a
+// re-scoped one readable, until a restart.
+const ROW_CACHE_TTL_MS = 15_000
 
 function cacheRow(assetKey: string, row: UploadRow | null): void {
   // Cheap bound on memory: an LRU would be better, but this cache exists to
@@ -66,7 +74,7 @@ function cacheRow(assetKey: string, row: UploadRow | null): void {
     const oldest = rowCache.keys().next().value
     if (oldest !== undefined) rowCache.delete(oldest)
   }
-  rowCache.set(assetKey, row)
+  rowCache.set(assetKey, { row, expiresAt: Date.now() + ROW_CACHE_TTL_MS })
 }
 
 export function invalidateUploadCache(assetKeys?: string[]): void {
@@ -75,7 +83,11 @@ export function invalidateUploadCache(assetKeys?: string[]): void {
 }
 
 async function getUploadRow(assetKey: string): Promise<UploadRow | null> {
-  if (rowCache.has(assetKey)) return rowCache.get(assetKey) ?? null
+  const cached = rowCache.get(assetKey)
+  if (cached && cached.expiresAt > Date.now()) return cached.row
+  // Re-insert rather than overwrite, so the oldest-first eviction above keeps
+  // meaning "least recently loaded".
+  rowCache.delete(assetKey)
   const row = await prisma.upload.findUnique({
     where: { assetKey },
     select: {
@@ -88,10 +100,21 @@ async function getUploadRow(assetKey: string): Promise<UploadRow | null> {
       chatConversationId: true,
       participantUserIds: true,
       livePhoto: { select: { assetKey: true } },
+      processingStatus: true,
     },
   })
   cacheRow(assetKey, row)
   return row
+}
+
+// Whether the files behind this /uploads/ path have reached their final
+// form. While a conversion is queued or running, the preview thumbnail made
+// at upload time is later replaced by the converted one under the same URL,
+// so only a settled upload may be cached by the viewer. An upload without a
+// row predates conversions and never changes.
+export async function isUploadSettled(pathOrFilename: string): Promise<boolean> {
+  const row = await getUploadRow(uploadAssetKey(pathOrFilename))
+  return !row || (row.processingStatus ?? 'ready') === 'ready'
 }
 
 // Can `userId` read the file at this /uploads/ path?

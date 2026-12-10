@@ -86,6 +86,9 @@ describe('/uploads/ auth guard — non-canonical paths', () => {
     const member = await createUser()
     const res = await app.inject({ method: 'GET', url: `/uploads/${filename}`, headers: authHeader(member) })
     expect(res.statusCode).toBe(200)
+    // A settled upload never changes under its URL: cacheable on the device
+    // (never by a shared cache), so a feed doesn't refetch every photo.
+    expect(res.headers['cache-control']).toBe('private, max-age=86400')
   })
 
   it.each([
