@@ -6,6 +6,10 @@ import {
   localizedThemeText,
   resolveUiTheme,
   themeAuthorUrl,
+  themeScreenshotUrl,
+  screenshotsFor,
+  setApiBaseUrl,
+  setMediaToken,
   type ServerThemes,
   type ThemeOption,
 } from '../index'
@@ -177,5 +181,28 @@ describe('resolveThemeLayout', () => {
     })
     expect(resolved.layout.webNav).toBe('topbar')
     expect(resolved.layout.mobileTabBar).toBe('bottom')
+  })
+})
+
+describe('theme screenshots', () => {
+  const shots = [
+    { n: 0, alt: { en: 'Desktop' }, device: 'desktop' as const },
+    { n: 1, alt: { en: 'Old catalog' } },
+    { n: 2, alt: { en: 'Phone' }, device: 'mobile' as const },
+  ]
+  it("puts the platform's own device first, keeping the author's order", () => {
+    expect(screenshotsFor(shots, 'mobile').map((s) => s.n)).toEqual([2, 0, 1])
+    expect(screenshotsFor(shots, 'web').map((s) => s.n)).toEqual([0, 1, 2])
+    expect(screenshotsFor(undefined, 'web')).toEqual([])
+  })
+  it('builds the screenshot URL with the revision and the media token', () => {
+    setApiBaseUrl('https://famlin.example/')
+    setMediaToken(null)
+    expect(themeScreenshotUrl('sun-set', 2, 7)).toBe('https://famlin.example/api/themes/sun-set/screenshots/2?v=7')
+    setMediaToken('a b')
+    expect(themeScreenshotUrl('sun-set', 0, 1)).toBe(
+      'https://famlin.example/api/themes/sun-set/screenshots/0?v=1&token=a%20b'
+    )
+    setMediaToken(null)
   })
 })

@@ -48,6 +48,7 @@ export function ThemesScreen() {
 
   const running = getActiveThemeId()
   const sheetId = pending ? (pending.value ?? defaultId) : null
+  const sheetTheme = sheetId ? catalog?.offered.find((s) => s.id === sheetId) : undefined
   const closeSheet = () => {
     setPending(null)
     setSaved(false)
@@ -132,6 +133,11 @@ export function ThemesScreen() {
       <ThemeApplySheet
         visible={!!pending}
         themeName={sheetId ? textFor(sheetId).name : ''}
+        screenshots={
+          sheetTheme?.screenshots?.length
+            ? { themeId: sheetTheme.id, version: sheetTheme.version, list: sheetTheme.screenshots }
+            : undefined
+        }
         saving={save.isPending}
         saved={saved}
         error={save.isError}

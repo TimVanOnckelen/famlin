@@ -889,7 +889,16 @@
       "default": "Predefinido"
     },
     "community": "Comunidade",
-    "by": "por {{name}}"
+    "by": "por {{name}}",
+    "screenshots": "Capturas de ecrã de {{name}}",
+    "screenshotOpen": "Ampliar captura de ecrã: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} de {{total}})",
+    "screenshotPrevious": "Anterior",
+    "screenshotNext": "Seguinte",
+    "screenshotDevice": {
+      "desktop": "Computador",
+      "mobile": "Telemóvel"
+    }
   },
   "navLinks": {
     "title": "Ligações da família"

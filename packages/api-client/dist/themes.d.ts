@@ -38,9 +38,15 @@ export interface ServerThemes {
     default: string;
     offered: ThemeOption[];
 }
+export interface ThemeScreenshot {
+    n: number;
+    alt: Record<string, string>;
+    device?: 'desktop' | 'mobile';
+}
 export interface ThemeSummary extends ThemeOption {
     version: number;
     tokens?: ThemeTokens;
+    screenshots?: ThemeScreenshot[];
     name: Record<string, string>;
     description: Record<string, string>;
     tags: string[];
@@ -49,6 +55,8 @@ export interface ThemeCatalog {
     default: string;
     offered: ThemeSummary[];
 }
+export declare function themeScreenshotUrl(themeId: string, n: number, version: number): string;
+export declare function screenshotsFor(screenshots: ThemeScreenshot[] | undefined, platform: ThemePlatform): ThemeScreenshot[];
 export declare function fetchThemes(): Promise<ThemeCatalog>;
 export interface ResolvedTheme {
     id: string;

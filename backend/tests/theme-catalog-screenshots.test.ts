@@ -40,7 +40,7 @@ describe('theme catalog screenshots', () => {
   })
   const repoWith = (
     shots: Record<string, Buffer>,
-    entryShots: { asset: string; sha256: string; alt: object }[],
+    entryShots: { asset: string; sha256: string; alt: object; device?: string }[],
     version = '1.0.0'
   ): FakeRepo => ({
     tag: `v${version}`,
@@ -272,6 +272,112 @@ describe('theme catalog screenshots', () => {
     expect(names.some((n) => n.includes('_catalogs'))).toBe(false)
   })
 
+  describe("members' theme store", () => {
+    const install = async (catalogId: string) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/admin/installed-themes',
+        headers: authHeader(admin),
+        payload: { catalogId, themeId: 'sunset' },
+      })
+      expect(res.statusCode, res.body).toBeLessThan(300)
+    }
+    const offer = (offered: string[]) =>
+      app.inject({
+        method: 'PUT',
+        url: '/api/admin/themes',
+        headers: authHeader(admin),
+        payload: { offered, default: 'famlin' },
+      })
+    const storeShots = async () => {
+      const res = await app.inject({ method: 'GET', url: '/api/themes', headers: authHeader(member) })
+      expect(res.statusCode).toBe(200)
+      return (res.json().offered as { id: string; screenshots?: unknown }[]).find((t) => t.id === 'sunset')?.screenshots
+    }
+    afterEach(async () => {
+      await prisma.setting.deleteMany({ where: { key: { in: ['themesOffered', 'themeDefault'] } } })
+      invalidateSettingsCache()
+    })
+
+    it("lists and serves an offered theme's screenshots, with device, to members", async () => {
+      const desk = await png(1600, 900)
+      const phone = await png(780, 1688, '#0a0')
+      installGithubMock({
+        [KEY]: repoWith({ 'd.png': desk, 'm.png': phone }, [
+          { ...shotEntry('d.png', desk, 'Desk'), device: 'desktop' },
+          { ...shotEntry('m.png', phone, 'Phone'), device: 'mobile' },
+        ]),
+      })
+      const catalog = await add()
+      expect(catalog.themes[0].screenshots).toEqual([
+        { n: 0, alt: { en: 'Desk' }, device: 'desktop' },
+        { n: 1, alt: { en: 'Phone' }, device: 'mobile' },
+      ])
+      await install(catalog.id)
+      const url = '/api/themes/sunset/screenshots/1'
+      // Installed but not offered: not in the store, not served.
+      expect(await storeShots()).toBeUndefined()
+      expect((await app.inject({ method: 'GET', url, headers: authHeader(member) })).statusCode).toBe(404)
+
+      expect((await offer(['famlin', 'sunset'])).statusCode).toBe(200)
+      invalidateSettingsCache()
+      expect(await storeShots()).toEqual([
+        { n: 0, alt: { en: 'Desk' }, device: 'desktop' },
+        { n: 1, alt: { en: 'Phone' }, device: 'mobile' },
+      ])
+      const res = await app.inject({ method: 'GET', url, headers: authHeader(member) })
+      expect(res.statusCode).toBe(200)
+      expect(res.headers['content-type']).toBe('image/webp')
+      expect(res.headers['x-content-type-options']).toBe('nosniff')
+      expect((await sharp(res.rawPayload).metadata()).height).toBeGreaterThan(1000)
+
+      // A media token works too (an <Image> uri can't send headers); nothing else does.
+      const token = (
+        await app.inject({ method: 'GET', url: '/api/uploads/media-token', headers: authHeader(member) })
+      ).json().token
+      expect((await app.inject({ method: 'GET', url: `${url}?v=1&token=${token}` })).statusCode).toBe(200)
+      expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401)
+      expect((await app.inject({ method: 'GET', url: `${url}?token=nope` })).statusCode).toBe(401)
+      for (const bad of [
+        '/api/themes/sunset/screenshots/2',
+        '/api/themes/sunset/screenshots/9',
+        '/api/themes/sunset/screenshots/..',
+        '/api/themes/famlin/screenshots/0',
+        '/api/themes/nope/screenshots/0',
+        '/api/themes/_catalogs/screenshots/0',
+      ]) {
+        expect((await app.inject({ method: 'GET', url: bad, headers: authHeader(member) })).statusCode, bad).toBe(404)
+      }
+    })
+
+    it('keeps showing the installed version while an update is pending, none once the catalog is gone', async () => {
+      const a = await png()
+      installGithubMock({ [KEY]: repoWith({ 'a.png': a }, [shotEntry('a.png', a, 'Old')]) })
+      const catalog = await add()
+      await install(catalog.id)
+      await offer(['famlin', 'sunset'])
+      invalidateSettingsCache()
+
+      const b = await png(900, 700, '#00f')
+      installGithubMock({ [KEY]: repoWith({ 'b.png': b }, [shotEntry('b.png', b, 'New')], '1.1.0') })
+      await refresh(catalog.id)
+      // Both kept: the latest for the admin, the installed one for members.
+      expect(fs.existsSync(path.join(dir(catalog.id, '1.0.0'), '0.webp'))).toBe(true)
+      expect(fs.existsSync(path.join(dir(catalog.id, '1.1.0'), '0.webp'))).toBe(true)
+      expect(await storeShots()).toEqual([{ n: 0, alt: { en: 'Old' } }])
+      const served = await app.inject({
+        method: 'GET',
+        url: '/api/themes/sunset/screenshots/0',
+        headers: authHeader(member),
+      })
+      expect((await sharp(served.rawPayload).metadata()).width).toBe(1200)
+
+      await app.inject({ method: 'DELETE', url: `/api/admin/theme-catalogs/${catalog.id}`, headers: authHeader(admin) })
+      await drainScreenshotQueue()
+      expect(await storeShots()).toBeUndefined()
+    })
+  })
+
   describe('catalog schema', () => {
     const base = buildTheme('sunset', '1.0.0').entry
     it('accepts screenshots and strips unknown keys', () => {
@@ -282,6 +388,19 @@ describe('theme catalog screenshots', () => {
       })
       expect(parsed).not.toHaveProperty('future')
       expect(parsed.screenshots?.[0]).toEqual({ asset: 'a.png', sha256: 'a'.repeat(64), alt: { en: 'x' } })
+    })
+    it('keeps a known device and drops an unknown one, never the screenshot', () => {
+      const s = { asset: 'a.png', sha256: 'a'.repeat(64), alt: { en: 'x' } }
+      const parsed = catalogEntrySchema.parse({
+        ...base,
+        screenshots: [
+          { ...s, device: 'mobile' },
+          { ...s, device: 'watch' },
+        ],
+      })
+      expect(parsed.screenshots?.[0].device).toBe('mobile')
+      expect(parsed.screenshots?.[1]).toMatchObject(s)
+      expect(parsed.screenshots?.[1].device).toBeUndefined()
     })
     it('drops (never rejects) invalid screenshots', () => {
       const s = { asset: 'a.png', sha256: 'a'.repeat(64), alt: { en: 'x' } }

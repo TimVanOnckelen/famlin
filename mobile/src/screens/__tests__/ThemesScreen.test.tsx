@@ -215,3 +215,36 @@ it("shows an installed theme with its style's miniature, a Community label and i
   })
   expect(entries).toBeDefined()
 })
+
+it("shows an installed theme's screenshots in the apply sheet, phone screenshots first", async () => {
+  const sunset = { ...offered('sunset', 'social', 4), source: 'catalog', version: 2, packageVersion: '1.2.0' }
+  jest.mocked(fetchThemes).mockResolvedValue({
+    default: 'famlin',
+    offered: [
+      ...list.map((o) => summary(o.id, o.style, names[o.id])),
+      {
+        ...summary('sunset', 'social', 'Sunset'),
+        ...sunset,
+        tokens: sunsetTokens,
+        screenshots: [
+          { n: 0, alt: { en: 'Sunset feed' }, device: 'desktop' },
+          { n: 1, alt: { en: 'Sunset on a phone' }, device: 'mobile' },
+        ],
+      },
+    ],
+  } as never)
+  await renderScreen([sunset])
+  fireEvent.press(await screen.findByRole('radio', { name: 'Sunset' }))
+  expect(await screen.findByText('themeStore.sheetTitle|Sunset')).toBeTruthy()
+  const images = screen.getAllByTestId(/^theme-screenshot-/)
+  expect(images.map((i) => i.props.accessibilityLabel)).toEqual(['Sunset on a phone', 'Sunset feed'])
+  expect(images[0].props.source.uri).toContain('/api/themes/sunset/screenshots/1?v=2')
+  expect(screen.getByText('themeStore.screenshotDevice.mobile')).toBeTruthy()
+})
+
+it('shows no screenshot strip for a theme without screenshots', async () => {
+  await renderScreen()
+  fireEvent.press(await screen.findByRole('radio', { name: 'Social' }))
+  expect(await screen.findByText('themeStore.sheetTitle|Social')).toBeTruthy()
+  expect(screen.queryAllByTestId(/^theme-screenshot-/)).toHaveLength(0)
+})

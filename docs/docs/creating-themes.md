@@ -203,11 +203,11 @@ Only these five keys are allowed, plus the optional `screenshots` list described
 
 ### Screenshots
 
-Every theme in the community repository **must** ship 1 to 3 screenshots, which admins see in the catalog overview before installing it. Put them in `themes/<id>/screenshots/` as `<name>.png` or `<name>.webp`, where `<name>` matches `^[a-z0-9][a-z0-9-]{0,40}$` (for example `feed.png`, `post-detail.webp`).
+Every theme in the community repository **must** ship 2 or 3 screenshots, **at least one of the desktop layout and one of the phone layout**. Admins see them in the catalog overview before installing the theme, and members see them in the theme store once it is offered. A landscape image counts as desktop, a portrait image (higher than wide) as a phone screenshot. Put them in `themes/<id>/screenshots/` as `<name>.png` or `<name>.webp`, where `<name>` matches `^[a-z0-9][a-z0-9-]{0,40}$` (for example `feed.png`, `post-detail.webp`).
 
 | Rule | Limit |
 | --- | --- |
-| Count | 1 to 3 (at least 1 is required) |
+| Count | 2 or 3, at least one landscape (desktop) and one portrait (phone) |
 | Size | at most 500 KB each |
 | Dimensions | width 600-2400 px, height 400-2400 px (read from the real file header) |
 | Format | real PNG or WebP (magic bytes checked); no symlinks |
@@ -221,7 +221,7 @@ For order and alt text add an optional `screenshots` list to `meta.json`; `en` i
 ]
 ```
 
-Without it the files are taken in name order and the alt text is the theme name. In the release they are attached as `<id>-<version>-<name>.<ext>` assets and listed in `catalog.json` as `screenshots: [{ asset, sha256, alt }]` (up to 3). Famlin downloads them, checks the digest, and re-encodes them to WebP (at most 1200 px wide, metadata removed) for the admin overview; a screenshot it cannot read is left out without failing the catalog (an `alt` may be up to 200 characters; an invalid `screenshots` list is ignored). Screenshots are downloaded in the background after you add or refresh a catalog, and they are not part of the export or the backups. Do not name companies or products in them either. In your own catalog `screenshots` is optional. Famlin ignores `catalog.json` keys it does not know, so a catalog can gain new fields without breaking older servers.
+Without it the files are taken in name order and the alt text is the theme name. In the release they are attached as `<id>-<version>-<name>.<ext>` assets and listed in `catalog.json` as `screenshots: [{ asset, sha256, alt, device, width, height }]` (up to 3; `device` is `desktop` or `mobile`, derived from the image size). Famlin downloads them, checks the digest, and re-encodes them to WebP (at most 1200 px wide, metadata removed) for the admin overview and the members' theme store, which puts each app's own kind first and labels them by `device`; a screenshot it cannot read is left out without failing the catalog (an `alt` may be up to 200 characters; an invalid `screenshots` list is ignored). Screenshots are downloaded in the background after you add or refresh a catalog, and they are not part of the export or the backups. Do not name companies or products in them either. In your own catalog `screenshots` is optional. Famlin ignores `catalog.json` keys it does not know, so a catalog can gain new fields without breaking older servers.
 
 ## Layout
 
@@ -349,7 +349,7 @@ The tools look for Famlin in `../famlin` (as above), then `./.famlin`. If your c
 | `npm run validate` | Checks every `themes/<id>/`: schema, contrast, fonts and licences, id rules, and that Famlin's generator can render it. Prints each problem with its path. |
 | `npm run build` | Runs the same validation, then writes the release (`catalog.json`, packages, fonts) into `dist/`. |
 | `npm run preview` | Writes a static page to `dist/preview/index.html` with light and dark swatches and a sample card for every theme, styled by Famlin's own generator. Open it in a browser. The built-in style itself (bevel, glass, ...) is not drawn there. |
-| `npm run screenshot` | Takes the [screenshots](#screenshots) of your theme in the real web app, for the `screenshots/` folder. |
+| `npm run screenshot` | Takes the [screenshots](#screenshots) of your theme in the real web app, for the `screenshots/` folder: the desktop feed, or with `--mobile` the feed on a phone-sized screen (this is the web app's phone layout: the Famlin phone apps are built separately and draw the same colours, corners and tab bar position, but can differ in details such as fonts, shadows and some style decorations, so a screenshot of the phone app is welcome too). |
 
 Pull requests also run these in CI. The workflow uploads the preview as the **`theme-preview`** artifact on every run, so reviewers (and you) can download and open it from the run's page.
 
@@ -397,7 +397,7 @@ When a theme is installed or updated, the server checks all of this. Anything th
 | Integrity | sha256 of the package and every font matches `catalog.json` |
 | Name and description | `en` present (name at most 40, description at most 200 characters); language keys like `en`, `pt-PT` or `es-419` |
 | `meta.json` (community repository) | exactly `version`, `name`, `description`, `tags`; `version` raised when `theme.json` or fonts change |
-| Screenshots | 1-3 per theme in the community repository (optional in other catalogs); PNG or WebP, at most 500 KB, 600-2400 x 400-2400 px; unreadable ones are skipped by Famlin, never fatal |
+| Screenshots | 2-3 per theme in the community repository, at least one desktop and one phone (optional in other catalogs); PNG or WebP, at most 500 KB, 600-2400 x 400-2400 px; unreadable ones are skipped by Famlin, never fatal |
 | Tags | only `modern`, `retro`, `dark`, `colourful`, `minimal` |
 
 ## Troubleshooting
