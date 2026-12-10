@@ -278,19 +278,55 @@ The last two switches are greyed out while direct messages are off. Admin conten
 
 ## Themes
 
-**Themes** change how the Famlin web and mobile apps look for your members; members pick one in **Profile → Appearance** (see [Appearance and themes](./notifications-and-profile.mdx#appearance-and-themes)). Open **Themes** in the admin sidebar (`/admin/themes`). The admin interface itself is never themed.
+**Themes** change how the Famlin web and mobile apps look for your members; members pick one in **Profile → Appearance** (see [Appearance and themes](./notifications-and-profile.mdx#appearance-and-themes)). Open **Themes** in the admin sidebar (`/admin/themes`). The page has two tabs: **On this server**, where you choose which themes members can pick and the default, and **Catalogs**, where you install themes (the tab shows how many updates are waiting). The admin interface itself is never themed.
 
 ![The Themes admin page](./img/admin-themes.png)
 
-- **Available themes** has a checkbox per theme: tick the ones members may choose. The standard **Famlin** theme is always offered and can't be unticked. If only Famlin is offered, members don't see an Appearance section at all.
+- **Available themes** lists every theme on your server with a checkbox: tick the ones members may choose. With many themes, use the search field (name, description, tags or author) and the filter (offered, not offered, community, built in); the list shows the first 12 until you click **Show all**, and **Offer all shown** / **Offer none shown** tick or untick everything the search and filter show at once. The standard **Famlin** theme is always offered and can't be unticked. If only Famlin is offered, members don't see an Appearance section at all.
 - **Default theme** is what members see until they pick one, and on the sign-in page. Only an offered theme can be the default. If you untick the theme that is currently the default, the default goes back to Famlin.
 - Press **Save** to apply. The web app picks changes up on the next page load; the mobile app on its next start from scratch.
-- Until you save the page for the first time, every built-in theme is offered. Once a list has been saved, a theme added in a later Famlin release is **not** offered automatically: come back here and tick it.
+- Famlin has one built-in theme, **Famlin**; every other theme (Social, Classic 95, Glass, Glossy '07, ...) comes from a [catalog](#community-themes-catalogs). An installed theme is never offered until you tick it here.
 - A member's own choice is never changed by you changing what is offered: if a theme they picked stops being offered, they simply see the server default instead, and their choice comes back if you offer it again.
 - A family's [brand colour](#branding) stays the accent colour in every theme.
 - The choice is part of the [data export](./managing-users-and-content.md) and comes back with a restore.
 
 For scripts, `GET /api/admin/themes` shows the themes available, the ones offered and the default, and `PUT /api/admin/themes` with `{"offered": [...], "default": "..."}` changes them (signed-in admin; an unknown theme or a default that isn't offered is rejected).
+
+### Community themes (catalogs)
+
+Apart from the standard Famlin theme, all themes are **community themes**, installed from a **catalog**: a GitHub repository whose **latest release** lists themes. A theme only carries colours, shapes, shadows and fonts and picks one of the built-in looks; it never contains code, so installing one can't run anything on your server or your members' devices. (Want to make one? See [Creating themes](./creating-themes.md).)
+
+![The Catalogs section of the Themes admin page](./img/admin-theme-catalogs.png)
+
+**The official catalog.** While the official Famlin catalog (the public GitHub repository `TimVanOnckelen/famlin-themes`, with the Social, Classic 95, Glass and Glossy '07 themes) isn't linked yet, **Catalogs** shows an **Add the official Famlin catalog** button. Famlin contacts GitHub only after you click it; nothing is fetched before. Once linked, the button disappears.
+
+**Link another catalog.** In **Catalogs**, type the repository as `owner/repo` (or paste its GitHub URL) and click **Add catalog**. Famlin reads the repository's latest release once to check it; if that fails you see why (repository or release not found, access refused, not a valid catalog, GitHub unreachable).
+
+- **Public repository:** nothing else is needed.
+- **Private repository:** add an **access token**: a GitHub *fine-grained personal access token* limited to **that one repository** with read-only **Contents** permission (nothing else). The token is only ever sent to `api.github.com`. It is write-only: after saving, Famlin shows **Token saved** with **Replace token** and **Remove token**, and never displays it again. It is dropped if you change the catalog's repository, and it is **not** part of the data export: enter it again after a restore.
+
+**Screenshots.** Under each theme the overview shows up to three preview images supplied by the theme's author; click one to enlarge it and step through the others. Once you install a theme and offer it, members see the same screenshots in the theme store (of the version you installed, also while an update is waiting). Famlin downloads them with the catalog (checking their checksum and re-encoding them as small WebP images), keeps them on the server, and removes them with the catalog. A screenshot that cannot be fetched or read is simply left out; it never makes the catalog report a problem, and they are not part of the data export (a refresh fetches them again).
+
+**Install, update, remove.** Each catalog shows how many themes it has, how many are installed and how many have an update. Click **Show themes** to open its list (it starts open when you have a single catalog), then search it and filter it to installed themes, themes with an update or themes not installed yet; once you have a catalog, the form to link another one folds away behind **Add a catalog**. Each catalog lists its themes, with who made each one ("by *name*", linked to their GitHub page when they gave a login). **Install** adds a theme to your server; installing does **not** offer it to members, so tick it under **Available themes** on the **On this server** tab (it shows a **Community** badge) and save, like a built-in theme. Famlin checks every catalog **once a day** and when you click **Check now**; when a newer version exists the button reads **Update to x.y.z**. Updates are never installed automatically: an admin clicks it. **Remove** deletes an installed theme, and members who were using it go back to the default theme. Removing a catalog does not remove the themes already installed from it.
+
+**What members see.** An installed theme appears in the theme store like any other, with a small **Community** label, who made it, a small drawing of its look in its own colours and its screenshots. On the web it applies at once; the mobile apps draw it from the next time they start. Apps that are too old to draw community themes simply don't list them.
+
+For scripts, the catalogs live under `/api/admin/theme-catalogs` and the installed themes under `/api/admin/installed-themes` (signed-in admin only; an API token is refused).
+
+## Navigation links
+
+**Navigation links** put your family's other services, such as webmail, a family tree, shared documents or an account portal, one click away inside Famlin. Open **Navigation links** in the admin sidebar (`/admin/nav-links`).
+
+![The Navigation links admin page](./img/admin-nav-links.png)
+
+- **Add link** adds a link. Give it a **Name** (up to 40 characters), an **Address** starting with `https://` or `http://`, and an **Icon**. Other kinds of address, such as `javascript:`, are refused.
+- **Opens in** decides where the link opens. **New tab** opens a new browser tab on the web and the phone's own browser in the mobile app. **Same tab** replaces Famlin in the current tab on the web, and opens a browser sheet on top of the mobile app, so members come straight back to Famlin when they close it.
+- **Visible to** limits a link to members of some families. Leave every family unticked to show the link to everyone. Members never receive links they aren't allowed to see. If you delete every family a link was limited to, the link stays hidden until you change it.
+- Use the arrows to change the order and the bin to remove a link. You can add up to 12 links. Press **Save** to apply.
+
+Members see the links in the web app's sidebar and under **Family links** on their profile in the web and mobile apps (see [Family links](./notifications-and-profile.mdx#family-links)). The links are part of the [data export](./managing-users-and-content.md) and come back with a restore.
+
+For scripts, `GET /api/admin/nav-links` returns every link and `PUT /api/admin/nav-links` with `{"links": [...]}` replaces the list (signed-in admin; see the API reference).
 
 ## Next steps
 

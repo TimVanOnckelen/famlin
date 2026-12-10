@@ -66,6 +66,45 @@ function renderShell(overrides: Partial<Parameters<typeof AppShell>[0]> = {}, se
   return { ...utils, onFeed, onPhotos, onChat, onFavorites, onProfile, onNewPost, onLogout }
 }
 
+describe('AppShell search pill (top bar layout)', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-style')
+    document.documentElement.removeAttribute('data-nav')
+  })
+
+  it('renders only under the top bar layout and opens search', async () => {
+    const onSearch = vi.fn()
+    const first = renderShell({ onSearch })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    expect(document.querySelector('.social-search')).toBeNull()
+    first.unmount()
+
+    // What theme-boot.js draws for the social style: its default top bar.
+    document.documentElement.setAttribute('data-style', 'social')
+    document.documentElement.setAttribute('data-nav', 'topbar')
+    renderShell({ onSearch })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    await userEvent.click(document.querySelector('.social-search')!)
+    expect(onSearch).toHaveBeenCalled()
+  })
+
+  it('follows the layout, not the style', async () => {
+    // A flat theme that asks for the top bar gets the pill ...
+    document.documentElement.setAttribute('data-nav', 'topbar')
+    const first = renderShell({ onSearch: vi.fn() })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    expect(document.querySelector('.social-search')).not.toBeNull()
+    first.unmount()
+
+    // ... and another style without it does not.
+    document.documentElement.removeAttribute('data-nav')
+    document.documentElement.setAttribute('data-style', 'bevel')
+    renderShell({ onSearch: vi.fn() })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    expect(document.querySelector('.social-search')).toBeNull()
+  })
+})
+
 describe('AppShell navigation', () => {
   it('marks the active tab with aria-current and styles it active', async () => {
     renderShell({ active: 'photos' })

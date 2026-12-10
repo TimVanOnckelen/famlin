@@ -43,6 +43,13 @@ tags:
       only as a SHA-256 hash. Creating a token requires an interactive login
       session — a request authenticated with another API token gets a `403`,
       so a leaked token can't mint replacements for itself.
+  - name: Navigation links
+    description: |
+      Admin-configured links to the family's other services (server feature
+      `customNavLinks`, issue #582), such as webmail or a family tree. Each
+      link may be limited to members of some families; members only ever
+      receive the links they may see. Only `http`/`https` addresses are
+      accepted.
   - name: Themes
     description: |
       Opt-in member themes (server feature `uiThemes`). A member picks a
@@ -778,7 +785,11 @@ paths:
                       `e2eDirectMessages` (end-to-end encrypted private
                       messages; listed only while direct messages and
                       encryption are both allowed), `familyAdmins`,
-                      `uiThemes` (`themes` below, `/api/themes`).
+                      `uiThemes` (`themes` below, `/api/themes`), `themeCatalogs`
+                      (installed community themes: a `ThemeOption`'s
+                      `source`, `version` and `cssUrl`), `themeLayouts`
+                      (a `ThemeOption`'s `layout`), `customNavLinks`
+                      (`/api/nav-links`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, directMessages, e2eDirectMessages, uiThemes]
                   directMessages:
                     type: object
@@ -871,6 +882,90 @@ paths:
               schema:
                 type: string
                 format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /themes/{id}/{version}/theme.css:
+    get:
+      operationId: getInstalledThemeCss
+      tags: [Themes]
+      summary: Download an installed theme's stylesheet
+      description: >-
+        Public, no authentication — the web app links it before anyone has
+        signed in. Only for a theme an admin installed from a theme catalog
+        (server feature `themeCatalogs`; a `ThemeOption`'s `cssUrl` is this
+        path). The current version is `Cache-Control: immutable` and an update
+        is a new URL; a request for any other version of an installed theme
+        (a client that cached the old URL) gets a `302` to the current URL with
+        `Cache-Control: no-cache`. The output is what the design-tokens
+        generator writes for a theme package, plus `@font-face` rules for the
+        theme's fonts.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9-]{1,30}$' }
+          example: sunset
+        - name: version
+          in: path
+          required: true
+          schema: { type: string }
+          example: 1.2.0
+      responses:
+        '200':
+          description: The stylesheet
+          content:
+            text/css:
+              schema: { type: string }
+        '302':
+          description: Another version of the installed theme was requested; redirects to the current one
+          headers:
+            Location:
+              schema: { type: string }
+              example: /themes/sunset/1.2.0/theme.css
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /themes/{id}/{version}/fonts/{file}:
+    get:
+      operationId: getInstalledThemeFont
+      tags: [Themes]
+      summary: Download a font of an installed theme
+      description: >-
+        Public. Only the `.woff2` files the installed theme's package
+        declares; same caching as the stylesheet, and the same `302` to the
+        current version's URL for another version of the theme when the current
+        version still declares that file name (else `404`). Never reachable
+        under `/uploads/`.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: sunset
+        - name: version
+          in: path
+          required: true
+          schema: { type: string }
+          example: 1.2.0
+        - name: file
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.woff2$' }
+          example: Sunset-Regular.woff2
+      responses:
+        '200':
+          description: The font file
+          content:
+            font/woff2:
+              schema: { type: string, format: binary }
+        '302':
+          description: Another version was requested; redirects to the current version's font
+          headers:
+            Location:
+              schema: { type: string }
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -4931,7 +5026,7 @@ paths:
       description: |
         Stores a diagnostic report for this server's admins, who read it on
         the admin UI's Diagnostics page. The mobile app sends one only when the
-        member records a feed scroll (Profile → Advanced) and taps "Send to
+        member records a feed scroll (Profile → About → Advanced) and taps "Send to
         admin". The server never forwards a report anywhere, and deletes it
         after 30 days. A member's own reports are part of their member export
         and are deleted with their account.
@@ -5065,7 +5160,10 @@ paths:
       operationId: listThemes
       tags: [Themes]
       summary: List the themes members can pick
-      description: The theme store's list. Server feature `uiThemes`.
+      description: >-
+        The theme store's list. Server feature `uiThemes`. Themes an admin
+        installed from a catalog (`source: catalog`) also carry their mobile
+        `tokens` here.
       responses:
         '200':
           description: The offered themes and the server default
@@ -5105,8 +5203,8 @@ paths:
         `famlin` is always offered, listed or not. Members whose chosen theme
         is no longer offered keep their choice; their clients fall back to
         the default. A theme added in a later release is not offered until
-        the admin ticks it (before the first save, every built-in theme is
-        offered).
+        the admin ticks it (before the first save, every installed theme is
+        offered; `famlin` is the only built-in one).
       requestBody:
         required: true
         content:
@@ -5135,6 +5233,90 @@ paths:
           description: >-
             Validation error, or `code` `unknownTheme` (an id this server
             doesn't have) or `themeNotOffered` (the default isn't offered).
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+
+  /api/nav-links:
+    get:
+      operationId: listNavLinks
+      tags: [Navigation links]
+      summary: List the navigation links the caller may see
+      description: >-
+        In display order. A link limited to some families is included only
+        for their members. Server feature `customNavLinks`.
+      responses:
+        '200':
+          description: The caller's links
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NavLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/admin/nav-links:
+    get:
+      operationId: getAdminNavLinks
+      tags: [Navigation links]
+      summary: Read every navigation link (admin only)
+      responses:
+        '200':
+          description: Every link, in display order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminNavLink'
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+    put:
+      operationId: updateAdminNavLinks
+      tags: [Navigation links]
+      summary: Replace the navigation links (admin only)
+      description: >-
+        Replaces the whole list; its order is the display order. A link sent
+        without an `id` gets a new one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [links]
+              properties:
+                links:
+                  type: array
+                  maxItems: 12
+                  items:
+                    $ref: '#/components/schemas/AdminNavLinkInput'
+      responses:
+        '200':
+          description: The saved list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminNavLink'
+        '400':
+          description: >-
+            Validation error (for example an address that isn't `http`/`https`),
+            or `code` `unknownGroup` (a family in `groupIds` doesn't exist).
         '401': { description: Authentication required }
         '403': { description: Administrator required }
 
@@ -6356,6 +6538,43 @@ components:
             type:
               $ref: '#/components/schemas/ReactionType'
 
+    NavLink:
+      type: object
+      required: [id, label, url, icon, openIn]
+      properties:
+        id: { type: string }
+        label: { type: string, maxLength: 40, example: Webmail }
+        url: { type: string, format: uri, example: 'https://mail.example.com' }
+        icon:
+          type: string
+          description: A Feather icon name; clients draw a generic link icon for one they lack.
+          example: mail
+        openIn:
+          type: string
+          enum: [browser, app]
+          description: >-
+            `browser` opens the system browser (a new tab on web); `app` opens
+            an in-app browser on mobile and the same tab on web.
+    AdminNavLink:
+      allOf:
+        - $ref: '#/components/schemas/NavLink'
+        - type: object
+          required: [groupIds]
+          properties:
+            groupIds:
+              type: array
+              description: Families whose members see the link; empty means every member.
+              items: { type: string }
+    AdminNavLinkInput:
+      type: object
+      required: [label, url]
+      properties:
+        id: { type: string, maxLength: 64 }
+        label: { type: string, minLength: 1, maxLength: 40 }
+        url: { type: string, maxLength: 2000, description: Must start with `http://` or `https://`. }
+        icon: { type: string, pattern: '^[a-z0-9-]{1,40}$', default: external-link }
+        groupIds: { type: array, maxItems: 100, items: { type: string }, default: [] }
+        openIn: { type: string, enum: [browser, app], default: browser }
     AdminThemes:
       type: object
       required: [available, offered, default]
@@ -6420,6 +6639,34 @@ components:
             (server feature `uiThemes`). May name a theme that is no longer
             offered: clients then fall back, the value is never rewritten.
 
+    ThemeLayout:
+      type: object
+      description: >-
+        Where a theme puts the menus, independent of its style (server
+        feature `themeLayouts`). Always complete: the style's defaults with
+        the theme package's own `layout` applied on top. A client without the
+        feature uses the defaults of the theme's `style`.
+      required: [webNav, mobileTabBar, webShortcutsColumn, webComposerCard]
+      properties:
+        webNav:
+          type: string
+          enum: [sidebar, topbar]
+          example: sidebar
+          description: Web, wide screens, a left sidebar or a top bar (a top bar also moves the narrow-screen tab bar to the top).
+        mobileTabBar:
+          type: string
+          enum: [bottom, top, floating]
+          example: bottom
+          description: The mobile app's tab bar, at the bottom in the style's skin, as a row at the top, or as a floating pill.
+        webShortcutsColumn:
+          type: boolean
+          example: false
+          description: Web feed, wide screens, a left column of shortcuts.
+        webComposerCard:
+          type: boolean
+          example: false
+          description: Web feed, an inline composer card above the posts.
+
     ThemeOption:
       type: object
       description: What a client needs to decide whether, and how, it can draw a theme.
@@ -6432,9 +6679,9 @@ components:
         style:
           type: string
           description: >-
-            The built-in style the theme draws with: `flat`, `bevel`, `gloss`
-            or `glass`. A newer server may name a style an older client
-            doesn't know; `minClient` then hides the theme there.
+            The built-in style the theme draws with: `flat`, `social`,
+            `bevel`, `glass` or `glossy`. A newer server may name a style an
+            older client doesn't know; `minClient` then hides the theme there.
           example: flat
         minClient:
           type: object
@@ -6448,6 +6695,80 @@ components:
         hasDark:
           type: boolean
           description: Whether the theme has a dark variant, drawn when the device prefers dark.
+        layout:
+          $ref: '#/components/schemas/ThemeLayout'
+        source:
+          type: string
+          enum: [builtin, catalog]
+          description: >-
+            Only present for an installed theme (`catalog`); absent means
+            built in. Server feature `themeCatalogs`.
+        version:
+          type: integer
+          example: 1
+          description: >-
+            Installed themes only here. An integer revision that changes on
+            every install or update of the theme, so a client can tell a
+            cached copy is stale. `ThemeSummary` carries it for every theme.
+        packageVersion:
+          type: string
+          example: 1.2.0
+          description: >-
+            Installed themes only: the theme package's semver. Additive and
+            informational; use `version` to compare.
+        cssUrl:
+          type: string
+          description: >-
+            Installed themes only: the path of the generated stylesheet,
+            `GET /themes/{id}/{version}/theme.css`. Web draws it with a
+            `<link>`.
+          example: /themes/sunset/1.2.0/theme.css
+        author:
+          type: object
+          description: >-
+            Who made the theme (additive, optional). `famlin` carries
+            `{ "name": "Famlin" }`; installed themes carry what their catalog
+            entry names, when it is valid.
+          required: [name]
+          properties:
+            name:
+              type: string
+              maxLength: 60
+              example: Jane Doe
+            github:
+              type: string
+              description: The author's GitHub login, when given.
+              example: janedoe
+
+    ThemeTokens:
+      type: object
+      description: >-
+        The mobile token set of an installed theme, what the design-tokens
+        generator writes to `mobile/src/themes/generated/<id>.ts` for a
+        built-in one. Validate the shape before using it.
+      required: [id, style, colors, dark, radii, elevation]
+      properties:
+        id: { type: string }
+        style: { type: string }
+        colors:
+          type: object
+          additionalProperties: { type: string }
+        dark:
+          type: object
+          nullable: true
+          additionalProperties: { type: string }
+        radii:
+          type: object
+          additionalProperties: { type: number }
+        elevation:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              y: { type: number }
+              opacity: { type: number }
+              radius: { type: number }
+              elevation: { type: number }
 
     ThemeSummary:
       allOf:
@@ -6455,7 +6776,18 @@ components:
         - type: object
           required: [version, name, description, tags]
           properties:
-            version: { type: integer, example: 1 }
+            version:
+              type: integer
+              example: 1
+              description: >-
+                An integer revision: a built-in's own, an installed theme's
+                install/update counter (its semver is `packageVersion`).
+            tokens:
+              description: >-
+                Installed themes only, and only in `GET /api/themes` (not in
+                `server-info`).
+              allOf:
+                - $ref: '#/components/schemas/ThemeTokens'
             name:
               type: object
               description: Localised name keyed by language code; `en` is always present.
@@ -6467,7 +6799,7 @@ components:
               additionalProperties: { type: string }
             tags:
               type: array
-              items: { type: string, enum: [modern, retro] }
+              items: { type: string, enum: [modern, retro, dark, colourful, minimal] }
 
     Group:
       type: object

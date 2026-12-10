@@ -263,10 +263,10 @@
     "appearance": {
       "title": "Appearance",
       "description": "Choose how Famlin looks for you.",
-      "serverDefault": "Server default",
-      "serverDefaultDescription": "Uses the server's theme: {{theme}}",
       "fellBack": "The theme you chose isn't available any more, so the default is shown.",
-      "saveError": "Couldn't save your theme. Please try again."
+      "saveError": "Couldn't save your theme. Please try again.",
+      "currentTheme": "Theme: {{name}}",
+      "change": "Change"
     }
   },
   "apiTokens": {
@@ -851,5 +851,64 @@
       "addMember": "Add a member",
       "add": "Add"
     }
+  },
+  "social": {
+    "nav": {
+      "label": "Sections",
+      "members": "Members",
+      "onThisDay": "On this day",
+      "wiki": "Family Wiki",
+      "giftLists": "Gift lists",
+      "families": "Your families"
+    },
+    "composer": {
+      "label": "Share something",
+      "prompt": "What's new with the family, {{name}}?",
+      "photo": "Photo",
+      "milestone": "Milestone",
+      "poll": "Poll"
+    },
+    "search": {
+      "placeholder": "Search {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "Themes",
+    "breadcrumb": "Profile / Appearance",
+    "back": "Back to profile",
+    "subtitle": "Change how Famlin looks for you. Your posts, families and settings stay exactly the same.",
+    "filterLabel": "Filter themes",
+    "thumbLabel": "Preview of the {{name}} theme",
+    "inUse": "In use",
+    "apply": "Apply",
+    "applyNamed": "Apply {{name}}",
+    "preview": "Preview",
+    "previewNamed": "Preview {{name}}",
+    "previewing": "Previewing {{name}}",
+    "cancel": "Cancel",
+    "useServerDefault": "Use the server default ({{theme}})",
+    "followingServerDefault": "You're following the server default ({{theme}}).",
+    "none": "There are no other themes to choose from.",
+    "footer": "Your family's colours are kept in every theme. Your server admin chooses which themes are offered here.",
+    "tags": {
+      "all": "All",
+      "modern": "Modern",
+      "retro": "Retro",
+      "default": "Default"
+    },
+    "community": "Community",
+    "by": "by {{name}}",
+    "screenshots": "Screenshots of {{name}}",
+    "screenshotOpen": "Enlarge screenshot: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} of {{total}})",
+    "screenshotPrevious": "Previous",
+    "screenshotNext": "Next",
+    "screenshotDevice": {
+      "desktop": "Desktop",
+      "mobile": "Phone"
+    }
+  },
+  "navLinks": {
+    "title": "Family links"
   }
 }

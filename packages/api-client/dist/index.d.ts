@@ -55,5 +55,7 @@ export { E2E_MESSAGE_ENCRYPTION, E2eError, generateIdentity, publicIdentity, ass
 export type { E2eAttachmentV1, E2eErrorCode, E2eIdentityKeys, E2eKeyEntryV1, E2eMessageContentV1, E2eMessagePayloadV1, E2ePublicIdentity, E2eRecoveryBackupV1, E2eTransferPayloadV1, EncryptMessageInput, DecryptMessageInput, TransferRequest, } from './e2e';
 export { e2eMyIdentitiesQueryKey, e2eUserIdentitiesQueryKey, fetchMyE2eIdentities, fetchUserE2eIdentities, publishE2eIdentity, updateE2eRecoveryBackup, putE2eTransfer, takeE2eTransfer, sendEncryptedChatMessage, uploadEncryptedAttachment, setChatConversationEncryption, } from './e2eApi';
 export type { E2ePublishedIdentity, E2eOwnIdentity, PublishE2eIdentityBody, SendEncryptedChatMessageBody, ChatConversationEncryptionState, } from './e2eApi';
-export type { ThemePlatform, ThemeMinClient, ThemeOption, ServerThemes, ThemeSummary, ThemeCatalog, ResolvedTheme, } from './themes';
-export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText } from './themes';
+export type { ThemePlatform, ThemeMinClient, ThemeAuthor, ThemeOption, ServerThemes, ThemeSummary, ThemeScreenshot, ThemeTokens, ThemeCatalog, ResolvedTheme, ThemeLayout, } from './themes';
+export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText, isCommunityTheme, themeAuthorUrl, themeScreenshotUrl, screenshotsFor, resolveThemeLayout, STYLE_LAYOUT_DEFAULTS, THEME_LAYOUT_KEYS, } from './themes';
+export type { NavLink } from './navLinks';
+export { fetchNavLinks } from './navLinks';

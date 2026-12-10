@@ -19,6 +19,9 @@ export const radii = {
   xxxl: 24,
   // Fully rounded ends (chips, pills, buttons).
   pill: 100,
+  // Feed blocks (post cards, story tray, banner). Social makes them full
+  // width with square corners; today's value is the post card's `lg`.
+  feedBlock: 18,
 }
 
 export type RadiusToken = keyof typeof radii

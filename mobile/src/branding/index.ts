@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { fetchServerInfo, type Branding } from '@famlin/api-client'
 import { colors, DEFAULT_COLORS } from '@/constants/colors'
 import { getServerUrl } from '@/utils/storage'
-import { applyThemeTokens, cacheResolvedTheme, getActiveThemeId, getThemeBaseColors } from '@/themes'
+import { cacheResolvedTheme, loadCachedTheme, getActiveThemeId, getThemeBaseColors } from '@/themes'
 import { useAuthStore } from '@/stores/authStore'
 
 // Per-family branding (issue #164) on mobile. The app's styles are built
@@ -151,13 +151,13 @@ export async function refreshBranding(serverUrl: string): Promise<void> {
     const branding = info.branding ?? null
     const url = normalize(serverUrl)
     const user = useAuthStore.getState().user
-    const themeId = await cacheResolvedTheme(url, user?.id ?? null, info.themes, user?.uiTheme)
+    await cacheResolvedTheme(url, user?.id ?? null, info.themes, user?.uiTheme)
     await writeCache({ serverUrl: url, branding })
     hasCacheForServer = true
     if (!screensLoaded) {
       currentServerUrl = url
       // First connect: the theme applies with the brand, before the screens.
-      applyThemeTokens(themeId)
+      await loadCachedTheme(url)
       applyBrandingToColors(branding)
     }
   } catch {

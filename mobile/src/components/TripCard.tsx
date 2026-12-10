@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   closedCard: {
     borderRadius: radii.xxl,
     overflow: 'hidden',
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.border,
     ...elevation.cardSubtle,

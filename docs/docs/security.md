@@ -216,7 +216,17 @@ Members can see these fields in their profile; admins see current device state o
 
 ### Scroll diagnostic reports
 
-A member who measures feed scrolling (Profile → Advanced) can send the report to the server's admins or share it themselves; nothing leaves the phone until they do. A report holds the phone model, OS and app version and frame/post counts — no content, names or server address. Reports are rate-limited to 10 per member per hour, deleted after 30 days, and never forwarded anywhere by the server.
+A member who measures feed scrolling (Profile → About → Advanced in the mobile app) can send the report to the server's admins or share it themselves; nothing leaves the phone until they do. A report holds the phone model, OS and app version and frame/post counts — no content, names or server address. Reports are rate-limited to 10 per member per hour, deleted after 30 days, and never forwarded anywhere by the server.
+
+### Theme catalogs
+
+An admin can install [community themes](./creating-themes.md) from a GitHub repository (its latest release). That downloads files onto your server, so it is restricted:
+
+- **Admin session only.** Catalogs and installed themes are managed only from a signed-in admin session, never with an API token, even one with admin access.
+- **Only GitHub.** Famlin talks to `https://api.github.com` and follows at most one redirect, and only to GitHub's own download hosts (`*.githubusercontent.com`). The repository name is validated, so it can't be used to reach another address.
+- **Themes are data, not code.** A theme package may contain colours, shapes, shadows, a font stack and font files, nothing else. Every value is checked against a strict format, so a theme can't inject CSS rules, scripts or markup. Colours must meet the accessibility contrast rules, and every downloaded file must match the checksum published in the catalog and stay under a size limit. Fonts must be `.woff2` files with an open licence.
+- **Nothing happens by itself.** Famlin checks daily whether a newer version exists and shows it to the admin, but never installs or updates a theme without a click, and an installed theme is not offered to members until the admin chooses to offer it.
+- **The token for a private repository** is a [saved secret](#secrets-in-server-settings): stored unencrypted in the database, never shown again, never logged, left out of backups and exports (enter it again after a restore) and sent to GitHub's API only, never to the download host. Give it a fine-grained token with read-only access to the one repository's contents. Changing the repository removes the saved token.
 
 ### Webhooks
 

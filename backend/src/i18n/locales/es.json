@@ -174,7 +174,20 @@
     "unknownWebhookEvent": "Evento de webhook desconocido",
     "webhookDisabled": "Este webhook está desactivado",
     "themeNotOffered": "Este tema no está disponible en este servidor",
-    "unknownTheme": "Tema desconocido"
+    "unknownTheme": "Tema desconocido",
+    "catalogNotFound": "Catálogo no encontrado. Compruebe el nombre del repositorio y añada un token para un repositorio privado.",
+    "catalogUnauthorized": "GitHub denegó el acceso a este catálogo. Compruebe el token.",
+    "catalogInvalid": "La última versión de este repositorio no es un catálogo de temas válido",
+    "catalogNetwork": "No se pudo conectar con GitHub. Inténtelo de nuevo más tarde.",
+    "catalogExists": "Este catálogo ya se ha añadido",
+    "themeNotInCatalog": "Este tema no está en la última versión del catálogo",
+    "themeInvalid": "El paquete del tema no es válido",
+    "themeContrast": "Los colores del tema no cumplen el contraste de texto requerido",
+    "themeChecksum": "Un archivo de tema descargado no coincide con su suma de comprobación",
+    "themeTooLarge": "Un archivo de tema es más grande de lo permitido",
+    "themeIdTaken": "Ya existe un tema con este id",
+    "themeNotInstalled": "Este tema no está instalado",
+    "themeNoUpdate": "No hay una versión más reciente de este tema"
   },
   "notifications": {
     "newPost": "{{author}} ha publicado en {{group}}: \"{{excerpt}}\"",

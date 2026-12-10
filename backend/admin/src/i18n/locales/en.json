@@ -54,7 +54,8 @@
     "diagnostics": "Diagnostics",
     "backups": "Backups",
     "webhooks": "Webhooks",
-    "themes": "Themes"
+    "themes": "Themes",
+    "navLinks": "Navigation links"
   },
   "devices": {
     "title": "Mobile devices",
@@ -751,6 +752,7 @@
         "updateCheck": "Update check",
         "pruneDiagnosticReports": "Prune diagnostic reports",
         "mediaMirror": "Immich upload mirror",
+        "themeCatalogCheck": "Theme catalog check",
         "pruneWebhookDeliveries": "Prune webhook deliveries"
       }
     },
@@ -1172,6 +1174,115 @@
     "errors": {
       "unknownTheme": "The theme is not known to this server.",
       "themeNotOffered": "The default theme must be one of the offered themes."
-    }
+    },
+    "catalogs": {
+      "title": "Catalogs",
+      "description": "A catalog is a GitHub repository whose latest release lists community themes. Themes contain colours, shapes and fonts only, never code. Install the ones you want, then offer them on the On this server tab.",
+      "addTitle": "Add a catalog",
+      "repoLabel": "GitHub repository",
+      "repoHint": "Written as owner/repo, or paste the repository URL. The latest release is used.",
+      "tokenLabel": "Access token (optional)",
+      "tokenHint": "Only for private repositories: a fine-grained token with read-only access to Contents of this one repository.",
+      "add": "Add catalog",
+      "adding": "Adding...",
+      "empty": "No catalogs yet.",
+      "status": {
+        "ok": "Up to date",
+        "error": "Problem",
+        "pending": "Not checked yet"
+      },
+      "refresh": "Check now",
+      "refreshing": "Checking...",
+      "removeCatalog": "Remove catalog",
+      "removeCatalogConfirm": "Remove the catalog {{repo}}? Themes already installed from it stay installed.",
+      "lastChecked": "Last checked {{date}}",
+      "neverChecked": "Not checked yet. The server checks daily.",
+      "errors": {
+        "catalogNotFound": "The repository or its latest release was not found.",
+        "catalogUnauthorized": "GitHub refused access. For a private repository, add a token with read access to its Contents.",
+        "catalogInvalid": "The release is not a valid theme catalog.",
+        "catalogNetwork": "GitHub could not be reached. Try again later.",
+        "unknown": "The last check failed."
+      },
+      "tokenSaved": "Token saved",
+      "replaceToken": "Replace token",
+      "removeToken": "Remove token",
+      "removeTokenConfirm": "Remove the saved token? Private repositories will no longer be readable.",
+      "addToken": "Add token",
+      "saveToken": "Save token",
+      "noThemes": "This catalog lists no themes.",
+      "installedVersion": "Installed {{version}}",
+      "install": "Install",
+      "updateTo": "Update to {{version}}",
+      "removeTheme": "Remove",
+      "removeThemeConfirm": "Remove the theme {{name}}? Members using it go back to the default theme.",
+      "community": "Community",
+      "screenshots": "Screenshots of {{name}}",
+      "screenshotOpen": "Enlarge screenshot: {{alt}}",
+      "screenshotCaption": "{{alt}} ({{n}} of {{total}})",
+      "screenshotPrevious": "Previous",
+      "screenshotNext": "Next",
+      "by": "by {{name}}",
+      "addOfficial": "Add the official Famlin catalog",
+      "officialHint": "The official catalog holds the Social, Classic 95, Glass and Glossy '07 themes. Famlin contacts GitHub only after you click this button.",
+      "filters": {
+        "all": "All themes",
+        "installed": "Installed",
+        "updates": "Update available",
+        "notInstalled": "Not installed"
+      },
+      "counts": "{{total}} themes, {{installed}} installed",
+      "updatesCount_one": "{{count}} update",
+      "updatesCount_other": "{{count}} updates",
+      "showThemes": "Show themes ({{count}})",
+      "hideThemes": "Hide themes"
+    },
+    "tabs": {
+      "server": "On this server",
+      "catalogs": "Catalogs"
+    },
+    "searchPlaceholder": "Search themes",
+    "filterLabel": "Show",
+    "filters": {
+      "all": "All themes",
+      "offered": "Offered",
+      "notOffered": "Not offered",
+      "community": "Community",
+      "builtin": "Built in"
+    },
+    "summary": "{{offered}} of {{total}} offered",
+    "shownOf": "{{shown}} of {{total}} shown",
+    "offerShown": "Offer all shown",
+    "unofferShown": "Offer none shown",
+    "showAll_one": "Show all {{count}}",
+    "showAll_other": "Show all {{count}}",
+    "noMatch": "No themes match the search or filter.",
+    "table": {
+      "offered": "Offered",
+      "theme": "Theme",
+      "author": "Author"
+    },
+    "offerNamed": "Offer {{name}}",
+    "defaultBadge": "Default"
+  },
+  "navLinks": {
+    "title": "Navigation links",
+    "description": "Add links to your family's other services, such as webmail, a family tree or shared documents. Members see them in the Famlin web and mobile apps. Links are shown in this order. In the mobile app, New tab opens the phone's browser and Same tab opens a browser on top of Famlin.",
+    "empty": "No links yet.",
+    "untitled": "New link",
+    "label": "Name",
+    "icon": "Icon",
+    "url": "Address",
+    "urlInvalid": "Enter an address that starts with https:// or http://",
+    "openIn": "Opens in",
+    "openInBrowser": "New tab",
+    "openInApp": "Same tab",
+    "visibleTo": "Visible to",
+    "visibleToHint": "Tick no families to show this link to every member.",
+    "add": "Add link",
+    "remove": "Remove link",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "max": "You can add up to {{max}} links."
   }
 }

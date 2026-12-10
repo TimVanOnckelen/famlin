@@ -73,12 +73,15 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  /* Overlay on a photo, so a fixed light-chip/dark-text pair: --fam-text-title
+     turns light under a dark theme scheme (e.g. Glass dark) and would vanish
+     on this near-white background. */
   background: rgba(255, 255, 255, 0.92);
   border-radius: var(--r-pill);
   padding: 3px 12px 3px 3px;
   font-size: 13px;
   font-weight: 800;
-  color: var(--fam-text-title);
+  color: #233036;
   backdrop-filter: blur(4px);
 }
 

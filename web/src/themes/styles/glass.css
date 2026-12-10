@@ -1,0 +1,436 @@
+/* "Glass" built-in style (issue #542) — the Glass theme: a fixed gradient
+   page with frosted, translucent surfaces, floating glass bars (detached,
+   26–28px radius, pill rows/chips/reactions) after the "Liquid Glass"
+   designs. Not done (needs markup): the floating top-right toolbar pill
+   (search / notifications / New post), the date eyebrow above the page title
+   and the story rings' conic gradient. Everything is scoped under
+   [data-style='glass'] (on <html>, or on a ThemePicker preview) and uses the
+   theme's variables only. The dark variant (data-scheme='dark') swaps the
+   variables; the rules here are the same for both. */
+
+/* ── Page ───────────────────────────────────────────────────────────────── */
+[data-style='glass'] body {
+  background: linear-gradient(160deg, var(--fam-glass-from), var(--fam-glass-to)) fixed;
+  min-height: 100vh;
+}
+
+/* ── Frosted surfaces ───────────────────────────────────────────────────── */
+[data-style='glass'] .post-card-inner,
+[data-style='glass'] .side-panel-section,
+[data-style='glass'] .profile-section,
+[data-style='glass'] .modal-card,
+[data-style='glass'] .post-detail-modal,
+[data-style='glass'] .user-menu-dropdown,
+[data-style='glass'] .sidebar,
+[data-style='glass'] .mobile-header,
+[data-style='glass'] .bottom-nav,
+[data-style='glass'] .theme-option,
+[data-style='glass'] .filter-chip,
+[data-style='glass'] .btn-secondary,
+[data-style='glass'] .field-input,
+[data-style='glass'] .modal-textarea {
+  background: var(--fam-surface);
+  border-color: var(--fam-glass-border);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+[data-style='glass'] .post-card-inner,
+[data-style='glass'] .side-panel-section,
+[data-style='glass'] .profile-section,
+[data-style='glass'] .modal-card,
+[data-style='glass'] .post-detail-modal,
+[data-style='glass'] .user-menu-dropdown {
+  border: 1px solid var(--fam-glass-border);
+}
+[data-style='glass'] .post-card-milestone {
+  border-width: 1.5px;
+  border-color: var(--fam-milestone);
+}
+[data-style='glass'] .post-actions,
+[data-style='glass'] .comments-section {
+  border-top-color: var(--fam-border);
+}
+[data-style='glass'] .btn-secondary:hover:not(:disabled),
+[data-style='glass'] .filter-chip:hover {
+  background: var(--fam-primary-tint);
+}
+[data-style='glass'] .filter-chip-active,
+[data-style='glass'] .filter-chip-active:hover,
+[data-style='glass'] .group-select-chips .filter-chip-active,
+[data-style='glass'] .group-select-chips .filter-chip-active:hover,
+[data-style='glass'] .media-picker-person-filter .filter-chip-active,
+[data-style='glass'] .media-picker-person-filter .filter-chip-active:hover {
+  background: var(--fam-grad);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* Primary actions pick up the theme's gradient. */
+[data-style='glass'] .btn-primary {
+  background: var(--fam-grad);
+}
+[data-style='glass'] .btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+/* ── Liquid Glass (after the owner's "Famlin Liquid Glass" designs) ─────── */
+[data-style='glass'] {
+  --glass-bar-bg: rgba(255, 255, 255, 0.58);
+  --glass-bar-blur: blur(24px) saturate(180%);
+  --glass-bar-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.12);
+  --glass-card-bg: rgba(255, 255, 255, 0.88);
+  --glass-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --glass-chip-bg: rgba(118, 118, 128, 0.12);
+  --glass-hover-bg: rgba(0, 0, 0, 0.05);
+  --glass-active-bg: color-mix(in srgb, var(--fam-primary) 13%, transparent);
+  --glass-r-card: 26px;
+  --glass-r-bar: 28px;
+}
+[data-style='glass'][data-scheme='dark'] {
+  --glass-bar-bg: rgba(30, 41, 59, 0.52);
+  --glass-bar-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.4);
+  --glass-card-bg: rgba(30, 41, 59, 0.74);
+  --glass-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --glass-chip-bg: rgba(235, 235, 245, 0.14);
+  --glass-hover-bg: rgba(255, 255, 255, 0.08);
+  --glass-active-bg: color-mix(in srgb, var(--fam-primary-light) 24%, transparent);
+}
+
+/* Floating bars: regular glass with the design's lit top edge, detached from
+   the viewport edges, so the feed scrolls underneath them. */
+[data-style='glass'] .sidebar,
+[data-style='glass'] .mobile-header,
+[data-style='glass'] .bottom-nav,
+[data-style='glass'] .user-menu-dropdown {
+  background: var(--glass-bar-bg);
+  -webkit-backdrop-filter: var(--glass-bar-blur);
+  backdrop-filter: var(--glass-bar-blur);
+  border: 1px solid var(--fam-glass-border);
+  box-shadow: var(--glass-bar-shadow);
+}
+[data-style='glass'] .user-menu-dropdown {
+  border-radius: 22px;
+}
+@media (min-width: 721px) {
+  [data-style='glass'] .sidebar {
+    top: 12px;
+    height: calc(100vh - 24px);
+    margin: 12px 0 12px 12px;
+    border-radius: var(--glass-r-bar);
+    padding: 18px 12px;
+    gap: 14px;
+    box-sizing: border-box;
+  }
+}
+@media (min-width: 1101px) {
+  [data-style='glass'] .sidebar {
+    width: 268px;
+  }
+}
+@media (max-width: 720px) {
+  [data-style='glass'] .mobile-header {
+    top: 8px;
+    margin: 8px 12px 0;
+    padding: 6px 10px 6px 16px;
+    border-radius: 999px;
+  }
+  [data-style='glass'] .bottom-nav {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 4px;
+    border-radius: 999px;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  [data-style='glass'] .app-shell-main {
+    padding-bottom: 104px;
+  }
+}
+[data-style='glass'] .sidebar-wordmark,
+[data-style='glass'] .mobile-header-wordmark {
+  color: var(--fam-text-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+[data-style='glass'] .sidebar-brand {
+  padding: 0 10px 6px;
+}
+/* Pill rows; the active one gets the accent tint instead of a solid slab. */
+[data-style='glass'] .sidebar-item,
+[data-style='glass'] .sidebar-shortcuts-hint {
+  height: 40px;
+  padding-block: 0;
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--fam-text-title);
+}
+[data-style='glass'] .sidebar-item:hover,
+[data-style='glass'] .sidebar-shortcuts-hint:hover,
+[data-style='glass'] .user-menu-sidebar .user-menu-trigger:hover {
+  background: var(--glass-hover-bg);
+  color: var(--fam-text-title);
+}
+[data-style='glass'] .sidebar-item-active,
+[data-style='glass'] .sidebar-item-active:hover {
+  background: var(--glass-active-bg);
+  color: var(--fam-primary);
+  font-weight: 600;
+}
+[data-style='glass'] .sidebar-shortcuts-hint {
+  height: 36px;
+  font-size: 13px;
+  color: var(--fam-text-muted);
+}
+[data-style='glass'] .sidebar-footer {
+  border-top-color: var(--fam-glass-border);
+}
+[data-style='glass'] .user-menu-trigger {
+  border-radius: 999px;
+}
+[data-style='glass'] .bottom-nav-item {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  border-radius: 999px;
+  color: var(--fam-text-title);
+  font-size: 10px;
+  font-weight: 600;
+}
+[data-style='glass'] .bottom-nav-item:hover {
+  color: var(--fam-text-title);
+}
+[data-style='glass'] .bottom-nav-item-active {
+  background: var(--glass-active-bg);
+  color: var(--fam-primary);
+}
+[data-style='glass'] .mobile-header-action {
+  border-radius: 50%;
+  color: var(--fam-text-title);
+}
+[data-style='glass'] .mobile-header-action:hover,
+[data-style='glass'] .mobile-header-action[aria-current='page'] {
+  background: var(--glass-hover-bg);
+  color: var(--fam-primary);
+}
+
+/* Cards: 26px radius, near-white sheets with the design's hairline shadow. */
+[data-style='glass'] .post-card-inner,
+[data-style='glass'] .side-panel-section,
+[data-style='glass'] .profile-section {
+  background: var(--glass-card-bg);
+  border-radius: var(--glass-r-card);
+  box-shadow: var(--glass-card-shadow);
+}
+[data-style='glass'] .modal-card,
+[data-style='glass'] .post-detail-modal {
+  border-radius: 34px;
+  background: var(--glass-bar-bg);
+  -webkit-backdrop-filter: var(--glass-bar-blur);
+  backdrop-filter: var(--glass-bar-blur);
+  box-shadow: var(--glass-bar-shadow);
+}
+[data-style='glass'] .post-card-milestone {
+  background: linear-gradient(135deg, var(--fam-milestone-bg), var(--fam-milestone-bg-strong));
+  box-shadow: var(--glass-card-shadow);
+}
+[data-style='glass'] .feed-heading h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Pills: chips, reactions, secondary buttons — grey wash, no hairline. */
+[data-style='glass'] .filter-chip,
+[data-style='glass'] .action-btn,
+[data-style='glass'] .feed-members-button,
+[data-style='glass'] .btn-secondary {
+  background: var(--glass-chip-bg);
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 999px;
+  color: var(--fam-text-title);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+[data-style='glass'] .filter-chip {
+  height: 36px;
+  padding-block: 0;
+  font-size: 14px;
+}
+[data-style='glass'] .action-btn,
+[data-style='glass'] .feed-members-button {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+[data-style='glass'] .action-btn:hover,
+[data-style='glass'] .feed-members-button:hover,
+[data-style='glass'] .btn-secondary:hover:not(:disabled),
+[data-style='glass'] .filter-chip:hover {
+  background: var(--glass-hover-bg);
+  color: var(--fam-text-title);
+}
+/* The selected chip keeps the accent gradient over the grey wash above. */
+[data-style='glass'] .filter-chip-active,
+[data-style='glass'] .filter-chip-active:hover {
+  background: var(--fam-grad);
+  color: #fff;
+}
+[data-style='glass'] .action-btn-active,
+[data-style='glass'] .action-btn-active:hover {
+  background: var(--glass-active-bg);
+  color: var(--fam-primary);
+}
+[data-style='glass'] .btn {
+  height: 44px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-style='glass'] .btn-primary {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 6px 16px color-mix(in srgb, var(--fam-primary) 32%, transparent);
+}
+
+[data-style='glass'] .modal-overlay {
+  background: rgba(var(--fam-primary-rgb), 0.18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* ThemePicker's mock — scoped to the preview wrapper itself. */
+.theme-preview[data-style='glass'] {
+  background: linear-gradient(160deg, var(--fam-glass-from), var(--fam-glass-to));
+}
+.theme-preview[data-style='glass'] .theme-preview-card {
+  background: var(--fam-surface);
+  border: 1px solid var(--fam-glass-border);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.theme-preview[data-style='glass'] .theme-preview-button {
+  background: var(--fam-grad);
+}
+
+/* Keyboard focus must stay visible against the glass in both schemes. */
+[data-style='glass'] :focus-visible {
+  outline: 2px solid var(--fam-primary);
+  outline-offset: 2px;
+}
+[data-style='glass'][data-scheme='dark'] :focus-visible {
+  outline-color: var(--fam-primary-light);
+}
+
+/* ── Dark scheme: semantic tints that are light in the default theme ───── */
+[data-style='glass'][data-scheme='dark'] {
+  --fam-milestone-bg: rgba(238, 177, 84, 0.16);
+  --fam-milestone-bg-strong: rgba(238, 177, 84, 0.28);
+  --fam-milestone-text: #f6dfae;
+  --fam-milestone-ink: #f0c987;
+  --fam-milestone-divider: rgba(238, 177, 84, 0.4);
+  --fam-trip-bg: rgba(49, 142, 162, 0.2);
+  --fam-trip-tint: rgba(49, 142, 162, 0.3);
+  --fam-trip-border: rgba(49, 142, 162, 0.5);
+  --fam-trip-dark: #7cc7dc;
+  --fam-circle-tint: rgba(237, 131, 94, 0.22);
+  --fam-circle-dark: #f4a98f;
+  --fam-update-bg: rgba(237, 131, 94, 0.22);
+  --fam-danger-bg: rgba(224, 90, 76, 0.2);
+  color-scheme: dark;
+}
+/* The dark indigo primary is too dim for text and icons on the dark glass, so
+   the primary *text* colour is lifted; solid primary backgrounds that carry
+   white text keep the deep shade instead. A family brand (inline on <html>)
+   still wins over both, as everywhere else. */
+:root[data-theme][data-style='glass'][data-scheme='dark'] {
+  --fam-primary: color-mix(in srgb, var(--fam-primary-light) 55%, var(--fam-text-title));
+}
+[data-style='glass'][data-scheme='dark'] .badge-primary,
+[data-style='glass'][data-scheme='dark'] .bottom-nav-fab,
+[data-style='glass'][data-scheme='dark'] .skip-link,
+[data-style='glass'][data-scheme='dark'] .media-picker-check,
+[data-style='glass'][data-scheme='dark'] .fam-switch:checked,
+[data-style='glass'][data-scheme='dark'] .photo-tile-action,
+[data-style='glass'][data-scheme='dark'] .chat-bubble-own,
+[data-style='glass'][data-scheme='dark'] .chat-send-button,
+[data-style='glass'][data-scheme='dark'] .profile-avatar-badge {
+  background: var(--fam-primary-dark);
+}
+/* Initial avatars paint var(--fam-primary) inline (Avatar.tsx). */
+[data-style='glass'][data-scheme='dark'] [style*='background: var(--fam-primary)'] {
+  background: var(--fam-primary-dark) !important;
+}
+/* Text on a tinted chip: the tints are dark here, so use the lifted text colours. */
+[data-style='glass'][data-scheme='dark'] .post-group-chip,
+[data-style='glass'][data-scheme='dark'] .poll-option-pct,
+[data-style='glass'][data-scheme='dark'] .event-rsvp-option-mine {
+  color: var(--fam-primary);
+}
+[data-style='glass'][data-scheme='dark'] .trip-card-last-stop svg,
+[data-style='glass'][data-scheme='dark'] .trip-card-hero-placeholder,
+[data-style='glass'][data-scheme='dark'] .trip-detail-cover-placeholder,
+[data-style='glass'][data-scheme='dark'] .trip-detail-empty-icon {
+  color: var(--fam-trip-dark);
+}
+[data-style='glass'][data-scheme='dark'] .sidebar-item-active,
+[data-style='glass'][data-scheme='dark'] .sidebar-item:hover,
+[data-style='glass'][data-scheme='dark'] .filter-chip:hover {
+  color: var(--fam-text-title);
+}
+[data-style='glass'][data-scheme='dark'] .post-card-milestone .comment-bubble {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* ── No backdrop-filter support: opaque surfaces instead ───────────────── */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-style='glass'] .post-card-inner,
+  [data-style='glass'] .side-panel-section,
+  [data-style='glass'] .profile-section,
+  [data-style='glass'] .modal-card,
+  [data-style='glass'] .post-detail-modal,
+  [data-style='glass'] .user-menu-dropdown,
+  [data-style='glass'] .sidebar,
+  [data-style='glass'] .mobile-header,
+  [data-style='glass'] .bottom-nav,
+  [data-style='glass'] .theme-option,
+  [data-style='glass'] .filter-chip,
+  [data-style='glass'] .btn-secondary,
+  [data-style='glass'] .field-input,
+  [data-style='glass'] .modal-textarea {
+    background: var(--fam-bg);
+  }
+}
+
+/* ── Reduced transparency: opaque surfaces, no blur ─────────────────────── */
+@media (prefers-reduced-transparency: reduce) {
+  [data-style='glass'] .post-card-inner,
+  [data-style='glass'] .side-panel-section,
+  [data-style='glass'] .profile-section,
+  [data-style='glass'] .modal-card,
+  [data-style='glass'] .post-detail-modal,
+  [data-style='glass'] .user-menu-dropdown,
+  [data-style='glass'] .sidebar,
+  [data-style='glass'] .mobile-header,
+  [data-style='glass'] .bottom-nav,
+  [data-style='glass'] .theme-option,
+  [data-style='glass'] .filter-chip,
+  [data-style='glass'] .btn-secondary,
+  [data-style='glass'] .field-input,
+  [data-style='glass'] .modal-textarea {
+    background: var(--fam-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-style='glass'] .modal-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

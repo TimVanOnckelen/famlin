@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { fetchServerInfo, resolveUiTheme, type ResolvedTheme, type User } from '@famlin/api-client'
+import { fetchServerInfo, resolveUiTheme, type ResolvedTheme, type ThemeLayout, type User } from '@famlin/api-client'
 import { WEB_THEME_LEVEL, applyTheme } from '@/utils/theme'
 
 // Draws the theme the member chose (issue #542), or the server default while
@@ -23,10 +23,15 @@ export function useUiTheme(user: User | null, ready = true): ResolvedTheme | nul
   const id = resolved?.id
   const style = resolved?.style
   const hasDark = resolved?.hasDark
+  const cssUrl = resolved?.cssUrl
+  const layoutKey = resolved ? JSON.stringify(resolved.layout) : undefined
   useEffect(() => {
-    if (!id || !style || hasDark === undefined) return
-    applyTheme({ id, style, hasDark, fellBack: false }, { remember: signedIn })
-  }, [id, style, hasDark, signedIn])
+    if (!id || !style || hasDark === undefined || !layoutKey) return
+    applyTheme(
+      { id, style, hasDark, fellBack: false, cssUrl, layout: JSON.parse(layoutKey) as ThemeLayout },
+      { remember: signedIn }
+    )
+  }, [id, style, hasDark, cssUrl, layoutKey, signedIn])
 
   return resolved
 }

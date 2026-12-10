@@ -13,6 +13,9 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { tabScreenEdges, uiLayout, uiStyle } from '@/constants/uiStyle'
+import { FilterChip, TabTitleBar } from '@/components/style/FeedChrome'
+import { useTabBarClearance } from '@/components/style/FloatingTabBar'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +33,7 @@ import { useCursorPagination } from '@/hooks/useCursorPagination'
 import { PhotoItem, Post } from '@/types'
 import { fetchAlbumPosts, fetchGroups, getGroupPhotoTimeline, getGroupMediaPeople } from '@famlin/api-client'
 import { getUploadUrl } from '@/api/uploads'
+import { getThemeScheme } from '@/themes'
 
 const PhotoRow = React.memo(function PhotoRow({
   row,
@@ -128,6 +132,11 @@ const AlbumStripTile = React.memo(function AlbumStripTile({
 export function PhotosScreen() {
   const { t } = useTranslation()
   const brandName = getBranding()?.name ?? null
+  const topBar = uiLayout.current.mobileTabBar === 'top'
+  const tabBarClearance = useTabBarClearance()
+  const styledBar = uiStyle.current === 'glossy' || uiStyle.current === 'bevel'
+  // The feed's styled chips, so the filter rows look the same on both tabs.
+  const styledChips = styledBar || uiStyle.current === 'glass'
   const navigation = useNavigation<any>()
   const { width } = useWindowDimensions()
 
@@ -290,20 +299,25 @@ export function PhotosScreen() {
   }, [albums, openAlbum, t])
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView style={styles.container} edges={tabScreenEdges()}>
+      <StatusBar barStyle={getThemeScheme() === 'dark' ? 'light-content' : 'dark-content'} />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <BrandLogo size={36} />
-        {(hasGroups && groups!.length === 1) || !!brandName ? (
-          <View style={styles.headerTitleWrapper}>
-            <Text style={styles.headerGroupName} numberOfLines={1}>
-              {hasGroups && groups!.length === 1 ? groups![0].name : brandName}
-            </Text>
-          </View>
-        ) : null}
-      </View>
+      {/* Header: the top tab row's header (Social) already sits above this
+      screen; Glossy and Famlin 95 draw the same bar their feed has. */}
+      {topBar ? null : styledBar ? (
+        <TabTitleBar title={t('tabs.photos')} icon="grid" />
+      ) : (
+        <View style={styles.header}>
+          <BrandLogo size={36} />
+          {(hasGroups && groups!.length === 1) || !!brandName ? (
+            <View style={styles.headerTitleWrapper}>
+              <Text style={styles.headerGroupName} numberOfLines={1}>
+                {hasGroups && groups!.length === 1 ? groups![0].name : brandName}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      )}
 
       {/* Group filter chips */}
       {hasGroups && groups!.length > 1 && (
@@ -315,13 +329,15 @@ export function PhotosScreen() {
             showsHorizontalScrollIndicator={false}
             renderItem={({ item }) => {
               const isActive = activeGroupId === item.id
+              const onPress = () => {
+                setSelectedGroupId(item.id)
+                setSelectedPersonId(null)
+              }
+              if (styledChips) return <FilterChip label={item.name} active={isActive} onPress={onPress} />
               return (
                 <TouchableOpacity
                   style={[styles.groupChip, isActive && styles.groupChipActive]}
-                  onPress={() => {
-                    setSelectedGroupId(item.id)
-                    setSelectedPersonId(null)
-                  }}
+                  onPress={onPress}
                   accessibilityState={{ selected: isActive }}
                 >
                   <Text style={[styles.groupChipText, isActive && styles.groupChipTextActive]}>{item.name}</Text>
@@ -344,15 +360,15 @@ export function PhotosScreen() {
             renderItem={({ item }) => {
               const isAll = item.id === null
               const isActive = isAll ? selectedPersonId === null : selectedPersonId === item.id
+              const onPress = () => (isAll ? setSelectedPersonId(null) : setSelectedPersonId(item.id))
+              if (styledChips) return <FilterChip label={item.label} active={isActive} onPress={onPress} />
               return (
                 <TouchableOpacity
                   style={[styles.personChip, isActive && styles.personChipActive]}
-                  onPress={() => (isAll ? setSelectedPersonId(null) : setSelectedPersonId(item.id))}
+                  onPress={onPress}
                   accessibilityState={{ selected: isActive }}
                 >
-                  <Text style={[styles.personChipText, isActive && styles.personChipTextActive]}>
-                    {isAll ? item.label : item.label}
-                  </Text>
+                  <Text style={[styles.personChipText, isActive && styles.personChipTextActive]}>{item.label}</Text>
                 </TouchableOpacity>
               )
             }}
@@ -378,7 +394,7 @@ export function PhotosScreen() {
           maxToRenderPerBatch={4}
           windowSize={7}
           updateCellsBatchingPeriod={50}
-          contentContainerStyle={styles.gridContainer}
+          contentContainerStyle={[styles.gridContainer, !!tabBarClearance && { paddingBottom: tabBarClearance }]}
           refreshControl={
             <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />
           }
@@ -414,7 +430,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingVertical: 10,
     paddingLeft: 16,
     paddingRight: 12,
@@ -446,7 +462,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -471,7 +487,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },

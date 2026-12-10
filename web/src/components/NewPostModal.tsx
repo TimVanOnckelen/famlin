@@ -43,18 +43,21 @@ export function NewPostModal({
   defaultGroupId,
   onClose,
   initialAsset,
+  initialType,
 }: {
   groups: Group[]
   defaultGroupId: string | null
   onClose: () => void
   initialAsset?: PhotoItem | null
+  // Opens with this post type selected (the Social composer card's shortcuts).
+  initialType?: (typeof COMPOSER_TYPES)[number]
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const userId = useAuthStore((state) => state.user?.id)
   const initialGroupId = groups.find((group) => group.id === defaultGroupId)?.id ?? groups[0]?.id ?? ''
-  const [draftController] = useState(() =>
-    getPostDraft(postDraftStorageKey(userId), {
+  const [draftController] = useState(() => {
+    const controller = getPostDraft(postDraftStorageKey(userId), {
       selectedGroupIds: initialGroupId ? [initialGroupId] : [],
       selectedCircleId: null,
       type: 'UPDATE',
@@ -91,7 +94,9 @@ export function NewPostModal({
       uploadError: false,
       publishing: false,
     })
-  )
+    if (initialType) controller.setField('type', initialType)
+    return controller
+  })
   const draft = useStore(draftController.store)
   const {
     selectedGroupIds,

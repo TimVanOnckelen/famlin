@@ -263,10 +263,10 @@
     "appearance": {
       "title": "Uiterlijk",
       "description": "Kies hoe Famlin er voor jou uitziet.",
-      "serverDefault": "Serverstandaard",
-      "serverDefaultDescription": "Gebruikt het thema van de server: {{theme}}",
       "fellBack": "Het gekozen thema is niet meer beschikbaar, dus het standaardthema wordt getoond.",
-      "saveError": "Je thema kon niet worden opgeslagen. Probeer het opnieuw."
+      "saveError": "Je thema kon niet worden opgeslagen. Probeer het opnieuw.",
+      "currentTheme": "Thema: {{name}}",
+      "change": "Wijzigen"
     }
   },
   "apiTokens": {
@@ -851,5 +851,64 @@
       "addMember": "Lid toevoegen",
       "add": "Toevoegen"
     }
+  },
+  "social": {
+    "nav": {
+      "label": "Secties",
+      "members": "Leden",
+      "onThisDay": "Op deze dag",
+      "wiki": "Familiewiki",
+      "giftLists": "Verlanglijsten",
+      "families": "Jouw families"
+    },
+    "composer": {
+      "label": "Iets delen",
+      "prompt": "Wat is er nieuw in de familie, {{name}}?",
+      "photo": "Foto",
+      "milestone": "Mijlpaal",
+      "poll": "Peiling"
+    },
+    "search": {
+      "placeholder": "Zoek in {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "Thema's",
+    "breadcrumb": "Profiel / Uiterlijk",
+    "back": "Terug naar profiel",
+    "subtitle": "Wijzig hoe Famlin er voor jou uitziet. Je berichten, families en instellingen blijven precies hetzelfde.",
+    "filterLabel": "Thema's filteren",
+    "thumbLabel": "Voorbeeld van het thema {{name}}",
+    "inUse": "In gebruik",
+    "apply": "Toepassen",
+    "applyNamed": "{{name}} toepassen",
+    "preview": "Voorbeeld",
+    "previewNamed": "Voorbeeld van {{name}}",
+    "previewing": "Voorbeeld van {{name}}",
+    "cancel": "Annuleren",
+    "useServerDefault": "Standaard van de server gebruiken ({{theme}})",
+    "followingServerDefault": "Je volgt de standaard van de server ({{theme}}).",
+    "none": "Er zijn geen andere thema's om uit te kiezen.",
+    "footer": "De kleuren van je familie blijven in elk thema behouden. Je serverbeheerder bepaalt welke thema's hier beschikbaar zijn.",
+    "tags": {
+      "all": "Alle",
+      "modern": "Modern",
+      "retro": "Retro",
+      "default": "Standaard"
+    },
+    "community": "Community",
+    "by": "door {{name}}",
+    "screenshots": "Schermafbeeldingen van {{name}}",
+    "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
+    "screenshotPrevious": "Vorige",
+    "screenshotNext": "Volgende",
+    "screenshotDevice": {
+      "desktop": "Computer",
+      "mobile": "Telefoon"
+    }
+  },
+  "navLinks": {
+    "title": "Familielinks"
   }
 }

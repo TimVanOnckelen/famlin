@@ -23,8 +23,10 @@ import { AppShell } from '@/components/AppShell'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ConnectAppQr } from '@/components/ConnectAppQr'
+import { NavLinkAnchor } from '@/components/NavLinkAnchor'
+import { useNavLinks } from '@/hooks/useNavLinks'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
-import { ThemePicker } from '@/components/ThemePicker'
+import { AppearanceSummary } from '@/components/AppearanceSummary'
 import { formatDayMonth } from '@/utils/time'
 import { useAuthStore } from '@/stores/authStore'
 import { SUPPORTED_LANGUAGES, SupportedLanguage, storeLanguage } from '@/i18n'
@@ -45,6 +47,7 @@ export function ProfilePage({
   onOpenNotifications,
   onOpenSearch,
   onOpenMembers,
+  onOpenThemes,
   onLogout,
 }: {
   user: User
@@ -57,6 +60,7 @@ export function ProfilePage({
   onOpenNotifications?: () => void
   onOpenSearch?: (groupId?: string) => void
   onOpenMembers?: () => void
+  onOpenThemes?: () => void
   onLogout: () => void
 }) {
   const { t, i18n: i18nInstance } = useTranslation()
@@ -86,6 +90,7 @@ export function ProfilePage({
 
   // "My gift lists" (issue #307): every gift list the user takes part in.
   const { data: giftLists = [] } = useQuery({ queryKey: ['gift-lists'], queryFn: fetchMyGiftLists })
+  const navLinks = useNavLinks()
 
   const { data: serverInfo } = useQuery({
     queryKey: ['server-info'],
@@ -281,6 +286,21 @@ export function ProfilePage({
           </section>
         )}
 
+        {navLinks.length > 0 && (
+          <section className="profile-section">
+            <h2 className="profile-section-title">{t('navLinks.title')}</h2>
+            {navLinks.map((link) => (
+              <NavLinkAnchor
+                key={link.id}
+                link={link}
+                className="profile-gift-list-row profile-nav-link"
+                labelClassName="profile-setting-label"
+                iconSize={18}
+              />
+            ))}
+          </section>
+        )}
+
         {(showPush || showEmail) && (
           <section className="profile-section">
             <h2 className="profile-section-title">{t('profile.notifications')}</h2>
@@ -318,7 +338,7 @@ export function ProfilePage({
           </section>
         )}
 
-        <ThemePicker user={user} serverInfo={serverInfo} />
+        <AppearanceSummary user={user} serverInfo={serverInfo} onOpenThemes={onOpenThemes} />
 
         <section className="profile-section">
           <h2 className="profile-section-title">{t('profile.settings')}</h2>

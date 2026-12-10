@@ -11,6 +11,7 @@ import { pruneDiagnosticReports } from './services/diagnosticReports.js'
 import { runScheduledBackupIfDue } from './services/backup/index.js'
 import { runSystemAlertsCheck } from './services/systemAlerts.js'
 import { runUpdateCheck } from './services/updateCheck.js'
+import { runThemeCatalogCheck } from './services/themeCatalogs/index.js'
 import { startMediaMirrorRun } from './services/mediaMirror.js'
 import { pruneWebhookDeliveries, startWebhookWorker } from './services/webhooks/queue.js'
 
@@ -99,6 +100,19 @@ async function start() {
   const updateCheckTask = cron.schedule('20 6 * * *', updateCheck)
   setTimeout(updateCheck, 30_000).unref()
 
+  // Daily: refreshes every theme catalog (GitHub's latest release) and flags
+  // installed themes with a newer version for the admin to update by hand
+  // (services/themeCatalogs/). Nothing is ever installed automatically; a
+  // failing catalog records its error code on its own row.
+  const themeCatalogCheck = () =>
+    recordJobRun(
+      'themeCatalogCheck',
+      () => runThemeCatalogCheck(),
+      (result) => result
+    ).catch((err) => fastify.log.warn({ err }, 'theme catalog check failed'))
+  const themeCatalogCheckTask = cron.schedule('35 5 * * *', themeCatalogCheck)
+  setTimeout(themeCatalogCheck, 45_000).unref()
+
   // Daily: deletes diagnostic reports older than the retention window
   // (services/diagnosticReports.ts).
   const pruneDiagnosticReportsTask = cron.schedule('40 4 * * *', () => {
@@ -152,6 +166,7 @@ async function start() {
       backupTask,
       systemAlertsTask,
       updateCheckTask,
+      themeCatalogCheckTask,
       pruneDiagnosticReportsTask,
       pruneWebhookDeliveriesTask,
       mediaMirrorTask,

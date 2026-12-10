@@ -195,7 +195,12 @@ export default ({ config }) => ({
     [
       'expo-splash-screen',
       {
-        image: './assets/splash.png',
+        // Square logo on transparency + an explicit width, not a baked
+        // full-screen canvas: `contain` on a portrait canvas scales the logo
+        // with the screen's aspect ratio (tiny on iPad), while imageWidth
+        // keeps it the same prominent size on every device.
+        image: './assets/splash-icon.png',
+        imageWidth: 250,
         resizeMode: 'contain',
         backgroundColor: '#edf7fb',
       },

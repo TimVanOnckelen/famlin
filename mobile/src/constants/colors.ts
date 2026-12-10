@@ -48,6 +48,56 @@ export const colors = {
   danger: '#E05A4C',
   dangerBg: '#fdecea',
   white: '#FFFFFF',
+  // Theme style tokens (issue #542); neutral defaults equal existing values so
+  // 'famlin' is unchanged. Neutrals: a brand never replaces them.
+  // Bevel (Classic 95): raised edge highlight / shadow edge / outer dark edge.
+  bevelLight: '#FFFFFF',
+  bevelShadow: '#d9e3e7',
+  bevelDark: '#597784',
+  // Glass: root background gradient endpoints and the 1px glass edge.
+  glassFrom: '#edf7fb',
+  glassTo: '#edf7fb',
+  glassBorder: '#d9e3e7',
+  // Social: the page colour showing between full-width feed blocks, and the
+  // fill of round header buttons. Default = today's feed background / none.
+  feedGap: '#edf7fb',
+  iconButtonBg: 'transparent',
+  // Social: unread badge, the active love colour and the composer's photo icon.
+  badge: '#E05A4C',
+  love: '#E05A4C',
+  photoGreen: '#45bd62',
+  // Bevel (Famlin 95): the inner highlight of a raised edge, the grey face of
+  // a button/window, the white sunken well, and the window title bar gradient.
+  bevelSoft: '#d9e3e7',
+  bevelFace: '#ffffff',
+  bevelWell: '#ffffff',
+  titleBarFrom: '#006e94',
+  titleBarTo: '#006e94',
+  titleBarText: '#ffffff',
+  // Glass: grey pill fill (chips, reactions), the tinted active reaction, the
+  // active tab pill and the floating bar/button fill.
+  chipBg: '#edf7fb',
+  loveBg: '#fdecea',
+  tabPillBg: '#ffffff',
+  floatBg: '#ffffff',
+  // Glass: feed cards are solid (only floating bars blur).
+  glassCard: '#ffffff',
+  // Glossy: the four stops of a glossy bar (top half fades top→mid, bottom
+  // half mid2→bottom), its bottom edge, the bar button face/edge, and the
+  // black tab bar's stops plus its inactive and active icon colours.
+  glossBarTop: '#b0bccd',
+  glossBarMid: '#889bb3',
+  glossBarMid2: '#8195af',
+  glossBarBottom: '#6d84a2',
+  glossBarEdge: '#2d3642',
+  glossButtonFace: '#5877a2',
+  glossButtonEdge: '#375073',
+  glossTabTop: '#3e3e3e',
+  glossTabMid: '#262626',
+  glossTabMid2: '#0f0f0f',
+  glossTabBottom: '#000000',
+  glossTabInactive: '#a6a6a6',
+  glossTabActive: '#5fc0ff',
 }
 
 // Today's look, untouched — what an unbranded server (or a reset) restores.

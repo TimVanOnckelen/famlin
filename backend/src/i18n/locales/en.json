@@ -174,7 +174,20 @@
     "unknownWebhookEvent": "Unknown webhook event",
     "webhookDisabled": "This webhook is disabled",
     "themeNotOffered": "This theme isn't offered on this server",
-    "unknownTheme": "Unknown theme"
+    "unknownTheme": "Unknown theme",
+    "catalogNotFound": "Catalog not found. Check the repository name, and add a token for a private repository.",
+    "catalogUnauthorized": "GitHub refused access to this catalog. Check the token.",
+    "catalogInvalid": "The latest release of this repository is not a valid theme catalog",
+    "catalogNetwork": "GitHub could not be reached. Try again later.",
+    "catalogExists": "This catalog has already been added",
+    "themeNotInCatalog": "This theme is not in the catalog's latest release",
+    "themeInvalid": "The theme package is not valid",
+    "themeContrast": "The theme's colours do not meet the required text contrast",
+    "themeChecksum": "A downloaded theme file does not match its checksum",
+    "themeTooLarge": "A theme file is larger than allowed",
+    "themeIdTaken": "A theme with this id already exists",
+    "themeNotInstalled": "This theme is not installed",
+    "themeNoUpdate": "There is no newer version of this theme"
   },
   "notifications": {
     "newPost": "{{author}} posted in {{group}}: \"{{excerpt}}\"",

@@ -1,4 +1,16 @@
+import { prisma } from '../db.js'
 import { getAllSettings } from './settings.js'
+import {
+  RUNTIME_THEME_LEVEL,
+  STYLE_LEVEL,
+  mobileTokens,
+  themeAuthorSchema,
+  type ThemeAuthor,
+  themePackageSchema,
+  type CatalogThemeStyle,
+  type ThemeLayoutOverrides,
+} from './themeCatalogs/tokens.js'
+import { screenshotInfo, storedScreenshotIndexes, type ScreenshotDevice } from './themeCatalogs/screenshots.js'
 
 // Opt-in member themes (issue #542, server feature `uiThemes`).
 //
@@ -10,40 +22,107 @@ import { getAllSettings } from './settings.js'
 // a user row when a theme stops being offered.
 //
 // Themes are data only (tokens plus one built-in style), never code or CSS.
-// v1 ships them built in, listed below; ids are stable and never renamed
-// once released, since they're stored on user rows.
+// They are built in (listed below) or installed by an admin from a GitHub
+// theme catalog (services/themeCatalogs/); both live in one registry, ids
+// are stable and never renamed once released, since they're stored on user
+// rows. An installed theme is never offered until the admin ticks it.
 
 export const DEFAULT_THEME_ID = 'famlin'
 
 // The built-in styles a theme can draw with. A client that doesn't know a
 // style hides the theme via `minClient`.
-export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass'] as const
-export type ThemeStyle = (typeof THEME_STYLES)[number]
+export const THEME_STYLES = ['flat', 'bevel', 'gloss', 'glass', 'glossy', 'social'] as const
+
+// Where a theme puts the menus (feature `themeLayouts`), independent of its
+// style. The same table as STYLE_LAYOUT_DEFAULTS in
+// packages/api-client/src/themes.ts: keep in step (pinned by a test).
+export interface ThemeLayout {
+  webNav: 'sidebar' | 'topbar'
+  mobileTabBar: 'bottom' | 'top' | 'floating'
+  webShortcutsColumn: boolean
+  webComposerCard: boolean
+}
+
+const FLAT_LAYOUT: ThemeLayout = {
+  webNav: 'sidebar',
+  mobileTabBar: 'bottom',
+  webShortcutsColumn: false,
+  webComposerCard: false,
+}
+
+export const STYLE_LAYOUT_DEFAULTS: Record<string, ThemeLayout> = {
+  flat: FLAT_LAYOUT,
+  social: { webNav: 'topbar', mobileTabBar: 'top', webShortcutsColumn: true, webComposerCard: true },
+  bevel: FLAT_LAYOUT,
+  glass: { ...FLAT_LAYOUT, mobileTabBar: 'floating' },
+  glossy: FLAT_LAYOUT,
+}
+
+// The full layout: the style's defaults (flat's for an unknown style)
+// overridden by the package's `layout`.
+export function resolveLayout(style: string, overrides?: ThemeLayoutOverrides | null): ThemeLayout {
+  const base = STYLE_LAYOUT_DEFAULTS[style] ?? FLAT_LAYOUT
+  const out: ThemeLayout = { ...base }
+  for (const [key, value] of Object.entries(overrides ?? {})) {
+    if (value !== undefined) (out as unknown as Record<string, unknown>)[key] = value
+  }
+  return out
+}
+
+export interface ThemeScreenshot {
+  n: number
+  alt: Record<string, string>
+  // Absent when the catalog didn't say (older catalogs).
+  device?: ScreenshotDevice
+}
 
 export interface ThemeDefinition {
   id: string
+  // An integer revision: built-ins' own, installed themes' install/update counter.
   version: number
-  style: ThemeStyle
-  tags: ('modern' | 'retro')[]
+  // Installed themes: the package's semver (also in cssUrl).
+  packageVersion?: string
+  // Absent = built-in.
+  source?: 'builtin' | 'catalog'
+  // Installed themes: the generated stylesheet's path, the catalog it came
+  // from, a newer version found by the daily check, and (only when asked
+  // for, GET /api/themes) the mobile token object.
+  cssUrl?: string
+  catalogId?: string | null
+  availableVersion?: string | null
+  tokens?: ReturnType<typeof mobileTokens>
+  // Installed themes, only in GET /api/themes: the stored author screenshots
+  // of the installed version, served by GET /api/themes/:id/screenshots/:n.
+  screenshots?: ThemeScreenshot[]
+  style: string
+  // Fully resolved (style defaults plus the package's overrides).
+  layout: ThemeLayout
+  tags: string[]
   // Lowest theme-engine level of each client that can draw it
   // (WEB_THEME_LEVEL in web/src/utils/theme.ts; mobile's own constant).
   minClient: { web: number; mobile: number }
   hasDark: boolean
+  // Who made it (optional; `famlin` is Famlin's own).
+  author?: ThemeAuthor
   // Localised, keyed by language code (`en` required).
   name: Record<string, string>
   description: Record<string, string>
 }
 
-// `famlin` is today's look exactly: its tokens are the defaults in
+// `famlin` is the only built-in theme. Every other theme (Social, Classic 95,
+// Glass, Glossy '07, ...) is installed from a catalog; the *styles* they pick
+// (THEME_STYLES) stay built in. `famlin` is today's look exactly: its tokens are the defaults in
 // web/src/index.css and mobile/src/constants, so it overrides nothing.
 export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
   {
     id: DEFAULT_THEME_ID,
     version: 1,
     style: 'flat',
+    layout: { ...FLAT_LAYOUT },
     tags: ['modern'],
     minClient: { web: 1, mobile: 1 },
     hasDark: false,
+    author: { name: 'Famlin' },
     name: { en: 'Famlin', nl: 'Famlin', zh: 'Famlin', 'pt-PT': 'Famlin', fr: 'Famlin', es: 'Famlin' },
     description: {
       en: 'The Famlin look: calm teal and soft, rounded cards.',
@@ -54,29 +133,10 @@ export const BUILTIN_THEMES: readonly ThemeDefinition[] = [
       es: 'El estilo de Famlin: verde azulado sereno y tarjetas suaves y redondeadas.',
     },
   },
-  {
-    id: 'social',
-    version: 1,
-    style: 'flat',
-    tags: ['modern'],
-    minClient: { web: 1, mobile: 1 },
-    hasDark: false,
-    name: { en: 'Social', nl: 'Social', zh: 'Social', 'pt-PT': 'Social', fr: 'Social', es: 'Social' },
-    description: {
-      en: 'A familiar social-network look: cool grey background, crisp white cards, square corners.',
-      nl: 'Een vertrouwde social-networklook: koele grijze achtergrond, strakke witte kaarten, vierkante hoeken.',
-      zh: '熟悉的社交网络外观：冷灰色背景、清爽的白色卡片、方正的边角。',
-      'pt-PT': 'Um visual familiar de rede social: fundo cinzento frio, cartões brancos nítidos, cantos quadrados.',
-      fr: 'Un style de réseau social familier : fond gris froid, cartes blanches nettes, coins carrés.',
-      es: 'Un aspecto familiar de red social: fondo gris frío, tarjetas blancas nítidas, esquinas cuadradas.',
-    },
-  },
 ]
 
-const byId = new Map(BUILTIN_THEMES.map((theme) => [theme.id, theme]))
-
-export function isKnownTheme(id: string): boolean {
-  return byId.has(id)
+export function isKnownTheme(id: string, registry: readonly ThemeDefinition[] = BUILTIN_THEMES): boolean {
+  return registry.some((theme) => theme.id === id)
 }
 
 export interface ThemeConfig {
@@ -88,30 +148,103 @@ export interface ThemeConfig {
 // The admin's choice, made safe to use: unknown ids dropped (a theme removed
 // from a later release), `famlin` always offered so a member can always go
 // back, and a default that isn't offered replaced by `famlin`. An empty
-// `themesOffered` (never configured) offers every built-in theme; members
-// still see no change until they pick one, since the default stays famlin.
-// `registry` is a parameter only so tests can use themes that haven't shipped.
+// `themesOffered` (never configured) offers every built-in theme (never an
+// installed one: those are opt-in); members still see no change until they
+// pick one, since the default stays famlin. `registry` is a parameter so
+// installed themes (and tests' unshipped ones) take part.
 export function themeConfigFrom(
   settings: { themesOffered: string[]; themeDefault: string },
   registry: readonly ThemeDefinition[] = BUILTIN_THEMES
 ): ThemeConfig {
   const wanted = settings.themesOffered.length ? new Set(settings.themesOffered) : null
   const offered = registry
-    .filter((theme) => theme.id === DEFAULT_THEME_ID || !wanted || wanted.has(theme.id))
+    .filter((theme) => theme.id === DEFAULT_THEME_ID || (wanted ? wanted.has(theme.id) : theme.source !== 'catalog'))
     .map((theme) => theme.id)
   const fallback = offered.includes(settings.themeDefault) ? settings.themeDefault : DEFAULT_THEME_ID
   return { offered, default: fallback }
 }
 
-export async function getThemeConfig(): Promise<ThemeConfig> {
-  return themeConfigFrom(await getAllSettings())
+// Installed themes as registry entries. Every package is parsed, so a row whose
+// package no longer validates is left out of every surface (server-info and
+// /api/themes alike); the mobile tokens and the screenshots are attached only
+// when wanted (the store's list).
+async function installedDefinitions(withTokens: boolean): Promise<ThemeDefinition[]> {
+  const rows = await prisma.installedTheme.findMany({
+    orderBy: { installedAt: 'asc' },
+    select: {
+      id: true,
+      version: true,
+      revision: true,
+      manifest: true,
+      availableVersion: true,
+      catalogId: true,
+      package: true,
+    },
+  })
+  const definitions: ThemeDefinition[] = []
+  for (const row of rows) {
+    const manifest = row.manifest as {
+      style: CatalogThemeStyle
+      hasDark: boolean
+      name: Record<string, string>
+      description: Record<string, string>
+      tags: string[]
+      author?: unknown
+      screenshots?: Parameters<typeof screenshotInfo>[0]['screenshots']
+    }
+    const author = themeAuthorSchema.safeParse(manifest.author)
+    const level = Math.max(RUNTIME_THEME_LEVEL, STYLE_LEVEL[manifest.style] ?? RUNTIME_THEME_LEVEL)
+    const parsed = themePackageSchema.safeParse(row.package)
+    if (!parsed.success) continue
+    const tokens: ThemeDefinition['tokens'] | undefined = withTokens ? mobileTokens(parsed.data) : undefined
+    // Stored per catalog: none once the catalog is deleted (catalogId null).
+    const screenshots =
+      withTokens && row.catalogId
+        ? (await storedScreenshotIndexes(row.catalogId, row.id, row.version)).map((n) => screenshotInfo(manifest, n))
+        : undefined
+    definitions.push({
+      id: row.id,
+      version: row.revision,
+      packageVersion: row.version,
+      source: 'catalog',
+      style: manifest.style,
+      layout: resolveLayout(manifest.style, parsed.data.layout),
+      tags: manifest.tags,
+      minClient: { web: level, mobile: level },
+      hasDark: manifest.hasDark,
+      ...(author.success ? { author: author.data } : {}),
+      name: manifest.name,
+      description: manifest.description,
+      cssUrl: `/themes/${row.id}/${row.version}/theme.css`,
+      catalogId: row.catalogId,
+      availableVersion: row.availableVersion,
+      ...(tokens ? { tokens } : {}),
+      ...(screenshots?.length ? { screenshots } : {}),
+    })
+  }
+  return definitions
+}
+
+// Built-ins first, then installed themes in install order. `withTokens` is the
+// store's detail: mobile tokens and screenshots.
+export async function getRegistry(withTokens = false): Promise<ThemeDefinition[]> {
+  return [...BUILTIN_THEMES, ...(await installedDefinitions(withTokens))]
+}
+
+export async function getThemeConfig(registry?: readonly ThemeDefinition[]): Promise<ThemeConfig> {
+  return themeConfigFrom(await getAllSettings(), registry ?? (await getRegistry()))
 }
 
 const option = (theme: ThemeDefinition) => ({
   id: theme.id,
   style: theme.style,
+  layout: theme.layout,
   minClient: theme.minClient,
   hasDark: theme.hasDark,
+  ...(theme.author ? { author: theme.author } : {}),
+  ...(theme.source === 'catalog'
+    ? { source: 'catalog' as const, version: theme.version, packageVersion: theme.packageVersion, cssUrl: theme.cssUrl }
+    : {}),
 })
 
 const summary = (theme: ThemeDefinition) => ({
@@ -120,24 +253,38 @@ const summary = (theme: ThemeDefinition) => ({
   name: theme.name,
   description: theme.description,
   tags: theme.tags,
+  ...(theme.tokens ? { tokens: theme.tokens } : {}),
+  ...(theme.screenshots ? { screenshots: theme.screenshots } : {}),
 })
 
-const definitions = (ids: string[]) => ids.map((id) => byId.get(id)!).filter(Boolean)
+const definitions = (ids: string[], registry: readonly ThemeDefinition[]) =>
+  ids.map((id) => registry.find((theme) => theme.id === id)!).filter(Boolean)
 
 // GET /api/auth/server-info's `themes` (public): just what a client needs to
 // draw the default, including on signed-out pages.
-export function publicThemes(config: ThemeConfig) {
-  return { default: config.default, offered: definitions(config.offered).map(option) }
+export function publicThemes(config: ThemeConfig, registry: readonly ThemeDefinition[] = BUILTIN_THEMES) {
+  return { default: config.default, offered: definitions(config.offered, registry).map(option) }
 }
 
-// GET /api/themes: the store's list.
-export function themeCatalog(config: ThemeConfig) {
-  return { default: config.default, offered: definitions(config.offered).map(summary) }
+// GET /api/themes: the store's list (installed themes carry their tokens,
+// so load the registry with `withTokens`).
+export function themeCatalog(config: ThemeConfig, registry: readonly ThemeDefinition[] = BUILTIN_THEMES) {
+  return { default: config.default, offered: definitions(config.offered, registry).map(summary) }
 }
 
 // GET /api/admin/themes: every theme this server has, plus the raw choice.
-export function adminThemes(config: ThemeConfig) {
-  return { available: BUILTIN_THEMES.map(summary), offered: config.offered, default: config.default }
+export function adminThemes(config: ThemeConfig, registry: readonly ThemeDefinition[] = BUILTIN_THEMES) {
+  return {
+    available: registry.map((theme) => ({
+      ...summary(theme),
+      source: theme.source ?? ('builtin' as const),
+      ...(theme.source === 'catalog'
+        ? { catalogId: theme.catalogId ?? null, availableVersion: theme.availableVersion ?? null }
+        : {}),
+    })),
+    offered: config.offered,
+    default: config.default,
+  }
 }
 
 const escapeAttr = (v: string) =>
@@ -159,8 +306,13 @@ export function injectThemeIntoHtml(
     `data-theme="${escapeAttr(theme.id)}"`,
     theme.style !== 'flat' ? `data-style="${escapeAttr(theme.style)}"` : '',
     theme.hasDark ? 'data-theme-dark=""' : '',
+    theme.layout.webNav === 'topbar' ? 'data-nav="topbar"' : '',
   ]
     .filter(Boolean)
     .join(' ')
-  return html.replace(/<html\b([^>]*)>/i, `<html$1 ${attrs}>`)
+  const out = html.replace(/<html\b([^>]*)>/i, `<html$1 ${attrs}>`)
+  // An installed theme also needs its generated stylesheet (what web draws
+  // with a <link data-theme-css>), here so the first paint has it.
+  if (!theme.cssUrl) return out
+  return out.replace(/<\/head>/i, `<link rel="stylesheet" href="${escapeAttr(theme.cssUrl)}" data-theme-css></head>`)
 }

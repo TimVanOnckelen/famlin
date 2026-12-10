@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   searchInput: { flex: 1, height: 44, color: colors.textBody, fontFamily: fonts.regular, fontSize: 15 },
   clearSearch: {
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     padding: 14,
     borderRadius: radii.card,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   familyAvatar: {
     width: 48,

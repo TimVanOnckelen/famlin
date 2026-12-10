@@ -50,6 +50,9 @@ import {
 import { restoreRequiredMedia } from './backup/mediaRestore.js'
 import { BACKUP_UPLOADS_DIR } from './backup/paths.js'
 import { BRANDING_SETTING_KEYS } from './branding/index.js'
+import { catalogEntrySchema } from './themeCatalogs/index.js'
+import { themePackageSchema, THEME_ID_RE, THEME_VERSION_RE } from './themeCatalogs/tokens.js'
+import { OWNER_RE, REPO_RE } from './themeCatalogs/github.js'
 import pkg from '../../package.json' with { type: 'json' }
 
 export type RestoreErrorCode =
@@ -325,6 +328,32 @@ const mediaMirrorTargetRow = z.object({
   lastSyncedAt: nullableDate,
 })
 
+// Theme catalogs (issue #542): never a token (the export leaves it out and a
+// restored catalog gets none); installed themes are re-validated against the
+// same schema an install uses, since the archive is untrusted input.
+const themeCatalogRow = z.object({
+  id,
+  owner: z.string().regex(OWNER_RE),
+  repo: z.string().regex(REPO_RE),
+  lastCheckedAt: nullableDate,
+  lastError: z.string().max(40).nullable().optional(),
+  latestRelease: z.string().max(100).nullable().optional(),
+  themes: z.array(catalogEntrySchema).default([]),
+  createdAt: date,
+})
+
+const installedThemeRow = z.object({
+  id: z.string().regex(THEME_ID_RE),
+  catalogId: z.string().nullable().optional(),
+  version: z.string().regex(THEME_VERSION_RE),
+  revision: z.number().int().min(1).optional(),
+  manifest: catalogEntrySchema,
+  package: themePackageSchema,
+  availableVersion: z.string().regex(THEME_VERSION_RE).nullable().optional(),
+  installedAt: date,
+  updatedAt: date,
+})
+
 const mediaMirrorRow = z.object({
   id,
   provider: z.string(),
@@ -492,6 +521,8 @@ const DATA_FILES = {
     required: false,
   },
   mediaMirrors: { file: 'data/media-mirrors.json', schema: z.array(mediaMirrorRow), required: false },
+  themeCatalogs: { file: 'data/theme-catalogs.json', schema: z.array(themeCatalogRow), required: false },
+  installedThemes: { file: 'data/installed-themes.json', schema: z.array(installedThemeRow), required: false },
 } as const
 
 type DataKey = keyof typeof DATA_FILES
@@ -850,6 +881,16 @@ async function insertAll(
   await tx.wikiPage.createMany({ data: data.wikiPages })
   await tx.mediaMirrorTarget.createMany({ data: data.mediaMirrorTargets })
   await tx.mediaMirror.createMany({ data: data.mediaMirrors })
+  await tx.themeCatalog.createMany({
+    data: data.themeCatalogs.map(({ themes, ...c }) => ({ ...c, themes: themes as Prisma.InputJsonValue })),
+  })
+  await tx.installedTheme.createMany({
+    data: data.installedThemes.map((t) => ({
+      ...t,
+      manifest: t.manifest as Prisma.InputJsonValue,
+      package: t.package as Prisma.InputJsonValue,
+    })),
+  })
   for (const row of [...data.branding, ...data.settings]) {
     await tx.setting.upsert({ where: { key: row.key }, update: { value: row.value }, create: row })
   }
@@ -879,7 +920,7 @@ async function installFiles(fromDir: string, toDir: string, prefix = ''): Promis
     const key = prefix + entry.name
     if (entry.isDirectory()) await installFiles(from, to, `${key}/`)
     else if (entry.isFile()) {
-      if (key.startsWith('branding/')) await fsp.rename(from, to)
+      if (key.startsWith('branding/') || key.startsWith('themes/')) await fsp.rename(from, to)
       else await getStorage().put(key, { filePath: from })
     }
   }
@@ -1030,6 +1071,8 @@ export async function restoreArchive(opts: RestoreOptions): Promise<RestoreResul
     wikiPages: data.wikiPages.length,
     mediaMirrorTargets: data.mediaMirrorTargets.length,
     mediaMirrors: data.mediaMirrors.length,
+    themeCatalogs: data.themeCatalogs.length,
+    installedThemes: data.installedThemes.length,
     files: fileCount,
     mirroredFiles,
   }

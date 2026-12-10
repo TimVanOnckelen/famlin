@@ -126,6 +126,7 @@ export type JobId =
   | 'pruneDiagnosticReports'
   | 'pruneWebhookDeliveries'
   | 'mediaMirror'
+  | 'themeCatalogCheck'
 
 export interface JobStatus {
   job: JobId

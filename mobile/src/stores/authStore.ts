@@ -14,6 +14,7 @@ import {
 import { setApiBaseUrl, setMediaToken, unregisterDevice, unregisterPushToken } from '@famlin/api-client'
 import { refreshMediaToken } from '@/api/uploads'
 import { usePendingShareStore } from '@/stores/pendingShareStore'
+import { useFeedFilterStore } from '@/stores/feedFilterStore'
 import { checkServerFeature } from '@/utils/serverFeatures'
 import { wipeE2eData } from '@/e2e/wipe'
 import { forgetThemeAccount } from '@/themes'
@@ -79,6 +80,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // (clearSession below deliberately keeps it: an expired session resumes
     // into the composer with the share once the same user logs back in.)
     usePendingShareStore.getState().clear()
+    useFeedFilterStore.getState().setGroupIds([])
     set({ user: null, token: null, serverUrl: null, isLoading: false })
   },
 
@@ -88,6 +90,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   clearSession: async () => {
     await deleteToken()
     setMediaToken(null)
+    useFeedFilterStore.getState().setGroupIds([])
     set({ user: null, token: null, isLoading: false })
   },
 

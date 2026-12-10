@@ -119,7 +119,7 @@ export function LocationPickerModal({ visible, initialLocation, onCancel, onConf
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   header: {
     paddingTop: 12,
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     ...elevation.floating,

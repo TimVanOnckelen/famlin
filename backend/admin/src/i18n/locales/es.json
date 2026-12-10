@@ -54,7 +54,8 @@
     "diagnostics": "Diagnóstico",
     "backups": "Copias de seguridad",
     "webhooks": "Webhooks",
-    "themes": "Temas"
+    "themes": "Temas",
+    "navLinks": "Enlaces de navegación"
   },
   "devices": {
     "title": "Dispositivos móviles",
@@ -751,6 +752,7 @@
         "updateCheck": "Búsqueda de actualizaciones",
         "pruneDiagnosticReports": "Limpieza de informes de diagnóstico",
         "mediaMirror": "Reflejo de subidas en Immich",
+        "themeCatalogCheck": "Comprobación de catálogos de temas",
         "pruneWebhookDeliveries": "Depurar entregas de webhooks"
       }
     },
@@ -1172,6 +1174,115 @@
     "errors": {
       "unknownTheme": "Este servidor no conoce el tema.",
       "themeNotOffered": "El tema predeterminado debe ser uno de los temas ofrecidos."
-    }
+    },
+    "catalogs": {
+      "title": "Catálogos",
+      "description": "Un catálogo es un repositorio de GitHub cuya última versión lista temas de la comunidad. Los temas solo contienen colores, formas y fuentes, nunca código. Instala los que quieras y ofrécelos en la pestaña En este servidor.",
+      "addTitle": "Añadir un catálogo",
+      "repoLabel": "Repositorio de GitHub",
+      "repoHint": "Escríbelo como propietario/repo o pega la URL del repositorio. Se usa la última versión.",
+      "tokenLabel": "Token de acceso (opcional)",
+      "tokenHint": "Solo para repositorios privados: un token de granularidad fina con acceso de solo lectura a Contents de este único repositorio.",
+      "add": "Añadir catálogo",
+      "adding": "Añadiendo...",
+      "empty": "Aún no hay catálogos.",
+      "status": {
+        "ok": "Al día",
+        "error": "Problema",
+        "pending": "Aún sin comprobar"
+      },
+      "refresh": "Comprobar ahora",
+      "refreshing": "Comprobando...",
+      "removeCatalog": "Quitar catálogo",
+      "removeCatalogConfirm": "¿Quitar el catálogo {{repo}}? Los temas ya instalados desde él se conservan.",
+      "lastChecked": "Última comprobación: {{date}}",
+      "neverChecked": "Aún sin comprobar. El servidor comprueba cada día.",
+      "errors": {
+        "catalogNotFound": "No se encontró el repositorio o su última versión.",
+        "catalogUnauthorized": "GitHub rechazó el acceso. Para un repositorio privado, añade un token con acceso de lectura a Contents.",
+        "catalogInvalid": "La versión no es un catálogo de temas válido.",
+        "catalogNetwork": "No se pudo contactar con GitHub. Inténtalo de nuevo más tarde.",
+        "unknown": "La última comprobación falló."
+      },
+      "tokenSaved": "Token guardado",
+      "replaceToken": "Reemplazar token",
+      "removeToken": "Quitar token",
+      "removeTokenConfirm": "¿Quitar el token guardado? Los repositorios privados dejarán de poder leerse.",
+      "addToken": "Añadir token",
+      "saveToken": "Guardar token",
+      "noThemes": "Este catálogo no lista temas.",
+      "installedVersion": "{{version}} instalado",
+      "install": "Instalar",
+      "updateTo": "Actualizar a {{version}}",
+      "removeTheme": "Quitar",
+      "removeThemeConfirm": "¿Quitar el tema {{name}}? Los miembros que lo usan vuelven al tema predeterminado.",
+      "community": "Comunidad",
+      "screenshots": "Capturas de pantalla de {{name}}",
+      "screenshotOpen": "Ampliar captura de pantalla: {{alt}}",
+      "screenshotCaption": "{{alt}} ({{n}} de {{total}})",
+      "screenshotPrevious": "Anterior",
+      "screenshotNext": "Siguiente",
+      "by": "por {{name}}",
+      "addOfficial": "Añadir el catálogo oficial de Famlin",
+      "officialHint": "El catálogo oficial incluye los temas Social, Classic 95, Glass y Glossy '07. Famlin solo contacta con GitHub después de que pulses este botón.",
+      "filters": {
+        "all": "Todos los temas",
+        "installed": "Instalados",
+        "updates": "Actualización disponible",
+        "notInstalled": "No instalados"
+      },
+      "counts": "{{total}} temas, {{installed}} instalados",
+      "updatesCount_one": "{{count}} actualización",
+      "updatesCount_other": "{{count}} actualizaciones",
+      "showThemes": "Mostrar temas ({{count}})",
+      "hideThemes": "Ocultar temas"
+    },
+    "tabs": {
+      "server": "En este servidor",
+      "catalogs": "Catálogos"
+    },
+    "searchPlaceholder": "Buscar temas",
+    "filterLabel": "Mostrar",
+    "filters": {
+      "all": "Todos los temas",
+      "offered": "Ofrecidos",
+      "notOffered": "No ofrecidos",
+      "community": "Comunidad",
+      "builtin": "Integrados"
+    },
+    "summary": "{{offered}} de {{total}} ofrecidos",
+    "shownOf": "{{shown}} de {{total}} mostrados",
+    "offerShown": "Ofrecer todos los mostrados",
+    "unofferShown": "No ofrecer ninguno de los mostrados",
+    "showAll_one": "Mostrar los {{count}}",
+    "showAll_other": "Mostrar los {{count}}",
+    "noMatch": "Ningún tema coincide con la búsqueda o el filtro.",
+    "table": {
+      "offered": "Ofrecido",
+      "theme": "Tema",
+      "author": "Autor"
+    },
+    "offerNamed": "Ofrecer {{name}}",
+    "defaultBadge": "Predeterminado"
+  },
+  "navLinks": {
+    "title": "Enlaces de navegación",
+    "description": "Añade enlaces a los otros servicios de tu familia, como el correo web, un árbol genealógico o documentos compartidos. Los miembros los ven en las aplicaciones web y móvil de Famlin. Los enlaces se muestran en este orden. En la aplicación móvil, Pestaña nueva abre el navegador del teléfono y Misma pestaña abre un navegador encima de Famlin.",
+    "empty": "Aún no hay enlaces.",
+    "untitled": "Nuevo enlace",
+    "label": "Nombre",
+    "icon": "Icono",
+    "url": "Dirección",
+    "urlInvalid": "Introduce una dirección que empiece por https:// o http://",
+    "openIn": "Se abre en",
+    "openInBrowser": "Pestaña nueva",
+    "openInApp": "Misma pestaña",
+    "visibleTo": "Visible para",
+    "visibleToHint": "No marques ninguna familia para mostrar este enlace a todos los miembros.",
+    "add": "Añadir enlace",
+    "remove": "Quitar enlace",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "max": "Puedes añadir hasta {{max}} enlaces."
   }
 }

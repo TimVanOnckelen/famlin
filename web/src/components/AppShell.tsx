@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react'
+import { type CSSProperties, ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -17,7 +17,11 @@ import { UserMenu } from '@/components/UserMenu'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ShortcutsDialog } from '@/components/ShortcutsDialog'
 import { BottomNav } from '@/components/BottomNav'
+import { useThemeStyle } from '@/hooks/useThemeStyle'
+import { useThemeLayout } from '@/hooks/useThemeLayout'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { useNavLinks } from '@/hooks/useNavLinks'
+import { NavLinkAnchor } from '@/components/NavLinkAnchor'
 import './AppShell.css'
 
 export type NavView =
@@ -151,6 +155,10 @@ export function AppShell({
   })
 
   const brandName = branding?.name ?? t('common.appName')
+  const themeStyle = useThemeStyle()
+  // The search pill belongs to the top bar layout, whatever the style.
+  const hasTopBar = useThemeLayout().webNav === 'topbar'
+  const navLinks = useNavLinks()
 
   const navItems: {
     view: NavView
@@ -195,7 +203,16 @@ export function AppShell({
   ]
 
   return (
-    <div className="app-shell">
+    <div
+      className="app-shell"
+      // Famlin 95's title bar caption (bevel.css) and Glossy '07's navigation
+      // bar title (glossy.css) are the server's brand name.
+      style={
+        themeStyle === 'bevel' || themeStyle === 'glossy'
+          ? ({ '--shell-brand-name': JSON.stringify(brandName) } as CSSProperties)
+          : undefined
+      }
+    >
       <a className="skip-link" href="#main-content">
         {t('a11y.skipToContent')}
       </a>
@@ -206,11 +223,18 @@ export function AppShell({
           <span className="sidebar-wordmark">{brandName}</span>
         </div>
 
+        {hasTopBar && searchNav && (
+          <button type="button" className="social-search" onClick={searchNav}>
+            <Icon name="search" size={16} />
+            <span className="social-search-label">{t('social.search.placeholder', { name: brandName })}</span>
+          </button>
+        )}
+
         <ul className="sidebar-nav">
           {navItems
             .filter((item) => item.show)
             .map((item) => (
-              <li key={item.view}>
+              <li key={item.view} className={item.view === 'search' ? 'sidebar-nav-search' : undefined}>
                 <button
                   type="button"
                   className={`sidebar-item${active === item.view ? ' sidebar-item-active' : ''}`}
@@ -226,6 +250,16 @@ export function AppShell({
               </li>
             ))}
         </ul>
+
+        {navLinks.length > 0 && (
+          <ul className="sidebar-nav sidebar-links" aria-label={t('navLinks.title')}>
+            {navLinks.map((link) => (
+              <li key={link.id}>
+                <NavLinkAnchor link={link} className="sidebar-item" labelClassName="sidebar-label" />
+              </li>
+            ))}
+          </ul>
+        )}
 
         {onNewPost && (
           <button

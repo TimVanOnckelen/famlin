@@ -263,10 +263,10 @@
     "appearance": {
       "title": "Apparence",
       "description": "Choisis l'apparence de Famlin pour toi.",
-      "serverDefault": "Défaut du serveur",
-      "serverDefaultDescription": "Utilise le thème du serveur : {{theme}}",
       "fellBack": "Le thème choisi n'est plus disponible, le thème par défaut est affiché.",
-      "saveError": "Impossible d'enregistrer votre thème. Veuillez réessayer."
+      "saveError": "Impossible d'enregistrer votre thème. Veuillez réessayer.",
+      "currentTheme": "Thème : {{name}}",
+      "change": "Modifier"
     }
   },
   "apiTokens": {
@@ -851,5 +851,64 @@
       "addMember": "Ajouter un membre",
       "add": "Ajouter"
     }
+  },
+  "social": {
+    "nav": {
+      "label": "Sections",
+      "members": "Membres",
+      "onThisDay": "Ce jour-là",
+      "wiki": "Wiki familial",
+      "giftLists": "Listes de cadeaux",
+      "families": "Vos familles"
+    },
+    "composer": {
+      "label": "Partager quelque chose",
+      "prompt": "Quoi de neuf dans la famille, {{name}} ?",
+      "photo": "Photo",
+      "milestone": "Étape clé",
+      "poll": "Sondage"
+    },
+    "search": {
+      "placeholder": "Rechercher dans {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "Thèmes",
+    "breadcrumb": "Profil / Apparence",
+    "back": "Retour au profil",
+    "subtitle": "Changez l'apparence de Famlin pour vous. Vos publications, vos familles et vos réglages restent exactement les mêmes.",
+    "filterLabel": "Filtrer les thèmes",
+    "thumbLabel": "Aperçu du thème {{name}}",
+    "inUse": "Utilisé",
+    "apply": "Appliquer",
+    "applyNamed": "Appliquer {{name}}",
+    "preview": "Aperçu",
+    "previewNamed": "Aperçu de {{name}}",
+    "previewing": "Aperçu de {{name}}",
+    "cancel": "Annuler",
+    "useServerDefault": "Utiliser le thème par défaut du serveur ({{theme}})",
+    "followingServerDefault": "Vous suivez le thème par défaut du serveur ({{theme}}).",
+    "none": "Il n'y a pas d'autre thème au choix.",
+    "footer": "Les couleurs de votre famille sont conservées dans chaque thème. L'administrateur du serveur choisit les thèmes proposés ici.",
+    "tags": {
+      "all": "Tous",
+      "modern": "Moderne",
+      "retro": "Rétro",
+      "default": "Par défaut"
+    },
+    "community": "Communauté",
+    "by": "par {{name}}",
+    "screenshots": "Captures d'écran de {{name}}",
+    "screenshotOpen": "Agrandir la capture d'écran : {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} sur {{total}})",
+    "screenshotPrevious": "Précédent",
+    "screenshotNext": "Suivant",
+    "screenshotDevice": {
+      "desktop": "Ordinateur",
+      "mobile": "Téléphone"
+    }
+  },
+  "navLinks": {
+    "title": "Liens de la famille"
   }
 }

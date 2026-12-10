@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   loading: { marginTop: 40 },
   content: { padding: 16, gap: 16 },
-  section: { backgroundColor: colors.white, borderRadius: radii.card, padding: 14, gap: 10 },
+  section: { backgroundColor: colors.surface, borderRadius: radii.card, padding: 14, gap: 10 },
   sectionTitle: {
     fontFamily: fonts.extrabold,
     fontSize: 12,

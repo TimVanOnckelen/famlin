@@ -409,10 +409,29 @@ export type {
 export type {
   ThemePlatform,
   ThemeMinClient,
+  ThemeAuthor,
   ThemeOption,
   ServerThemes,
   ThemeSummary,
+  ThemeScreenshot,
+  ThemeTokens,
   ThemeCatalog,
   ResolvedTheme,
+  ThemeLayout,
 } from './themes'
-export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText } from './themes'
+export {
+  DEFAULT_UI_THEME,
+  fetchThemes,
+  resolveUiTheme,
+  localizedThemeText,
+  isCommunityTheme,
+  themeAuthorUrl,
+  themeScreenshotUrl,
+  screenshotsFor,
+  resolveThemeLayout,
+  STYLE_LAYOUT_DEFAULTS,
+  THEME_LAYOUT_KEYS,
+} from './themes'
+// Admin-configured navigation links (issue #582).
+export type { NavLink } from './navLinks'
+export { fetchNavLinks } from './navLinks'

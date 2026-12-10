@@ -54,7 +54,8 @@
     "diagnostics": "诊断",
     "backups": "备份",
     "webhooks": "Webhook",
-    "themes": "主题"
+    "themes": "主题",
+    "navLinks": "导航链接"
   },
   "devices": {
     "title": "移动设备",
@@ -751,6 +752,7 @@
         "updateCheck": "更新检查",
         "pruneDiagnosticReports": "清理诊断报告",
         "mediaMirror": "Immich 上传同步",
+        "themeCatalogCheck": "主题目录检查",
         "pruneWebhookDeliveries": "清理 Webhook 投递记录"
       }
     },
@@ -1172,6 +1174,115 @@
     "errors": {
       "unknownTheme": "此服务器不认识该主题。",
       "themeNotOffered": "默认主题必须是已提供的主题之一。"
-    }
+    },
+    "catalogs": {
+      "title": "主题目录",
+      "description": "目录是一个 GitHub 仓库，其最新发布版本列出社区主题。主题仅包含颜色、形状和字体，绝不包含代码。安装需要的主题，然后在“本服务器”标签页中提供给成员。",
+      "addTitle": "添加目录",
+      "repoLabel": "GitHub 仓库",
+      "repoHint": "格式为 所有者/仓库，或粘贴仓库网址。将使用最新发布版本。",
+      "tokenLabel": "访问令牌（可选）",
+      "tokenHint": "仅适用于私有仓库：对此单个仓库的 Contents 具有只读权限的细粒度令牌。",
+      "add": "添加目录",
+      "adding": "正在添加...",
+      "empty": "暂无目录。",
+      "status": {
+        "ok": "正常",
+        "error": "出错",
+        "pending": "尚未检查"
+      },
+      "refresh": "立即检查",
+      "refreshing": "正在检查...",
+      "removeCatalog": "移除目录",
+      "removeCatalogConfirm": "移除目录 {{repo}}？已从中安装的主题将保留。",
+      "lastChecked": "上次检查：{{date}}",
+      "neverChecked": "尚未检查。服务器每天检查一次。",
+      "errors": {
+        "catalogNotFound": "未找到该仓库或其最新发布版本。",
+        "catalogUnauthorized": "GitHub 拒绝了访问。对于私有仓库，请添加对其 Contents 具有读取权限的令牌。",
+        "catalogInvalid": "该发布版本不是有效的主题目录。",
+        "catalogNetwork": "无法连接到 GitHub。请稍后重试。",
+        "unknown": "上次检查失败。"
+      },
+      "tokenSaved": "令牌已保存",
+      "replaceToken": "替换令牌",
+      "removeToken": "移除令牌",
+      "removeTokenConfirm": "移除已保存的令牌？私有仓库将无法再读取。",
+      "addToken": "添加令牌",
+      "saveToken": "保存令牌",
+      "noThemes": "此目录没有任何主题。",
+      "installedVersion": "已安装 {{version}}",
+      "install": "安装",
+      "updateTo": "更新到 {{version}}",
+      "removeTheme": "移除",
+      "removeThemeConfirm": "移除主题 {{name}}？正在使用它的成员将恢复为默认主题。",
+      "community": "社区",
+      "screenshots": "{{name}} 的截图",
+      "screenshotOpen": "放大截图：{{alt}}",
+      "screenshotCaption": "{{alt}}（第 {{n}} 张，共 {{total}} 张）",
+      "screenshotPrevious": "上一张",
+      "screenshotNext": "下一张",
+      "by": "作者：{{name}}",
+      "addOfficial": "添加 Famlin 官方目录",
+      "officialHint": "官方目录包含 Social、Classic 95、Glass 和 Glossy '07 主题。只有在你点击此按钮后，Famlin 才会联系 GitHub。",
+      "filters": {
+        "all": "所有主题",
+        "installed": "已安装",
+        "updates": "有可用更新",
+        "notInstalled": "未安装"
+      },
+      "counts": "{{total}} 个主题，已安装 {{installed}} 个",
+      "updatesCount_one": "{{count}} 个更新",
+      "updatesCount_other": "{{count}} 个更新",
+      "showThemes": "显示主题（{{count}}）",
+      "hideThemes": "隐藏主题"
+    },
+    "tabs": {
+      "server": "本服务器",
+      "catalogs": "目录"
+    },
+    "searchPlaceholder": "搜索主题",
+    "filterLabel": "显示",
+    "filters": {
+      "all": "所有主题",
+      "offered": "已提供",
+      "notOffered": "未提供",
+      "community": "社区",
+      "builtin": "内置"
+    },
+    "summary": "已提供 {{offered}} / {{total}}",
+    "shownOf": "显示 {{shown}} / {{total}}",
+    "offerShown": "提供所有显示的主题",
+    "unofferShown": "取消提供所有显示的主题",
+    "showAll_one": "显示全部 {{count}} 个",
+    "showAll_other": "显示全部 {{count}} 个",
+    "noMatch": "没有符合搜索或筛选条件的主题。",
+    "table": {
+      "offered": "已提供",
+      "theme": "主题",
+      "author": "作者"
+    },
+    "offerNamed": "提供 {{name}}",
+    "defaultBadge": "默认"
+  },
+  "navLinks": {
+    "title": "导航链接",
+    "description": "添加指向家庭其他服务的链接，例如网页邮箱、家谱或共享文档。成员会在 Famlin 网页版和手机应用中看到它们。链接按此顺序显示。在手机应用中，“新标签页”会用手机浏览器打开，“当前标签页”会在 Famlin 之上打开浏览器。",
+    "empty": "还没有链接。",
+    "untitled": "新链接",
+    "label": "名称",
+    "icon": "图标",
+    "url": "地址",
+    "urlInvalid": "请输入以 https:// 或 http:// 开头的地址",
+    "openIn": "打开方式",
+    "openInBrowser": "新标签页",
+    "openInApp": "当前标签页",
+    "visibleTo": "可见范围",
+    "visibleToHint": "不勾选任何家庭即对所有成员显示此链接。",
+    "add": "添加链接",
+    "remove": "删除链接",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "max": "最多可添加 {{max}} 个链接。"
   }
 }

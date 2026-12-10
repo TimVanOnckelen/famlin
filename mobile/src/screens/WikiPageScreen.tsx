@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   loading: { marginTop: 40 },
   hint: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textMuted, textAlign: 'center', padding: 16 },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radii.card,
     padding: 16,
     borderWidth: 1,

@@ -263,10 +263,10 @@
     "appearance": {
       "title": "外观",
       "description": "选择 Famlin 对你的显示方式。",
-      "serverDefault": "服务器默认",
-      "serverDefaultDescription": "使用服务器主题：{{theme}}",
       "fellBack": "你选择的主题已不可用，因此显示默认主题。",
-      "saveError": "无法保存你的主题，请重试。"
+      "saveError": "无法保存你的主题，请重试。",
+      "currentTheme": "主题：{{name}}",
+      "change": "更改"
     }
   },
   "apiTokens": {
@@ -851,5 +851,64 @@
       "addMember": "添加成员",
       "add": "添加"
     }
+  },
+  "social": {
+    "nav": {
+      "label": "栏目",
+      "members": "成员",
+      "onThisDay": "往年今日",
+      "wiki": "家庭百科",
+      "giftLists": "礼物清单",
+      "families": "你的家庭"
+    },
+    "composer": {
+      "label": "分享动态",
+      "prompt": "{{name}},家里有什么新鲜事?",
+      "photo": "照片",
+      "milestone": "里程碑",
+      "poll": "投票"
+    },
+    "search": {
+      "placeholder": "搜索 {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "主题",
+    "breadcrumb": "个人资料 / 外观",
+    "back": "返回个人资料",
+    "subtitle": "更改 Famlin 对你显示的外观。你的帖子、家庭和设置保持不变。",
+    "filterLabel": "筛选主题",
+    "thumbLabel": "{{name}}主题预览",
+    "inUse": "使用中",
+    "apply": "应用",
+    "applyNamed": "应用{{name}}",
+    "preview": "预览",
+    "previewNamed": "预览{{name}}",
+    "previewing": "正在预览{{name}}",
+    "cancel": "取消",
+    "useServerDefault": "使用服务器默认主题（{{theme}}）",
+    "followingServerDefault": "你正在使用服务器默认主题（{{theme}}）。",
+    "none": "没有其他可选的主题。",
+    "footer": "每个主题都会保留你家庭的配色。此处提供哪些主题由服务器管理员决定。",
+    "tags": {
+      "all": "全部",
+      "modern": "现代",
+      "retro": "复古",
+      "default": "默认"
+    },
+    "community": "社区",
+    "by": "作者：{{name}}",
+    "screenshots": "{{name}} 的截图",
+    "screenshotOpen": "放大截图：{{alt}}",
+    "screenshotCaption": "{{alt}}（第 {{n}} 张，共 {{total}} 张）",
+    "screenshotPrevious": "上一张",
+    "screenshotNext": "下一张",
+    "screenshotDevice": {
+      "desktop": "电脑",
+      "mobile": "手机"
+    }
+  },
+  "navLinks": {
+    "title": "家庭链接"
   }
 }

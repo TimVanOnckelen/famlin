@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { adminThemes, DEFAULT_THEME_ID, getThemeConfig, isKnownTheme } from '../services/themes.js'
+import { withIds } from '../services/navLinks.js'
+import { adminThemes, DEFAULT_THEME_ID, getRegistry, getThemeConfig, isKnownTheme } from '../services/themes.js'
 import { storageStatus, startStorageMigration, StorageMigrationError } from '../services/storage/migration.js'
 import { FastifyInstance } from 'fastify'
 import { prisma } from '../db.js'
@@ -56,6 +57,7 @@ import {
   brandingPreviewBodySchema,
   updateBrandingBodySchema,
   updateThemesBodySchema,
+  updateNavLinksBodySchema,
 } from '../types.js'
 import {
   BRAND_PRESETS,
@@ -92,6 +94,7 @@ import { BackupInProgressError, isBackupRunning, runBackup } from '../services/b
 import { DIAGNOSTIC_REPORT_RETENTION_DAYS } from '../services/diagnosticReports.js'
 import adminBackupRoutes from './adminBackups.js'
 import adminWebhookRoutes from './adminWebhooks.js'
+import adminThemeCatalogRoutes from './adminThemeCatalogs.js'
 import adminMediaMirrorRoutes, { isMirroredElsewhere } from './adminMediaMirror.js'
 import { getIntegrationsOverview, invalidateIntegrationChecks } from '../services/integrations.js'
 import { getPublicOrigin } from '../utils/publicOrigin.js'
@@ -992,18 +995,22 @@ export default async function adminRoutes(fastify: FastifyInstance) {
   await fastify.register(adminMediaMirrorRoutes)
   // Outbound webhooks per family (issue #500).
   await fastify.register(adminWebhookRoutes)
+  // Community theme catalogs on GitHub (issue #542).
+  await fastify.register(adminThemeCatalogRoutes)
 
   // Opt-in member themes (issue #542, services/themes.ts): which themes
   // members may pick and the server default. famlin is always offered.
   fastify.get('/themes', async (request, reply) => {
     if (requireAdmin(request, reply)) return
-    return adminThemes(await getThemeConfig())
+    const registry = await getRegistry()
+    return adminThemes(await getThemeConfig(registry), registry)
   })
 
   fastify.put('/themes', async (request, reply) => {
     if (requireAdmin(request, reply)) return
     const body = updateThemesBodySchema.parse(request.body)
-    const unknown = [...body.offered, body.default].find((id) => !isKnownTheme(id))
+    const registry = await getRegistry()
+    const unknown = [...body.offered, body.default].find((id) => !isKnownTheme(id, registry))
     if (unknown) {
       return reply.status(400).send({ error: getT(request)('errors.unknownTheme'), code: 'unknownTheme' })
     }
@@ -1015,7 +1022,29 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     // until the admin ticks it. User rows are left alone: a member whose
     // theme is no longer offered falls back on their next load.
     await updateSettings({ themesOffered: offered, themeDefault: body.default })
-    return adminThemes(await getThemeConfig())
+    return adminThemes(await getThemeConfig(registry), registry)
+  })
+
+  // Custom navigation links (issue #582, services/navLinks.ts). The whole
+  // list is replaced at once, in display order.
+  fastify.get('/nav-links', async (request, reply) => {
+    if (requireAdmin(request, reply)) return
+    return { links: (await getAllSettings()).navLinks }
+  })
+
+  fastify.put('/nav-links', async (request, reply) => {
+    if (requireAdmin(request, reply)) return
+    const body = updateNavLinksBodySchema.parse(request.body)
+    // An unknown id is refused, never dropped: dropping the last one would
+    // turn a restricted link into one every member sees.
+    const requested = [...new Set(body.links.flatMap((link) => link.groupIds))]
+    const found = await prisma.group.count({ where: { id: { in: requested } } })
+    if (found !== requested.length) {
+      return reply.status(400).send({ error: getT(request)('errors.unknownGroup'), code: 'unknownGroup' })
+    }
+    const links = withIds(body.links)
+    const updated = await updateSettings({ navLinks: links })
+    return { links: updated.navLinks }
   })
 
   // Per-family branding (issue #164, services/branding/). One brand per

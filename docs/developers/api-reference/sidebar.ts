@@ -152,12 +152,52 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Navigation links",
+      link: {
+        type: "doc",
+        id: "api-reference/navigation-links",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/list-nav-links",
+          label: "List the navigation links the caller may see",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-admin-nav-links",
+          label: "Read every navigation link (admin only)",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/update-admin-nav-links",
+          label: "Replace the navigation links (admin only)",
+          className: "api-method put",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Themes",
       link: {
         type: "doc",
         id: "api-reference/themes",
       },
       items: [
+        {
+          type: "doc",
+          id: "api-reference/get-installed-theme-css",
+          label: "Download an installed theme's stylesheet",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-installed-theme-font",
+          label: "Download a font of an installed theme",
+          className: "api-method get",
+        },
         {
           type: "doc",
           id: "api-reference/list-themes",
@@ -1248,6 +1288,24 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/schemas/navlink",
+          label: "NavLink",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/adminnavlink",
+          label: "AdminNavLink",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/adminnavlinkinput",
+          label: "AdminNavLinkInput",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/schemas/adminthemes",
           label: "AdminThemes",
           className: "schema",
@@ -1266,8 +1324,20 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/schemas/themelayout",
+          label: "ThemeLayout",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/schemas/themeoption",
           label: "ThemeOption",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/themetokens",
+          label: "ThemeTokens",
           className: "schema",
         },
         {

@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   searchInput: { flex: 1, height: 44, color: colors.textBody, fontFamily: fonts.regular, fontSize: 15 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: radii.card,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   name: { flex: 1, color: colors.textTitle, fontFamily: fonts.bold, fontSize: 16 },
 })

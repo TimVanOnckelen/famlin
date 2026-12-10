@@ -54,7 +54,8 @@
     "diagnostics": "Diagnose",
     "backups": "Back-ups",
     "webhooks": "Webhooks",
-    "themes": "Thema's"
+    "themes": "Thema's",
+    "navLinks": "Navigatielinks"
   },
   "devices": {
     "title": "Mobiele apparaten",
@@ -751,6 +752,7 @@
         "updateCheck": "Updatecontrole",
         "pruneDiagnosticReports": "Diagnoserapporten opruimen",
         "mediaMirror": "Immich-uploadspiegel",
+        "themeCatalogCheck": "Themacatalogus controleren",
         "pruneWebhookDeliveries": "Webhook-leveringen opschonen"
       }
     },
@@ -1172,6 +1174,115 @@
     "errors": {
       "unknownTheme": "Dit thema is onbekend voor deze server.",
       "themeNotOffered": "Het standaardthema moet een van de aangeboden thema's zijn."
-    }
+    },
+    "catalogs": {
+      "title": "Catalogi",
+      "description": "Een catalogus is een GitHub-repository waarvan de nieuwste release communitythema's opsomt. Thema's bevatten alleen kleuren, vormen en lettertypen, nooit code. Installeer de thema's die je wilt en bied ze aan op het tabblad Op deze server.",
+      "addTitle": "Een catalogus toevoegen",
+      "repoLabel": "GitHub-repository",
+      "repoHint": "Schrijf het als eigenaar/repo of plak de URL van de repository. De nieuwste release wordt gebruikt.",
+      "tokenLabel": "Toegangstoken (optioneel)",
+      "tokenHint": "Alleen voor privérepositories: een fijnmazig token met alleen-lezen toegang tot Contents van deze ene repository.",
+      "add": "Catalogus toevoegen",
+      "adding": "Toevoegen...",
+      "empty": "Nog geen catalogi.",
+      "status": {
+        "ok": "Up-to-date",
+        "error": "Probleem",
+        "pending": "Nog niet gecontroleerd"
+      },
+      "refresh": "Nu controleren",
+      "refreshing": "Controleren...",
+      "removeCatalog": "Catalogus verwijderen",
+      "removeCatalogConfirm": "De catalogus {{repo}} verwijderen? Thema's die er al van geïnstalleerd zijn blijven geïnstalleerd.",
+      "lastChecked": "Laatst gecontroleerd op {{date}}",
+      "neverChecked": "Nog niet gecontroleerd. De server controleert dagelijks.",
+      "errors": {
+        "catalogNotFound": "De repository of de nieuwste release is niet gevonden.",
+        "catalogUnauthorized": "GitHub weigerde de toegang. Voeg voor een privérepository een token toe met leestoegang tot de Contents.",
+        "catalogInvalid": "De release is geen geldige themacatalogus.",
+        "catalogNetwork": "GitHub is niet bereikbaar. Probeer het later opnieuw.",
+        "unknown": "De laatste controle is mislukt."
+      },
+      "tokenSaved": "Token opgeslagen",
+      "replaceToken": "Token vervangen",
+      "removeToken": "Token verwijderen",
+      "removeTokenConfirm": "Het opgeslagen token verwijderen? Privérepositories zijn dan niet meer leesbaar.",
+      "addToken": "Token toevoegen",
+      "saveToken": "Token opslaan",
+      "noThemes": "Deze catalogus bevat geen thema's.",
+      "installedVersion": "{{version}} geïnstalleerd",
+      "install": "Installeren",
+      "updateTo": "Bijwerken naar {{version}}",
+      "removeTheme": "Verwijderen",
+      "removeThemeConfirm": "Het thema {{name}} verwijderen? Leden die het gebruiken gaan terug naar het standaardthema.",
+      "community": "Community",
+      "screenshots": "Schermafbeeldingen van {{name}}",
+      "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
+      "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
+      "screenshotPrevious": "Vorige",
+      "screenshotNext": "Volgende",
+      "by": "door {{name}}",
+      "addOfficial": "Voeg de officiële Famlin-catalogus toe",
+      "officialHint": "De officiële catalogus bevat de thema's Social, Classic 95, Glas en Glossy '07. Famlin neemt pas contact op met GitHub nadat je op deze knop klikt.",
+      "filters": {
+        "all": "Alle thema's",
+        "installed": "Geïnstalleerd",
+        "updates": "Update beschikbaar",
+        "notInstalled": "Niet geïnstalleerd"
+      },
+      "counts": "{{total}} thema's, {{installed}} geïnstalleerd",
+      "updatesCount_one": "{{count}} update",
+      "updatesCount_other": "{{count}} updates",
+      "showThemes": "Thema's tonen ({{count}})",
+      "hideThemes": "Thema's verbergen"
+    },
+    "tabs": {
+      "server": "Op deze server",
+      "catalogs": "Catalogi"
+    },
+    "searchPlaceholder": "Thema's zoeken",
+    "filterLabel": "Tonen",
+    "filters": {
+      "all": "Alle thema's",
+      "offered": "Aangeboden",
+      "notOffered": "Niet aangeboden",
+      "community": "Community",
+      "builtin": "Ingebouwd"
+    },
+    "summary": "{{offered}} van {{total}} aangeboden",
+    "shownOf": "{{shown}} van {{total}} getoond",
+    "offerShown": "Alle getoonde aanbieden",
+    "unofferShown": "Geen getoonde aanbieden",
+    "showAll_one": "Alle {{count}} tonen",
+    "showAll_other": "Alle {{count}} tonen",
+    "noMatch": "Geen thema's gevonden voor deze zoekopdracht of filter.",
+    "table": {
+      "offered": "Aangeboden",
+      "theme": "Thema",
+      "author": "Maker"
+    },
+    "offerNamed": "{{name}} aanbieden",
+    "defaultBadge": "Standaard"
+  },
+  "navLinks": {
+    "title": "Navigatielinks",
+    "description": "Voeg links toe naar de andere diensten van je familie, zoals webmail, een stamboom of gedeelde documenten. Leden zien ze in de Famlin-web- en mobiele app. Links worden in deze volgorde getoond. In de mobiele app opent Nieuw tabblad de browser van de telefoon en Zelfde tabblad een browser bovenop Famlin.",
+    "empty": "Nog geen links.",
+    "untitled": "Nieuwe link",
+    "label": "Naam",
+    "icon": "Pictogram",
+    "url": "Adres",
+    "urlInvalid": "Vul een adres in dat begint met https:// of http://",
+    "openIn": "Opent in",
+    "openInBrowser": "Nieuw tabblad",
+    "openInApp": "Zelfde tabblad",
+    "visibleTo": "Zichtbaar voor",
+    "visibleToHint": "Vink geen families aan om deze link aan elk lid te tonen.",
+    "add": "Link toevoegen",
+    "remove": "Link verwijderen",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "max": "Je kunt tot {{max}} links toevoegen."
   }
 }

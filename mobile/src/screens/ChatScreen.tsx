@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radii.xs,
   },
   bubbleOther: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: radii.card,
     borderTopRightRadius: radii.card,
     borderBottomRightRadius: radii.card,
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   replyQuoteBarOwn: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   replyQuoteBarOther: {
     backgroundColor: colors.primary,
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   replyPreviewRow: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 4,
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   attachmentPreviewRow: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingHorizontal: 14,
     paddingTop: 10,
   },
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   inputContainer: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: 14,

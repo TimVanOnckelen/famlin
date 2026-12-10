@@ -1,0 +1,125 @@
+/* "Social" built-in style (issue #542) — the Social theme's skin: flat white
+   cards on a #f0f2f5 page, round grey buttons, the blue/green/red tinted
+   shortcut dots, a hairline-free top bar with a soft shadow. WHERE the menus
+   sit is not this file's business: the Social style's default layout is a top
+   bar, a shortcuts column and a composer card, and those rules live in
+   ../layouts/ (topbar.css, shortcuts.css), keyed on the theme's layout
+   (data-nav) instead of its style, so any theme can combine them with any
+   style. Everything here is scoped under [data-style='social'] (on <html>,
+   or on a ThemePicker preview) and uses the theme's variables; the literals
+   below are the Social palette. Not done on web: the in-card comment
+   preview, since a post response carries only a comment count. */
+
+[data-style='social'] {
+  --social-round: #e4e6eb;
+  --social-hover: #f2f2f2;
+  --social-field: #f0f2f5;
+  --social-rule: #ced0d4;
+  /* Tinted icon dots of the left nav: background + glyph colour. */
+  --social-members-bg: #e7f0fd;
+  --social-members-fg: #1a6fe8;
+  --social-photos-bg: #e6f4ea;
+  --social-photos-fg: #34a853;
+  --social-favorites-bg: #fdecef;
+  --social-favorites-fg: #e41e3f;
+  --social-onThisDay-bg: #fff4e0;
+  --social-onThisDay-fg: #f7a400;
+  --social-wiki-bg: #efe7fb;
+  --social-wiki-fg: #8a4fe0;
+  --social-gifts-bg: #fde8e4;
+  --social-gifts-fg: #f0502c;
+  /* Family dots (cycled by position) and the composer's action glyphs. */
+  --social-family-0: #8a4fe0;
+  --social-family-1: #0aa4a4;
+  --social-family-2: #b0703c;
+  --social-family-3: #1a6fe8;
+  --social-family-4: #42b72a;
+  --social-family-5: #e9710f;
+  --social-photo-glyph: #45bd62;
+  --social-milestone-glyph: #f7b928;
+  --social-poll-glyph: #e9710f;
+}
+
+/* ── Top bar skin (the layout is ../layouts/topbar.css) ─────────────────── */
+@media (min-width: 721px) {
+  [data-style='social'] .sidebar {
+    border-bottom: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+  [data-style='social'] .sidebar-wordmark {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ── Cards: flat white, 8px, 1px shadow, no border ──────────────────────── */
+[data-style='social'] .post-card-inner,
+[data-style='social'] .side-panel-section,
+[data-style='social'] .profile-section {
+  border-color: transparent;
+  box-shadow: var(--shadow-card);
+}
+[data-style='social'] .post-card:hover .post-card-inner,
+[data-style='social'] .feed-card:focus-visible .post-card-inner {
+  box-shadow: var(--shadow-card);
+}
+[data-style='social'] .post-card-milestone {
+  border-color: var(--fam-milestone);
+}
+
+/* Post action row: hairline above, equal-width buttons, grey hover. */
+[data-style='social'] .post-actions {
+  border-top-color: var(--fam-border);
+  padding-top: 4px;
+  gap: 0;
+}
+[data-style='social'] .post-actions .action-btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 40px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+[data-style='social'] .post-actions .action-btn:hover {
+  background: var(--social-hover);
+  color: var(--fam-text-muted);
+}
+[data-style='social'] .post-actions .action-btn-active,
+[data-style='social'] .post-actions .action-btn-active:hover {
+  color: var(--fam-primary);
+}
+
+/* ── Narrow screens: the skin of the top tab row ──────────────────────── */
+@media (max-width: 720px) {
+  [data-style='social'] body {
+    background: #c9ccd1;
+  }
+  [data-style='social'] .mobile-header-wordmark {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  [data-style='social'] .mobile-header-action {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--social-round);
+    color: var(--fam-text-title);
+  }
+  [data-style='social'] .mobile-header-actions {
+    gap: 8px;
+  }
+
+  /* Full-width blocks with 8px of page colour between them. */
+  [data-style='social'] .feed-layout {
+    padding: 0 0 80px;
+  }
+  [data-style='social'] .feed-grid {
+    gap: 8px;
+  }
+  [data-style='social'] .post-card-inner,
+  [data-style='social'] .social-composer {
+    border-radius: 0;
+  }
+}

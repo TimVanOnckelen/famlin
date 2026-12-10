@@ -30,6 +30,9 @@
 //    exporting it would hand out a working credential.
 //  - `ApiToken`: a token revoked after a leak must not come back through a
 //    restore; members create new ones.
+//  - `ThemeCatalog.token`: a catalog's read-only GitHub token is a credential,
+//    re-entered after a restore (the catalog rows and installed themes
+//    themselves are in, with their font files).
 //  - `CalendarFeedToken`: same reasoning — a regenerated (or revoked)
 //    calendar feed URL must not start working again after a restore.
 //  - `Device`/`PushToken`: device diagnostics and push tokens are
@@ -108,6 +111,8 @@ export async function buildExportArchive(
     mediaMirrorTargets,
     mediaMirrors,
     e2eIdentities,
+    themeCatalogs,
+    installedThemes,
   ] = await Promise.all([
     prisma.user.findMany({
       select: {
@@ -182,6 +187,11 @@ export async function buildExportArchive(
     prisma.mediaMirrorTarget.findMany(),
     prisma.mediaMirror.findMany(),
     prisma.e2eIdentity.findMany(),
+    // Theme catalogs (issue #542): the followed repos WITHOUT their token (a
+    // credential, re-entered after a restore) and the installed themes; their
+    // font files ride along in uploads/themes/ below.
+    prisma.themeCatalog.findMany({ omit: { token: true } }),
+    prisma.installedTheme.findMany(),
   ])
   // Per-family branding is family identity, not server config: its Setting
   // rows travel with the archive (the logo files ride along in
@@ -238,6 +248,8 @@ export async function buildExportArchive(
       mediaMirrorTargets: mediaMirrorTargets.length,
       mediaMirrors: mediaMirrors.length,
       e2eIdentities: e2eIdentities.length,
+      themeCatalogs: themeCatalogs.length,
+      installedThemes: installedThemes.length,
       branding: branding.length,
       settings: settings.length,
     },
@@ -270,6 +282,8 @@ export async function buildExportArchive(
   archive.append(JSON.stringify(wikiPages, null, 2), { name: 'data/wiki-pages.json' })
   archive.append(JSON.stringify(mediaMirrorTargets, null, 2), { name: 'data/media-mirror-targets.json' })
   archive.append(JSON.stringify(mediaMirrors, null, 2), { name: 'data/media-mirrors.json' })
+  archive.append(JSON.stringify(themeCatalogs, null, 2), { name: 'data/theme-catalogs.json' })
+  archive.append(JSON.stringify(installedThemes, null, 2), { name: 'data/installed-themes.json' })
 
   // A live story's photo shares the uploads/ directory with everything else,
   // so skip every rendition of it (served copy, thumbnail, original, derived)
@@ -300,6 +314,13 @@ export async function buildExportArchive(
   }
   const brandingDir = path.join(uploadsDir, 'branding')
   if (fs.existsSync(brandingDir)) archive.directory(brandingDir, 'uploads/branding')
+  // Installed themes' font files (small; always in the archive, like branding).
+  const themesDir = path.join(uploadsDir, 'themes')
+  if (fs.existsSync(themesDir))
+    archive.directory(themesDir, 'uploads/themes', (entry) =>
+      // Catalog screenshots are re-fetched on refresh, never exported.
+      entry.name.split(/[\\/]/)[0] === '_catalogs' ? false : entry
+    )
   archive.append(JSON.stringify(manifest, null, 2), { name: 'manifest.json' })
 
   return archive
