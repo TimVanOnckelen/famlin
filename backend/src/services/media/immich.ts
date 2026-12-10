@@ -82,8 +82,8 @@ const IMMICH_ALBUM_ID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 // Immich's GET /albums/:id doesn't return the album's assets
 // (AlbumResponseDto has no `assets` field) — the documented way to list them
 // is a metadata search scoped to the album via POST /search/metadata. `size`
-// is capped at Immich's own max page size; a single page is plenty for a
-// family album, so pagination (`nextPage`) isn't followed here.
+// is capped at Immich's own max page size, so searchAlbumAssets() below
+// follows `nextPage` until the album is read completely.
 interface ImmichSearchAssetItem {
   id: string
   type: string
@@ -102,35 +102,78 @@ interface ImmichSearchAssetItem {
   people?: Array<{ id: string; name?: string }>
 }
 
+// An album is read page by page until Immich reports no next page. Stopping
+// at the first page (as this used to) silently cut every album off at 1000
+// assets: the rest vanished from the Photos tab and the picker, and a post
+// embedding one of them 404'd, because isAssetInAlbum() reads this same list.
+// The cap only bounds a misbehaving server; it is far above any real album.
+const ALBUM_ASSETS_PAGE_SIZE = 1000
+const ALBUM_ASSETS_MAX_PAGES = 200
+
 async function searchAlbumAssets(immichAlbumId: string, creds?: ImmichCreds) {
   creds ??= await requireImmichSettings()
-  const res = await immichFetch('/search/metadata', creds, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ albumIds: [immichAlbumId], size: 1000 }),
-  })
-  const data = (await res.json()) as { assets: { items: ImmichSearchAssetItem[] } }
-  return data.assets.items
+  const all: ImmichSearchAssetItem[] = []
+  let page: string | undefined
+  for (let i = 0; i < ALBUM_ASSETS_MAX_PAGES; i++) {
+    // Immich returns `nextPage` as a string but 400s if it's sent back as one.
+    const body: Record<string, unknown> = { albumIds: [immichAlbumId], size: ALBUM_ASSETS_PAGE_SIZE }
+    if (page) body.page = Number(page)
+    const res = await immichFetch('/search/metadata', creds, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const data = (await res.json()) as { assets: { items: ImmichSearchAssetItem[]; nextPage?: string | null } }
+    const items = data.assets?.items ?? []
+    all.push(...items)
+    page = data.assets?.nextPage ?? undefined
+    if (!page || items.length === 0) break
+  }
+  return all
 }
 
 // `videoIds` rides along on the same search result so streamAsset()/
 // readAsset() can tell a video from a photo without an extra Immich call —
 // see isVideoAsset() below.
-const albumAssetIdsCache = new Map<string, { ids: Set<string>; videoIds: Set<string>; expiresAt: number }>()
+type AlbumAssetIds = { ids: Set<string>; videoIds: Set<string>; expiresAt: number }
+const albumAssetIdsCache = new Map<string, AlbumAssetIds>()
+const albumAssetIdsLoading = new Map<string, Promise<AlbumAssetIds>>()
 const ALBUM_ASSETS_CACHE_TTL_MS = 60 * 1000
 
-async function getAlbumAssetIds(externalAlbumId: string) {
-  const cached = albumAssetIdsCache.get(externalAlbumId)
-  if (cached && cached.expiresAt > Date.now()) return cached
-
-  const items = await searchAlbumAssets(externalAlbumId)
-  const entry = {
-    ids: new Set(items.map((a) => a.id)),
-    videoIds: new Set(items.filter((a) => a.type === 'VIDEO').map((a) => a.id)),
-    expiresAt: Date.now() + ALBUM_ASSETS_CACHE_TTL_MS,
+function loadAlbumAssetIds(externalAlbumId: string): Promise<AlbumAssetIds> {
+  // One crawl per album at a time: a gallery asks for a hundred thumbnails
+  // at once, and each of those requests used to start its own.
+  let loading = albumAssetIdsLoading.get(externalAlbumId)
+  if (!loading) {
+    loading = searchAlbumAssets(externalAlbumId)
+      .then((items) => {
+        const entry = {
+          ids: new Set(items.map((a) => a.id)),
+          videoIds: new Set(items.filter((a) => a.type === 'VIDEO').map((a) => a.id)),
+          expiresAt: Date.now() + ALBUM_ASSETS_CACHE_TTL_MS,
+        }
+        albumAssetIdsCache.set(externalAlbumId, entry)
+        return entry
+      })
+      .finally(() => albumAssetIdsLoading.delete(externalAlbumId))
+    albumAssetIdsLoading.set(externalAlbumId, loading)
   }
-  albumAssetIdsCache.set(externalAlbumId, entry)
-  return entry
+  return loading
+}
+
+async function getAlbumAssetIds(externalAlbumId: string, assetId?: string) {
+  const cached = albumAssetIdsCache.get(externalAlbumId)
+  if (!cached) return loadAlbumAssetIds(externalAlbumId)
+  if (cached.expiresAt > Date.now()) return cached
+  // Expired. An asset the old list already contains is answered from it
+  // while one refresh runs in the background (assets rarely leave an album,
+  // and a removed one stops being served at most one more request later).
+  // Anything else, such as an asset added since, waits for the fresh list.
+  if (assetId && cached.ids.has(assetId)) {
+    loadAlbumAssetIds(externalAlbumId).catch(() => {})
+    return cached
+  }
+  return loadAlbumAssetIds(externalAlbumId)
 }
 
 // Normally a cache hit: the proxy routes and copyAsset.ts both call
@@ -138,7 +181,7 @@ async function getAlbumAssetIds(externalAlbumId: string) {
 // the original file", which is what every asset got before issue #419.
 async function isVideoAsset(externalAlbumId: string, assetId: string): Promise<boolean> {
   try {
-    return (await getAlbumAssetIds(externalAlbumId)).videoIds.has(assetId)
+    return (await getAlbumAssetIds(externalAlbumId, assetId)).videoIds.has(assetId)
   } catch {
     return false
   }
@@ -429,7 +472,7 @@ export const immichProvider: MediaProvider = {
   // discoveryCache), so an image grid doesn't trigger one Immich search per
   // tile.
   async isAssetInAlbum(externalAlbumId: string, assetId: string) {
-    return (await getAlbumAssetIds(externalAlbumId)).ids.has(assetId)
+    return (await getAlbumAssetIds(externalAlbumId, assetId)).ids.has(assetId)
   },
 
   // Streams a rendition straight from Immich into the response — mirrors how
