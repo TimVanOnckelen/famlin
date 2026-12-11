@@ -7525,6 +7525,10 @@ components:
           nullable: true
         thumbnailUrl:
           type: string
+          description: >-
+            Small still image for grid tiles. For a post upload this is its
+            `<uuid>-thumbnail.jpg` sibling (a video's poster frame); a GIF keeps
+            its own URL.
         previewUrl:
           type: string
         originalUrl:

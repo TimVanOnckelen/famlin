@@ -127,8 +127,30 @@ describe('GET /api/media/groups/:groupId/photos', () => {
     const postItem = body.items.find((i) => i.source === 'post')!
     expect(postItem).toMatchObject({
       postId: post.id,
-      thumbnailUrl: '/uploads/11111111-1111-1111-1111-111111111111.jpg',
+      thumbnailUrl: '/uploads/11111111-1111-1111-1111-111111111111-thumbnail.jpg',
+      previewUrl: '/uploads/11111111-1111-1111-1111-111111111111.jpg',
     })
+  })
+
+  it('points a post upload tile at its -thumbnail.jpg (video poster), except for GIFs', async () => {
+    const member = await createUser()
+    const group = await createGroupWithMember(member)
+    const video = '/uploads/22222222-2222-2222-2222-222222222222.mp4'
+    const gif = '/uploads/33333333-3333-3333-3333-333333333333.gif'
+    await createPost({ groupId: group.id, authorId: member.id, uploadedAssetUrls: [video, gif] })
+
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/media/groups/${group.id}/photos`,
+      headers: authHeader(member),
+    })
+    expect(res.statusCode).toBe(200)
+    const items = (res.json() as { items: Array<{ type: string; thumbnailUrl: string; originalUrl: string }> }).items
+    expect(items.find((i) => i.originalUrl === video)).toMatchObject({
+      type: 'VIDEO',
+      thumbnailUrl: '/uploads/22222222-2222-2222-2222-222222222222-thumbnail.jpg',
+    })
+    expect(items.find((i) => i.originalUrl === gif)).toMatchObject({ type: 'IMAGE', thumbnailUrl: gif })
   })
 
   it('does not duplicate media-proxy URLs stored in a post', async () => {
