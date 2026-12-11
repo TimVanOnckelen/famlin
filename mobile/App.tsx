@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NavigationContainer } from '@react-navigation/native'
 import { navigationRef } from '@/navigation/navigationRef'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import axios from 'axios'
 import {
   useFonts,
@@ -36,19 +36,9 @@ import { usePendingConnectStore } from '@/stores/pendingConnectStore'
 import { useTranslation } from 'react-i18next'
 import { getThemeScheme } from '@/themes'
 import { markAppReady } from '@/utils/splashReady'
+import { queryClient } from '@/utils/queryClient'
 
 const Stack = createNativeStackNavigator()
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      // Serve cache for recently-fetched data instead of refetching on every
-      // remount/invalidation trigger (the library default is staleTime: 0).
-      // Pull-to-refresh (refetch()), refetchInterval polls, and mutation
-      // invalidations all still fetch unconditionally.
-      staleTime: 30_000,
-    },
-  },
-})
 
 // Must run before any @famlin/api-client call that touches storage
 // (initApiBaseUrl/loadToken below, or any request through the shared axios

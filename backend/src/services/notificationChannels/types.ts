@@ -78,6 +78,11 @@ export interface ChannelSendArgs {
   // notification-tap handler open the story viewer.
   storyId?: string | null
   chatConversationId?: string | null
+  // Family chat (new_chat_message) only: the group whose chat the push tap
+  // should open. Push data only — never stored on the Notification row, and a
+  // separate key from chatConversationId because installed app builds open
+  // that one as a direct message.
+  chatGroupId?: string | null
   // Set only when an admin triggered this send manually (the "resend push"
   // content-moderation action) — omitted/undefined for every organic,
   // event-triggered send. Only the push channel acts on this (see

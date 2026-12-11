@@ -13,6 +13,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { fetchNotifications, markNotificationRead, markAllNotificationsRead } from '@famlin/api-client'
 import { formatDateTime } from '@/i18n/utils'
+import { notificationTarget, notificationTargetRoute, refreshNotificationTarget } from '@/utils/notificationTarget'
 
 export function NotificationsScreen() {
   const { t } = useTranslation()
@@ -75,15 +76,11 @@ export function NotificationsScreen() {
             style={[styles.notificationItem, !item.readAt && styles.unreadItem]}
             onPress={() => {
               markRead.mutate(item.id)
-              if (item.relatedPostId) {
-                navigation.navigate('PostDetail', { postId: item.relatedPostId })
-              } else if (item.relatedStoryId) {
-                navigation.navigate('StoryViewer', { storyId: item.relatedStoryId })
-              } else if (item.relatedChatConversationId) {
-                navigation.navigate('DirectMessage', {
-                  conversationId: item.relatedChatConversationId,
-                })
-              }
+              const target = notificationTarget(item)
+              if (!target) return
+              refreshNotificationTarget(queryClient, target)
+              const route = notificationTargetRoute(target)
+              navigation.navigate(route.name, route.params)
             }}
           >
             <View style={styles.dotContainer}>{!item.readAt && <View style={styles.unreadDot} />}</View>
