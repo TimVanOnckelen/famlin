@@ -359,17 +359,18 @@ interface PhotoTileProps {
 
 export function PhotoTile({ photo, onOpen, onShare, onViewPost }: PhotoTileProps) {
   const { t } = useTranslation()
-  const [showActions, setShowActions] = useState(false)
   const mediaUrl = photo.type === 'VIDEO' ? photo.originalUrl : photo.previewUrl
 
   return (
-    <div className="photo-tile" onMouseEnter={() => setShowActions(true)} onMouseLeave={() => setShowActions(false)}>
+    // The actions overlay is always in the DOM (so its buttons stay in the Tab
+    // order) and revealed by CSS on hover or when focus is inside the tile.
+    <div className="photo-tile">
       <div
         className="photo-tile-button"
         role="button"
         tabIndex={0}
         onClick={onOpen}
-        aria-label={photo.albumName || 'Open photo'}
+        aria-label={photo.albumName || t('photos.openPhoto')}
         onKeyDown={(event) => {
           if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault()
@@ -385,7 +386,7 @@ export function PhotoTile({ photo, onOpen, onShare, onViewPost }: PhotoTileProps
         />
       </div>
 
-      {showActions && ((onShare && photo.source === 'album') || (onViewPost && photo.postId)) && (
+      {((onShare && photo.source === 'album') || (onViewPost && photo.postId)) && (
         <div className="photo-tile-actions">
           {onViewPost && photo.postId && (
             <button className="photo-tile-action" onClick={onViewPost} title={t('photos.viewPost')}>

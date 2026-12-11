@@ -22,6 +22,9 @@ import { PostCard } from '@/components/PostCard'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { PhotoGridTile, photoViewerParams } from '@/components/PhotoGridTile'
+import { Button } from '@/components/style/Button'
+import { FilterChip } from '@/components/style/FeedChrome'
+import { uiStyle } from '@/constants/uiStyle'
 import { useCursorPagination } from '@/hooks/useCursorPagination'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import {
@@ -45,6 +48,8 @@ export function SearchScreen() {
   const route = useRoute<any>()
   const { groupId, groupName } = route.params as { groupId: string; groupName: string }
   const { width } = useWindowDimensions()
+  // Same rule as PhotosScreen's filter rows, so the chips match across tabs.
+  const styledChips = uiStyle.current === 'glossy' || uiStyle.current === 'bevel' || uiStyle.current === 'glass'
 
   const [queryInput, setQueryInput] = useState('')
   const [tab, setTab] = useState<SearchTab>('posts')
@@ -110,13 +115,14 @@ export function SearchScreen() {
       return (
         <View>
           <EmptyState title={t('search.photosErrorTitle')} subtitle={t('search.photosErrorSubtitle')} centerSubtitle />
-          <TouchableOpacity
+          <Button
+            variant="primary"
             style={styles.retryButton}
             onPress={() => void photosQuery.refetch()}
             accessibilityRole="button"
           >
             <Text style={styles.retryText}>{t('common.tryAgain')}</Text>
-          </TouchableOpacity>
+          </Button>
         </View>
       )
     }
@@ -151,20 +157,20 @@ export function SearchScreen() {
         </View>
 
         {photosAvailable && (
-          <View style={styles.segmented} accessibilityRole="tablist">
+          <View style={styles.tabChips}>
             {(['posts', 'photos'] as const).map((key) => {
               const selected = activeTab === key
+              const label = key === 'posts' ? t('search.tabPosts') : t('search.tabPhotos')
+              if (styledChips)
+                return <FilterChip key={key} label={label} active={selected} onPress={() => setTab(key)} />
               return (
                 <TouchableOpacity
                   key={key}
-                  style={[styles.segment, selected && styles.segmentActive]}
+                  style={[styles.chip, selected && styles.chipActive]}
                   onPress={() => setTab(key)}
-                  accessibilityRole="tab"
                   accessibilityState={{ selected }}
                 >
-                  <Text style={[styles.segmentText, selected && styles.segmentTextActive]}>
-                    {key === 'posts' ? t('search.tabPosts') : t('search.tabPhotos')}
-                  </Text>
+                  <Text style={[styles.chipText, selected && styles.chipTextActive]}>{label}</Text>
                 </TouchableOpacity>
               )
             })}
@@ -248,30 +254,28 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  segmented: {
+  tabChips: {
     flexDirection: 'row',
-    padding: 3,
-    gap: 3,
+    gap: 8,
+  },
+  chip: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: radii.pill,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  segment: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 7,
-    borderRadius: radii.pill,
-  },
-  segmentActive: {
+  chipActive: {
     backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
-  segmentText: {
+  chipText: {
     fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
-  segmentTextActive: {
+  chipTextActive: {
     color: colors.white,
   },
   list: {

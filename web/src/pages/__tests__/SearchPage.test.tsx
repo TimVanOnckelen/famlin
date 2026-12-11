@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation, useNavigationType } from 'react-router'
 import { SearchPage } from '../SearchPage'
@@ -135,6 +135,9 @@ it('disables searching for a user without families', async () => {
 })
 
 describe('photo search', () => {
+  const resultsToggle = () => screen.queryByRole('group', { name: 'Result type' })
+  const toggleButton = async (name: 'Posts' | 'Photos') =>
+    within(await screen.findByRole('group', { name: 'Result type' })).getByRole('button', { name })
   const photo = (id: string, extra: Partial<PhotoItem> = {}): PhotoItem => ({
     id,
     source: 'album',
@@ -164,7 +167,7 @@ describe('photo search', () => {
     vi.mocked(getGroupMediaAlbums).mockResolvedValue([{ id: 'link-1', provider: 'immich' } as never])
     renderPage('/search?q=garden&groupId=group-1')
     await screen.findByText('Lovely day in the garden.')
-    expect(screen.queryByRole('tab', { name: 'Photos' })).not.toBeInTheDocument()
+    expect(resultsToggle()).not.toBeInTheDocument()
     expect(getGroupMediaAlbums).not.toHaveBeenCalled()
   })
 
@@ -173,8 +176,32 @@ describe('photo search', () => {
     renderPage('/search?q=garden&groupId=group-1&tab=photos')
     await screen.findByText('Lovely day in the garden.')
     await waitFor(() => expect(getGroupMediaAlbums).toHaveBeenCalledWith('group-1'))
-    expect(screen.queryByRole('tab', { name: 'Photos' })).not.toBeInTheDocument()
+    expect(resultsToggle()).not.toBeInTheDocument()
     expect(searchGroupPhotos).not.toHaveBeenCalled()
+    // The next URL write drops the unusable tab instead of carrying it along.
+    await userEvent.type(screen.getByRole('searchbox'), 's')
+    expect(screen.getByTestId('location')).toHaveTextContent('/search?q=gardens&groupId=group-1|REPLACE')
+    expect(screen.getByTestId('location')).not.toHaveTextContent('tab=photos')
+  })
+
+  it('shows the loading state, not the posts prompt, while a photos link resolves', async () => {
+    supportPhotoSearch()
+    vi.mocked(getGroupMediaAlbums).mockReturnValue(new Promise(() => {}))
+    renderPage('/search?groupId=group-1&tab=photos')
+    await waitFor(() => expect(getGroupMediaAlbums).toHaveBeenCalled())
+    expect(screen.getByRole('status')).toHaveTextContent('Loading')
+    expect(screen.queryByText('Enter a search term to find posts in this family.')).not.toBeInTheDocument()
+  })
+
+  it('keeps the Photos toggle while the next family’s albums load', async () => {
+    supportPhotoSearch()
+    vi.mocked(searchGroupPhotos).mockResolvedValue({ items: [photo('p1')], nextCursor: null, searchable: true })
+    renderPage('/search?q=beach&groupId=group-1&tab=photos')
+    expect(await screen.findByRole('button', { name: 'Album p1' })).toBeInTheDocument()
+    vi.mocked(getGroupMediaAlbums).mockReturnValue(new Promise(() => {}))
+    await userEvent.click(screen.getByRole('button', { name: 'Second family' }))
+    await waitFor(() => expect(getGroupMediaAlbums).toHaveBeenCalledWith('group-2'))
+    expect(await toggleButton('Photos')).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('switches to photo results, keeps the tab in the URL and loads more', async () => {
@@ -187,7 +214,8 @@ describe('photo search', () => {
       })
       .mockResolvedValueOnce({ items: [photo('p3')], nextCursor: null, searchable: true })
     renderPage('/search?q=beach&groupId=group-1')
-    await userEvent.click(await screen.findByRole('tab', { name: 'Photos' }))
+    await userEvent.click(await toggleButton('Photos'))
+    expect(await toggleButton('Photos')).toHaveAttribute('aria-pressed', 'true')
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('tab=photos|REPLACE'))
     expect(await screen.findByRole('button', { name: 'Album p1' })).toBeInTheDocument()
     expect(
@@ -199,6 +227,26 @@ describe('photo search', () => {
     expect(searchGroupPhotos).toHaveBeenLastCalledWith('group-1', 'beach', { cursor: 'n' })
     await userEvent.hover(screen.getByRole('button', { name: 'Album p2' }))
     await userEvent.click(screen.getByRole('button', { name: 'View post' }))
+    expect(screen.getByTestId('location')).toHaveTextContent('/posts/post-9')
+  })
+
+  it('reaches a photo’s post by keyboard and from the lightbox', async () => {
+    supportPhotoSearch()
+    vi.mocked(searchGroupPhotos).mockResolvedValue({
+      items: [photo('p1', { postId: 'post-9' })],
+      nextCursor: null,
+      searchable: true,
+    })
+    renderPage('/search?q=beach&groupId=group-1&tab=photos')
+    const tile = await screen.findByRole('button', { name: 'Album p1' })
+    tile.focus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'View post' })).toHaveFocus()
+
+    await userEvent.click(tile)
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'View post' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/posts/post-9')
   })
 

@@ -1,5 +1,5 @@
 import React from 'react'
-import { fireEvent, render, screen } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fetchServerInfo, getGroupMediaAlbums, searchGroupPhotos, searchPosts } from '@famlin/api-client'
 
@@ -73,21 +73,27 @@ describe('SearchScreen photo search', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
+  // FlatList renders further cells in timed batches (updateCellsBatchingPeriod,
+  // 50ms); let those land inside act before the test unmounts.
+  afterEach(async () => {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    })
+  })
 
   it('hides the Photos tab when the server lacks smartPhotoSearch', async () => {
     await renderScreen({ features: [], albums: [{ provider: 'immich' }] })
     // Let server-info settle; the album list is never even requested.
+    await waitFor(() => expect(fetchServerInfo).toHaveBeenCalled())
     await screen.findByPlaceholderText('search.placeholder')
-    await new Promise((r) => setTimeout(r, 0))
     expect(screen.queryByText('search.tabPhotos')).toBeNull()
     expect(getGroupMediaAlbums).not.toHaveBeenCalled()
   })
 
   it('hides the Photos tab when the family has no Immich album', async () => {
     await renderScreen({ features: ['smartPhotoSearch'], albums: [{ provider: 'local' }] })
-    await new Promise((r) => setTimeout(r, 0))
+    await waitFor(() => expect(getGroupMediaAlbums).toHaveBeenCalledWith('g1'))
     await screen.findByPlaceholderText('search.placeholder')
-    expect(getGroupMediaAlbums).toHaveBeenCalledWith('g1')
     expect(screen.queryByText('search.tabPhotos')).toBeNull()
   })
 
@@ -143,6 +149,9 @@ describe('SearchScreen photo search', () => {
     await renderScreen({ features: ['smartPhotoSearch'], albums: [{ provider: 'immich' }] })
     await searchPhotosFor('beach')
     expect(await screen.findByText('search.photosErrorTitle', {}, { timeout: 2000 })).toBeTruthy()
-    expect(screen.getByText('common.tryAgain')).toBeTruthy()
+    // The style Button, so non-flat theme styles apply; pressing it refetches.
+    ;(searchGroupPhotos as jest.Mock).mockResolvedValue({ items: [photo('a1')], nextCursor: null, searchable: true })
+    await fireEvent.press(screen.getByText('common.tryAgain'))
+    expect(await screen.findByTestId('photo-tile-a1')).toBeTruthy()
   })
 })

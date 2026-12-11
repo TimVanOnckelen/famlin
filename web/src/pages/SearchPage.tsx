@@ -1,6 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
   fetchGroups,
   fetchServerInfo,
@@ -78,15 +78,28 @@ export function SearchPage({
     queryKey: ['media-albums', familyId],
     queryFn: () => getGroupMediaAlbums(familyId!),
     enabled: photoSearchSupported && !!familyId,
+    // Keep the previous family's answer while the next one loads, so the
+    // Posts/Photos toggle doesn't flicker away on every family switch.
+    placeholderData: keepPreviousData,
+    // A failing albums request only hides the Photos toggle; don't hold the
+    // page in "Loading…" through the default three retries.
+    retry: 1,
   })
   const hasImmichAlbum = (mediaAlbumsQuery.data ?? []).some((album) => album.provider === 'immich')
   const photosTabAvailable = photoSearchSupported && hasImmichAlbum
-  const activeTab: SearchTab = photosTabAvailable && tab === 'photos' ? 'photos' : 'posts'
+  const albumsResolving =
+    photoSearchSupported && !!familyId && (mediaAlbumsQuery.isPending || mediaAlbumsQuery.isPlaceholderData)
   // A `tab=photos` link waits for the capability checks instead of briefly
   // running (and showing) a post search first.
-  const tabResolving =
-    tab === 'photos' && (serverInfo.isPending || (photoSearchSupported && !!familyId && mediaAlbumsQuery.isPending))
-  const changeSearch = (nextQuery: string, nextGroupId: string) => onSearchChange(nextQuery, nextGroupId, tab)
+  const tabResolving = tab === 'photos' && (serverInfo.isPending || albumsResolving)
+  const activeTab: SearchTab = photosTabAvailable && tab === 'photos' && !tabResolving ? 'photos' : 'posts'
+  // Once the checks are in, write the tab actually shown, so `tab=photos`
+  // doesn't stick in the URL for a family that can't search photos.
+  const urlTab: SearchTab = tabResolving ? tab : activeTab
+  // What the toggle, placeholder and hints show: steady while the next
+  // family's albums load, rather than dropping back to Posts for a moment.
+  const displayTab: SearchTab = photosTabAvailable ? urlTab : 'posts'
+  const changeSearch = (nextQuery: string, nextGroupId: string) => onSearchChange(nextQuery, nextGroupId, urlTab)
   useEffect(() => {
     if (familyId && familyId !== groupId) onSearchChange(query, familyId, tab)
   }, [familyId, groupId, query, tab, onSearchChange])
@@ -161,20 +174,19 @@ export function SearchPage({
               maxLength={200}
               value={query}
               onChange={(event) => changeSearch(event.target.value, family?.id ?? '')}
-              aria-label={t(activeTab === 'photos' ? 'search.photosPlaceholder' : 'search.placeholder')}
-              placeholder={t(activeTab === 'photos' ? 'search.photosPlaceholder' : 'search.placeholder')}
+              aria-label={t(displayTab === 'photos' ? 'search.photosPlaceholder' : 'search.placeholder')}
+              placeholder={t(displayTab === 'photos' ? 'search.photosPlaceholder' : 'search.placeholder')}
               disabled={!family}
             />
           </label>
           {photosTabAvailable && (
-            <div className="search-tabs" role="tablist" aria-label={t('search.resultsType')}>
+            <div className="search-tabs" role="group" aria-label={t('search.resultsType')}>
               {(['posts', 'photos'] as const).map((value) => (
                 <button
                   key={value}
                   type="button"
-                  role="tab"
-                  aria-selected={activeTab === value}
-                  className={`filter-chip${activeTab === value ? ' filter-chip-active' : ''}`}
+                  aria-pressed={displayTab === value}
+                  className={`filter-chip${displayTab === value ? ' filter-chip-active' : ''}`}
                   onClick={() => onSearchChange(query, familyId ?? '', value)}
                 >
                   {t(value === 'photos' ? 'search.tabPhotos' : 'search.tabPosts')}
@@ -182,24 +194,26 @@ export function SearchPage({
               ))}
             </div>
           )}
-          {activeTab === 'photos' && <p className="search-tab-hint">{t('search.photosHint')}</p>}
+          {displayTab === 'photos' && <p className="search-tab-hint">{t('search.photosHint')}</p>}
         </div>
         <div aria-live="polite" role="status" className="search-hint">
           {groupsQuery.isLoading
             ? t('common.loading')
             : groupsQuery.isSuccess && !groups.length
               ? t('search.noGroups')
-              : !query.trim()
-                ? t(activeTab === 'photos' ? 'search.photosPrompt' : 'search.prompt')
-                : typing || tabResolving || active.isLoading
-                  ? t('common.loading')
-                  : activeTab === 'photos' && !photosSearchable
-                    ? t('search.photosNotSearchable')
-                    : activeEmpty
-                      ? activeTab === 'photos'
-                        ? t('search.photosEmpty', { query: debouncedQuery })
-                        : t('search.empty')
-                      : null}
+              : tabResolving
+                ? t('common.loading')
+                : !query.trim()
+                  ? t(displayTab === 'photos' ? 'search.photosPrompt' : 'search.prompt')
+                  : typing || active.isLoading
+                    ? t('common.loading')
+                    : activeTab === 'photos' && !photosSearchable
+                      ? t('search.photosNotSearchable')
+                      : activeEmpty
+                        ? activeTab === 'photos'
+                          ? t('search.photosEmpty', { query: debouncedQuery })
+                          : t('search.empty')
+                        : null}
         </div>
         {(groupsQuery.isError || (!typing && active.isError)) && (
           <div className="search-hint" role="alert">
@@ -256,6 +270,22 @@ export function SearchPage({
           assetUrls={photos.map((photo) => (photo.type === 'VIDEO' ? photo.originalUrl : photo.previewUrl))}
           initialIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
+          renderActions={(index) => {
+            const postId = photos[index]?.postId
+            if (!postId) return null
+            return (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setLightboxIndex(null)
+                  openPostModal(postId)
+                }}
+              >
+                {t('photos.viewPost')}
+              </button>
+            )
+          }}
         />
       )}
     </AppShell>
