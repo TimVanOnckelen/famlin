@@ -5,10 +5,11 @@ import en from './locales/en.json'
 import nl from './locales/nl.json'
 import zh from './locales/zh.json'
 import ptPT from './locales/pt-PT.json'
+import ptBR from './locales/pt-BR.json'
 import fr from './locales/fr.json'
 import es from './locales/es.json'
 
-export const SUPPORTED_LANGUAGES = ['en', 'nl', 'zh', 'pt-PT', 'fr', 'es'] as const
+export const SUPPORTED_LANGUAGES = ['en', 'nl', 'zh', 'pt-PT', 'pt-BR', 'fr', 'es'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 // Endonyms — shown as-is regardless of the current UI language.
 export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
@@ -16,6 +17,7 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   nl: 'Nederlands',
   zh: '简体中文',
   'pt-PT': 'Português (Portugal)',
+  'pt-BR': 'Português (Brasil)',
   fr: 'Français',
   es: 'Español',
 }
@@ -28,12 +30,12 @@ const resources = {
   nl: { translation: nl },
   zh: { translation: zh },
   'pt-PT': { translation: ptPT },
+  'pt-BR': { translation: ptBR },
   fr: { translation: fr },
   es: { translation: es },
 }
 
-// Exact tag first, then primary subtag — so pt-PT, pt and pt-BR all resolve to
-// pt-PT, and en-GB to en.
+// Exact tag first, then primary subtag — plain pt resolves to pt-PT.
 function matchLanguage(tag: string): SupportedLanguage | undefined {
   const lower = tag.replace(/_/g, '-').toLowerCase()
   const primary = lower.split('-')[0]
