@@ -149,13 +149,25 @@
       "contributedBy_other": "Adicionadas por {{name}} e mais {{others}}",
       "addPhotosCta": "Adicionar fotos",
       "openCta": "Abrir álbum →"
-    }
+    },
+    "love": "Amei",
+    "commentAction": "Comentar",
+    "composerPrompt": "Quais as novidades da família?",
+    "addPhoto": "Adicionar foto"
   },
   "search": {
     "title": "Pesquisar em {{group}}",
     "placeholder": "Pesquisar publicações...",
     "emptyTitle": "Sem resultados",
-    "emptySubtitle": "Experimenta outro termo de pesquisa."
+    "emptySubtitle": "Experimenta outro termo de pesquisa.",
+    "tabPosts": "Publicações",
+    "tabPhotos": "Fotos",
+    "photosPlaceholder": "Pesquisar fotos...",
+    "photosHint": "Pesquisa o conteúdo dos álbuns de fotos vinculados da sua família.",
+    "photosEmptyTitle": "Nenhuma foto corresponde a “{{query}}”",
+    "photosErrorTitle": "Não foi possível pesquisar fotos",
+    "photosErrorSubtitle": "Algo deu errado. Tente novamente daqui a pouco.",
+    "photosUnavailable": "Esta família não tem álbuns de fotos vinculados para pesquisar."
   },
   "groupMembers": {
     "count_one": "{{count}} membro",
@@ -500,13 +512,26 @@
       "openFailedMessage": "Copie a ligação e adicione-a como subscrição na sua aplicação de calendário.",
       "error": "Algo deu errado. Tente novamente.",
       "loadFailed": "Não foi possível carregar a sua subscrição de calendário."
-    }
+    },
+    "appearance": {
+      "title": "Aparência",
+      "appliesNextTime": "Será aplicado na próxima vez que você abrir o Famlin.",
+      "fellBack": "O tema escolhido não está disponível neste dispositivo, então o padrão do servidor está sendo usado.",
+      "saveFailed": "Não foi possível salvar sua escolha. Tente novamente.",
+      "currentTheme": "Tema: {{name}}",
+      "change": "Alterar"
+    },
+    "account": "Conta",
+    "about": "Sobre",
+    "devicesShort": "Dispositivos"
   },
   "tabs": {
     "feed": "Feed",
     "photos": "Fotos",
     "profile": "Perfil",
-    "chat": "Conversa"
+    "chat": "Conversa",
+    "notifications": "Notificações",
+    "search": "Pesquisar"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Foto {{index}} de {{total}}",
@@ -882,5 +907,33 @@
     "circleNotEmpty_one": "Este círculo ainda tem {{count}} publicação ou página wiki. Eliminá-lo elimina-as também.",
     "circleNotEmpty_other": "Este círculo ainda tem {{count}} publicações ou páginas wiki. Eliminá-lo elimina-as também.",
     "deleteWithContent": "Excluir com o conteúdo"
+  },
+  "themeStore": {
+    "title": "Temas",
+    "subtitle": "Altere a aparência do Famlin neste celular. Suas publicações e famílias continuam iguais.",
+    "thumbLabel": "Prévia do tema {{name}}",
+    "sheetTitle": "Usar o tema {{name}}",
+    "sheetBody": "O Famlin precisa reiniciar para mudar a aparência. Tudo o que você estava escrevendo fica salvo.",
+    "restartAndApply": "Reiniciar e aplicar",
+    "nextTime": "Na próxima vez que eu abrir o Famlin",
+    "savedTitle": "Tema salvo",
+    "closeAndReopen": "Feche o Famlin e abra novamente para ver a nova aparência.",
+    "done": "Concluído",
+    "useServerDefault": "Usar o padrão do servidor ({{theme}})",
+    "footer": "As cores da sua família são mantidas em todos os temas. O administrador do servidor escolhe quais temas são oferecidos aqui.",
+    "community": "Comunidade",
+    "by": "por {{name}}",
+    "screenshots": "Capturas de tela de {{name}}",
+    "screenshotOpen": "Ampliar captura de tela: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} de {{total}})",
+    "screenshotPrevious": "Anterior",
+    "screenshotNext": "Próxima",
+    "screenshotDevice": {
+      "desktop": "Computador",
+      "mobile": "Celular"
+    }
+  },
+  "navLinks": {
+    "title": "Links da família"
   }
 }
