@@ -1,7 +1,7 @@
-import { ReactNode, useMemo, useState } from 'react'
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { closeAlbum, fetchPost, fetchComments, getUploadUrl, patchPostInCaches, User } from '@famlin/api-client'
+import { closeAlbum, fetchPost, flattenCommentPages, getUploadUrl, patchPostInCaches, User } from '@famlin/api-client'
 import { Icon } from '@/components/Icon'
 import { Badge } from '@/components/Badge'
 import { AvatarStack } from '@/components/AvatarStack'
@@ -13,7 +13,8 @@ import { ShimmerImage } from '@/components/ShimmerImage'
 import { AddAlbumPhotosModal } from '@/components/AddAlbumPhotosModal'
 import { useAuthStore } from '@/stores/authStore'
 import { isVideoUrl } from '@/utils/media'
-import { collectAlbumPhotos, isAlbumDiscussionComment } from '@/utils/album'
+import { usePagedComments } from '@/hooks/usePagedComments'
+import { collectAlbumPhotos } from '@/utils/album'
 import './AlbumDetailPage.css'
 
 // Web's album detail — the read + contribute view of a collaborative photo
@@ -60,13 +61,32 @@ export function AlbumDetailPage({
   const [contributeOpen, setContributeOpen] = useState(false)
 
   const postQuery = useQuery({ queryKey: ['post', postId], queryFn: () => fetchPost(postId) })
-  const commentsQuery = useQuery({ queryKey: ['comments', postId], queryFn: () => fetchComments(postId) })
+  // The grid pages over photo contributions, newest first (issue #494), and
+  // loads more as its end scrolls into view; the header's counts come from
+  // post.album, so a 400-photo album no longer loads every photo up front.
+  const photosQuery = usePagedComments(postId, 'album_photo')
+  const sentinelRef = useRef<HTMLDivElement>(null)
 
   const post = postQuery.data
   const album = post?.album
-  const comments = commentsQuery.data ?? []
+  const photoPages = photosQuery.data?.pages
 
-  const photos = useMemo(() => collectAlbumPhotos(comments), [comments])
+  const photos = useMemo(() => (photoPages ? collectAlbumPhotos(flattenCommentPages(photoPages)) : []), [photoPages])
+
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = photosQuery
+  const showSentinel = !!album && hasNextPage
+  useEffect(() => {
+    const sentinel = sentinelRef.current
+    if (!sentinel || !hasNextPage || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !isFetchingNextPage) void fetchNextPage()
+      },
+      { rootMargin: '400px' }
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [showSentinel, hasNextPage, isFetchingNextPage, fetchNextPage])
 
   const closeMutation = useMutation({
     mutationFn: () => closeAlbum(postId),
@@ -101,7 +121,7 @@ export function AlbumDetailPage({
     )
   }
 
-  if (postQuery.isLoading || commentsQuery.isLoading) {
+  if (postQuery.isLoading) {
     return shell(<div className="album-detail-hint">{t('common.loading')}</div>)
   }
 
@@ -172,7 +192,11 @@ export function AlbumDetailPage({
         </div>
       </section>
 
-      {photos.length === 0 ? (
+      {photosQuery.isLoading ? (
+        <div className="album-detail-hint">{t('common.loading')}</div>
+      ) : photosQuery.isError ? (
+        <div className="album-detail-hint">{t('comments.loadFailed')}</div>
+      ) : photos.length === 0 && !hasNextPage ? (
         <div className="album-detail-empty">
           <div className="album-detail-empty-icon" aria-hidden>
             <Icon name="image" size={28} strokeWidth={1.5} />
@@ -206,12 +230,28 @@ export function AlbumDetailPage({
         </div>
       )}
 
+      {hasNextPage && (
+        <>
+          <div ref={sentinelRef} className="album-detail-sentinel" aria-hidden />
+          <div className="album-detail-load-more">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => void fetchNextPage()}
+              disabled={isFetchingNextPage}
+            >
+              {isFetchingNextPage ? t('common.loading') : t('album.detail.loadMorePhotos')}
+            </button>
+          </div>
+        </>
+      )}
+
       <section className="album-detail-comments-section">
         <h2 className="album-detail-section-title">
           <Icon name="message-square" size={16} />
           {t('album.detail.commentsSectionTitle')}
         </h2>
-        <CommentsSection post={post} fullThread filterComments={(all) => all.filter(isAlbumDiscussionComment)} />
+        <CommentsSection post={post} kind="plain" />
       </section>
 
       {contributeOpen && <AddAlbumPhotosModal postId={postId} onClose={() => setContributeOpen(false)} />}

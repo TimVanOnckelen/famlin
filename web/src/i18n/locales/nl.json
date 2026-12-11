@@ -431,7 +431,8 @@
       "commentsCountButton_other": "{{count}} reacties",
       "closingLine": "Reis afgesloten door {{author}} · {{date}}",
       "emptyTitle": "De reis is begonnen…",
-      "emptyDescription": "Nog geen check-ins. Zodra {{name}} onderweg is, verschijnen de eerste stops hier."
+      "emptyDescription": "Nog geen check-ins. Zodra {{name}} onderweg is, verschijnen de eerste stops hier.",
+      "loadEarlierDays": "Eerdere dagen laden"
     },
     "checkin": {
       "headerTitle": "Check-in",
@@ -466,7 +467,8 @@
       "commentsSectionTitle": "Reacties",
       "emptyTitle": "Nog geen foto's",
       "emptyDescription": "Voeg als eerste foto's toe aan dit album.",
-      "emptyClosedDescription": "Dit album werd afgesloten voordat er foto's werden toegevoegd."
+      "emptyClosedDescription": "Dit album werd afgesloten voordat er foto's werden toegevoegd.",
+      "loadMorePhotos": "Meer foto's laden"
     }
   },
   "circles": {

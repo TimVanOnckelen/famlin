@@ -431,7 +431,8 @@
       "commentsCountButton_other": "{{count}} replies",
       "closingLine": "Trip closed by {{author}} · {{date}}",
       "emptyTitle": "The trip has begun…",
-      "emptyDescription": "No check-ins yet. Once {{name}} is on the way, the first stops will appear here."
+      "emptyDescription": "No check-ins yet. Once {{name}} is on the way, the first stops will appear here.",
+      "loadEarlierDays": "Load earlier days"
     },
     "checkin": {
       "headerTitle": "Check-in",
@@ -466,7 +467,8 @@
       "commentsSectionTitle": "Comments",
       "emptyTitle": "No photos yet",
       "emptyDescription": "Be the first to add photos to this album.",
-      "emptyClosedDescription": "This album was closed before any photos were added."
+      "emptyClosedDescription": "This album was closed before any photos were added.",
+      "loadMorePhotos": "Load more photos"
     }
   },
   "circles": {
