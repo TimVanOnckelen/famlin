@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -27,20 +28,13 @@ import { CheckInComposerModal } from '@/components/CheckInComposerModal'
 import { CloseTripSheet } from '@/components/CloseTripSheet'
 import { TravelerPickerModal } from '@/components/TravelerPickerModal'
 import { Comment, Post, TripEnrichment } from '@/types'
-import {
-  fetchPost,
-  fetchComments,
-  createComment,
-  reactToComment,
-  checkInTrip,
-  closeTrip,
-  setTripTravelers,
-} from '@famlin/api-client'
+import { fetchPost, createComment, reactToComment, checkInTrip, closeTrip, setTripTravelers } from '@famlin/api-client'
 import { getUploadUrl } from '@/api/uploads'
 import { formatTime, formatDayMonth } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { patchPostInCaches } from '@/utils/postCache'
 import { splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
+import { useKindPagedComments, PagedSection } from '@/hooks/useKindPagedComments'
 
 export function TripDetailScreen() {
   const { t } = useTranslation()
@@ -64,10 +58,17 @@ export function TripDetailScreen() {
     queryFn: () => fetchPost(postId),
   })
 
-  const { data: comments, refetch: refetchComments } = useQuery({
-    queryKey: ['comments', postId],
-    queryFn: () => fetchComments(postId),
-  })
+  // Check-ins and trip comments page separately, newest first, on a server
+  // with `commentKindFilter` (issue #494); older servers send the whole
+  // thread at once. The header only reads `post.trip`'s aggregates, never
+  // this list, so it's complete however much of the timeline is loaded.
+  const {
+    comments,
+    primary: checkinPages,
+    plain: tripCommentPages,
+    plainCount,
+    refetch: refetchComments,
+  } = useKindPagedComments(postId, 'trip_checkin')
 
   const trip = post?.trip
 
@@ -196,6 +197,9 @@ export function TripDetailScreen() {
               canCheckIn={canCheckIn}
               hasCheckins={sortedCheckins.length > 0}
               tripComments={tripComments}
+              tripCommentCount={plainCount ?? tripComments.length}
+              tripCommentPages={tripCommentPages}
+              checkinPages={checkinPages}
               repliesByParent={repliesByParent}
               tripCommentsExpanded={tripCommentsExpanded}
               onToggleTripComments={() => setTripCommentsExpanded((v) => !v)}
@@ -226,14 +230,18 @@ export function TripDetailScreen() {
             />
           }
           ListFooterComponent={
-            trip.closed ? (
-              <Text style={styles.closingLine}>
-                {t('trip.detail.closingLine', {
-                  author: post.author.name,
-                  date: formatDayMonth(trip.closedAt || trip.endDate || trip.startDate),
-                })}
-              </Text>
-            ) : undefined
+            <>
+              {/* Newest first while active: earlier days go below the list. */}
+              {!trip.closed && <LoadMoreButton section={checkinPages} label={t('trip.detail.loadEarlierDays')} />}
+              {trip.closed && (
+                <Text style={styles.closingLine}>
+                  {t('trip.detail.closingLine', {
+                    author: post.author.name,
+                    date: formatDayMonth(trip.closedAt || trip.endDate || trip.startDate),
+                  })}
+                </Text>
+              )}
+            </>
           }
           contentContainerStyle={styles.listContent}
         />
@@ -323,6 +331,9 @@ function TripHeader({
   canCheckIn,
   hasCheckins,
   tripComments,
+  tripCommentCount,
+  tripCommentPages,
+  checkinPages,
   repliesByParent,
   tripCommentsExpanded,
   onToggleTripComments,
@@ -336,6 +347,9 @@ function TripHeader({
   canCheckIn: boolean
   hasCheckins: boolean
   tripComments: Comment[]
+  tripCommentCount: number
+  tripCommentPages: PagedSection
+  checkinPages: PagedSection
   repliesByParent: Map<string, Comment[]>
   tripCommentsExpanded: boolean
   onToggleTripComments: () => void
@@ -414,11 +428,15 @@ function TripHeader({
           <View style={styles.tripCommentsTitleRow}>
             <Icon name="message-square" size={14} color={colors.textMuted} />
             <Text style={styles.tripCommentsTitle}>
-              {t('trip.detail.tripCommentsSectionTitle', { count: tripComments.length })}
+              {t('trip.detail.tripCommentsSectionTitle', { count: tripCommentCount })}
             </Text>
           </View>
           <Icon name={tripCommentsExpanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.textMuted} />
         </TouchableOpacity>
+        {/* Oldest first, so older comments load above the loaded ones. */}
+        {tripCommentsExpanded && (
+          <LoadMoreButton section={tripCommentPages} label={t('postDetail.loadOlderComments')} />
+        )}
         {tripCommentsExpanded &&
           tripComments.map((comment) => (
             <TripCommentRow
@@ -447,7 +465,30 @@ function TripHeader({
           {trip.closed ? t('trip.detail.timelineLabelClosed') : t('trip.detail.timelineLabelActive')}
         </Text>
       )}
+
+      {/* Oldest first once closed: earlier days go above the list. */}
+      {hasCheckins && trip.closed && <LoadMoreButton section={checkinPages} label={t('trip.detail.loadEarlierDays')} />}
     </View>
+  )
+}
+
+// "Load earlier days" / "Load older comments" — renders nothing unless the
+// server has more of that section to send (never on an older server).
+function LoadMoreButton({ section, label }: { section: PagedSection; label: string }) {
+  if (!section.hasMore) return null
+  return (
+    <TouchableOpacity
+      style={styles.loadMoreButton}
+      onPress={section.loadMore}
+      disabled={section.isLoadingMore}
+      accessibilityRole="button"
+    >
+      {section.isLoadingMore ? (
+        <ActivityIndicator size="small" color={colors.tripDark} />
+      ) : (
+        <Text style={styles.loadMoreText}>{label}</Text>
+      )}
+    </TouchableOpacity>
   )
 }
 
@@ -977,6 +1018,19 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 12.5,
     color: colors.trip,
+  },
+  loadMoreButton: {
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginVertical: 4,
+    minHeight: 40,
+    justifyContent: 'center',
+  },
+  loadMoreText: {
+    fontFamily: fonts.bold,
+    fontSize: 13.5,
+    color: colors.tripDark,
   },
   closingLine: {
     fontFamily: fonts.semibold,

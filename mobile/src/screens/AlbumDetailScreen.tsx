@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -24,12 +25,13 @@ import { Avatar } from '@/components/Avatar'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
 import { AddAlbumPhotosModal } from '@/components/AddAlbumPhotosModal'
 import { Comment } from '@/types'
-import { fetchPost, fetchComments, createComment, addAlbumPhotos, closeAlbum } from '@famlin/api-client'
+import { fetchPost, createComment, addAlbumPhotos, closeAlbum } from '@famlin/api-client'
 import { getUploadUrl } from '@/api/uploads'
 import { formatTime } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { patchPostInCaches } from '@/utils/postCache'
 import { collectAlbumPhotos, isAlbumDiscussionComment } from '@/utils/album'
+import { useKindPagedComments, PagedSection } from '@/hooks/useKindPagedComments'
 
 // The detail + contribute view of a collaborative photo album — the mobile
 // counterpart of web's AlbumDetailPage. Unlike the trip screen, an album is
@@ -48,10 +50,15 @@ export function AlbumDetailScreen() {
   const [commentText, setCommentText] = useState('')
 
   const { data: post } = useQuery({ queryKey: ['post', postId], queryFn: () => fetchPost(postId) })
-  const { data: comments, refetch: refetchComments } = useQuery({
-    queryKey: ['comments', postId],
-    queryFn: () => fetchComments(postId),
-  })
+  // Photo contributions and comments page separately, newest first, on a
+  // server with `commentKindFilter` (issue #494); older servers send the
+  // whole thread at once. The header's counts come from `post.album`.
+  const {
+    comments,
+    primary: photoPages,
+    plain: commentPages,
+    refetch: refetchComments,
+  } = useKindPagedComments(postId, 'album_photo')
 
   const album = post?.album
 
@@ -213,12 +220,16 @@ export function AlbumDetailScreen() {
               ))}
             </View>
           )}
+          {/* The grid is newest first, so older photos load below it. */}
+          <LoadMoreButton section={photoPages} label={t('album.detail.loadMorePhotos')} />
 
           <View style={styles.section}>
             <View style={styles.sectionTitleRow}>
               <Icon name="message-square" size={15} color={colors.textTitle} />
               <Text style={styles.sectionTitle}>{t('album.detail.commentsSectionTitle')}</Text>
             </View>
+            {/* Oldest first, so older comments load above the loaded ones. */}
+            <LoadMoreButton section={commentPages} label={t('postDetail.loadOlderComments')} />
             {discussion.length === 0 ? (
               <Text style={styles.noComments}>{t('comments.empty')}</Text>
             ) : (
@@ -270,6 +281,26 @@ export function AlbumDetailScreen() {
     </SafeAreaView>
   )
   return <UploadProcessingContext.Provider value={post?.uploadProcessing}>{content}</UploadProcessingContext.Provider>
+}
+
+// Renders nothing unless the server has more of that section to send (never
+// on an older server, which sends everything at once).
+function LoadMoreButton({ section, label }: { section: PagedSection; label: string }) {
+  if (!section.hasMore) return null
+  return (
+    <TouchableOpacity
+      style={styles.loadMoreButton}
+      onPress={section.loadMore}
+      disabled={section.isLoadingMore}
+      accessibilityRole="button"
+    >
+      {section.isLoadingMore ? (
+        <ActivityIndicator size="small" color={colors.primaryDark} />
+      ) : (
+        <Text style={styles.loadMoreText}>{label}</Text>
+      )}
+    </TouchableOpacity>
+  )
 }
 
 const styles = StyleSheet.create({
@@ -358,6 +389,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryTint,
   },
   gridImage: { width: '100%', height: '100%' },
+  loadMoreButton: {
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginTop: 6,
+    minHeight: 40,
+    justifyContent: 'center',
+  },
+  loadMoreText: { fontFamily: fonts.bold, fontSize: 14, color: colors.primaryDark },
   empty: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24 },
   emptyEmoji: { fontSize: 44 },
   emptyTitle: { fontFamily: fonts.extrabold, fontSize: 17, color: colors.textTitle, marginTop: 8 },

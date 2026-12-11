@@ -550,6 +550,7 @@
       "addCheckinButton": "+ Registrar parada",
       "timelineLabelActive": "Cronología · lo más reciente primero",
       "timelineLabelClosed": "Diario · lo más antiguo primero",
+      "loadEarlierDays": "Cargar días anteriores",
       "dayTimeLabel": "Día {{day}} · {{time}}",
       "dayDateLabel": "Día {{day}} · {{date}}",
       "likesLabel": "{{count}}",
@@ -610,7 +611,8 @@
       "commentsSectionTitle": "Comentarios",
       "emptyTitle": "Aún no hay fotos",
       "emptyDescription": "Sé el primero en añadir fotos a este álbum.",
-      "emptyClosedDescription": "Este álbum se cerró antes de que se añadiera ninguna foto."
+      "emptyClosedDescription": "Este álbum se cerró antes de que se añadiera ninguna foto.",
+      "loadMorePhotos": "Cargar más fotos"
     },
     "addPhotos": {
       "headerTitle": "Añadir fotos",

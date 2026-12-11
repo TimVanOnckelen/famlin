@@ -550,6 +550,7 @@
       "addCheckinButton": "+ 打卡",
       "timelineLabelActive": "时间线 · 最新优先",
       "timelineLabelClosed": "游记 · 最早优先",
+      "loadEarlierDays": "加载更早的日子",
       "dayTimeLabel": "第 {{day}} 天 · {{time}}",
       "dayDateLabel": "第 {{day}} 天 · {{date}}",
       "likesLabel": "{{count}}",
@@ -610,7 +611,8 @@
       "commentsSectionTitle": "评论",
       "emptyTitle": "暂无照片",
       "emptyDescription": "来为这个相册添加第一张照片吧。",
-      "emptyClosedDescription": "该相册关闭前尚未添加照片。"
+      "emptyClosedDescription": "该相册关闭前尚未添加照片。",
+      "loadMorePhotos": "加载更多照片"
     },
     "addPhotos": {
       "headerTitle": "添加照片",

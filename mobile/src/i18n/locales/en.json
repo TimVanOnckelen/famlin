@@ -550,6 +550,7 @@
       "addCheckinButton": "+ Check-in",
       "timelineLabelActive": "Timeline · newest first",
       "timelineLabelClosed": "Diary · oldest first",
+      "loadEarlierDays": "Load earlier days",
       "dayTimeLabel": "Day {{day}} · {{time}}",
       "dayDateLabel": "Day {{day}} · {{date}}",
       "likesLabel": "{{count}}",
@@ -610,7 +611,8 @@
       "commentsSectionTitle": "Comments",
       "emptyTitle": "No photos yet",
       "emptyDescription": "Be the first to add photos to this album.",
-      "emptyClosedDescription": "This album was closed before any photos were added."
+      "emptyClosedDescription": "This album was closed before any photos were added.",
+      "loadMorePhotos": "Load more photos"
     },
     "addPhotos": {
       "headerTitle": "Add photos",
