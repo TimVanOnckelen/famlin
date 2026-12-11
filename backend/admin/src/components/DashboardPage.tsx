@@ -12,6 +12,7 @@ import { Icon, IconName } from './Icon'
 import i18n from '../i18n'
 import { Link } from 'react-router-dom'
 import { ConnectAppQr } from './ConnectAppQr'
+import { CommunityCard, FAMLIN_DISCUSSIONS_URL } from './CommunityCard'
 import {
   SetupChecklist,
   dismissChecklist,
@@ -262,6 +263,8 @@ export function DashboardPage() {
             <ConnectAppQr appStoreUrl={storeLinks.appStoreUrl} playStoreUrl={storeLinks.playStoreUrl} />
           </SectionCard>
 
+          <CommunityCard postCount={stats.counts.posts} />
+
           <SectionCard title={t('dashboard.quickLinks')} icon={<Icon name="globe" size={20} />}>
             <ul className="m-0 list-none p-0">
               <li>
@@ -272,6 +275,17 @@ export function DashboardPage() {
                   rel="noreferrer"
                 >
                   {t('dashboard.apiDocs')}
+                  <Icon name="chevron-right" size={14} />
+                </a>
+              </li>
+              <li>
+                <a
+                  className="flex w-fit items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+                  href={FAMLIN_DISCUSSIONS_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t('dashboard.discussions')}
                   <Icon name="chevron-right" size={14} />
                 </a>
               </li>
