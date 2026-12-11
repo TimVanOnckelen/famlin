@@ -29,6 +29,7 @@ async function getGroupPhotoTimeline(groupId, opts) {
     return response.data;
 }
 async function searchGroupPhotos(groupId, q, opts) {
+    // requires-feature: smartPhotoSearch
     const response = await client_1.api.get(`/media/groups/${groupId}/search`, {
         params: { q, cursor: opts?.cursor, take: opts?.take, personId: opts?.personId },
     });

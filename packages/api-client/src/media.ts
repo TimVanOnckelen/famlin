@@ -106,6 +106,7 @@ export async function searchGroupPhotos(
   q: string,
   opts?: { cursor?: string; take?: number; personId?: string }
 ): Promise<PhotoSearchPage> {
+  // requires-feature: smartPhotoSearch
   const response = await api.get<PhotoSearchPage>(`/media/groups/${groupId}/search`, {
     params: { q, cursor: opts?.cursor, take: opts?.take, personId: opts?.personId },
   })
