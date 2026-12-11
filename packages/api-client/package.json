@@ -12,12 +12,12 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.6",
     "axios": "^1.22.0",
     "tslib": "^2.9.1"
   },
   "peerDependencies": {
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.6",
     "axios": "^1.22.0"
   },
   "devDependencies": {

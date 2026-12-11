@@ -100,6 +100,15 @@ updates:
       # Must match the root workspace's version and moves with the root's
       # tanstack-query PR instead (see the root entry above).
       - dependency-name: '@tanstack/*'
+      # The Expo SDK pins Babel 7 (`expo install --check` expects
+      # @babel/core ^7), so a Babel major moves with an SDK upgrade.
+      - dependency-name: '@babel/core'
+        update-types: [version-update:semver-major]
+      # eslint-config-expo pulls in eslint-plugin-react, which crashes on
+      # ESLint 10 (`contextOrFilename.getFilename is not a function`). Revisit
+      # once eslint-config-expo supports ESLint 10.
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
     groups:
       mobile-minor-patch:
         patterns: ['*']
