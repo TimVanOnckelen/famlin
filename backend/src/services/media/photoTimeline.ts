@@ -152,6 +152,31 @@ function uploadAssetType(url: string): 'IMAGE' | 'VIDEO' {
   return UPLOAD_EXTENSION_TYPE[ext] ?? 'IMAGE'
 }
 
+// Grid tiles render thumbnailUrl as a plain image, so for an upload it must
+// be the `<uuid>-thumbnail.jpg` sibling (a video's poster frame, a photo's
+// 400px copy), never the upload itself: an .mp4 there leaves the mobile tile
+// blank (issue #604). Mirrors api-client's toThumbnailPath(); a missing
+// sibling is generated on first request by the /uploads/ handler (see
+// services/thumbnailBackfill.ts). GIFs never get one, so they keep their URL.
+const THUMBNAIL_ELIGIBLE_EXTENSIONS = new Set([
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+  'heic',
+  'heif',
+  'mp4',
+  'mov',
+  'm4v',
+  'webm',
+])
+
+function uploadThumbnailUrl(url: string): string {
+  const dot = url.lastIndexOf('.')
+  if (dot === -1 || !THUMBNAIL_ELIGIBLE_EXTENSIONS.has(url.slice(dot + 1).toLowerCase())) return url
+  return `${url.slice(0, dot)}-thumbnail.jpg`
+}
+
 const MEDIA_PROXY_URL_RE = /^\/api\/(?:media|immich)\/assets\/([^/]+)\/([^/]+)\//
 // Posts read per round on the post side; most carry at least one photo, so
 // one round normally fills a page.
@@ -382,9 +407,7 @@ export async function getGroupPhotoTimeline(
           takenAt,
           width: null,
           height: null,
-          // Uploads have no separate renditions — clients already render
-          // post photos straight off this one URL.
-          thumbnailUrl: url,
+          thumbnailUrl: uploadThumbnailUrl(url),
           previewUrl: url,
           originalUrl: url,
           postId: post.id,
