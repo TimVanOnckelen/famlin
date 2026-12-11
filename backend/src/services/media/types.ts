@@ -53,6 +53,13 @@ export interface MediaAssetSummary {
 // (e.g. an Immich "person"). Surfaced only by providers that implement
 // listPeople(); used by the admin UI to map a person to a Famlin user
 // (MediaPersonLink) and, from there, to filter an album's assets by person.
+// One page of a provider's semantic ("smart") search — see
+// MediaProvider.smartSearch. `assets` are in the provider's relevance order.
+export interface MediaSmartSearchPage {
+  assets: MediaAssetSummary[]
+  nextPage: number | null
+}
+
 export interface MediaPersonSummary {
   id: string
   name: string
@@ -138,4 +145,14 @@ export interface MediaProvider {
   // list). null (not a throw) when the thumbnail can't be fetched (e.g. the
   // API key isn't authorized to read that person, a common cross-owner case).
   getPersonThumbnail?(externalPersonId: string): Promise<string | null>
+  // Semantic photo search (Immich's CLIP "smart search", issue #421) — the
+  // provider-side half of GET /api/media/groups/:groupId/search. Results are
+  // in relevance order (no scores). `albumIds` is a *hint* that narrows the
+  // provider's search: the provider credential can read far more than the
+  // linked albums (other families' albums, the account's own library), so
+  // callers MUST still post-filter every result through isAssetInAlbum() —
+  // see services/media/photoSearch.ts. Providers without semantic search
+  // (local) leave this out, and a group with no album on a provider that has
+  // it reports `searchable: false`.
+  smartSearch?(query: string, opts: { albumIds: string[]; page: number; size: number }): Promise<MediaSmartSearchPage>
 }

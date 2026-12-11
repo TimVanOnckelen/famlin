@@ -153,6 +153,8 @@ Members never see an Immich login, token, or API key — the underlying image is
 
 **Videos:** Famlin plays the browser-friendly version of a video that Immich has already made (H.264/AAC mp4), not the original file. A 4K HEVC clip from an iPhone therefore plays in every browser and on every phone, and uses far less data. Keep video transcoding enabled in Immich (Administration → Settings → Video Transcoding) and make sure the API key has the `asset.view` permission. If Immich has no converted version, or the key may not use it, Famlin streams the original file as before.
 
+**Smart photo search:** members can search a family's photos by what's in them ("beach", "birthday cake") from the Photos view. Famlin uses Immich's own smart search for this, so it only works when Immich's machine learning is running with **Smart Search** enabled (Administration → Settings → Machine Learning) and the Smart Search job has processed your photos (Administration → Jobs). Photos Immich hasn't processed yet won't show up. Results are always restricted to the albums linked to that family, even though the Famlin account in Immich can see more. The read key's `asset.read` permission covers search. Photos uploaded directly to Famlin and albums from Local folders aren't searched.
+
 ### Mirroring uploads to Immich
 
 Photos and videos that members post directly in Famlin normally live only in Famlin. If your family uses Immich as its photo archive, you can have Famlin **copy** them into an Immich album, one album per family. This is off by default and changes nothing until you turn it on for a family.

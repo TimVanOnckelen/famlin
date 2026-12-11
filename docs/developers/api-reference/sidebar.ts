@@ -1004,6 +1004,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/search-group-photos",
+          label: "Search a group's linked-album photos by content",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "api-reference/list-media-album-assets",
           label: "List an album's assets",
           className: "api-method get",
@@ -1502,6 +1508,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/phototimelinepage",
           label: "PhotoTimelinePage",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/photosearchpage",
+          label: "PhotoSearchPage",
           className: "schema",
         },
         {
