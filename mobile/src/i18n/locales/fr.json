@@ -159,7 +159,15 @@
     "title": "Rechercher dans {{group}}",
     "placeholder": "Rechercher dans les publications...",
     "emptyTitle": "Aucun résultat",
-    "emptySubtitle": "Essaie un autre terme."
+    "emptySubtitle": "Essaie un autre terme.",
+    "tabPosts": "Publications",
+    "tabPhotos": "Photos",
+    "photosPlaceholder": "Rechercher des photos...",
+    "photosHint": "Recherche dans le contenu des albums photo liés de votre famille.",
+    "photosEmptyTitle": "Aucune photo ne correspond à « {{query}} »",
+    "photosErrorTitle": "Impossible de rechercher des photos",
+    "photosErrorSubtitle": "Un problème est survenu. Réessayez dans un instant.",
+    "photosUnavailable": "Cette famille n'a aucun album photo lié dans lequel rechercher."
   },
   "groupMembers": {
     "count_one": "{{count}} membre",

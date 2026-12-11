@@ -325,6 +325,7 @@
     "loadFailed": "Não foi possível carregar as fotografias.",
     "shareToFeed": "Partilhar no feed",
     "viewPost": "Ver publicação",
+    "openPhoto": "Abrir fotografia",
     "albumsTitle": "Álbuns partilhados",
     "allPhotosTitle": "Todas as fotografias"
   },
@@ -574,7 +575,15 @@
     "empty": "Não foram encontradas publicações. Experimenta outra pesquisa.",
     "noGroups": "Junta-te a uma família para pesquisares as publicações dela.",
     "loadFailed": "Não foi possível carregar os resultados da pesquisa.",
-    "loadMore": "Carregar mais"
+    "loadMore": "Carregar mais",
+    "resultsType": "Tipo de resultados",
+    "tabPosts": "Publicações",
+    "tabPhotos": "Fotos",
+    "photosPlaceholder": "Pesquisar fotos…",
+    "photosHint": "Pesquisa o que aparece nos álbuns de fotos ligados da tua família, como “praia” ou “bolo de aniversário”.",
+    "photosPrompt": "Descreve o que está na imagem para encontrar fotos nos álbuns ligados desta família.",
+    "photosNotSearchable": "Esta família não tem álbuns de fotos ligados para pesquisar.",
+    "photosEmpty": "Nenhuma foto corresponde a “{{query}}”."
   },
   "join": {
     "title": "Junta-te à tua família",

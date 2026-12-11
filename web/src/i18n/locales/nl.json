@@ -325,6 +325,7 @@
     "loadFailed": "Foto's konden niet geladen worden.",
     "shareToFeed": "Delen op feed",
     "viewPost": "Bericht bekijken",
+    "openPhoto": "Foto openen",
     "albumsTitle": "Gedeelde albums",
     "allPhotosTitle": "Alle foto's"
   },
@@ -574,7 +575,15 @@
     "empty": "Geen berichten gevonden. Probeer een andere zoekterm.",
     "noGroups": "Word lid van een familie om berichten te zoeken.",
     "loadFailed": "Zoekresultaten konden niet worden geladen.",
-    "loadMore": "Meer laden"
+    "loadMore": "Meer laden",
+    "resultsType": "Soort resultaten",
+    "tabPosts": "Berichten",
+    "tabPhotos": "Foto's",
+    "photosPlaceholder": "Foto's zoeken…",
+    "photosHint": "Zoekt op wat er te zien is in de gekoppelde fotoalbums van je familie, zoals “strand” of “verjaardagstaart”.",
+    "photosPrompt": "Beschrijf wat er op de foto staat om foto's in de gekoppelde albums van deze familie te vinden.",
+    "photosNotSearchable": "Deze familie heeft geen gekoppelde fotoalbums om te doorzoeken.",
+    "photosEmpty": "Geen foto's gevonden voor “{{query}}”."
   },
   "join": {
     "title": "Word lid van je familie",

@@ -801,7 +801,8 @@ paths:
                       (installed community themes: a `ThemeOption`'s
                       `source`, `version` and `cssUrl`), `themeLayouts`
                       (a `ThemeOption`'s `layout`), `customNavLinks`
-                      (`/api/nav-links`).
+                      (`/api/nav-links`), `smartPhotoSearch` (`GET
+                      /api/media/groups/{groupId}/search`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes]
                   themes:
                     type: object
@@ -3816,6 +3817,104 @@ paths:
         '404':
           description: |
             Not found (e.g., the person isn't mapped).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/media/groups/{groupId}/search:
+    get:
+      operationId: searchGroupPhotos
+      tags: [Media]
+      summary: Search a group's linked-album photos by content
+      description: |
+        Smart (semantic) search over the group's linked albums on media
+        sources that support it — Immich's CLIP smart search today (server
+        feature `smartPhotoSearch`). "beach" or "birthday cake" finds matching
+        photos without captions. Results are in **relevance order**, not by
+        date, and are always restricted to assets in albums linked to this
+        group, even though the server's Immich account can read more.
+        Photos uploaded directly to posts are not searched. There is no
+        relevance cut-off (Immich returns no scores), so a vague or nonsense
+        query still returns the closest photos. Results are capped at 200 per
+        query and cached for a few minutes (about a minute when one of the
+        albums couldn't be searched); the cursor pages through that list.
+        Rate-limited to 60 requests per minute per user.
+
+        Immich requirements: 1.135 or newer (older servers report
+        `searchable: false`). On Immich 1.135 to 3.1, only photos owned by
+        the server's Immich user are found, so photos other Immich users
+        added to a shared, linked album are missing; Immich 3.2 or newer
+        searches every photo in the linked albums.
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: The search text (trimmed; blank is rejected).
+        - name: personId
+          in: query
+          schema: { type: string }
+          description: |
+            Optional filter to show only photos of a mapped person
+            (use their `id` from `GET /api/media/people`).
+        - $ref: '#/components/parameters/cursor'
+        - name: take
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 30
+          description: Page size.
+      responses:
+        '200':
+          description: A page of matching photos, most relevant first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoSearchPage'
+        '400':
+          description: |
+            Invalid query (see `details`), or the media source isn't configured.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotGroupMember'
+        '404':
+          description: |
+            Not found (e.g., the person isn't mapped).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: |
+            The media source couldn't be reached for any of the group's
+            searchable albums.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: |
+            Smart search is switched off on the Immich server (its machine
+            learning Smart Search setting). `error` is a translated message
+            (`errors.immichSmartSearchDisabled`); Immich's own text is never
+            returned.
           content:
             application/json:
               schema:
@@ -7567,6 +7666,27 @@ components:
           type: string
           nullable: true
           description: Pass back as ?cursor= for the next page; null on the last page.
+
+    PhotoSearchPage:
+      type: object
+      required: [items, nextCursor, searchable]
+      properties:
+        items:
+          type: array
+          description: Matching photos in relevance order; every item has source 'album'.
+          items:
+            $ref: '#/components/schemas/PhotoItem'
+        nextCursor:
+          type: string
+          nullable: true
+          description: Pass back as ?cursor= for the next page; null on the last page.
+        searchable:
+          type: boolean
+          description: |
+            False when the group has no linked album on a media source that
+            supports smart search (e.g. only local folders, no albums at all,
+            or an Immich older than 1.135); items is then empty. Show an
+            explanatory empty state.
 
     MediaAlbum:
       type: object

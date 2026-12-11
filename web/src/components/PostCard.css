@@ -1129,3 +1129,13 @@ a.post-time:focus-visible {
 .lightbox-next {
   right: 24px;
 }
+
+.lightbox-actions {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  cursor: default;
+}

@@ -67,8 +67,14 @@ export {
   clearBrowserOidcLogin,
 } from './oidcBrowser'
 
-export type { MediaGroupAlbum, MediaAsset, MediaPerson, PhotoItem, PhotoTimelinePage } from './media'
-export { getGroupMediaAlbums, getGroupMediaPeople, getMediaAlbumAssets, getGroupPhotoTimeline } from './media'
+export type { MediaGroupAlbum, MediaAsset, MediaPerson, PhotoItem, PhotoTimelinePage, PhotoSearchPage } from './media'
+export {
+  getGroupMediaAlbums,
+  getGroupMediaPeople,
+  getMediaAlbumAssets,
+  getGroupPhotoTimeline,
+  searchGroupPhotos,
+} from './media'
 
 // Legacy Immich-only equivalents of ./media — see the note in ./immich.ts.
 export type { ImmichGroupAlbum, ImmichAsset } from './immich'

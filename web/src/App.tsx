@@ -355,6 +355,7 @@ function AppRoutes({ user }: { user: User }) {
               user={user}
               query={searchParams.get('q') ?? ''}
               groupId={searchParams.get('groupId') ?? ''}
+              tab={searchParams.get('tab') === 'photos' ? 'photos' : 'posts'}
               onSearchChange={nav.updateSearch}
               onOpenFeed={nav.toFeed}
               onOpenPhotos={nav.toPhotos}
