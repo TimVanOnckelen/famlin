@@ -54,6 +54,56 @@ export function dedupeHandlerCommentCopies<
     .map((c) => (c.parentId && replacedBy.has(c.parentId) ? { ...c, parentId: replacedBy.get(c.parentId)! } : c))
 }
 
+// --- Kind filter (issue #494, server feature `commentKindFilter`) -----------
+// `?kind=` narrows a thread to one kind of *top-level* comment: `trip_checkin`
+// or `album_photo` (a handler-created comment whose metadata.kind says so) or
+// `plain` (an ordinary comment — no handler kind). Only a thread's root is
+// tested; its replies always travel with it (a reply to a check-in has null
+// metadata of its own). Mirrored by api-client's commentMatchesKind.
+export type CommentKind = 'trip_checkin' | 'album_photo' | 'plain'
+
+export function commentMatchesKind(metadata: unknown, kind: CommentKind | undefined): boolean {
+  if (!kind) return true
+  const raw =
+    metadata && typeof metadata === 'object' && !Array.isArray(metadata)
+      ? (metadata as { kind?: unknown }).kind
+      : undefined
+  const metadataKind = typeof raw === 'string' ? raw : null
+  return kind === 'plain' ? metadataKind === null : metadataKind === kind
+}
+
+// Resolves each comment of a thread to its top-level ancestor's id. A parent
+// outside the thread (it can't be filtered out by assetUrl, since replies
+// inherit it, but be safe) makes the comment its own thread root.
+function threadRootResolver<C extends { id: string; parentId: string | null }>(thread: C[]) {
+  const byId = new Map(thread.map((c) => [c.id, c]))
+  const rootCache = new Map<string, string>()
+  return (id: string): string => {
+    const cached = rootCache.get(id)
+    if (cached) return cached
+    const seen = new Set<string>()
+    let current = byId.get(id)!
+    while (current.parentId && byId.has(current.parentId) && !seen.has(current.parentId)) {
+      seen.add(current.id)
+      current = byId.get(current.parentId)!
+    }
+    rootCache.set(id, current.id)
+    return current.id
+  }
+}
+
+// Keeps the threads whose root matches `kind` — each root plus every reply
+// under it, in the input order. No kind = the thread untouched.
+export function filterThreadByKind<C extends { id: string; parentId: string | null; metadata: unknown }>(
+  thread: C[],
+  kind: CommentKind | undefined
+): C[] {
+  if (!kind) return thread
+  const rootOf = threadRootResolver(thread)
+  const byId = new Map(thread.map((c) => [c.id, c]))
+  return thread.filter((c) => commentMatchesKind(byId.get(rootOf(c.id))!.metadata, kind))
+}
+
 // The comment thread a viewer sees for one post: its own comments plus, for
 // a cross-post, those of every sibling they can see — oldest first, handler
 // copies deduped, and every comment reported under the requested post's id
@@ -142,7 +192,7 @@ export async function paginatedPostComments<I extends Prisma.CommentInclude>(
   siblingPostIds: string[],
   where: Prisma.CommentWhereInput,
   include: I,
-  page: { cursor?: string; take: number }
+  page: { cursor?: string; take: number; kind?: CommentKind }
 ) {
   const scanned = await prisma.comment.findMany({
     where: { ...where, postId: { in: siblingPostIds } },
@@ -151,25 +201,11 @@ export async function paginatedPostComments<I extends Prisma.CommentInclude>(
   })
   const thread = siblingPostIds.length > 1 ? dedupeHandlerCommentCopies(scanned, postId) : scanned
 
-  // Each comment's top-level ancestor. A parent outside the scanned set (it
-  // can't be filtered out by assetUrl, since replies inherit it, but be safe)
-  // makes the comment its own thread root.
+  const rootOf = threadRootResolver(thread)
   const byId = new Map(thread.map((c) => [c.id, c]))
-  const rootCache = new Map<string, string>()
-  const rootOf = (id: string): string => {
-    const cached = rootCache.get(id)
-    if (cached) return cached
-    const seen = new Set<string>()
-    let current = byId.get(id)!
-    while (current.parentId && byId.has(current.parentId) && !seen.has(current.parentId)) {
-      seen.add(current.id)
-      current = byId.get(current.parentId)!
-    }
-    rootCache.set(id, current.id)
-    return current.id
-  }
-
-  const roots = thread.filter((c) => rootOf(c.id) === c.id).sort(newestFirst)
+  const roots = thread
+    .filter((c) => rootOf(c.id) === c.id && commentMatchesKind(c.metadata, page.kind))
+    .sort(newestFirst)
 
   let start = 0
   const decoded = page.cursor ? decodeCommentCursor(page.cursor) : null
@@ -187,7 +223,8 @@ export async function paginatedPostComments<I extends Prisma.CommentInclude>(
 
   const pageRootIds = new Set(pageRoots.map((r) => r.id))
   const pageIds = thread.filter((c) => pageRootIds.has(rootOf(c.id))).map((c) => c.id)
-  if (pageIds.length === 0) return { items: [], nextCursor }
+  const totalCount = roots.length
+  if (pageIds.length === 0) return { items: [], nextCursor, totalCount }
 
   const rows = await prisma.comment.findMany({ where: { id: { in: pageIds } }, include })
   // Carry over the dedupe's re-parenting (a reply to a dropped sibling copy
@@ -196,5 +233,5 @@ export async function paginatedPostComments<I extends Prisma.CommentInclude>(
   const items = rows
     .map((row) => (merged ? { ...row, postId, parentId: byId.get(row.id)?.parentId ?? row.parentId } : row))
     .sort(newestFirst)
-  return { items, nextCursor }
+  return { items, nextCursor, totalCount }
 }

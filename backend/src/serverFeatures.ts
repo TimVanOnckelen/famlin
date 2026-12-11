@@ -45,6 +45,7 @@ export const SERVER_FEATURES = [
   'uiThemes', // unreleased after 0.10.1 — User.uiTheme, server-info `themes`, /api/themes (issue #542)
   'customNavLinks', // unreleased after 0.11.0 — /api/nav-links, admin /api/admin/nav-links (issue #582)
   'smartPhotoSearch', // unreleased after 0.11.0 — GET /api/media/groups/:groupId/search (Immich smart search, issue #421)
+  'commentKindFilter', // unreleased after 0.11.0 — GET /api/posts/:postId/comments?kind= + totalCount (issue #494)
 ] as const
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number]

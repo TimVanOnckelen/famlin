@@ -802,8 +802,9 @@ paths:
                       `source`, `version` and `cssUrl`), `themeLayouts`
                       (a `ThemeOption`'s `layout`), `customNavLinks`
                       (`/api/nav-links`), `smartPhotoSearch` (`GET
-                      /api/media/groups/{groupId}/search`).
-                    example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes]
+                      /api/media/groups/{groupId}/search`), `commentKindFilter` (`kind` and
+                      `totalCount` on `GET /api/posts/{postId}/comments`).
+                    example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
                     type: object
                     description: >-
@@ -2216,6 +2217,17 @@ paths:
         already-installed clients. A server without the feature ignores both
         parameters and returns that array, so a client can treat a bare array
         as one final page.
+
+        **Kind filter** (server feature `commentKindFilter`). `kind` keeps
+        only the threads whose *top-level* comment is of that kind:
+        `trip_checkin` (a trip's check-ins), `album_photo` (an album's photo
+        contributions) or `plain` (ordinary comments, with no handler
+        `metadata.kind`). Only the top-level comment is tested — its replies
+        always come with it. It applies to both response shapes: a page
+        counts and pages only matching threads, and the bare array holds the
+        matching top-level comments plus all their replies, oldest first.
+        A server without the feature ignores `kind` and returns every
+        thread, so check the feature before relying on it.
       parameters:
         - name: postId
           in: path
@@ -2236,6 +2248,15 @@ paths:
             Opaque `nextCursor` from the previous page. Switches the response
             to a `CommentsPage`. An unparseable cursor restarts from the newest
             page; deleting the comment it points at doesn't break it.
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [trip_checkin, album_photo, plain]
+          description: |
+            Only threads whose top-level comment is of this kind, replies
+            included (server feature `commentKindFilter`). Works with or
+            without paging; any other value is a 400.
       responses:
         '200':
           description: The whole thread oldest first, or one newest-first page when `take`/`cursor` is sent
@@ -2247,6 +2268,8 @@ paths:
                     items:
                       $ref: '#/components/schemas/Comment'
                   - $ref: '#/components/schemas/CommentsPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -6901,6 +6924,12 @@ components:
           type: string
           nullable: true
           description: Pass back as `?cursor=` for older comments; `null` once the oldest thread is in.
+        totalCount:
+          type: integer
+          description: |
+            How many top-level threads match the request (its `kind` and
+            `assetUrl` filters) across every page. Server feature
+            `commentKindFilter`; absent from older servers.
 
     PostsPage:
       type: object

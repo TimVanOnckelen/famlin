@@ -433,7 +433,8 @@
       "commentsCountButton_other": "{{count}} réponses",
       "closingLine": "Voyage terminé par {{author}} · {{date}}",
       "emptyTitle": "Le voyage a commencé…",
-      "emptyDescription": "Pas encore d'étape. Dès que {{name}} sera en route, les premières étapes apparaîtront ici."
+      "emptyDescription": "Pas encore d'étape. Dès que {{name}} sera en route, les premières étapes apparaîtront ici.",
+      "loadEarlierDays": "Charger les jours précédents"
     },
     "checkin": {
       "headerTitle": "Étape",
@@ -468,7 +469,8 @@
       "commentsSectionTitle": "Commentaires",
       "emptyTitle": "Pas encore de photos",
       "emptyDescription": "Sois le premier à ajouter des photos à cet album.",
-      "emptyClosedDescription": "Cet album a été clos avant que des photos y soient ajoutées."
+      "emptyClosedDescription": "Cet album a été clos avant que des photos y soient ajoutées.",
+      "loadMorePhotos": "Charger plus de photos"
     }
   },
   "circles": {

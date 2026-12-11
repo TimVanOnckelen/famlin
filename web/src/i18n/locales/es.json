@@ -433,7 +433,8 @@
       "commentsCountButton_other": "{{count}} respuestas",
       "closingLine": "Viaje cerrado por {{author}} · {{date}}",
       "emptyTitle": "El viaje ha comenzado…",
-      "emptyDescription": "Aún no hay registros de paradas. Cuando {{name}} esté de camino, las primeras paradas aparecerán aquí."
+      "emptyDescription": "Aún no hay registros de paradas. Cuando {{name}} esté de camino, las primeras paradas aparecerán aquí.",
+      "loadEarlierDays": "Cargar días anteriores"
     },
     "checkin": {
       "headerTitle": "Registrar parada",
@@ -468,7 +469,8 @@
       "commentsSectionTitle": "Comentarios",
       "emptyTitle": "Aún no hay fotos",
       "emptyDescription": "Sé el primero en añadir fotos a este álbum.",
-      "emptyClosedDescription": "Este álbum se cerró antes de que se añadiera ninguna foto."
+      "emptyClosedDescription": "Este álbum se cerró antes de que se añadiera ninguna foto.",
+      "loadMorePhotos": "Cargar más fotos"
     }
   },
   "circles": {

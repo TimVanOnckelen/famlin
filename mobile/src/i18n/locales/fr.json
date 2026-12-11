@@ -559,6 +559,7 @@
       "addCheckinButton": "+ Étape",
       "timelineLabelActive": "Chronologie · plus récent d'abord",
       "timelineLabelClosed": "Carnet de route · plus ancien d'abord",
+      "loadEarlierDays": "Charger les jours précédents",
       "dayTimeLabel": "Jour {{day}} · {{time}}",
       "dayDateLabel": "Jour {{day}} · {{date}}",
       "likesLabel": "{{count}}",
@@ -619,7 +620,8 @@
       "commentsSectionTitle": "Commentaires",
       "emptyTitle": "Pas encore de photos",
       "emptyDescription": "Sois le premier à ajouter des photos à cet album.",
-      "emptyClosedDescription": "Cet album a été clos avant que des photos y soient ajoutées."
+      "emptyClosedDescription": "Cet album a été clos avant que des photos y soient ajoutées.",
+      "loadMorePhotos": "Charger plus de photos"
     },
     "addPhotos": {
       "headerTitle": "Ajouter des photos",

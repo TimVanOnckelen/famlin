@@ -433,7 +433,8 @@
       "commentsCountButton_other": "{{count}} 条回复",
       "closingLine": "{{author}} 于 {{date}} 结束旅程",
       "emptyTitle": "旅程开始了…",
-      "emptyDescription": "暂无打卡，{{name}} 出发后将在这里分享沿途足迹。"
+      "emptyDescription": "暂无打卡，{{name}} 出发后将在这里分享沿途足迹。",
+      "loadEarlierDays": "加载更早的日子"
     },
     "checkin": {
       "headerTitle": "打卡",
@@ -468,7 +469,8 @@
       "commentsSectionTitle": "评论",
       "emptyTitle": "暂无照片",
       "emptyDescription": "来为这个相册添加第一张照片吧。",
-      "emptyClosedDescription": "该相册关闭前尚未添加照片。"
+      "emptyClosedDescription": "该相册关闭前尚未添加照片。",
+      "loadMorePhotos": "加载更多照片"
     }
   },
   "circles": {

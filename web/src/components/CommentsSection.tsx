@@ -1,14 +1,11 @@
 import { ChangeEvent, FormEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Post,
-  Comment,
   CommentGroup,
-  fetchComments,
-  fetchCommentsPage,
+  CommentKind,
   flattenCommentPages,
-  pagedCommentsQueryKey,
   patchCommentInCaches,
   addCommentToCaches,
   createComment,
@@ -22,6 +19,7 @@ import { Lightbox } from '@/components/Lightbox'
 import { UploadMedia } from '@/components/UploadMedia'
 import { formatRelativeDate } from '@/utils/time'
 import { useComposerUploads } from '@/hooks/useComposerUploads'
+import { usePagedComments } from '@/hooks/usePagedComments'
 import { ComposerUploadPreview } from './ComposerUploadPreview'
 
 // Up to this many photos on one comment card lay out as a wrapping grid;
@@ -133,25 +131,14 @@ function CommentGroupItem({ group, isReply }: { group: CommentGroup; isReply: bo
 
 export function CommentsSection({
   post,
-  filterComments,
-  fullThread = false,
+  kind,
 }: {
   post: Post
-  // Read the whole thread from the flat ['comments', postId] cache instead of
-  // paging it. For the trip and album pages, which load every comment anyway
-  // (the timeline and the photo grid are built from them) — paging there
-  // would only add a second request, and a first page full of check-ins or
-  // album photos that filterComments then hides entirely.
-  fullThread?: boolean
-  // Applied to the fetched list before splitting it into top-level/replies —
-  // used by TripDetailPage's "Reacties op de reis" section to hide check-in
-  // comments (metadata.kind === 'trip_checkin') from that section: their
-  // replies stay in the same query-cache array but, once the check-in itself
-  // is filtered out of `comments`, never get looked up by repliesFor below
-  // (it's only called for what's left in topLevel), so they're excluded too
-  // without any extra filtering. Omitted = show everything, unchanged from
-  // before this prop existed.
-  filterComments?: (comments: Comment[]) => Comment[]
+  // Narrows the thread to one kind of top-level comment (issue #494) — the
+  // trip and album pages pass 'plain', since their check-ins / photo
+  // contributions are paged separately for the timeline and the grid.
+  // Omitted = every comment, as in the post detail view.
+  kind?: CommentKind
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -162,20 +149,8 @@ export function CommentsSection({
   // Paged newest-first (issue #130): the first page holds the most recent
   // threads, and "Load older comments" at the top pulls in the rest, so a
   // busy thread no longer loads all at once.
-  const pagedQuery = useInfiniteQuery({
-    queryKey: pagedCommentsQueryKey(post.id),
-    queryFn: ({ pageParam }) => fetchCommentsPage(post.id, { cursor: pageParam }),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
-    enabled: !fullThread,
-  })
-  const fullQuery = useQuery({
-    queryKey: ['comments', post.id],
-    queryFn: () => fetchComments(post.id),
-    enabled: fullThread,
-  })
-  const commentsQuery = fullThread ? fullQuery : pagedQuery
-  const hasOlder = !fullThread && pagedQuery.hasNextPage
+  const commentsQuery = usePagedComments(post.id, kind)
+  const hasOlder = commentsQuery.hasNextPage
 
   const createMutation = useMutation({
     mutationFn: async ({ content, attachmentUrls }: { content: string; attachmentUrls?: string[] }) => {
@@ -217,12 +192,7 @@ export function CommentsSection({
   // replies. Grouping collapses runs of photo-only comments by the same author
   // into one card (see groupCommentAttachments) — replies are grouped the same
   // way within their own thread.
-  const rawComments = fullThread
-    ? (fullQuery.data ?? [])
-    : pagedQuery.data
-      ? flattenCommentPages(pagedQuery.data.pages)
-      : []
-  const comments = filterComments ? filterComments(rawComments) : rawComments
+  const comments = commentsQuery.data ? flattenCommentPages(commentsQuery.data.pages) : []
   const topLevelGroups = groupCommentAttachments(comments.filter((c) => !c.parentId))
   const replyGroupsFor = (group: CommentGroup) =>
     groupCommentAttachments(comments.filter((c) => group.comments.some((parent) => parent.id === c.parentId)))
@@ -239,10 +209,10 @@ export function CommentsSection({
         <button
           type="button"
           className="comments-load-older"
-          onClick={() => void pagedQuery.fetchNextPage()}
-          disabled={pagedQuery.isFetchingNextPage}
+          onClick={() => void commentsQuery.fetchNextPage()}
+          disabled={commentsQuery.isFetchingNextPage}
         >
-          {pagedQuery.isFetchingNextPage ? t('common.loading') : t('comments.loadOlder')}
+          {commentsQuery.isFetchingNextPage ? t('common.loading') : t('comments.loadOlder')}
         </button>
       )}
 

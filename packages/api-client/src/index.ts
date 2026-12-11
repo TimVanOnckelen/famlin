@@ -231,7 +231,7 @@ export {
   wikiPostLinkMarkdown,
 } from './wikiMarkdown'
 
-export type { CreateCommentBody, UpdateCommentBody, CommentsPage } from './comments'
+export type { CreateCommentBody, UpdateCommentBody, CommentsPage, CommentKind } from './comments'
 export {
   fetchComments,
   fetchCommentsPage,
@@ -239,6 +239,7 @@ export {
   patchCommentInCaches,
   addCommentToCaches,
   pagedCommentsQueryKey,
+  commentMatchesKind,
   COMMENTS_PAGE_SIZE,
   createComment,
   updateComment,

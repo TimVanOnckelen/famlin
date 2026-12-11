@@ -2,11 +2,10 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CommentsSection } from '@/components/CommentsSection'
 import { makeComment, makePost, renderWithQueryClient } from '@/test/fixtures'
-import { api, createComment, fetchComments, fetchCommentsPage, type Comment } from '@famlin/api-client'
+import { api, createComment, fetchCommentsPage, type Comment } from '@famlin/api-client'
 
 vi.mock('@famlin/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@famlin/api-client')>()),
-  fetchComments: vi.fn(),
   fetchCommentsPage: vi.fn(),
   createComment: vi.fn(),
   reactToComment: vi.fn().mockResolvedValue({ myReaction: 'LIKE', counts: { LIKE: 1 } }),
@@ -153,29 +152,26 @@ describe('CommentsSection', () => {
     expect(screen.getByText('Look!')).toBeInTheDocument()
   })
 
-  // filterComments backs TripDetailPage's "Reacties op de reis" section,
-  // which must never surface check-in comments (metadata.kind ===
-  // 'trip_checkin') or their replies — see web's TripDetailPage.tsx.
-  it('excludes comments (and their replies) that filterComments removes', async () => {
-    mockThread([
-      makeComment({
-        id: 'checkin-1',
-        content: 'Arrived in Bologna!',
-        metadata: { kind: 'trip_checkin', place: 'Bologna', photoUrls: [], checkinId: 'checkin-1' },
-      }),
-      makeComment({ id: 'checkin-reply', content: 'Nice!', parentId: 'checkin-1' }),
-      makeComment({ id: 'trip-comment', content: 'Have a great trip!' }),
-    ])
-    renderWithQueryClient(
-      <CommentsSection
-        post={makePost()}
-        filterComments={(all) => all.filter((c) => c.metadata?.kind !== 'trip_checkin')}
-      />
-    )
+  // The trip and album pages show only ordinary comments here — check-ins
+  // and photo contributions are paged separately (issue #494).
+  it('requests and caches one kind of comment thread', async () => {
+    const user = userEvent.setup()
+    vi.mocked(fetchCommentsPage)
+      .mockResolvedValueOnce({
+        items: [makeComment({ id: 'c2', content: 'Have a great trip!' })],
+        nextCursor: 'cursor-1',
+        totalCount: 2,
+      })
+      .mockResolvedValueOnce({ items: [makeComment({ id: 'c1', content: 'Bon voyage' })], nextCursor: null })
+    const { queryClient } = renderWithQueryClient(<CommentsSection post={makePost()} kind="plain" />)
 
     expect(await screen.findByText('Have a great trip!')).toBeInTheDocument()
-    expect(screen.queryByText('Arrived in Bologna!')).not.toBeInTheDocument()
-    expect(screen.queryByText('Nice!')).not.toBeInTheDocument()
+    expect(fetchCommentsPage).toHaveBeenCalledWith('post-1', { cursor: null, kind: 'plain' })
+    expect(queryClient.getQueryData(['comments', 'post-1', 'paged', 'plain'])).toBeDefined()
+
+    await user.click(screen.getByRole('button', { name: 'Load older comments' }))
+    expect(await screen.findByText('Bon voyage')).toBeInTheDocument()
+    expect(fetchCommentsPage).toHaveBeenLastCalledWith('post-1', { cursor: 'cursor-1', kind: 'plain' })
   })
 
   it('pages newest-first and loads older comments on request', async () => {
@@ -201,14 +197,5 @@ describe('CommentsSection', () => {
     // Display order stays oldest-first, and the button goes once it's all in.
     expect(older.compareDocumentPosition(screen.getByText('Newer')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Load older comments' })).not.toBeInTheDocument()
-  })
-
-  it('reads the whole thread from the flat cache with fullThread', async () => {
-    vi.mocked(fetchComments).mockResolvedValue([makeComment({ id: 'c1', content: 'Whole thread' })])
-    renderWithQueryClient(<CommentsSection post={makePost()} fullThread />)
-
-    expect(await screen.findByText('Whole thread')).toBeInTheDocument()
-    expect(fetchComments).toHaveBeenCalledWith('post-1')
-    expect(fetchCommentsPage).not.toHaveBeenCalled()
   })
 })
