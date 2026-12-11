@@ -26,21 +26,39 @@ Famlin is a small social network for one family (or a few related ones): share u
 ## Features
 
 - **One feed, several families** — belong to more than one family and filter between them, or share a post with several at once.
-- **More than plain posts** — milestones that stand out, polls for family decisions, trips as a shared travel journal with check-ins, and shared albums anyone in the family can add to.
+- **More than plain posts** — milestones that stand out, polls for family decisions, events with RSVPs, trips as a shared travel journal with check-ins, and shared albums anyone in the family can add to.
+- **Gift lists** — wishlists for an occasion, with an optional private Secret Santa draw.
+- **Family Wiki** — recipes, house instructions and traditions in pages everyone can edit.
+- **Calendar subscription** — your families' events in Google Calendar, Apple Calendar or Outlook through a personal iCal feed.
 - **Stories** — a photo that's visible for 24 hours, with reactions and private replies. Pin the good ones as Highlights.
 - **Reactions, comments and @mentions**, with photos and videos in comments too.
 - **Chat** — optional family chats plus private one-to-one messages with people you currently share a family with.
 - **Your photos, your storage** — uploads stay on your server, and you can link existing albums from [Immich](https://immich.app) or a local folder.
 - **Who's in the photo** — Immich face recognition tags the family members in linked albums and, with the optional upload mirror, in photos uploaded to Famlin too. Filter the Photos view by person.
 - **Flexible login** — email and password, any OpenID Connect provider (Google, Microsoft, Authentik, Keycloak, …), or Sign in with Apple. Invite links make joining easy.
-- **Your brand** — set your family's name, color and logo.
-- **Multilingual** — English, Dutch, Simplified Chinese, European Portuguese, French and Spanish.
-- **Export and restore** — download everything as one archive, and restore it into a fresh server.
+- **Your brand, your look** — set your family's name, color and logo, and offer extra themes from a theme catalog.
+- **Family admins** — let a trusted member manage their own family's settings, invites and circles.
+- **Multilingual** — English, Dutch, Simplified Chinese, European and Brazilian Portuguese, French and Spanish.
+- **Backups and restore** — scheduled (optionally encrypted) backups, a full export, and restore from the admin UI or the first-run screen.
+- **Integrations** — a personal API with access tokens, and signed outbound webhooks (Home Assistant, n8n, …).
 
-📖 Full documentation: **[famlin.app/docs](https://famlin.app/docs)**
+📖 Full documentation: **[famlin.app/docs](https://famlin.app/docs)** · 🌐 Website: **[famlin.app](https://famlin.app)** · 📝 [Changelog](CHANGELOG.md)
+
+## Screenshots
+
+<p align="center">
+  <img src="website/assets/images/screenshots/feed.webp" alt="The Famlin feed on a phone: a birthday milestone post and a photo post, with a filter for each family" width="200">
+  <img src="website/assets/images/screenshots/trips.webp" alt="A Famlin trip journal with check-ins" width="200">
+  <img src="website/assets/images/screenshots/story.webp" alt="A Famlin story with reaction buttons and a private reply field" width="200">
+  <img src="website/assets/images/screenshots/chat.webp" alt="A Famlin family chat" width="200">
+</p>
+<p align="center">
+  <img src="website/assets/images/screenshots/web-feed.webp" alt="The Famlin web app's feed on a desktop browser" width="820">
+</p>
 
 ## Table of contents
 
+- [Screenshots](#screenshots)
 - [Get the app](#get-the-app)
 - [Self-hosting](#self-hosting)
 - [Development](#development)
@@ -65,6 +83,14 @@ Not sure how to run it? [Choose your installation](https://famlin.app/docs/choos
 
 You need a machine with Docker. Famlin ships as a pre-built multi-arch image (`linux/amd64` + `linux/arm64`) at [`ghcr.io/timvanonckelen/famlin`](https://github.com/TimVanOnckelen/famlin/pkgs/container/famlin), so no source checkout is needed.
 
+On a fresh Debian or Ubuntu server, the one-line installer sets up Docker, Famlin, optional HTTPS and automatic updates ([read it first](scripts/install.sh), or see the [VPS guide](https://famlin.app/docs/install-vps)):
+
+```bash
+curl -fsSL https://famlin.app/install.sh | sh
+```
+
+Or run the Compose stack yourself:
+
 ```bash
 mkdir famlin && cd famlin
 curl -LO https://github.com/TimVanOnckelen/famlin/releases/latest/download/docker-compose.yml
@@ -74,7 +100,9 @@ docker compose up -d
 
 Then open `http://your-server:3000/admin`. A fresh install has no users, so you'll see a one-time setup screen to create your admin account. From there you create your family, invite people, and optionally set up SSO, email and media integrations.
 
-For production, put Famlin behind a reverse proxy with HTTPS (and set `TRUST_PROXY=true` in `.env` when you do), and make sure the `famlin-db-data`, `famlin-uploads` and `famlin-data` volumes are part of your backups.
+For production, put Famlin behind HTTPS: your own reverse proxy (set `TRUST_PROXY=true` in `.env` when you do), or one of the overlays attached to every release — `docker-compose.caddy.yml` (Caddy with automatic Let's Encrypt) or `docker-compose.tunnel.yml` (Cloudflare Tunnel).
+
+New installs run a daily backup into the `famlin-backups` volume. Copy that volume to another disk or machine, and keep the `famlin-db-data`, `famlin-db-secret`, `famlin-uploads` and `famlin-data` volumes in your server backups too.
 
 Read more in the docs:
 
@@ -82,6 +110,7 @@ Read more in the docs:
 - [Admin configuration](https://famlin.app/docs/admin-configuration) — SSO (including Google and Apple), Immich and local folders, branding
 - [Inviting family](https://famlin.app/docs/inviting-family) and [Managing users and content](https://famlin.app/docs/managing-users-and-content)
 - [Maintenance](https://famlin.app/docs/maintenance) — updates, pinning a version, backups, and building from source
+- [Security](https://famlin.app/docs/security) — how Famlin protects your family's data, and what you're responsible for
 
 ## Development
 
@@ -122,7 +151,9 @@ independent compositions live in `packages/ui`; shared values live in
 `packages/design-tokens`. See the [shared UI guide](docs/developers/shared-ui.md)
 for ownership, checks and token generation. Web and mobile keep their current UI.
 
-**Tests** — `cd backend && npm run test:docker` runs the backend suite inside the dev container against a separate test database. `npm test` in `web/`, `mobile/` and `packages/api-client/` runs their unit tests.
+**Tests** — `cd backend && npm run test:docker` runs the backend suite inside the dev container against a separate test database. `npm test` in `web/`, `mobile/` and `packages/api-client/` runs their unit tests, and `e2e/` holds Playwright smoke tests against a running instance (see [e2e/README.md](e2e/README.md)).
+
+**Before opening a PR** — run `npx tsc --noEmit` in each package you touched, `npm run format` from the repo root (CI checks formatting), and `npm run check:locales` if you added UI strings (every string needs all seven locales).
 
 Useful commands:
 
@@ -144,9 +175,12 @@ famlin/
   packages/api-client/     shared API/data layer for web + mobile + admin
   packages/design-tokens/  JSON tokens, typed exports and generated CSS
   packages/ui/             shared browser components (admin consumer)
+  e2e/                     Playwright end-to-end smoke tests
   docs/                    Docusaurus documentation (famlin.app/docs)
   website/                 landing page (famlin.app)
   design/                  styleguide, the source of the design tokens
+  deploy/                  Umbrel and CasaOS app store packaging
+  scripts/                 one-line installer and CI helper scripts
   docker-compose.yml       production stack (pre-built image)
   docker-compose.override.yml  local development with hot reload
 ```
@@ -166,6 +200,12 @@ Contributions are welcome, whether that's code, docs, translations or bug report
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute
 - [AI-GUIDELINES.md](AI-GUIDELINES.md) — how to use AI responsibly when working on Famlin
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+
+Working with an AI coding agent? [AGENTS.md](AGENTS.md) is the architecture reference and rule book it (and you) should follow. Translations are welcome too: `en.json` in each app's `i18n/locales/` folder is the source.
+
+### Supporting the project
+
+If Famlin is useful to your family, you can [sponsor its development](https://github.com/sponsors/TimVanOnckelen), star the repository, or help another self-hoster in Discussions.
 
 ### Contributors
 
