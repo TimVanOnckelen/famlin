@@ -24,7 +24,8 @@ exports.COMMENTS_PAGE_SIZE = 30;
 function commentMatchesKind(comment, kind) {
     if (!kind)
         return true;
-    const metadataKind = comment.metadata?.kind ?? null;
+    const raw = comment.metadata?.kind;
+    const metadataKind = typeof raw === 'string' ? raw : null;
     return kind === 'plain' ? metadataKind === null : metadataKind === kind;
 }
 // The useInfiniteQuery key for a post's paged thread. Deliberately a child of
@@ -40,7 +41,7 @@ async function fetchCommentsPage(postId, options = {}) {
             take: options.take ?? exports.COMMENTS_PAGE_SIZE,
             ...(options.cursor ? { cursor: options.cursor } : {}),
             ...(options.assetUrl ? { assetUrl: options.assetUrl } : {}),
-            // requires-feature: commentKindFilter
+            // Only honoured by servers listing `commentKindFilter` — see CommentKind.
             ...(options.kind ? { kind: options.kind } : {}),
         },
     });

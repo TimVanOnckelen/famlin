@@ -42,7 +42,8 @@ export type CommentKind = 'trip_checkin' | 'album_photo' | 'plain'
 // rule, mirrored for the cache helpers below).
 export function commentMatchesKind(comment: Comment, kind: CommentKind | undefined): boolean {
   if (!kind) return true
-  const metadataKind = comment.metadata?.kind ?? null
+  const raw: unknown = comment.metadata?.kind
+  const metadataKind = typeof raw === 'string' ? raw : null
   return kind === 'plain' ? metadataKind === null : metadataKind === kind
 }
 
@@ -63,7 +64,7 @@ export async function fetchCommentsPage(
       take: options.take ?? COMMENTS_PAGE_SIZE,
       ...(options.cursor ? { cursor: options.cursor } : {}),
       ...(options.assetUrl ? { assetUrl: options.assetUrl } : {}),
-      // requires-feature: commentKindFilter
+      // Only honoured by servers listing `commentKindFilter` — see CommentKind.
       ...(options.kind ? { kind: options.kind } : {}),
     },
   })
