@@ -218,7 +218,7 @@ export function TripDetailPage({
 
       {checkinsQuery.isLoading ? (
         <div className="trip-detail-hint">{t('common.loading')}</div>
-      ) : checkinsQuery.isError ? (
+      ) : checkinsQuery.isError && !checkinsQuery.data ? (
         <div className="trip-detail-hint">{t('comments.loadFailed')}</div>
       ) : sortedCheckins.length === 0 && !checkinsQuery.hasNextPage ? (
         <div className="trip-detail-empty">

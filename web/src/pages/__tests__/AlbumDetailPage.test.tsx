@@ -62,4 +62,19 @@ describe('AlbumDetailPage paging (issue #494)', () => {
     expect(fetchCommentsPage).toHaveBeenCalledWith('album-1', { cursor: null, kind: 'plain' })
     expect(screen.queryByText('Caption a2', { selector: '.comment-text' })).not.toBeInTheDocument()
   })
+
+  it('keeps the loaded photos when the next page fails', async () => {
+    vi.mocked(fetchCommentsPage).mockImplementation(async (_postId, options = {}) => {
+      if (options.kind === 'plain') return { items: [], nextCursor: null, totalCount: 0 }
+      if (options.cursor === 'cursor-1') throw new Error('offline')
+      return { items: [contribution('a2', 'newer', '2026-07-08T10:00:00Z')], nextCursor: 'cursor-1', totalCount: 2 }
+    })
+    renderWithQueryClient(<AlbumDetailPage user={makeUser()} postId="album-1" onBack={() => {}} onLogout={() => {}} />)
+
+    expect(await screen.findByTitle('Caption a2')).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Load more photos' }))
+
+    expect(await screen.findByRole('button', { name: 'Load more photos' })).toBeEnabled()
+    expect(screen.getByTitle('Caption a2')).toBeInTheDocument()
+  })
 })

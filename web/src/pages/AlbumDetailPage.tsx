@@ -73,11 +73,14 @@ export function AlbumDetailPage({
 
   const photos = useMemo(() => (photoPages ? collectAlbumPhotos(flattenCommentPages(photoPages)) : []), [photoPages])
 
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = photosQuery
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = photosQuery
   const showSentinel = !!album && hasNextPage
   useEffect(() => {
     const sentinel = sentinelRef.current
-    if (!sentinel || !hasNextPage || typeof IntersectionObserver === 'undefined') return
+    // After a failed page, stop loading on scroll — a fresh observer fires at
+    // once while the sentinel is in view, which would retry forever. The
+    // "Load more photos" button stays as the manual retry.
+    if (!sentinel || !hasNextPage || isFetchNextPageError || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting && !isFetchingNextPage) void fetchNextPage()
@@ -86,7 +89,7 @@ export function AlbumDetailPage({
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [showSentinel, hasNextPage, isFetchingNextPage, fetchNextPage])
+  }, [showSentinel, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage])
 
   const closeMutation = useMutation({
     mutationFn: () => closeAlbum(postId),
@@ -194,7 +197,7 @@ export function AlbumDetailPage({
 
       {photosQuery.isLoading ? (
         <div className="album-detail-hint">{t('common.loading')}</div>
-      ) : photosQuery.isError ? (
+      ) : photosQuery.isError && !photosQuery.data ? (
         <div className="album-detail-hint">{t('comments.loadFailed')}</div>
       ) : photos.length === 0 && !hasNextPage ? (
         <div className="album-detail-empty">
