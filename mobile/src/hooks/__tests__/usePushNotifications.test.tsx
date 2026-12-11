@@ -8,6 +8,7 @@ jest.mock('@/stores/authStore', () => ({
 }))
 
 jest.mock('@famlin/api-client', () => ({
+  ...jest.requireActual('@famlin/api-client'),
   fetchNotificationConfig: jest.fn(),
   registerPushToken: jest.fn(),
 }))
@@ -37,6 +38,7 @@ import { navigateWhenReady } from '@/navigation/navigationRef'
 import { getOrCreateDeviceInstallId, syncDeviceDiagnostics } from '@/utils/deviceDiagnostics'
 import * as Notifications from 'expo-notifications'
 import { isIosFreeTeamBuild } from '@/utils/iosFreeTeam'
+import { queryClient } from '@/utils/queryClient'
 
 describe('usePushNotifications', () => {
   beforeEach(() => {
@@ -158,5 +160,32 @@ describe('usePushNotifications', () => {
     expect(navigateWhenReady).toHaveBeenCalledWith('DirectMessage', {
       conversationId: 'conversation-9',
     })
+  })
+
+  it('opens the family chat when a family chat notification is tapped', async () => {
+    ;(useAuthStore as unknown as jest.Mock).mockImplementation((selector: any) => selector({ user: null }))
+    ;(Notifications.getLastNotificationResponseAsync as jest.Mock).mockResolvedValueOnce({
+      notification: { request: { content: { data: { relatedPostId: null, relatedChatGroupId: 'group-3' } } } },
+    })
+
+    renderHook(() => usePushNotifications())
+
+    await waitFor(() => expect(navigateWhenReady).toHaveBeenCalledWith('Chat', { groupId: 'group-3' }))
+  })
+
+  it('marks the tapped post and its comments stale before opening it', async () => {
+    ;(useAuthStore as unknown as jest.Mock).mockImplementation((selector: any) => selector({ user: null }))
+    queryClient.setQueryData(['post', 'post-5'], { id: 'post-5' })
+    queryClient.setQueryData(['comments', 'post-5', 'paged'], { pages: [], pageParams: [] })
+    ;(Notifications.getLastNotificationResponseAsync as jest.Mock).mockResolvedValueOnce({
+      notification: { request: { content: { data: { relatedPostId: 'post-5' } } } },
+    })
+
+    renderHook(() => usePushNotifications())
+
+    await waitFor(() => expect(navigateWhenReady).toHaveBeenCalledWith('PostDetail', { postId: 'post-5' }))
+    expect(queryClient.getQueryState(['post', 'post-5'])?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(['comments', 'post-5', 'paged'])?.isInvalidated).toBe(true)
+    queryClient.clear()
   })
 })

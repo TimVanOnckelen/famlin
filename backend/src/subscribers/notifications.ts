@@ -480,6 +480,8 @@ export function registerNotificationSubscriber(): void {
       type: 'new_chat_message',
       groupId: event.groupId,
       senderId: event.authorId,
+      // Lets tapping the push open this family's chat.
+      chatGroupId: event.groupId,
       params: {
         author: event.authorName,
         group: event.groupName,

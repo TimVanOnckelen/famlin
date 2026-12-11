@@ -31,7 +31,10 @@ export function useChatConversationMessages(options: ConversationFeedOptions) {
   const isFocused = useIsFocused()
   const appActive = useAppActive()
   const lastReadNewestId = useRef<string | undefined>(undefined)
-  const queryKey = modern ? chatMessagesQueryKey(conversationId ?? '') : ['chatMessages', groupId ?? '']
+  const queryKey = useMemo(
+    () => (modern ? chatMessagesQueryKey(conversationId ?? '') : ['chatMessages', groupId ?? '']),
+    [modern, conversationId, groupId]
+  )
 
   const query = useInfiniteQuery<
     ConversationFeedPage,
@@ -77,11 +80,19 @@ export function useChatConversationMessages(options: ConversationFeedOptions) {
     React.useCallback(() => {
       void markRead().catch(() => {})
       if (!canPoll) return
+      // Catch up right away when the chat gains focus or the app comes back to
+      // the foreground (canPoll flips) instead of showing the cached messages
+      // until the first poll (issue #606). Skipped before the first load,
+      // which the query does on its own; cancelRefetch: false joins a fetch
+      // that is already running rather than starting a second one.
+      if (queryClient.getQueryState(queryKey)?.data !== undefined) {
+        void refetch({ cancelRefetch: false })
+      }
       const interval = setInterval(() => {
         void refetch()
       }, CHAT_POLL_INTERVAL_MS)
       return () => clearInterval(interval)
-    }, [canPoll, markRead, refetch])
+    }, [canPoll, markRead, queryClient, queryKey, refetch])
   )
 
   useEffect(() => {

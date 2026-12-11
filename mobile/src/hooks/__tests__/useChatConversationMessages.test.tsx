@@ -105,3 +105,27 @@ it('does not mark messages read while the app is in the background', async () =>
     AppState.currentState = previousState
   }
 })
+
+it('refetches cached messages as soon as the chat gains focus instead of waiting for the poll', async () => {
+  jest.useFakeTimers()
+  mockFetchMessages.mockResolvedValue({
+    items: [{ id: 'm2', conversationId: 'c1', createdAt: '2026-11-23T18:05:00.000Z' }],
+    nextCursor: null,
+  })
+  mockMarkRead.mockResolvedValue(undefined)
+  // Fresh cache (staleTime: Infinity): without the focus refetch, nothing would
+  // fetch until the first 6s poll.
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: Infinity } },
+  })
+  client.setQueryData(['chat-messages', 'c1'], {
+    pages: [{ items: [{ id: 'm1', conversationId: 'c1', createdAt: '2026-11-23T18:00:00.000Z' }], nextCursor: null }],
+    pageParams: [undefined],
+  })
+
+  await renderHook(() => useChatConversationMessages({ conversationId: 'c1', modern: true }), {
+    wrapper: wrapper(client),
+  })
+
+  await waitFor(() => expect(mockFetchMessages).toHaveBeenCalledTimes(1))
+})

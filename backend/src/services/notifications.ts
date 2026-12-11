@@ -103,6 +103,8 @@ interface NotifyOptions {
   // story_reaction). Circle-filtered exactly like postId below.
   storyId?: string | null
   chatConversationId?: string | null
+  // Push routing only (family chat), see ChannelSendArgs.chatGroupId.
+  chatGroupId?: string | null
   // Extra keys beyond author/group (e.g. `count` for on-this-day's
   // "N years ago" pluralization) are simply ignored by templates that don't
   // reference them, so this stays permissive rather than per-type.
@@ -124,6 +126,7 @@ async function notify(options: NotifyOptions) {
   const postId = options.postId ?? null
   const storyId = options.storyId ?? null
   const chatConversationId = options.chatConversationId ?? null
+  const chatGroupId = options.chatGroupId ?? null
 
   let ids = [...new Set(recipientIds)].filter((id) => id !== senderId)
   if (ids.length === 0) return
@@ -246,7 +249,16 @@ async function notify(options: NotifyOptions) {
       const wanted = createRecipients.filter((r) => channel.wants(r, type))
       if (wanted.length === 0) return
       try {
-        await channel.send({ type, recipients: wanted, message, settings, postId, storyId, chatConversationId })
+        await channel.send({
+          type,
+          recipients: wanted,
+          message,
+          settings,
+          postId,
+          storyId,
+          chatConversationId,
+          chatGroupId,
+        })
       } catch (err) {
         console.error(`Notification channel "${channel.id}" failed`, err)
       }
@@ -261,6 +273,7 @@ export async function notifyGroup(options: {
   groupId: string
   senderId: string
   postId?: string | null
+  chatGroupId?: string | null
   // Extra keys beyond author/group (e.g. `count` for on-this-day's
   // "N years ago" pluralization) are simply ignored by templates that don't
   // reference them, so this stays permissive rather than per-type.
