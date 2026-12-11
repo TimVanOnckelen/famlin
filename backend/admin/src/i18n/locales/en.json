@@ -190,6 +190,7 @@
     },
     "quickLinks": "Quick links",
     "apiDocs": "API documentation",
+    "discussions": "Discussions & feedback",
     "uploads": "Uploads"
   },
   "connectApp": {
@@ -1270,5 +1271,12 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "max": "You can add up to {{max}} links."
+  },
+  "community": {
+    "title": "Enjoying Famlin?",
+    "body": "Famlin is free and open source, made in spare time. A star on GitHub helps other families find it, and the Discussions are the place to share how you use it, ask questions or suggest ideas.",
+    "star": "Star on GitHub",
+    "discuss": "Join the discussion",
+    "dismiss": "Hide"
   }
 }

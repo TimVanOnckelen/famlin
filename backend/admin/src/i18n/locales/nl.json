@@ -190,6 +190,7 @@
     },
     "quickLinks": "Snelle links",
     "apiDocs": "API documentatie",
+    "discussions": "Discussies & feedback",
     "uploads": "Uploads"
   },
   "connectApp": {
@@ -1270,5 +1271,12 @@
     "moveUp": "Omhoog",
     "moveDown": "Omlaag",
     "max": "Je kunt tot {{max}} links toevoegen."
+  },
+  "community": {
+    "title": "Blij met Famlin?",
+    "body": "Famlin is gratis en open source, gemaakt in vrije tijd. Een ster op GitHub helpt andere families het te vinden, en in de Discussions kun je delen hoe je het gebruikt, vragen stellen of ideeën voorstellen.",
+    "star": "Ster geven op GitHub",
+    "discuss": "Doe mee aan de discussie",
+    "dismiss": "Verbergen"
   }
 }
