@@ -255,10 +255,16 @@ async function searchProvider(
 // relevance order is kept and the lists take turns.
 function interleave(lists: PhotoItem[][]): PhotoItem[] {
   const merged: PhotoItem[] = []
+  // One asset can sit in two linked albums; show it once (first album wins).
+  const seenAssets = new Set<string>()
   const longest = Math.max(0, ...lists.map((l) => l.length))
   for (let i = 0; i < longest && merged.length < MAX_RESULTS_PER_QUERY; i++) {
     for (const list of lists) {
-      if (i < list.length && merged.length < MAX_RESULTS_PER_QUERY) merged.push(list[i])
+      if (i >= list.length || merged.length >= MAX_RESULTS_PER_QUERY) continue
+      const key = list[i].assetId ?? list[i].id
+      if (seenAssets.has(key)) continue
+      seenAssets.add(key)
+      merged.push(list[i])
     }
   }
   return merged

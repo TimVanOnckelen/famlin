@@ -300,7 +300,7 @@ describe('GET /api/media/groups/:groupId/search', () => {
       expect(state.smartBodies[0]).toEqual({
         query: 'beach',
         size: 250,
-        filter: { albumIds: { any: [x.externalAlbumId, y.externalAlbumId] } },
+        filter: { albumIds: { any: [x.externalAlbumId, y.externalAlbumId] }, trashedAt: { eq: null } },
       })
     })
 

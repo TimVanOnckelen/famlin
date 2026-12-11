@@ -529,10 +529,14 @@ async function immichSmartSearch(
   let body: Record<string, unknown>
   let legacyPage = 1
   if (scope === 'any-album') {
-    body = { query, size: opts.size, filter: { albumIds: { any: opts.albumIds } } }
+    // trashedAt: structured search (3.2) only excludes trashed assets when asked.
+    body = { query, size: opts.size, filter: { albumIds: { any: opts.albumIds }, trashedAt: { eq: null } } }
     if (opts.cursor) body.cursor = opts.cursor
   } else {
-    if (opts.albumIds.length !== 1) throw new Error('per-album smart search takes exactly one album id')
+    // The scope can change between the caller's check and this one (version
+    // cache expiry after a server downgrade): fail as request_failed so the
+    // caller retries album by album instead of answering a 500.
+    if (opts.albumIds.length !== 1) throw new MediaProviderError('immich', 'request_failed')
     const parsed = Number(opts.cursor ?? '1')
     legacyPage = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1
     body = { query, page: legacyPage, size: opts.size, albumIds: opts.albumIds }
