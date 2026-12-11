@@ -17,6 +17,10 @@ interface LeafletMapProps {
   onPick?: (coords: { latitude: number; longitude: number }) => void
 }
 
+// Page origin for the inline HTML. Without one the WebView sends tile requests
+// with no Referer, which OpenStreetMap's tile servers block.
+const MAP_BASE_URL = 'https://famlin.app/'
+
 // Renders OpenStreetMap tiles via Leaflet inside a WebView — no native map SDK
 // (and no Google/Apple Maps API key) is required on either platform this way.
 function buildHtml({
@@ -49,14 +53,13 @@ function buildHtml({
       attributionControl: true,
     }).setView([${latitude}, ${longitude}], ${zoom});
 
-    // CARTO Voyager — OSM data rendered with a light, colorful style (green parks,
-    // blue water, white/yellow roads) similar to Google Maps, unlike the more
-    // muted default OSM tile style.
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    // OpenStreetMap's standard tiles: free and keyless. (CARTO's basemaps,
+    // used before, now watermark every tile with "API key required" unless a
+    // key is sent.) OSM's tile usage policy requires an identifying Referer,
+    // which the WebView only sends because its source has a baseUrl (below).
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      subdomains: 'abcd',
-      detectRetina: true,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
     let marker = L.marker([${latitude}, ${longitude}]).addTo(map);
@@ -103,7 +106,7 @@ export function LeafletMap({ latitude, longitude, zoom = 15, interactive = false
   return (
     <WebView
       ref={webviewRef}
-      source={{ html }}
+      source={{ html, baseUrl: MAP_BASE_URL }}
       style={style}
       onMessage={handleMessage}
       scrollEnabled={false}
