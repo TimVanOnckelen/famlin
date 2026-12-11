@@ -204,6 +204,8 @@
     "detailsSaved": "Os seus dados foram salvos",
     "detailsFailed": "Não foi possível salvar os seus dados",
     "emailInUse": "Este endereço de email já está em uso",
+    "emailChangePassword": "Digite sua senha atual para alterar seu endereço de email",
+    "emailChangePasswordWrong": "A senha atual está incorreta",
     "title": "Perfil",
     "changePhoto": "Mudar foto de perfil",
     "photoUploadFailed": "Não foi possível carregar a sua foto. Tente novamente.",
@@ -260,7 +262,15 @@
     "cropPreview": "Pré-visualização da foto de perfil",
     "cropZoomIn": "Aumentar zoom",
     "cropZoomOut": "Diminuir zoom",
-    "cropSave": "Salvar"
+    "cropSave": "Salvar",
+    "appearance": {
+      "title": "Aparência",
+      "description": "Escolha como o Famlin aparece para você.",
+      "fellBack": "O tema que você escolheu não está mais disponível, então o padrão está sendo exibido.",
+      "saveError": "Não foi possível salvar seu tema. Tente novamente.",
+      "currentTheme": "Tema: {{name}}",
+      "change": "Alterar"
+    }
   },
   "apiTokens": {
     "menuItem": "Tokens de API",
@@ -315,6 +325,7 @@
     "loadFailed": "Não foi possível carregar as fotos.",
     "shareToFeed": "Compartilhar no feed",
     "viewPost": "Ver publicação",
+    "openPhoto": "Abrir foto",
     "albumsTitle": "Álbuns compartilhados",
     "allPhotosTitle": "Todas as fotos"
   },
@@ -525,7 +536,9 @@
     "deleteFailed": "Não foi possível excluir a publicação. Tente novamente."
   },
   "a11y": {
-    "skipToContent": "Saltar para o conteúdo"
+    "skipToContent": "Saltar para o conteúdo",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "shortcuts": {
     "title": "Atalhos de teclado",
@@ -564,7 +577,15 @@
     "empty": "Não foram encontradas publicações. Experimenta outra pesquisa.",
     "noGroups": "Junte-se a uma família para pesquisares as publicações dela.",
     "loadFailed": "Não foi possível carregar os resultados da pesquisa.",
-    "loadMore": "Carregar mais"
+    "loadMore": "Carregar mais",
+    "resultsType": "Tipo de resultado",
+    "tabPosts": "Publicações",
+    "tabPhotos": "Fotos",
+    "photosPlaceholder": "Pesquisar fotos…",
+    "photosHint": "Pesquisa o que aparece nos álbuns de fotos vinculados da sua família, como “praia” ou “bolo de aniversário”.",
+    "photosPrompt": "Descreva o que aparece na imagem para encontrar fotos nos álbuns vinculados desta família.",
+    "photosNotSearchable": "Esta família não tem álbuns de fotos vinculados para pesquisar.",
+    "photosEmpty": "Nenhuma foto corresponde a “{{query}}”."
   },
   "join": {
     "title": "Junte-se à sua família",
@@ -838,5 +859,64 @@
       "addMember": "Adicionar um membro",
       "add": "Adicionar"
     }
+  },
+  "social": {
+    "nav": {
+      "label": "Seções",
+      "members": "Membros",
+      "onThisDay": "Neste dia",
+      "wiki": "Wiki da família",
+      "giftLists": "Listas de presentes",
+      "families": "Suas famílias"
+    },
+    "composer": {
+      "label": "Compartilhe algo",
+      "prompt": "Quais as novidades da família, {{name}}?",
+      "photo": "Foto",
+      "milestone": "Marco",
+      "poll": "Enquete"
+    },
+    "search": {
+      "placeholder": "Pesquisar em {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "Temas",
+    "breadcrumb": "Perfil / Aparência",
+    "back": "Voltar ao perfil",
+    "subtitle": "Altere como o Famlin aparece para você. Suas publicações, famílias e configurações continuam exatamente iguais.",
+    "filterLabel": "Filtrar temas",
+    "thumbLabel": "Prévia do tema {{name}}",
+    "inUse": "Em uso",
+    "apply": "Aplicar",
+    "applyNamed": "Aplicar {{name}}",
+    "preview": "Visualizar",
+    "previewNamed": "Visualizar {{name}}",
+    "previewing": "Visualizando {{name}}",
+    "cancel": "Cancelar",
+    "useServerDefault": "Usar o padrão do servidor ({{theme}})",
+    "followingServerDefault": "Você está usando o padrão do servidor ({{theme}}).",
+    "none": "Não há outros temas para escolher.",
+    "footer": "As cores da sua família são mantidas em todos os temas. O administrador do servidor escolhe quais temas são oferecidos aqui.",
+    "tags": {
+      "all": "Todos",
+      "modern": "Moderno",
+      "retro": "Retrô",
+      "default": "Padrão"
+    },
+    "community": "Comunidade",
+    "by": "por {{name}}",
+    "screenshots": "Capturas de tela de {{name}}",
+    "screenshotOpen": "Ampliar captura de tela: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} de {{total}})",
+    "screenshotPrevious": "Anterior",
+    "screenshotNext": "Próxima",
+    "screenshotDevice": {
+      "desktop": "Computador",
+      "mobile": "Celular"
+    }
+  },
+  "navLinks": {
+    "title": "Links da família"
   }
 }
