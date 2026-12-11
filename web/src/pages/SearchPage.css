@@ -50,3 +50,12 @@
 .search-load-more {
   align-self: center;
 }
+.search-tabs {
+  display: flex;
+  gap: 8px;
+}
+.search-tab-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fam-text-muted);
+}

@@ -325,6 +325,7 @@
     "loadFailed": "Photos couldn't be loaded.",
     "shareToFeed": "Share to feed",
     "viewPost": "View post",
+    "openPhoto": "Open photo",
     "albumsTitle": "Shared albums",
     "allPhotosTitle": "All photos"
   },
@@ -576,7 +577,15 @@
     "empty": "No posts found. Try a different search.",
     "noGroups": "Join a family to search its posts.",
     "loadFailed": "Could not load search results.",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "resultsType": "Result type",
+    "tabPosts": "Posts",
+    "tabPhotos": "Photos",
+    "photosPlaceholder": "Search photos…",
+    "photosHint": "Searches what's in your family's linked photo albums, like “beach” or “birthday cake”.",
+    "photosPrompt": "Describe what's in the picture to find photos in this family's linked albums.",
+    "photosNotSearchable": "This family has no linked photo albums to search.",
+    "photosEmpty": "No photos match “{{query}}”."
   },
   "join": {
     "title": "Join your family",

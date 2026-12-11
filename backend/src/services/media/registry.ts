@@ -38,12 +38,14 @@ export function __unregisterMediaProviderForTests(id: string): void {
 // providers share the generic pair.
 export function mediaErrorKey(err: MediaProviderError): string {
   if (err.provider === 'immich') {
+    if (err.code === 'smart_search_disabled') return 'errors.immichSmartSearchDisabled'
     return err.code === 'not_configured' ? 'errors.immichNotConfigured' : 'errors.immichUnreachable'
   }
   return err.code === 'not_configured' ? 'errors.mediaSourceNotConfigured' : 'errors.mediaSourceUnavailable'
 }
 
 export function mediaErrorStatus(err: MediaProviderError): number {
+  if (err.code === 'smart_search_disabled') return 503
   return err.code === 'not_configured' ? 400 : 502
 }
 

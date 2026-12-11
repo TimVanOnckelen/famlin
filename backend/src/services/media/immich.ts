@@ -1,7 +1,15 @@
 import type { FastifyReply } from 'fastify'
 import { Readable } from 'stream'
 import { getImmichSettings } from '../settings.js'
-import { MediaProviderError, type MediaProvider, type MediaAssetVariant, type MediaPersonSummary } from './types.js'
+import {
+  MediaProviderError,
+  type MediaProvider,
+  type MediaAssetSummary,
+  type MediaAssetVariant,
+  type MediaPersonSummary,
+  type MediaSmartSearchPage,
+  type MediaSmartSearchScope,
+} from './types.js'
 
 export interface ImmichCreds {
   serverUrl: string
@@ -390,6 +398,180 @@ async function fetchAssetFromImmich(
   return res
 }
 
+// One Immich search result item as a provider-neutral MediaAssetSummary —
+// shared by listAlbumAssets() and smartSearch(), which both read Immich's
+// AssetResponseDto off a /search/* response.
+function toAssetSummary(a: ImmichSearchAssetItem): MediaAssetSummary {
+  return {
+    id: a.id,
+    type: a.type === 'VIDEO' ? 'VIDEO' : 'IMAGE',
+    width: a.width ?? null,
+    height: a.height ?? null,
+    // thumbnail/preview always come back from Immich as a JPEG still (even
+    // for a video) — only the original rendition can be the real video
+    // file, which is served as Immich's transcoded mp4 (see
+    // fetchAssetFromImmich).
+    originalExt: a.type === 'VIDEO' ? 'mp4' : 'jpg',
+    // Prefer the Asset row's own `createdAt` (roughly "when Immich ingested
+    // this file", i.e. actually added to the source) over `fileCreatedAt`
+    // (the EXIF/file capture date) — the new-assets job cares about the
+    // former. Not every Immich server version's AssetResponseDto includes
+    // `createdAt` on this endpoint, so fall back to `fileCreatedAt` when
+    // it's missing; that's still a reasonable proxy since a freshly
+    // uploaded photo/video usually has a recent capture date too.
+    addedAt: a.createdAt ?? a.fileCreatedAt ?? null,
+    // The EXIF/file capture date, always present on Immich's response —
+    // what the photo timeline orders by (see MediaAssetSummary.takenAt).
+    takenAt: a.fileCreatedAt ?? null,
+  }
+}
+
+// --- Smart (CLIP) search, issue #421 -------------------------------------
+//
+// Immich's POST /search/smart changed shape over time, and what Famlin can
+// send depends on the server version (GET /server/version, cached):
+//  - < 1.135: SmartSearchDto has no `albumIds`, and Immich silently strips
+//    unknown properties, so a "scoped" search would really run over the key
+//    owner's whole library. Not searched at all ('unsupported').
+//  - 1.135 – 3.1: flat `{ query, page, size, albumIds }` ('per-album').
+//    `albumIds` means "in ALL listed albums", so one album per request; and
+//    this path always restricts results to assets OWNED by the key's user or
+//    their partners, so a shared album's photos uploaded by other Immich
+//    users are never found. Documented limitation.
+//  - >= 3.2: the structured `{ query, size, filter: { albumIds: { any } } }`
+//    ('any-album'). A filter confined to albums is access-checked per album
+//    and skips the owner restriction, so shared-album assets are found, and
+//    every linked album is searched in one request in true relevance order.
+//    Mixing it with the deprecated flat fields (`page`, `albumIds`) is a 400.
+//    Pagination: 3.2–3.x returns one page only (no cursor); 4.0 added a
+//    `cursor` request field answered by `assets.nextCursor`.
+// Either way photoSearch.ts post-filters every result through
+// isAssetInAlbum() — the album scoping is never the security boundary.
+
+export type ImmichServerVersion = { major: number; minor: number; patch: number }
+
+const SERVER_VERSION_CACHE_TTL_MS = 10 * 60 * 1000
+// null = the server has no GET /server/version (older than ~1.107).
+const serverVersionCache = new Map<string, { version: ImmichServerVersion | null; expiresAt: number }>()
+const serverVersionLoading = new Map<string, Promise<ImmichServerVersion | null>>()
+
+export function __clearImmichServerVersionCacheForTests(): void {
+  serverVersionCache.clear()
+  serverVersionLoading.clear()
+}
+
+async function loadImmichServerVersion(creds: ImmichCreds): Promise<ImmichServerVersion | null> {
+  const res = await immichRequest('/server/version', creds)
+  if (res.status === 404) return null
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '')
+    console.warn(`Immich request failed: GET /server/version -> ${res.status} ${detail.slice(0, 300)}`)
+    throw new MediaProviderError('immich', 'unreachable')
+  }
+  const data = (await res.json().catch(() => null)) as Partial<Record<'major' | 'minor' | 'patch', unknown>> | null
+  const [major, minor, patch] = [data?.major, data?.minor, data?.patch]
+  if (![major, minor, patch].every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 0)) {
+    // Not Immich's ServerVersionResponseDto (a proxy page?) — don't cache.
+    console.warn('Immich GET /server/version returned an unexpected body')
+    throw new MediaProviderError('immich', 'unreachable')
+  }
+  return { major: major as number, minor: minor as number, patch: patch as number }
+}
+
+export async function getImmichServerVersion(creds: ImmichCreds): Promise<ImmichServerVersion | null> {
+  const cached = serverVersionCache.get(creds.serverUrl)
+  if (cached && cached.expiresAt > Date.now()) return cached.version
+  let loading = serverVersionLoading.get(creds.serverUrl)
+  if (!loading) {
+    loading = loadImmichServerVersion(creds)
+      .then((version) => {
+        serverVersionCache.set(creds.serverUrl, { version, expiresAt: Date.now() + SERVER_VERSION_CACHE_TTL_MS })
+        return version
+      })
+      .finally(() => serverVersionLoading.delete(creds.serverUrl))
+    serverVersionLoading.set(creds.serverUrl, loading)
+  }
+  return loading
+}
+
+const versionAtLeast = (v: ImmichServerVersion, major: number, minor: number) =>
+  v.major > major || (v.major === major && v.minor >= minor)
+
+function smartSearchScopeFor(version: ImmichServerVersion | null): MediaSmartSearchScope {
+  if (!version) return 'unsupported'
+  if (versionAtLeast(version, 3, 2)) return 'any-album'
+  if (versionAtLeast(version, 1, 135)) return 'per-album'
+  return 'unsupported'
+}
+
+async function immichSmartSearchScope(): Promise<MediaSmartSearchScope> {
+  return smartSearchScopeFor(await getImmichServerVersion(await requireImmichSettings()))
+}
+
+// Immich's BadRequestException text when machine learning / CLIP search is
+// switched off (search.service.ts, every version since 1.9x). Matched, never
+// forwarded: the client gets errors.immichSmartSearchDisabled.
+const SMART_SEARCH_DISABLED_RE = /smart search is not enabled/i
+
+// An opaque Immich 4.x cursor is passed back verbatim; bound its size so a
+// misbehaving server can't make us echo arbitrary payloads.
+const MAX_IMMICH_CURSOR_LENGTH = 4096
+
+async function immichSmartSearch(
+  query: string,
+  opts: { albumIds: string[]; cursor: string | null; size: number }
+): Promise<MediaSmartSearchPage> {
+  const creds = await requireImmichSettings()
+  const scope = smartSearchScopeFor(await getImmichServerVersion(creds))
+  // Never run an unscoped (whole-library) search.
+  if (scope === 'unsupported' || opts.albumIds.length === 0) return { assets: [], next: null }
+
+  let body: Record<string, unknown>
+  let legacyPage = 1
+  if (scope === 'any-album') {
+    // trashedAt: structured search (3.2) only excludes trashed assets when asked.
+    body = { query, size: opts.size, filter: { albumIds: { any: opts.albumIds }, trashedAt: { eq: null } } }
+    if (opts.cursor) body.cursor = opts.cursor
+  } else {
+    // The scope can change between the caller's check and this one (version
+    // cache expiry after a server downgrade): fail as request_failed so the
+    // caller retries album by album instead of answering a 500.
+    if (opts.albumIds.length !== 1) throw new MediaProviderError('immich', 'request_failed')
+    const parsed = Number(opts.cursor ?? '1')
+    legacyPage = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1
+    body = { query, page: legacyPage, size: opts.size, albumIds: opts.albumIds }
+  }
+
+  const res = await immichRequest('/search/smart', creds, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '')
+    console.warn(`Immich request failed: POST /search/smart -> ${res.status} ${detail.slice(0, 300)}`)
+    if (res.status === 400 && SMART_SEARCH_DISABLED_RE.test(detail)) {
+      throw new MediaProviderError('immich', 'smart_search_disabled')
+    }
+    // Any other 400 is about this request (e.g. a linked album the key can
+    // no longer read — >= 3.2 access-checks every album id).
+    throw new MediaProviderError('immich', res.status === 400 ? 'request_failed' : 'unreachable')
+  }
+  const data = (await res.json()) as {
+    assets?: { items?: ImmichSearchAssetItem[]; nextPage?: string | null; nextCursor?: string | null }
+  }
+  const items = data.assets?.items ?? []
+  let next: string | null = null
+  if (scope === 'any-album') {
+    const cursor = data.assets?.nextCursor
+    if (typeof cursor === 'string' && cursor.length > 0 && cursor.length <= MAX_IMMICH_CURSOR_LENGTH) next = cursor
+  } else {
+    const page = Number(data.assets?.nextPage)
+    if (Number.isInteger(page) && page > legacyPage) next = String(page)
+  }
+  return { assets: items.filter((a) => typeof a?.id === 'string').map(toAssetSummary), next }
+}
+
 export const immichProvider: MediaProvider = {
   id: 'immich',
 
@@ -438,28 +620,7 @@ export const immichProvider: MediaProvider = {
 
   async listAlbumAssets(externalAlbumId: string) {
     const items = await searchAlbumAssets(externalAlbumId)
-    return items.map((a) => ({
-      id: a.id,
-      type: (a.type === 'VIDEO' ? 'VIDEO' : 'IMAGE') as 'IMAGE' | 'VIDEO',
-      width: a.width,
-      height: a.height,
-      // thumbnail/preview always come back from Immich as a JPEG still (even
-      // for a video) — only the original rendition can be the real video
-      // file, which is served as Immich's transcoded mp4 (see
-      // fetchAssetFromImmich).
-      originalExt: a.type === 'VIDEO' ? 'mp4' : 'jpg',
-      // Prefer the Asset row's own `createdAt` (roughly "when Immich ingested
-      // this file", i.e. actually added to the source) over `fileCreatedAt`
-      // (the EXIF/file capture date) — the new-assets job cares about the
-      // former. Not every Immich server version's AssetResponseDto includes
-      // `createdAt` on this endpoint, so fall back to `fileCreatedAt` when
-      // it's missing; that's still a reasonable proxy since a freshly
-      // uploaded photo/video usually has a recent capture date too.
-      addedAt: a.createdAt ?? a.fileCreatedAt ?? null,
-      // The EXIF/file capture date, always present on Immich's response —
-      // what the photo timeline orders by (see MediaAssetSummary.takenAt).
-      takenAt: a.fileCreatedAt ?? null,
-    }))
+    return items.map(toAssetSummary)
   },
 
   // The asset proxy routes re-check that a requested asset id actually
@@ -593,4 +754,9 @@ export const immichProvider: MediaProvider = {
     const creds = await requireImmichSettings()
     return fetchPersonThumbnailDataUri(externalPersonId, creds)
   },
+
+  // Semantic (CLIP) search — see immichSmartSearch() above and
+  // MediaProvider.smartSearch for the post-filtering contract.
+  smartSearch: immichSmartSearch,
+  smartSearchScope: immichSmartSearchScope,
 }

@@ -75,6 +75,7 @@
     "setupInProgress": "Une configuration ou une restauration est déjà en cours. Réessaie dans un instant",
     "immichNotConfigured": "Immich n'est pas configuré",
     "immichUnreachable": "Impossible de joindre le serveur Immich avec ces réglages",
+    "immichSmartSearchDisabled": "La recherche intelligente est désactivée sur le serveur Immich. Demandez à votre administrateur de l'activer dans les réglages d'apprentissage automatique d'Immich.",
     "immichAlbumAlreadyLinked": "Cet album est déjà lié à ce groupe",
     "immichAlbumLinkNotFound": "Lien d'album Immich introuvable",
     "mediaSourceNotConfigured": "Cette source de médias n'est pas configurée",

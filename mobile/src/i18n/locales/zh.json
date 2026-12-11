@@ -159,7 +159,15 @@
     "title": "搜索 {{group}}",
     "placeholder": "搜索动态…",
     "emptyTitle": "没有结果",
-    "emptySubtitle": "试试其他搜索词。"
+    "emptySubtitle": "试试其他搜索词。",
+    "tabPosts": "动态",
+    "tabPhotos": "照片",
+    "photosPlaceholder": "搜索照片...",
+    "photosHint": "搜索你家庭关联相册中的内容。",
+    "photosEmptyTitle": "没有与“{{query}}”匹配的照片",
+    "photosErrorTitle": "无法搜索照片",
+    "photosErrorSubtitle": "出了点问题，请稍后再试。",
+    "photosUnavailable": "这个家庭没有可搜索的关联相册。"
   },
   "groupMembers": {
     "count_one": "{{count}} 位成员",

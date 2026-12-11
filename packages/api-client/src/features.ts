@@ -25,6 +25,7 @@ export type ServerFeature =
   | 'uiThemes' // after 0.10.1
   | 'themeCatalogs' // after 0.10.1
   | 'customNavLinks' // after 0.11.0
+  | 'smartPhotoSearch' // after 0.11.0
   | 'commentKindFilter' // after 0.11.0
 
 // What a server that sends no `features` array is known to support.

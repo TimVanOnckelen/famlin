@@ -325,6 +325,7 @@
     "loadFailed": "Impossible de charger les photos.",
     "shareToFeed": "Partager dans le fil",
     "viewPost": "Voir la publication",
+    "openPhoto": "Ouvrir la photo",
     "albumsTitle": "Albums partagés",
     "allPhotosTitle": "Toutes les photos"
   },
@@ -576,7 +577,15 @@
     "empty": "Aucune publication trouvée. Essaie une autre recherche.",
     "noGroups": "Rejoins une famille pour chercher dans ses publications.",
     "loadFailed": "Impossible de charger les résultats.",
-    "loadMore": "Charger plus"
+    "loadMore": "Charger plus",
+    "resultsType": "Type de résultats",
+    "tabPosts": "Publications",
+    "tabPhotos": "Photos",
+    "photosPlaceholder": "Rechercher des photos…",
+    "photosHint": "Recherche ce qui figure dans les albums photo liés de votre famille, comme « plage » ou « gâteau d'anniversaire ».",
+    "photosPrompt": "Décrivez ce qu'il y a sur l'image pour trouver des photos dans les albums liés de cette famille.",
+    "photosNotSearchable": "Cette famille n'a aucun album photo lié à rechercher.",
+    "photosEmpty": "Aucune photo ne correspond à « {{query}} »."
   },
   "join": {
     "title": "Rejoindre ta famille",

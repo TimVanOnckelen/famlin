@@ -678,6 +678,14 @@ export const photoTimelineQuerySchema = z.object({
   personId: z.string().optional(),
 })
 
+// GET /api/media/groups/:groupId/search (smart photo search, issue #421).
+export const photoSearchQuerySchema = z.object({
+  q: z.string().trim().min(1).max(200),
+  cursor: z.string().optional(),
+  take: z.coerce.number().int().min(1).max(100).default(30),
+  personId: z.string().optional(),
+})
+
 export const inviteRegisterBodySchema = z.object({
   name: z.string().min(1).max(100),
   email: z.string().email().optional(),

@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import { prisma } from '../../db.js'
 import { getMediaProvider } from './registry.js'
 import { resolvePersonFilterForAlbum } from './personFilter.js'
@@ -155,6 +156,56 @@ const MEDIA_PROXY_URL_RE = /^\/api\/(?:media|immich)\/assets\/([^/]+)\/([^/]+)\/
 // Posts read per round on the post side; most carry at least one photo, so
 // one round normally fills a page.
 const POST_BATCH_MIN = 30
+
+// Posts that embed one of these album assets via its media-proxy URL (picked
+// from the linked-album picker): the album item gets that post's id and the
+// verbatim stored URL — that's what lets clients offer like/comment/favorite
+// on an album photo that was posted. The oldest post wins if several embed
+// the same asset. Shared by the photo timeline and smart photo search
+// (photoSearch.ts). `visible` must be the *viewer's* visiblePostsWhereFor()
+// clause, so a Circle post the viewer can't read is never referenced —
+// mutates `items` in place and is always computed per request, never cached.
+export async function attachEmbeddingPosts(
+  groupId: string,
+  visible: Prisma.PostWhereInput,
+  items: PhotoItem[]
+): Promise<void> {
+  const albumItems = items.filter((item) => item.source === 'album')
+  if (albumItems.length === 0) return
+  const prefixes = albumItems.flatMap((item) => [
+    `/api/media/assets/${item.linkId}/${item.assetId}/`,
+    `/api/immich/assets/${item.linkId}/${item.assetId}/`,
+  ])
+  const embedding = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT p."id" FROM "Post" p
+    WHERE p."groupId" = ${groupId}
+      AND EXISTS (
+        SELECT 1 FROM unnest(p."uploadedAssetUrls") AS url, unnest(${prefixes}::text[]) AS prefix
+        WHERE starts_with(url, prefix)
+      )`
+  if (embedding.length === 0) return
+  const posts = await prisma.post.findMany({
+    where: { AND: [visible, { id: { in: embedding.map((row) => row.id) } }] },
+    select: { id: true, uploadedAssetUrls: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  })
+  const postByProxyAsset = new Map<string, { postId: string; assetUrl: string }>()
+  for (const post of posts) {
+    for (const url of post.uploadedAssetUrls) {
+      const match = MEDIA_PROXY_URL_RE.exec(url)
+      if (!match) continue
+      const key = `${match[1]}:${match[2]}`
+      if (!postByProxyAsset.has(key)) postByProxyAsset.set(key, { postId: post.id, assetUrl: url })
+    }
+  }
+  for (const item of albumItems) {
+    const postRef = postByProxyAsset.get(`${item.linkId}:${item.assetId}`)
+    if (postRef) {
+      item.postId = postRef.postId
+      item.postAssetUrl = postRef.assetUrl
+    }
+  }
+}
 
 export type PhotoTimelineResult =
   { ok: true; items: PhotoItem[]; nextCursor: string | null } | { ok: false; status: number; errorKey: string }
@@ -358,48 +409,7 @@ export async function getGroupPhotoTimeline(
   const last = page[page.length - 1]
   const nextCursor = hasMore && last ? encodeCursor(last.takenAt, last.id) : null
 
-  // Posts that embed one of this page's album assets via its media-proxy URL
-  // (picked from the linked-album picker): the album item carries that post
-  // and the verbatim stored URL — that's what lets clients offer
-  // like/comment/favorite on an album photo that was posted. The oldest post
-  // wins if several embed the same asset.
-  const albumItems = page.filter((item) => item.source === 'album')
-  if (albumItems.length > 0) {
-    const prefixes = albumItems.flatMap((item) => [
-      `/api/media/assets/${item.linkId}/${item.assetId}/`,
-      `/api/immich/assets/${item.linkId}/${item.assetId}/`,
-    ])
-    const embedding = await prisma.$queryRaw<{ id: string }[]>`
-      SELECT p."id" FROM "Post" p
-      WHERE p."groupId" = ${groupId}
-        AND EXISTS (
-          SELECT 1 FROM unnest(p."uploadedAssetUrls") AS url, unnest(${prefixes}::text[]) AS prefix
-          WHERE starts_with(url, prefix)
-        )`
-    if (embedding.length > 0) {
-      const posts = await prisma.post.findMany({
-        where: { AND: [visible, { id: { in: embedding.map((row) => row.id) } }] },
-        select: { id: true, uploadedAssetUrls: true },
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      })
-      const postByProxyAsset = new Map<string, { postId: string; assetUrl: string }>()
-      for (const post of posts) {
-        for (const url of post.uploadedAssetUrls) {
-          const match = MEDIA_PROXY_URL_RE.exec(url)
-          if (!match) continue
-          const key = `${match[1]}:${match[2]}`
-          if (!postByProxyAsset.has(key)) postByProxyAsset.set(key, { postId: post.id, assetUrl: url })
-        }
-      }
-      for (const item of albumItems) {
-        const postRef = postByProxyAsset.get(`${item.linkId}:${item.assetId}`)
-        if (postRef) {
-          item.postId = postRef.postId
-          item.postAssetUrl = postRef.assetUrl
-        }
-      }
-    }
-  }
+  await attachEmbeddingPosts(groupId, visible, page)
 
   return { ok: true, items: page, nextCursor }
 }
