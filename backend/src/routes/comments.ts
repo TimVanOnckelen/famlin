@@ -8,7 +8,7 @@ import {
 } from '../types.js'
 import { emitDomainEvent } from '../events.js'
 import { requireGroupMember } from '../plugins/auth.js'
-import { mergedPostComments, paginatedPostComments, shapeComment } from '../services/comments.js'
+import { filterThreadByKind, mergedPostComments, paginatedPostComments, shapeComment } from '../services/comments.js'
 import { visibleSiblingPostIds } from '../services/crossPosts.js'
 import { getT } from '../i18n/index.js'
 import { handlerCommentSiblingKey } from '../services/postTypes/registry.js'
@@ -20,7 +20,7 @@ export default async function commentRoutes(fastify: FastifyInstance) {
   fastify.get('/posts/:postId/comments', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     const t = getT(request)
     const { postId } = request.params as { postId: string }
-    const { assetUrl, cursor, take } = listCommentsQuerySchema.parse(request.query)
+    const { assetUrl, cursor, take, kind } = listCommentsQuerySchema.parse(request.query)
 
     const post = await prisma.post.findUnique({ where: { id: postId } })
 
@@ -50,15 +50,23 @@ export default async function commentRoutes(fastify: FastifyInstance) {
     // Paginated (issue #130, server feature `paginatedComments`): newest
     // top-level comments first, each with its whole reply thread. Opt-in, so
     // already-installed clients that send neither param keep the bare array.
+    // `kind` (issue #494) keeps only threads whose top-level comment is of
+    // that kind, replies included; `totalCount` counts the matching threads.
     if (cursor !== undefined || take !== undefined) {
-      const page = await paginatedPostComments(postId, siblingPostIds, where, include, { cursor, take: take ?? 30 })
+      const page = await paginatedPostComments(postId, siblingPostIds, where, include, {
+        cursor,
+        take: take ?? 30,
+        kind,
+      })
       return {
         items: page.items.map((comment) => shapeComment(comment, request.user!.id)),
         nextCursor: page.nextCursor,
+        totalCount: page.totalCount,
       }
     }
 
-    const comments = await mergedPostComments(postId, siblingPostIds, where, include)
+    // Legacy bare array: `kind` filters it by the same root rule.
+    const comments = filterThreadByKind(await mergedPostComments(postId, siblingPostIds, where, include), kind)
     return comments.map((comment) => shapeComment(comment, request.user!.id))
   })
 

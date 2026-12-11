@@ -613,11 +613,15 @@ export const paginationQuerySchema = z.object({
 // GET /api/posts/:postId/comments (issue #130). Pagination is opt-in: a
 // request carrying `take` or `cursor` gets `{ items, nextCursor }` (see
 // services/comments.ts's paginatedPostComments), one without either the
-// legacy bare array every pre-pagination client parses.
+// legacy bare array every pre-pagination client parses. `kind` (issue #494,
+// feature `commentKindFilter`) keeps only threads whose top-level comment is
+// of that kind, on either shape (see services/comments.ts's
+// filterThreadByKind).
 export const listCommentsQuerySchema = z.object({
   assetUrl: z.string().optional(),
   cursor: z.string().optional(),
   take: z.coerce.number().int().min(1).max(100).optional(),
+  kind: z.enum(['trip_checkin', 'album_photo', 'plain']).optional(),
 })
 
 // A story is one PHOTO (video is out of scope for v1) — the same /uploads/

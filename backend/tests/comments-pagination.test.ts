@@ -151,4 +151,118 @@ describe('paginated comments', () => {
     })
     expect(res.statusCode).toBe(403)
   })
+
+  describe('kind filter (issue #494)', () => {
+    const contents = (page: { items: { content: string }[] }) => page.items.map((c) => c.content)
+    const checkin = () => ({ kind: 'trip_checkin', checkinId: randomUUID(), place: 'Ghent', photoUrls: [] })
+    const albumPhoto = () => ({ kind: 'album_photo', batchId: randomUUID(), photoUrls: [] })
+
+    // c1 check-in (+ reply c5), c2 plain (+ reply c6), c3 album photo, c4 check-in.
+    async function mixedThread() {
+      const user = await createUser()
+      const group = await createGroupWithMember(user)
+      const post = await createPost({ groupId: group.id, authorId: user.id })
+      const c1 = await comment({ postId: post.id, authorId: user.id, minute: 1, metadata: checkin() })
+      const c2 = await comment({ postId: post.id, authorId: user.id, minute: 2 })
+      await comment({ postId: post.id, authorId: user.id, minute: 3, metadata: albumPhoto() })
+      await comment({ postId: post.id, authorId: user.id, minute: 4, metadata: checkin() })
+      await comment({ postId: post.id, authorId: user.id, minute: 5, parentId: c1.id })
+      await comment({ postId: post.id, authorId: user.id, minute: 6, parentId: c2.id })
+      return { user, post }
+    }
+
+    it('kind=trip_checkin returns only check-in threads, replies included', async () => {
+      const { user, post } = await mixedThread()
+      const page = await get(post.id, user, '?take=30&kind=trip_checkin')
+      expect(contents(page)).toEqual(['c5', 'c4', 'c1'])
+      expect(page.totalCount).toBe(2)
+      expect(page.nextCursor).toBeNull()
+    })
+
+    it('kind=plain excludes handler comments but keeps replies to plain comments', async () => {
+      const { user, post } = await mixedThread()
+      const page = await get(post.id, user, '?take=30&kind=plain')
+      expect(contents(page)).toEqual(['c6', 'c2'])
+      expect(page.totalCount).toBe(1)
+    })
+
+    it('kind=album_photo returns only album photo threads', async () => {
+      const { user, post } = await mixedThread()
+      const page = await get(post.id, user, '?take=30&kind=album_photo')
+      expect(contents(page)).toEqual(['c3'])
+      expect(page.totalCount).toBe(1)
+    })
+
+    it('reports totalCount without a kind too', async () => {
+      const { user, post } = await mixedThread()
+      const page = await get(post.id, user, '?take=1')
+      expect(contents(page)).toEqual(['c4'])
+      expect(page.totalCount).toBe(4)
+    })
+
+    it('walks every matching thread page by page, and nothing else', async () => {
+      const { user, post } = await mixedThread()
+      const seen: string[] = []
+      let cursor: string | null = null
+      let pages = 0
+      do {
+        const page = await get(post.id, user, `?take=1&kind=trip_checkin${cursor ? `&cursor=${cursor}` : ''}`)
+        expect(page.totalCount).toBe(2)
+        seen.push(...contents(page))
+        cursor = page.nextCursor
+        pages++
+      } while (cursor && pages < 10)
+      expect(pages).toBe(2)
+      expect(seen).toEqual(['c4', 'c5', 'c1'])
+    })
+
+    it('filters the legacy bare array by the same rule', async () => {
+      const { user, post } = await mixedThread()
+      const checkins = await get(post.id, user, '?kind=trip_checkin')
+      expect(Array.isArray(checkins)).toBe(true)
+      expect(checkins.map((c: { content: string }) => c.content)).toEqual(['c1', 'c4', 'c5'])
+      const plain = await get(post.id, user, '?kind=plain')
+      expect(plain.map((c: { content: string }) => c.content)).toEqual(['c2', 'c6'])
+    })
+
+    it('still dedupes a cross-posted trip’s check-in copies', async () => {
+      const user = await createUser()
+      const groupA = await createGroupWithMember(user)
+      const groupB = await createGroupWithMember(user)
+      const crossPostId = randomUUID()
+      const postA = await prisma.post.create({
+        data: { groupId: groupA.id, authorId: user.id, content: 'x', crossPostId },
+      })
+      const postB = await prisma.post.create({
+        data: { groupId: groupB.id, authorId: user.id, content: 'x', crossPostId, createdAt: postA.createdAt },
+      })
+      const metadata = checkin()
+      const copyA = await comment({ postId: postA.id, authorId: user.id, minute: 1, metadata })
+      const copyB = await comment({ postId: postB.id, authorId: user.id, minute: 1, metadata })
+      await comment({ postId: postB.id, authorId: user.id, minute: 2, parentId: copyB.id })
+      await comment({ postId: postB.id, authorId: user.id, minute: 3 })
+
+      const page = await get(postA.id, user, '?take=30&kind=trip_checkin')
+      expect(contents(page)).toEqual(['c2', 'c1'])
+      expect(page.totalCount).toBe(1)
+      expect(page.items.find((c: { content: string }) => c.content === 'c1').id).toBe(copyA.id)
+      expect(page.items.find((c: { content: string }) => c.content === 'c2').parentId).toBe(copyA.id)
+
+      const plain = await get(postA.id, user, '?take=30&kind=plain')
+      expect(contents(plain)).toEqual(['c3'])
+      expect(plain.totalCount).toBe(1)
+    })
+
+    it('rejects an unknown kind with 400', async () => {
+      const { user, post } = await mixedThread()
+      for (const query of ['?take=10&kind=bogus', '?kind=bogus']) {
+        const res = await app.inject({
+          method: 'GET',
+          url: `/api/posts/${post.id}/comments${query}`,
+          headers: authHeader(user),
+        })
+        expect(res.statusCode).toBe(400)
+      }
+    })
+  })
 })
