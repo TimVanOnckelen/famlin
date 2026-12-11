@@ -1,8 +1,11 @@
 version: 2
 
-# Famlin installs in five independent trees, so each needs its own entry:
-# the root npm workspace (web/ + packages/api-client), backend/,
-# backend/admin/, mobile/, and docs/. See AGENTS.md > Commands.
+# Famlin installs in several independent trees, so each needs its own entry:
+# the root npm workspace (web/, backend/admin/ and packages/*, sharing the
+# root package-lock.json), backend/, mobile/, docs/ and e2e/. See AGENTS.md >
+# Commands. backend/admin/ has no lockfile of its own, so it must not get a
+# separate entry: Dependabot would bump its package.json without the root
+# lockfile and break `npm ci`.
 #
 # Updates are grouped so one PR carries a whole ecosystem's patch/minor bumps
 # instead of one PR per package — the lockfiles are large and CI runs a full
@@ -11,8 +14,8 @@ version: 2
 
 updates:
   # ---------------------------------------------------------------- root
-  # npm workspace: web/ (member-facing app) + packages/api-client (shared
-  # data layer consumed by web, admin and mobile).
+  # npm workspace: web/ (member-facing app), backend/admin/ (admin UI) and
+  # packages/* (api-client, design-tokens, ui).
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -50,18 +53,6 @@ updates:
       backend-minor-patch:
         patterns: ['*']
         exclude-patterns: ['fastify', '@fastify/*', 'fastify-plugin', 'prisma', '@prisma/*']
-        update-types: [minor, patch]
-
-  # --------------------------------------------------------- backend/admin
-  - package-ecosystem: npm
-    directory: /backend/admin
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    labels: [dependencies, admin]
-    groups:
-      admin-minor-patch:
-        patterns: ['*']
         update-types: [minor, patch]
 
   # -------------------------------------------------------------- mobile
