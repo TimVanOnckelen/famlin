@@ -159,7 +159,15 @@
     "title": "Search {{group}}",
     "placeholder": "Search posts...",
     "emptyTitle": "No results",
-    "emptySubtitle": "Try a different search term."
+    "emptySubtitle": "Try a different search term.",
+    "tabPosts": "Posts",
+    "tabPhotos": "Photos",
+    "photosPlaceholder": "Search photos...",
+    "photosHint": "Searches what's in your family's linked photo albums.",
+    "photosEmptyTitle": "No photos match “{{query}}”",
+    "photosErrorTitle": "Couldn't search photos",
+    "photosErrorSubtitle": "Something went wrong. Please try again in a moment.",
+    "photosUnavailable": "This family has no linked photo albums to search."
   },
   "groupMembers": {
     "count_one": "{{count}} member",
