@@ -422,7 +422,8 @@
       "commentsCountButton_other": "{{count}} respostas",
       "closingLine": "Viagem encerrada por {{author}} · {{date}}",
       "emptyTitle": "A viagem começou…",
-      "emptyDescription": "Ainda não há check-ins. Assim que {{name}} estiver a caminho, as primeiras paradas vão aparecer aqui."
+      "emptyDescription": "Ainda não há check-ins. Assim que {{name}} estiver a caminho, as primeiras paradas vão aparecer aqui.",
+      "loadEarlierDays": "Carregar dias anteriores"
     },
     "checkin": {
       "headerTitle": "Check-in",
@@ -457,7 +458,8 @@
       "commentsSectionTitle": "Comentários",
       "emptyTitle": "Ainda não há fotos",
       "emptyDescription": "Sê o primeiro a adicionar fotos a este álbum.",
-      "emptyClosedDescription": "Este álbum foi encerrado antes de serem adicionadas fotos."
+      "emptyClosedDescription": "Este álbum foi encerrado antes de serem adicionadas fotos.",
+      "loadMorePhotos": "Carregar mais fotos"
     }
   },
   "circles": {
