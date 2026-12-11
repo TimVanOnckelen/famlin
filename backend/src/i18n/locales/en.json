@@ -75,6 +75,7 @@
     "setupInProgress": "Setup or a restore is already in progress. Try again in a moment",
     "immichNotConfigured": "Immich is not configured",
     "immichUnreachable": "Could not reach the Immich server with these settings",
+    "immichSmartSearchDisabled": "Smart search is turned off on the Immich server. Ask your admin to enable it in Immich's machine learning settings.",
     "immichAlbumAlreadyLinked": "This album is already linked to this group",
     "immichAlbumLinkNotFound": "Immich album link not found",
     "mediaSourceNotConfigured": "This media source is not configured",

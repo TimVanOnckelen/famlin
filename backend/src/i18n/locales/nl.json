@@ -75,6 +75,7 @@
     "setupInProgress": "Er loopt al een installatie of herstel. Probeer het zo opnieuw",
     "immichNotConfigured": "Immich is niet geconfigureerd",
     "immichUnreachable": "Kan de Immich-server niet bereiken met deze instellingen",
+    "immichSmartSearchDisabled": "Slim zoeken staat uit op de Immich-server. Vraag je beheerder om het aan te zetten in de machine learning-instellingen van Immich.",
     "immichAlbumAlreadyLinked": "Dit album is al gekoppeld aan deze groep",
     "immichAlbumLinkNotFound": "Immich-albumkoppeling niet gevonden",
     "mediaSourceNotConfigured": "Deze mediabron is niet geconfigureerd",

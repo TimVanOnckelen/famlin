@@ -9,9 +9,14 @@ export class MediaProviderError extends Error {
     public provider: string,
     // 'album_not_found' and 'request_failed' (Immich answered with an error
     // for one request) are only raised by the upload mirror
-    // (services/media/immichMirror.ts); every read-side caller maps anything
-    // but not_configured to "unreachable".
-    public code: 'not_configured' | 'unreachable' | 'unauthorized' | 'album_not_found' | 'request_failed'
+    // (services/media/immichMirror.ts) — and 'request_failed' by smart
+    // search, for a 400 that isn't 'smart_search_disabled' (e.g. a linked
+    // album the key can no longer read). 'smart_search_disabled' = the
+    // provider's semantic search is switched off server-side (Immich's
+    // machine-learning smart search setting). Every read-side caller maps
+    // anything but not_configured/smart_search_disabled to "unreachable".
+    public code:
+      'not_configured' | 'unreachable' | 'unauthorized' | 'album_not_found' | 'request_failed' | 'smart_search_disabled'
   ) {
     super(`${provider}: ${code}`)
     this.name = 'MediaProviderError'
@@ -49,17 +54,31 @@ export interface MediaAssetSummary {
   takenAt?: string | null
 }
 
+// One page of a provider's semantic ("smart") search — see
+// MediaProvider.smartSearch. `assets` are in the provider's relevance order;
+// `next` is an opaque continuation token to pass back as `cursor`, null on
+// the last page.
+export interface MediaSmartSearchPage {
+  assets: MediaAssetSummary[]
+  next: string | null
+}
+
+// How a provider's smart search can be scoped to linked albums — see
+// MediaProvider.smartSearchScope.
+//  - 'any-album': one request may carry several album ids and matches assets
+//    in ANY of them (Immich >= 3.2's `filter.albumIds.any`), so a family's
+//    albums are searched together in true relevance order.
+//  - 'per-album': at most one album id per request (Immich 1.135–3.1's flat
+//    `albumIds`, which means "in ALL of these albums").
+//  - 'unsupported': the provider can't scope a search to an album at all
+//    (Immich < 1.135) — never searched, since an unscoped search would run
+//    over the whole library.
+export type MediaSmartSearchScope = 'any-album' | 'per-album' | 'unsupported'
+
 // One person/face identity a provider can recognize within its library
 // (e.g. an Immich "person"). Surfaced only by providers that implement
 // listPeople(); used by the admin UI to map a person to a Famlin user
 // (MediaPersonLink) and, from there, to filter an album's assets by person.
-// One page of a provider's semantic ("smart") search — see
-// MediaProvider.smartSearch. `assets` are in the provider's relevance order.
-export interface MediaSmartSearchPage {
-  assets: MediaAssetSummary[]
-  nextPage: number | null
-}
-
 export interface MediaPersonSummary {
   id: string
   name: string
@@ -147,12 +166,20 @@ export interface MediaProvider {
   getPersonThumbnail?(externalPersonId: string): Promise<string | null>
   // Semantic photo search (Immich's CLIP "smart search", issue #421) — the
   // provider-side half of GET /api/media/groups/:groupId/search. Results are
-  // in relevance order (no scores). `albumIds` is a *hint* that narrows the
-  // provider's search: the provider credential can read far more than the
-  // linked albums (other families' albums, the account's own library), so
-  // callers MUST still post-filter every result through isAssetInAlbum() —
-  // see services/media/photoSearch.ts. Providers without semantic search
-  // (local) leave this out, and a group with no album on a provider that has
-  // it reports `searchable: false`.
-  smartSearch?(query: string, opts: { albumIds: string[]; page: number; size: number }): Promise<MediaSmartSearchPage>
+  // in relevance order (no scores). `albumIds` narrows the provider's search
+  // (see smartSearchScope for how several ids combine), but the provider
+  // credential can read far more than the linked albums (other families'
+  // albums, the account's own library), so callers MUST still post-filter
+  // every result through isAssetInAlbum() — see
+  // services/media/photoSearch.ts. `cursor` is null for the first page, then
+  // the previous page's `next`. Providers without semantic search (local)
+  // leave this out, and a group with no album on a provider that has it
+  // reports `searchable: false`.
+  smartSearch?(
+    query: string,
+    opts: { albumIds: string[]; cursor: string | null; size: number }
+  ): Promise<MediaSmartSearchPage>
+  // How smartSearch can be scoped (may depend on the provider server's
+  // version). Omitted = 'per-album'.
+  smartSearchScope?(): Promise<MediaSmartSearchScope>
 }

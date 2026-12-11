@@ -3837,8 +3837,15 @@ paths:
         Photos uploaded directly to posts are not searched. There is no
         relevance cut-off (Immich returns no scores), so a vague or nonsense
         query still returns the closest photos. Results are capped at 200 per
-        query and cached for a few minutes; the cursor pages through that
-        list. Rate-limited to 60 requests per minute per user.
+        query and cached for a few minutes (about a minute when one of the
+        albums couldn't be searched); the cursor pages through that list.
+        Rate-limited to 60 requests per minute per user.
+
+        Immich requirements: 1.135 or newer (older servers report
+        `searchable: false`). On Immich 1.135 to 3.1, only photos owned by
+        the server's Immich user are found, so photos other Immich users
+        added to a shared, linked album are missing; Immich 3.2 or newer
+        searches every photo in the linked albums.
       parameters:
         - name: groupId
           in: path
@@ -3898,6 +3905,16 @@ paths:
           description: |
             The media source couldn't be reached for any of the group's
             searchable albums.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: |
+            Smart search is switched off on the Immich server (its machine
+            learning Smart Search setting). `error` is a translated message
+            (`errors.immichSmartSearchDisabled`); Immich's own text is never
+            returned.
           content:
             application/json:
               schema:
@@ -7667,8 +7684,9 @@ components:
           type: boolean
           description: |
             False when the group has no linked album on a media source that
-            supports smart search (e.g. only local folders, or no albums at
-            all); items is then empty. Show an explanatory empty state.
+            supports smart search (e.g. only local folders, no albums at all,
+            or an Immich older than 1.135); items is then empty. Show an
+            explanatory empty state.
 
     MediaAlbum:
       type: object

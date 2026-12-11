@@ -75,6 +75,7 @@
     "setupInProgress": "初始化或恢复正在进行中，请稍后再试",
     "immichNotConfigured": "尚未配置 Immich",
     "immichUnreachable": "无法使用当前设置连接 Immich 服务器",
+    "immichSmartSearchDisabled": "Immich 服务器上的智能搜索已关闭。请让管理员在 Immich 的机器学习设置中启用它。",
     "immichAlbumAlreadyLinked": "此相册已关联到该群组",
     "immichAlbumLinkNotFound": "未找到 Immich 相册关联",
     "mediaSourceNotConfigured": "尚未配置此媒体来源",
