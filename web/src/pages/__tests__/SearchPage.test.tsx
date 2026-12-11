@@ -4,13 +4,22 @@ import { useLocation, useNavigationType } from 'react-router'
 import { SearchPage } from '../SearchPage'
 import { useAppNavigation } from '@/utils/routes'
 import { makePost, makeUser, renderWithQueryClient } from '@/test/fixtures'
-import { fetchGroups, searchPosts } from '@famlin/api-client'
+import {
+  fetchGroups,
+  fetchServerInfo,
+  getGroupMediaAlbums,
+  searchGroupPhotos,
+  searchPosts,
+  type PhotoItem,
+} from '@famlin/api-client'
 
 vi.mock('@famlin/api-client', async (original) => ({
   ...(await original<typeof import('@famlin/api-client')>()),
   fetchGroups: vi.fn(),
   searchPosts: vi.fn(),
-  fetchServerInfo: vi.fn().mockResolvedValue({ version: '1.0.0', readOnly: false, branding: null }),
+  searchGroupPhotos: vi.fn(),
+  getGroupMediaAlbums: vi.fn(),
+  fetchServerInfo: vi.fn(),
   fetchUnreadNotificationCount: vi.fn().mockResolvedValue(0),
 }))
 const groups = [
@@ -29,6 +38,7 @@ function Harness() {
         user={makeUser()}
         query={params.get('q') ?? ''}
         groupId={params.get('groupId') ?? ''}
+        tab={params.get('tab') === 'photos' ? 'photos' : 'posts'}
         onSearchChange={nav.updateSearch}
         onOpenFeed={nav.toFeed}
         onOpenProfile={nav.toProfile}
@@ -50,6 +60,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(fetchGroups).mockResolvedValue(groups)
   vi.mocked(searchPosts).mockResolvedValue({ items: [makePost()], nextCursor: null })
+  vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.0.0', readOnly: false, branding: null } as never)
+  vi.mocked(getGroupMediaAlbums).mockResolvedValue([])
 })
 
 it('defaults to the first family and waits for a nonempty query', async () => {
@@ -120,4 +132,88 @@ it('disables searching for a user without families', async () => {
   expect(await screen.findByText('Join a family to search its posts.')).toBeInTheDocument()
   expect(screen.getByRole('searchbox')).toBeDisabled()
   expect(searchPosts).not.toHaveBeenCalled()
+})
+
+describe('photo search', () => {
+  const photo = (id: string, extra: Partial<PhotoItem> = {}): PhotoItem => ({
+    id,
+    source: 'album',
+    type: 'IMAGE',
+    takenAt: '2026-01-01T00:00:00Z',
+    width: 100,
+    height: 100,
+    thumbnailUrl: `/api/media/assets/link-1/${id}/thumbnail.jpg`,
+    previewUrl: `/api/media/assets/link-1/${id}/preview.jpg`,
+    originalUrl: `/api/media/assets/link-1/${id}/original.jpg`,
+    albumName: `Album ${id}`,
+    ...extra,
+  })
+  function supportPhotoSearch(provider = 'immich') {
+    vi.mocked(fetchServerInfo).mockResolvedValue({
+      version: '1.0.0',
+      readOnly: false,
+      branding: null,
+      features: ['smartPhotoSearch'],
+    } as never)
+    vi.mocked(getGroupMediaAlbums).mockResolvedValue([
+      { id: 'link-1', provider, albumId: 'a1', albumName: 'Holidays', assetCount: 3 } as never,
+    ])
+  }
+
+  it('hides the Photos tab on servers without smartPhotoSearch', async () => {
+    vi.mocked(getGroupMediaAlbums).mockResolvedValue([{ id: 'link-1', provider: 'immich' } as never])
+    renderPage('/search?q=garden&groupId=group-1')
+    await screen.findByText('Lovely day in the garden.')
+    expect(screen.queryByRole('tab', { name: 'Photos' })).not.toBeInTheDocument()
+    expect(getGroupMediaAlbums).not.toHaveBeenCalled()
+  })
+
+  it('hides the Photos tab when the family has no linked Immich album', async () => {
+    supportPhotoSearch('local')
+    renderPage('/search?q=garden&groupId=group-1&tab=photos')
+    await screen.findByText('Lovely day in the garden.')
+    await waitFor(() => expect(getGroupMediaAlbums).toHaveBeenCalledWith('group-1'))
+    expect(screen.queryByRole('tab', { name: 'Photos' })).not.toBeInTheDocument()
+    expect(searchGroupPhotos).not.toHaveBeenCalled()
+  })
+
+  it('switches to photo results, keeps the tab in the URL and loads more', async () => {
+    supportPhotoSearch()
+    vi.mocked(searchGroupPhotos)
+      .mockResolvedValueOnce({
+        items: [photo('p1'), photo('p2', { postId: 'post-9' })],
+        nextCursor: 'n',
+        searchable: true,
+      })
+      .mockResolvedValueOnce({ items: [photo('p3')], nextCursor: null, searchable: true })
+    renderPage('/search?q=beach&groupId=group-1')
+    await userEvent.click(await screen.findByRole('tab', { name: 'Photos' }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('tab=photos|REPLACE'))
+    expect(await screen.findByRole('button', { name: 'Album p1' })).toBeInTheDocument()
+    expect(
+      screen.getByText("Searches what's in your family's linked photo albums, like “beach” or “birthday cake”.")
+    ).toBeInTheDocument()
+    expect(searchGroupPhotos).toHaveBeenCalledWith('group-1', 'beach', { cursor: undefined })
+    await userEvent.click(screen.getByRole('button', { name: 'Load more' }))
+    expect(await screen.findByRole('button', { name: 'Album p3' })).toBeInTheDocument()
+    expect(searchGroupPhotos).toHaveBeenLastCalledWith('group-1', 'beach', { cursor: 'n' })
+    await userEvent.hover(screen.getByRole('button', { name: 'Album p2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'View post' }))
+    expect(screen.getByTestId('location')).toHaveTextContent('/posts/post-9')
+  })
+
+  it('shows an empty state when no photos match', async () => {
+    supportPhotoSearch()
+    vi.mocked(searchGroupPhotos).mockResolvedValue({ items: [], nextCursor: null, searchable: true })
+    renderPage('/search?q=unicorn&groupId=group-1&tab=photos')
+    expect(await screen.findByText('No photos match “unicorn”.')).toBeInTheDocument()
+    expect(searchPosts).not.toHaveBeenCalled()
+  })
+
+  it('explains when the server reports nothing searchable', async () => {
+    supportPhotoSearch()
+    vi.mocked(searchGroupPhotos).mockResolvedValue({ items: [], nextCursor: null, searchable: false })
+    renderPage('/search?q=unicorn&groupId=group-1&tab=photos')
+    expect(await screen.findByText('This family has no linked photo albums to search.')).toBeInTheDocument()
+  })
 })

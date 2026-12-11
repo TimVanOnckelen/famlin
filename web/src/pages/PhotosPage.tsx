@@ -351,10 +351,13 @@ function AlbumTile({ post, onOpen }: { post: Post; onOpen: () => void }) {
 interface PhotoTileProps {
   photo: PhotoItem
   onOpen: () => void
-  onShare: () => void
+  onShare?: () => void
+  // Opens the post that embeds this photo (items carrying a postId), where it
+  // can be liked, commented on and favorited. Used by the search page.
+  onViewPost?: () => void
 }
 
-function PhotoTile({ photo, onOpen, onShare }: PhotoTileProps) {
+export function PhotoTile({ photo, onOpen, onShare, onViewPost }: PhotoTileProps) {
   const { t } = useTranslation()
   const [showActions, setShowActions] = useState(false)
   const mediaUrl = photo.type === 'VIDEO' ? photo.originalUrl : photo.previewUrl
@@ -382,11 +385,18 @@ function PhotoTile({ photo, onOpen, onShare }: PhotoTileProps) {
         />
       </div>
 
-      {showActions && photo.source === 'album' && (
+      {showActions && ((onShare && photo.source === 'album') || (onViewPost && photo.postId)) && (
         <div className="photo-tile-actions">
-          <button className="photo-tile-action" onClick={onShare} title={t('photos.shareToFeed')}>
-            {t('photos.shareToFeed')}
-          </button>
+          {onViewPost && photo.postId && (
+            <button className="photo-tile-action" onClick={onViewPost} title={t('photos.viewPost')}>
+              {t('photos.viewPost')}
+            </button>
+          )}
+          {onShare && photo.source === 'album' && (
+            <button className="photo-tile-action" onClick={onShare} title={t('photos.shareToFeed')}>
+              {t('photos.shareToFeed')}
+            </button>
+          )}
         </div>
       )}
     </div>
