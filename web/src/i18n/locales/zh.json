@@ -65,6 +65,7 @@
     "loadMore": "加载更多",
     "loadFailed": "动态加载失败。",
     "sharedWith": "分享给 {{names}}",
+    "openLocation": "在 OpenStreetMap 中打开",
     "circleFilterLabel": "按圈子筛选",
     "sharedWithCircle": "分享给 {{circle}}",
     "postCardLabel": "{{author}} 发布的动态，{{time}}",

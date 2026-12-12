@@ -23,6 +23,11 @@ import { isVideoUrl } from '@/utils/media'
 import { paths } from '@/utils/routes'
 import './PostCard.css'
 
+// Same link the mobile app's location preview opens.
+function openStreetMapUrl(latitude: number, longitude: number) {
+  return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`
+}
+
 // Past this many photos the collage becomes a horizontally scrolling gallery
 // instead — every photo stays reachable on the card itself rather than hiding
 // behind a "+N" tile. Matches the comment cards' threshold.
@@ -352,6 +357,19 @@ function DefaultPostCard({
                 <PersonChip key={person.id} person={person} />
               ))}
             </div>
+          )}
+
+          {post.latitude != null && post.longitude != null && (
+            <a
+              className="post-location"
+              href={openStreetMapUrl(post.latitude, post.longitude)}
+              target="_blank"
+              rel="noreferrer"
+              title={t('feed.openLocation')}
+            >
+              <Icon name="map-pin" size={14} />
+              <span>{post.locationName || `${post.latitude.toFixed(5)}, ${post.longitude.toFixed(5)}`}</span>
+            </a>
           )}
 
           {sharedWithNames && (

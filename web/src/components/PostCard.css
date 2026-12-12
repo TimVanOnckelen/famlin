@@ -294,6 +294,30 @@ a.post-time:focus-visible {
 }
 
 /* Author-only hint that a post was cross-posted to several families. */
+.post-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fam-text-muted);
+  text-decoration: none;
+  margin-bottom: 10px;
+}
+
+.post-location span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-location:hover {
+  color: var(--fam-primary);
+  text-decoration: underline;
+}
+
 .post-shared-indicator {
   display: flex;
   align-items: center;

@@ -18,6 +18,26 @@ beforeEach(() => {
 })
 
 describe('PostCard', () => {
+  it('links a post with a location to OpenStreetMap', () => {
+    renderWithQueryClient(
+      <PostCard post={makePost({ latitude: 51.0543, longitude: 3.7174, locationName: 'Korenmarkt, Gent' })} />
+    )
+    const link = screen.getByRole('link', { name: /Korenmarkt, Gent/ })
+    expect(link).toHaveAttribute(
+      'href',
+      'https://www.openstreetmap.org/?mlat=51.0543&mlon=3.7174#map=16/51.0543/3.7174'
+    )
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  it('shows coordinates when a located post has no place name, and nothing without a location', () => {
+    const { unmount } = renderWithQueryClient(<PostCard post={makePost({ latitude: 51.0543, longitude: 3.7174 })} />)
+    expect(screen.getByRole('link', { name: /51\.05430, 3\.71740/ })).toBeInTheDocument()
+    unmount()
+    renderWithQueryClient(<PostCard post={makePost()} />)
+    expect(screen.queryByTitle('Open in OpenStreetMap')).not.toBeInTheDocument()
+  })
+
   it('renders a standard post with author, content, and counts', () => {
     renderWithQueryClient(<PostCard post={makePost({ likeCount: 3, commentCount: 2 })} />)
     expect(screen.getByText('Grandpa John')).toBeInTheDocument()

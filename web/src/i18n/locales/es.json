@@ -65,6 +65,7 @@
     "loadMore": "Mostrar más",
     "loadFailed": "No se pudo cargar el feed.",
     "sharedWith": "Compartido con {{names}}",
+    "openLocation": "Abrir en OpenStreetMap",
     "trip": {
       "activeBadge": "Día {{day}} · de viaje",
       "lastStopLabel": "Última parada:",

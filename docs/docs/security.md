@@ -186,6 +186,16 @@ With [Cloudflare Tunnel](./cloudflare-tunnel.md), Cloudflare terminates TLS and 
 
 The web app and the admin UI load everything, including the Nunito font, from your own Famlin server. A family member's browser doesn't contact Google Fonts or another CDN, so their IP address isn't shared with anyone, and the apps look the same on a LAN-only or firewalled server.
 
+### Maps and places
+
+A post can carry a location. Showing it on a map is the one place where Famlin's apps contact a third party directly, so it's worth knowing what goes where:
+
+- **Map tiles (mobile app).** A post's map and the location picker load map images from OpenStreetMap's tile servers (`tile.openstreetmap.org`). Those servers see the device's IP address and which area of the map it loads, so they can tell roughly where a post was made. They don't see the post, its text, its photos or who wrote it. The map code itself (Leaflet) ships inside the app and is never downloaded from a CDN.
+- **Place names (mobile app).** When someone drops a pin in the location picker, the app sends that coordinate to OpenStreetMap's Nominatim service once to look up a place name such as a street or town. Nothing is looked up when a post is only viewed.
+- **Web app.** A post's location is shown as a link. Nothing is loaded from OpenStreetMap unless someone clicks it.
+
+If a location shouldn't leave your family at all, don't add one to the post: every other part of a post stays on your server. OpenStreetMap's handling of this data is described in its [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).
+
 ### S3-compatible storage
 
 With [S3 storage](./storage.md#option-c-s3-or-an-s3-compatible-service), Famlin still serves photos through its own access checks. Keep the bucket private, restrict Famlin's key to that bucket when possible, and protect `S3_SECRET_ACCESS_KEY` like `JWT_SECRET`—in `.env`, never in the repository.
