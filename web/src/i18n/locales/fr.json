@@ -65,6 +65,7 @@
     "loadMore": "Afficher plus",
     "loadFailed": "Impossible de charger le fil.",
     "sharedWith": "Partagé avec {{names}}",
+    "openLocation": "Ouvrir dans OpenStreetMap",
     "trip": {
       "activeBadge": "Jour {{day}} · en route",
       "lastStopLabel": "Dernière étape :",

@@ -65,6 +65,7 @@
     "loadMore": "Toon meer",
     "loadFailed": "De feed kon niet geladen worden.",
     "sharedWith": "Gedeeld met {{names}}",
+    "openLocation": "Openen in OpenStreetMap",
     "trip": {
       "activeBadge": "Dag {{day}} · onderweg",
       "lastStopLabel": "Laatste stop:",
