@@ -1,5 +1,58 @@
 # Changelog
 
+## [0.13.0](https://github.com/TimVanOnckelen/famlin/compare/v0.12.0...v0.13.0) (2026-12-12)
+
+
+### Features
+
+* **admin:** invite admins to star Famlin and join Discussions ([14f1c21](https://github.com/TimVanOnckelen/famlin/commit/14f1c21d9f873fcbc4748d70ece90a5822bb132f))
+* **admin:** search, filters and tabs for long theme lists ([985c865](https://github.com/TimVanOnckelen/famlin/commit/985c86552dc5e95e869b2c52ece7ceec835be1f6))
+* **api-client:** kind-filtered comment pages for trip and album threads ([aa92f41](https://github.com/TimVanOnckelen/famlin/commit/aa92f41d11081b43f68a1e1674248519f673ebb5))
+* **api-client:** smart photo search contract (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([c21730d](https://github.com/TimVanOnckelen/famlin/commit/c21730d39157e38463c257ef27b99ed619f0a653))
+* **backend:** filter comment threads by kind for trip and album pages ([a1badb6](https://github.com/TimVanOnckelen/famlin/commit/a1badb6ad7d3a220b1d2263a71a3a9b2a52010a2))
+* **backend:** smart photo search across linked Immich albums (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([95a4369](https://github.com/TimVanOnckelen/famlin/commit/95a43697ba011f51d383b5aceb180cd708593f4d))
+* **mobile:** page trip and album threads by comment kind ([58106dd](https://github.com/TimVanOnckelen/famlin/commit/58106ddd8c86b81b092d407ac9e086b0e5a473f6))
+* **mobile:** Photos toggle in search for smart photo search (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([7d5db76](https://github.com/TimVanOnckelen/famlin/commit/7d5db761baecbbba9160861125549e93449875cc))
+* page the trip and album pages' comment threads ([d74de1f](https://github.com/TimVanOnckelen/famlin/commit/d74de1fdefc9e3ff9f8128eb9bd3f38a4c098f03))
+* show theme screenshots in the members' theme store ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([4a37c7c](https://github.com/TimVanOnckelen/famlin/commit/4a37c7c214ec415c798c8fc827be598aea6119ef))
+* smart photo search across linked Immich albums ([9706308](https://github.com/TimVanOnckelen/famlin/commit/9706308af441b02e65e93e8d943e7da9be4eff0a))
+* **themes:** dock, rail, header and drawer web menus for theme layouts ([88c1e01](https://github.com/TimVanOnckelen/famlin/commit/88c1e01bcf471796e9cf075f2b2dbf51630e1d66))
+* **themes:** dock, rail, header and drawer web menus for theme layouts ([95c5aab](https://github.com/TimVanOnckelen/famlin/commit/95c5aaba41825cea93f16fe85b466ffdb4b6b05f))
+* **web:** page trip and album threads by comment kind ([e49012e](https://github.com/TimVanOnckelen/famlin/commit/e49012eb7b7073c27b4b8eb6595a076dfa796085))
+* **web:** Photos tab in search for smart photo search (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([984c7d6](https://github.com/TimVanOnckelen/famlin/commit/984c7d6b746802e5d08c096368c449b4d4040d82))
+* **web:** show a post's location as an OpenStreetMap link ([d269831](https://github.com/TimVanOnckelen/famlin/commit/d269831bb5045dbf76610f16dcfdc3c84d116e5e))
+* **website:** redesign the landing page around the demo and a clickable tour ([60e4e30](https://github.com/TimVanOnckelen/famlin/commit/60e4e30bfbc827c8ecb0019c38caf624756217d5))
+
+
+### Bug Fixes
+
+* **api-client:** mark searchGroupPhotos as requiring smartPhotoSearch ([e7cad00](https://github.com/TimVanOnckelen/famlin/commit/e7cad0014702218401cb46268d97fd5adbf0ff5d))
+* **api-client:** match the server's plain-comment rule exactly ([3046d95](https://github.com/TimVanOnckelen/famlin/commit/3046d954961cecb8e4222b2b2739f95f6866f8a2))
+* **auth:** guard self-service email changes ([e5b5f87](https://github.com/TimVanOnckelen/famlin/commit/e5b5f87161507753fe987afed10555b6221e25a2))
+* **backend:** album-confined smart search on Immich 3.2+, review fixes (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([2b072c4](https://github.com/TimVanOnckelen/famlin/commit/2b072c4d00a3df6cf5e4f27c9b24af8d65bb84de))
+* **backend:** smart search nits from re-review (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([b22edc4](https://github.com/TimVanOnckelen/famlin/commit/b22edc481fb405db7ae9973079a69da6ef174633))
+* **deps:** bump node-gyp to 13.2.0 to pull in patched tar 8 ([2e4a19c](https://github.com/TimVanOnckelen/famlin/commit/2e4a19c3150d2bd4d3c415e1cfa58cb2a2863b60))
+* **deps:** patch mobile minimatch, bump @tanstack/react-query to 5.108.7, drop stale admin Dependabot entry ([62b50ee](https://github.com/TimVanOnckelen/famlin/commit/62b50eef094b260728c731b0b5be36e2c76ba286))
+* **deps:** resolve mobile minimatch overrides to 11.0.12 ([06df9fc](https://github.com/TimVanOnckelen/famlin/commit/06df9fcf3edfd22d7082184f2dbb1030f960ebec))
+* **i18n:** add the missing pt-BR translations ([e8ba51f](https://github.com/TimVanOnckelen/famlin/commit/e8ba51fb107a8e3ac5b3d8f7f4cb41b4b524f4dc))
+* **media:** give post-upload videos a poster thumbnail in the photo timeline ([be011a1](https://github.com/TimVanOnckelen/famlin/commit/be011a1c7972d654c48bdd722ea3834fb9313d0b))
+* **media:** give post-upload videos a poster thumbnail in the photo timeline ([42b467b](https://github.com/TimVanOnckelen/famlin/commit/42b467bde06dce5b25504139696819a4d7ee90bf)), closes [#604](https://github.com/TimVanOnckelen/famlin/issues/604)
+* **mobile:** bundle Leaflet and tidy up the location map ([bce6359](https://github.com/TimVanOnckelen/famlin/commit/bce63590246e7c6e0c080a412e4b4c40aae32444))
+* **mobile:** load keyless OpenStreetMap tiles for location maps ([7e1f900](https://github.com/TimVanOnckelen/famlin/commit/7e1f9002dfa189d3e46c717a3bf7be3c0d1783b0))
+* **mobile:** refresh chat and post data when a notification is opened ([2ea752e](https://github.com/TimVanOnckelen/famlin/commit/2ea752edd9fc19eebfe76b8aa5c38d6d4a7d0cfb))
+* **mobile:** refresh chat and post data when a notification is opened ([bde135c](https://github.com/TimVanOnckelen/famlin/commit/bde135ca41fca50323368d4b2498a8ca41211328)), closes [#606](https://github.com/TimVanOnckelen/famlin/issues/606)
+* **themes:** add pt-BR name and description to the built-in famlin theme ([a905b33](https://github.com/TimVanOnckelen/famlin/commit/a905b3379b441de469ee707df9de5b8e15ef6a74))
+* **uploads:** refuse /uploads paths that normalize outside /uploads/ ([f1a91fb](https://github.com/TimVanOnckelen/famlin/commit/f1a91fb271820591f04cf2778e2aeef898e793fe))
+* **web,mobile:** address review of smart photo search UI (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([25ef6e1](https://github.com/TimVanOnckelen/famlin/commit/25ef6e1b3b2e369da7431012efc3069583b2b2b7))
+* **web:** keep loaded trip/album pages when a later page fails ([3e8bb18](https://github.com/TimVanOnckelen/famlin/commit/3e8bb18851ae1d9baf1be841175180a14b2ddf8e))
+
+
+### Performance Improvements
+
+* **backend:** separate storage lock pool, FK indexes, job claims and notification pruning ([3e9dde3](https://github.com/TimVanOnckelen/famlin/commit/3e9dde3b184d70062ceba642a393fe2635b06967))
+* **export:** build backups from one snapshot without loading tables in memory ([7a504cd](https://github.com/TimVanOnckelen/famlin/commit/7a504cd6600e162ef05cc84befae98ebd06081d0))
+* **media:** page the photo timeline, read Immich albums completely, cache uploads ([c0b763a](https://github.com/TimVanOnckelen/famlin/commit/c0b763ac42a0d76aa3638e696bc574d975a4a58b))
+
 ## [0.12.0](https://github.com/TimVanOnckelen/famlin/compare/v0.11.0...v0.12.0) (2026-12-09)
 
 
