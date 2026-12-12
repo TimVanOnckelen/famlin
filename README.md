@@ -13,7 +13,7 @@
 
 > 🤖 **AI-Assisted Project.** This codebase is developed with the assistance of AI. Code generation, architecture design, and development workflows leverage AI tooling.
 
-> ⚠️ **Very early stage.** Famlin is under active development and not yet stable. Expect breaking changes, rough edges, and incomplete features. **Use at your own risk** — do not rely on it for anything you're not prepared to lose or rebuild.
+> 🧪 **Pre-1.0.** Famlin is in daily use and reasonably stable, but it hasn't reached 1.0 yet. Breaking changes are still possible; they're marked in the release notes, so read those before you upgrade. As with any self-hosted app that holds family photos, keep [scheduled backups](https://famlin.app/docs/maintenance#scheduled-backups) on.
 
 **Private, self-hosted family updates — your family, on your own server.**
 
