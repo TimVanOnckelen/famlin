@@ -87,6 +87,7 @@
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
+    "leaflet": "1.9.4",
     "react-test-renderer": "19.3.0",
     "typescript": "~6.0.3"
   },

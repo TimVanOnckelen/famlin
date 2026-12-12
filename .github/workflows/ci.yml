@@ -283,6 +283,11 @@ jobs:
       - name: Check dependency versions match the Expo SDK
         working-directory: mobile
         run: npx expo install --check
+      # LeafletMap inlines Leaflet from src/vendor/leaflet.generated.ts instead
+      # of a CDN; the file must match the installed `leaflet` devDependency.
+      - name: Check vendored Leaflet is current
+        working-directory: mobile
+        run: node scripts/vendor-leaflet.mjs --check
       - name: Typecheck
         working-directory: mobile
         run: npx tsc --noEmit
