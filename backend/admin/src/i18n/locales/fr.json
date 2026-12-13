@@ -547,7 +547,26 @@
     "maxVideoDurationSeconds": "Vidéo la plus longue (secondes)",
     "maxVideoDurationSecondsHint": "{{min}}–{{max}} secondes. Les applications le vérifient avant l'envoi ; les anciennes versions gardent leur limite de 2 minutes.",
     "maxUploadSizeMb": "Envoi le plus lourd (Mo)",
-    "maxUploadSizeMbHint": "Par fichier, {{min}}–{{max}} Mo. Un proxy inverse devant Famlin peut autoriser moins : l'offre gratuite de Cloudflare, par exemple, bloque les envois au-delà de 100 Mo."
+    "maxUploadSizeMbHint": "Par fichier, {{min}}–{{max}} Mo. Un proxy inverse devant Famlin peut autoriser moins : l'offre gratuite de Cloudflare, par exemple, bloque les envois au-delà de 100 Mo.",
+    "maps": "Cartes",
+    "mapsDesc": "La petite carte sous le lieu d'une publication et le sélecteur de lieu dans l'application.",
+    "mapProvider": "Tuiles de carte",
+    "mapProviders": {
+      "openstreetmap": "OpenStreetMap",
+      "custom": "Propre serveur de tuiles",
+      "off": "Désactivées"
+    },
+    "mapProviderHints": {
+      "openstreetmap": "Les applications chargent les tuiles depuis tile.openstreetmap.org et cherchent les noms de lieux sur nominatim.openstreetmap.org. Ces serveurs voient l'adresse IP du membre et la zone de la carte, jamais la publication.",
+      "custom": "Les applications chargent les tuiles depuis ton propre serveur. Rien n'est envoyé à OpenStreetMap.",
+      "off": "Aucune carte n'est affichée et aucun nom de lieu n'est recherché. Les membres peuvent toujours ajouter un lieu par GPS et lui donner un nom ; il s'affiche en texte."
+    },
+    "mapTileUrl": "URL des tuiles",
+    "mapTileUrlHint": "Un modèle https avec {z}, {x} et {y}, éventuellement {s} et {r}. Seuls les membres connectés le voient, il peut donc contenir une clé d'API.",
+    "mapAttribution": "Attribution",
+    "mapAttributionHint": "Affichée dans le coin de chaque carte, comme l'exige la licence de ton fournisseur de tuiles. Texte simple.",
+    "mapGeocodingUrl": "Recherche de noms de lieux (facultatif)",
+    "mapGeocodingUrlHint": "L'adresse https d'un serveur compatible Nominatim, pour proposer un nom quand un membre choisit un lieu. Laisse vide pour ne pas rechercher."
   },
   "media": {
     "peopleMapping": {

@@ -24,6 +24,7 @@ import { getRegistry, getThemeConfig, injectThemeIntoHtml } from './services/the
 import { THEMES_DIR_NAME } from './services/themeCatalogs/index.js'
 import themeRoutes from './routes/themes.js'
 import navLinkRoutes from './routes/navLinks.js'
+import mapRoutes from './routes/maps.js'
 import authPlugin, { authenticateMediaRequest } from './plugins/auth.js'
 import readOnlyPlugin from './plugins/readOnly.js'
 import restoreMaintenancePlugin from './plugins/restoreMaintenance.js'
@@ -440,6 +441,7 @@ export async function buildApp() {
   await fastify.register(storyRoutes, { prefix: '/api/stories' })
   await fastify.register(themeRoutes, { prefix: '/api/themes' })
   await fastify.register(navLinkRoutes, { prefix: '/api/nav-links' })
+  await fastify.register(mapRoutes, { prefix: '/api/maps' })
   await fastify.register(pushTokenRoutes, { prefix: '/api/push-tokens' })
   await fastify.register(deviceRoutes, { prefix: '/api/devices' })
   await fastify.register(diagnosticsRoutes, { prefix: '/api/diagnostics' })

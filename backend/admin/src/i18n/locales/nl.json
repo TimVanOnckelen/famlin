@@ -547,7 +547,26 @@
     "maxVideoDurationSeconds": "Langste video (seconden)",
     "maxVideoDurationSecondsHint": "{{min}}–{{max}} seconden. De apps controleren dit vóór het uploaden; oudere app-versies houden hun limiet van 2 minuten.",
     "maxUploadSizeMb": "Grootste upload (MB)",
-    "maxUploadSizeMbHint": "Per bestand, {{min}}–{{max}} MB. Een reverse proxy vóór Famlin kan minder toestaan: het gratis abonnement van Cloudflare stopt uploads bijvoorbeeld bij 100 MB."
+    "maxUploadSizeMbHint": "Per bestand, {{min}}–{{max}} MB. Een reverse proxy vóór Famlin kan minder toestaan: het gratis abonnement van Cloudflare stopt uploads bijvoorbeeld bij 100 MB.",
+    "maps": "Kaarten",
+    "mapsDesc": "Het kaartje onder de locatie van een bericht en de plaatskiezer in de app.",
+    "mapProvider": "Kaarttegels",
+    "mapProviders": {
+      "openstreetmap": "OpenStreetMap",
+      "custom": "Eigen tegelserver",
+      "off": "Uit"
+    },
+    "mapProviderHints": {
+      "openstreetmap": "De apps laden kaarttegels van tile.openstreetmap.org en zoeken plaatsnamen op bij nominatim.openstreetmap.org. Die servers zien het IP-adres van het lid en het gebied van de kaart, nooit het bericht.",
+      "custom": "De apps laden kaarttegels van je eigen server. Er gaat niets naar OpenStreetMap.",
+      "off": "Er wordt geen kaart getekend en er worden geen plaatsnamen opgezocht. Leden kunnen nog steeds een locatie via gps toevoegen en een naam geven; die verschijnt als tekst."
+    },
+    "mapTileUrl": "Tegel-URL",
+    "mapTileUrlHint": "Een https-sjabloon met {z}, {x} en {y}, eventueel {s} en {r}. Alleen aangemelde leden zien het, dus er mag een API-sleutel in staan.",
+    "mapAttribution": "Bronvermelding",
+    "mapAttributionHint": "Staat in de hoek van elke kaart, zoals de licentie van je tegelaanbieder vraagt. Gewone tekst.",
+    "mapGeocodingUrl": "Plaatsnamen opzoeken (optioneel)",
+    "mapGeocodingUrlHint": "Het https-adres van een Nominatim-compatibele server, om een naam voor te stellen wanneer een lid een plaats kiest. Laat leeg om niet op te zoeken."
   },
   "media": {
     "peopleMapping": {

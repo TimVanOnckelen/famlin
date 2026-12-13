@@ -547,7 +547,26 @@
     "maxVideoDurationSeconds": "Longest video (seconds)",
     "maxVideoDurationSecondsHint": "{{min}}–{{max}} seconds. The apps check this before uploading; older app versions keep their 2-minute limit.",
     "maxUploadSizeMb": "Largest upload (MB)",
-    "maxUploadSizeMbHint": "Per file, {{min}}–{{max}} MB. A reverse proxy in front of Famlin may allow less: Cloudflare's free plan, for example, stops uploads at 100 MB."
+    "maxUploadSizeMbHint": "Per file, {{min}}–{{max}} MB. A reverse proxy in front of Famlin may allow less: Cloudflare's free plan, for example, stops uploads at 100 MB.",
+    "maps": "Maps",
+    "mapsDesc": "The small map under a post's location and the place picker in the app.",
+    "mapProvider": "Map tiles",
+    "mapProviders": {
+      "openstreetmap": "OpenStreetMap",
+      "custom": "Own tile server",
+      "off": "Off"
+    },
+    "mapProviderHints": {
+      "openstreetmap": "The apps load map tiles from tile.openstreetmap.org and look up place names at nominatim.openstreetmap.org. Those servers see the member's IP address and the area of the map, never the post.",
+      "custom": "The apps load map tiles from your own server. Nothing is sent to OpenStreetMap.",
+      "off": "No map is drawn and no place names are looked up. Members can still add a location by GPS and give it a name; it shows as text."
+    },
+    "mapTileUrl": "Tile URL",
+    "mapTileUrlHint": "An https template with {z}, {x} and {y}, optionally {s} and {r}. It is only shown to signed-in members, so it may contain an API key.",
+    "mapAttribution": "Attribution",
+    "mapAttributionHint": "Shown in the corner of every map, as your tile provider's licence requires. Plain text.",
+    "mapGeocodingUrl": "Place name lookup (optional)",
+    "mapGeocodingUrlHint": "The https address of a Nominatim-compatible server, used to suggest a name when a member picks a place. Leave empty to skip the lookup."
   },
   "media": {
     "peopleMapping": {

@@ -547,7 +547,26 @@
     "maxVideoDurationSeconds": "最长视频（秒）",
     "maxVideoDurationSecondsHint": "{{min}}–{{max}} 秒。应用会在上传前检查；旧版应用仍使用 2 分钟的限制。",
     "maxUploadSizeMb": "最大上传（MB）",
-    "maxUploadSizeMbHint": "每个文件 {{min}}–{{max}} MB。Famlin 前面的反向代理可能允许的更少：例如 Cloudflare 免费套餐会在 100 MB 时中止上传。"
+    "maxUploadSizeMbHint": "每个文件 {{min}}–{{max}} MB。Famlin 前面的反向代理可能允许的更少：例如 Cloudflare 免费套餐会在 100 MB 时中止上传。",
+    "maps": "地图",
+    "mapsDesc": "帖子位置下方的小地图以及应用中的地点选择器。",
+    "mapProvider": "地图瓦片",
+    "mapProviders": {
+      "openstreetmap": "OpenStreetMap",
+      "custom": "自有瓦片服务器",
+      "off": "关闭"
+    },
+    "mapProviderHints": {
+      "openstreetmap": "应用从 tile.openstreetmap.org 加载地图瓦片，并在 nominatim.openstreetmap.org 查询地名。这些服务器能看到成员的 IP 地址和地图区域，但看不到帖子。",
+      "custom": "应用从你自己的服务器加载地图瓦片，不会向 OpenStreetMap 发送任何内容。",
+      "off": "不显示地图，也不查询地名。成员仍可通过 GPS 添加位置并为其命名，位置以文字显示。"
+    },
+    "mapTileUrl": "瓦片 URL",
+    "mapTileUrlHint": "包含 {z}、{x} 和 {y} 的 https 模板，可选 {s} 和 {r}。只有已登录的成员能看到它，因此可以包含 API 密钥。",
+    "mapAttribution": "版权说明",
+    "mapAttributionHint": "按照瓦片提供商的许可要求，显示在每张地图的角落。纯文本。",
+    "mapGeocodingUrl": "地名查询（可选）",
+    "mapGeocodingUrlHint": "兼容 Nominatim 的服务器的 https 地址，用于在成员选择地点时建议名称。留空则不查询。"
   },
   "media": {
     "peopleMapping": {

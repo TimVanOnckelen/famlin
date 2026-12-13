@@ -547,7 +547,26 @@
     "maxVideoDurationSeconds": "Vídeo más largo (segundos)",
     "maxVideoDurationSecondsHint": "{{min}}–{{max}} segundos. Las apps lo comprueban antes de subir; las versiones antiguas de la app mantienen su límite de 2 minutos.",
     "maxUploadSizeMb": "Subida más grande (MB)",
-    "maxUploadSizeMbHint": "Por archivo, {{min}}–{{max}} MB. Un proxy inverso delante de Famlin puede permitir menos: el plan gratuito de Cloudflare, por ejemplo, corta las subidas a partir de 100 MB."
+    "maxUploadSizeMbHint": "Por archivo, {{min}}–{{max}} MB. Un proxy inverso delante de Famlin puede permitir menos: el plan gratuito de Cloudflare, por ejemplo, corta las subidas a partir de 100 MB.",
+    "maps": "Mapas",
+    "mapsDesc": "El pequeño mapa bajo la ubicación de una publicación y el selector de lugar de la app.",
+    "mapProvider": "Teselas del mapa",
+    "mapProviders": {
+      "openstreetmap": "OpenStreetMap",
+      "custom": "Servidor de teselas propio",
+      "off": "Desactivados"
+    },
+    "mapProviderHints": {
+      "openstreetmap": "Las apps cargan las teselas de tile.openstreetmap.org y buscan nombres de lugares en nominatim.openstreetmap.org. Esos servidores ven la dirección IP del miembro y la zona del mapa, nunca la publicación.",
+      "custom": "Las apps cargan las teselas desde tu propio servidor. No se envía nada a OpenStreetMap.",
+      "off": "No se dibuja ningún mapa ni se buscan nombres de lugares. Los miembros pueden seguir añadiendo una ubicación por GPS y darle un nombre; se muestra como texto."
+    },
+    "mapTileUrl": "URL de las teselas",
+    "mapTileUrlHint": "Una plantilla https con {z}, {x} e {y}, opcionalmente {s} y {r}. Solo la ven los miembros con sesión iniciada, así que puede contener una clave de API.",
+    "mapAttribution": "Atribución",
+    "mapAttributionHint": "Se muestra en la esquina de cada mapa, como exige la licencia de tu proveedor de teselas. Texto sin formato.",
+    "mapGeocodingUrl": "Búsqueda de nombres de lugares (opcional)",
+    "mapGeocodingUrlHint": "La dirección https de un servidor compatible con Nominatim, para sugerir un nombre cuando un miembro elige un lugar. Déjalo vacío para no buscar."
   },
   "media": {
     "peopleMapping": {

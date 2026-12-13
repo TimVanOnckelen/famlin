@@ -4,6 +4,7 @@ import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview'
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes'
 
 import { LEAFLET_CSS, LEAFLET_JS, MARKER_ICON, MARKER_ICON_2X, MARKER_SHADOW } from '@/vendor/leaflet.generated'
+import { scriptString } from '@/utils/mapConfig'
 
 // react-native-webview 14.0.1's index.d.ts defaults WebView's props generic to
 // `undefined` (13.x had `{}`), which collapses its props to `never`. Pin the
@@ -12,6 +13,10 @@ import { LEAFLET_CSS, LEAFLET_JS, MARKER_ICON, MARKER_ICON_2X, MARKER_SHADOW } f
 const WebView = RNWebView as typeof RNWebView<{}>
 
 interface LeafletMapProps {
+  // Leaflet URL template from the server's map setting (useMapConfig).
+  tileUrl: string
+  // The map credit as HTML (mapAttributionHtml), already escaped.
+  attributionHtml: string
   latitude: number
   longitude: number
   zoom?: number
@@ -24,16 +29,19 @@ interface LeafletMapProps {
 // with no Referer, which OpenStreetMap's tile servers block.
 const MAP_BASE_URL = 'https://famlin.app/'
 
-// Renders OpenStreetMap tiles via Leaflet inside a WebView — no native map SDK
+// Renders map tiles (OpenStreetMap's, or the server admin's own tile server)
+// via Leaflet inside a WebView — no native map SDK
 // (and no Google/Apple Maps API key) is required on either platform this way.
 // Leaflet itself is bundled (src/vendor/leaflet.generated.ts), not loaded from a
 // CDN, so only the map tiles come from the network.
 function buildHtml({
+  tileUrl,
+  attributionHtml,
   latitude,
   longitude,
   zoom,
   interactive,
-}: Required<Pick<LeafletMapProps, 'latitude' | 'longitude' | 'zoom' | 'interactive'>>) {
+}: Required<Omit<LeafletMapProps, 'style' | 'onPick'>>) {
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -58,13 +66,12 @@ function buildHtml({
       attributionControl: true,
     }).setView([${latitude}, ${longitude}], ${zoom});
 
-    // OpenStreetMap's standard tiles: free and keyless. (CARTO's basemaps,
-    // used before, now watermark every tile with "API key required" unless a
-    // key is sent.) OSM's tile usage policy requires an identifying Referer,
-    // which the WebView only sends because its source has a baseUrl (below).
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // OpenStreetMap's standard tiles by default: free and keyless. OSM's tile
+    // usage policy requires an identifying Referer, which the WebView only
+    // sends because its source has a baseUrl (below).
+    L.tileLayer(${scriptString(tileUrl)}, {
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution: ${scriptString(attributionHtml)},
     }).addTo(map);
 
     // Leaflet's default icon resolves its image paths from the stylesheet's URL,
@@ -98,10 +105,19 @@ function buildHtml({
 </html>`
 }
 
-export function LeafletMap({ latitude, longitude, zoom = 15, interactive = false, style, onPick }: LeafletMapProps) {
+export function LeafletMap({
+  tileUrl,
+  attributionHtml,
+  latitude,
+  longitude,
+  zoom = 15,
+  interactive = false,
+  style,
+  onPick,
+}: LeafletMapProps) {
   const webviewRef = useRef<InstanceType<typeof WebView>>(null)
   const html = useMemo(
-    () => buildHtml({ latitude, longitude, zoom, interactive }),
+    () => buildHtml({ tileUrl, attributionHtml, latitude, longitude, zoom, interactive }),
     // Intentionally built once — subsequent marker moves happen imperatively via
     // window.setMarker so the WebView (and Leaflet map instance) isn't torn down.
     // eslint-disable-next-line react-hooks/exhaustive-deps

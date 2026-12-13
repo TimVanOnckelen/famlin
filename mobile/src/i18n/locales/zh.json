@@ -240,7 +240,10 @@
       "pickerTitle": "选择地点",
       "nameLabel": "地点名称",
       "namePlaceholder": "例如：奶奶家",
-      "tapHint": "点击地图放置标记"
+      "tapHint": "点击地图放置标记",
+      "mapsOff": "此服务器已关闭地图。请使用你的当前位置，并为该地点命名。",
+      "useCurrentLocation": "使用当前位置",
+      "coordinates": "位置：{{coordinates}}"
     },
     "trip": {
       "helper": "创建后，你可以在旅程详情页通过打卡记录行程",

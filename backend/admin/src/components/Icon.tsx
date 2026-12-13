@@ -1,6 +1,7 @@
 import {
   Activity,
   Archive,
+  Map,
   Bell,
   BellRing,
   Webhook,
@@ -61,6 +62,7 @@ const icons = {
   'user-plus': UserPlus,
   'chevron-right': ChevronRight,
   globe: Globe,
+  map: Map,
   folder: Folder,
   check: Check,
   clock: Clock,

@@ -134,6 +134,22 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Maps",
+      link: {
+        type: "doc",
+        id: "api-reference/maps",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/get-map-config",
+          label: "How this server wants maps drawn",
+          className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Themes",
       link: {
         type: "doc",
@@ -1232,6 +1248,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/postreactor",
           label: "PostReactor",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/mapconfig",
+          label: "MapConfig",
           className: "schema",
         },
         {

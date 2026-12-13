@@ -547,7 +547,26 @@
     "maxVideoDurationSeconds": "Vídeo mais longo (segundos)",
     "maxVideoDurationSecondsHint": "{{min}}–{{max}} segundos. Os apps verificam isso antes de enviar; versões antigas do app mantêm o limite de 2 minutos.",
     "maxUploadSizeMb": "Envio máximo (MB)",
-    "maxUploadSizeMbHint": "Por arquivo, {{min}}–{{max}} MB. Um proxy reverso na frente do Famlin pode permitir menos: o plano gratuito da Cloudflare, por exemplo, interrompe envios acima de 100 MB."
+    "maxUploadSizeMbHint": "Por arquivo, {{min}}–{{max}} MB. Um proxy reverso na frente do Famlin pode permitir menos: o plano gratuito da Cloudflare, por exemplo, interrompe envios acima de 100 MB.",
+    "maps": "Mapas",
+    "mapsDesc": "O pequeno mapa abaixo da localização de uma publicação e o seletor de local no app.",
+    "mapProvider": "Blocos do mapa",
+    "mapProviders": {
+      "openstreetmap": "OpenStreetMap",
+      "custom": "Servidor de blocos próprio",
+      "off": "Desativados"
+    },
+    "mapProviderHints": {
+      "openstreetmap": "Os apps carregam os blocos de tile.openstreetmap.org e buscam nomes de lugares em nominatim.openstreetmap.org. Esses servidores veem o endereço IP do membro e a área do mapa, nunca a publicação.",
+      "custom": "Os apps carregam os blocos do seu próprio servidor. Nada é enviado ao OpenStreetMap.",
+      "off": "Nenhum mapa é exibido e nenhum nome de lugar é buscado. Os membros ainda podem adicionar uma localização por GPS e dar um nome a ela; ela aparece como texto."
+    },
+    "mapTileUrl": "URL dos blocos",
+    "mapTileUrlHint": "Um modelo https com {z}, {x} e {y}, opcionalmente {s} e {r}. Só membros conectados o veem, então ele pode conter uma chave de API.",
+    "mapAttribution": "Atribuição",
+    "mapAttributionHint": "Exibida no canto de cada mapa, como exige a licença do seu provedor de blocos. Texto simples.",
+    "mapGeocodingUrl": "Busca de nomes de lugares (opcional)",
+    "mapGeocodingUrlHint": "O endereço https de um servidor compatível com Nominatim, para sugerir um nome quando um membro escolhe um lugar. Deixe vazio para não buscar."
   },
   "media": {
     "peopleMapping": {

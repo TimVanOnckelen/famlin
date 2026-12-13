@@ -240,7 +240,10 @@
       "pickerTitle": "Kies locatie",
       "nameLabel": "Locatienaam",
       "namePlaceholder": "Bijv. huis van oma",
-      "tapHint": "Tik op de kaart om de pin te plaatsen"
+      "tapHint": "Tik op de kaart om de pin te plaatsen",
+      "mapsOff": "Kaarten staan uit op deze server. Gebruik je huidige locatie en geef de plek een naam.",
+      "useCurrentLocation": "Huidige locatie gebruiken",
+      "coordinates": "Locatie: {{coordinates}}"
     },
     "trip": {
       "helper": "Je houdt de reis daarna bij via check-ins op de reisdetailpagina",
