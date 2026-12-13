@@ -7,6 +7,10 @@ title: Mobile scroll diagnostics
 
 The mobile app can measure how smoothly its own feed scrolls and send the result to the server's admin or share it as text. It exists so a change to the feed can be judged with numbers from real phones, without Xcode, Instruments or a collection of test devices ([issue #357](https://github.com/TimVanOnckelen/famlin/issues/357)).
 
+## The feed list
+
+The feed (`FeedScreen`) is a `@shopify/flash-list` `FlashList`, not a `FlatList`: cells that scroll out of view are recycled into the ones scrolling in instead of being unmounted and rebuilt, and `getItemType` (the post type) keeps a trip card from being recycled into a photo post. Recycling means a component inside a card is reused for *another* post without remounting, so per-post state must not live in a plain `useState` flag — key it on the post id or URL (`MediaThumbnail`'s and `Avatar`'s thumbnail fallbacks do this), and give every `expo-image` `Image` a `recyclingKey`. Spacing between cards comes from `ItemSeparatorComponent`, since FlashList positions cells itself and ignores the content container's `gap`.
+
 ## Where it lives
 
 It is in every build, store releases included, as a visible setting: **Profile → About → Advanced → Report scrolling performance**. It's an explained, opt-in option rather than a hidden tester gesture, because stutter depends on the phone and the feed, so the reports that matter come from members' own phones — and because App Store guideline 2.3.1 forbids hidden features. The switch is held in memory only (`stores/scrollDiagnosticsStore.ts`), so restarting the app turns it off.

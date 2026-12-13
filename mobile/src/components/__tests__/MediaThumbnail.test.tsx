@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native'
+import { act, render } from '@testing-library/react-native'
 import { useVideoPlayer } from 'expo-video'
 import { MediaThumbnail } from '../MediaThumbnail'
 import { useUploadProcessing } from '@/hooks/useUploadProcessing'
@@ -22,4 +22,19 @@ it('keeps the processing placeholder while conversion is pending', async () => {
   jest.mocked(useUploadProcessing).mockReturnValue({ pending: true, failed: false })
   const screen = await render(<MediaThumbnail url="/uploads/video.mp4" />)
   expect(screen.getByText('media.processing')).toBeTruthy()
+})
+
+// The feed is a FlashList, which reuses one MediaThumbnail for another post's
+// photo without remounting it: a fallback taken for one URL must not stick.
+it('forgets a thumbnail fallback when a recycled cell shows another photo', async () => {
+  jest.mocked(useUploadProcessing).mockReturnValue({ pending: false, failed: false })
+  const screen = await render(<MediaThumbnail url="/a-thumbnail.jpg" fallbackUrl="/a.jpg" />)
+  const image = () => screen.toJSON() as unknown as { type: string; props: Record<string, any> }
+
+  expect(image().type).toBe('Image')
+  await act(async () => image().props.onError())
+  expect(image().props.source.uri).toBe('/a.jpg')
+
+  await screen.rerender(<MediaThumbnail url="/b-thumbnail.jpg" fallbackUrl="/b.jpg" />)
+  expect(image().props.source.uri).toBe('/b-thumbnail.jpg')
 })
