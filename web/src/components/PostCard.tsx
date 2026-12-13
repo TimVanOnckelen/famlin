@@ -2,7 +2,7 @@ import { UploadProcessingContext } from '@/hooks/useUploadProcessing'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Post, PostPerson, REACTION_TYPES, getUploadUrl } from '@famlin/api-client'
+import { Post, PostPerson, REACTION_TYPES, getUploadUrl, openStreetMapLink } from '@famlin/api-client'
 import { REACTION_EMOJI } from '@/constants/reactions'
 import { Avatar } from '@/components/Avatar'
 import { Badge } from '@/components/Badge'
@@ -21,11 +21,36 @@ import { useAuthStore } from '@/stores/authStore'
 import { formatRelativeDate } from '@/utils/time'
 import { isVideoUrl } from '@/utils/media'
 import { paths } from '@/utils/routes'
+import { useMapConfig } from '@/hooks/useMapConfig'
 import './PostCard.css'
 
-// Same link the mobile app's location preview opens.
-function openStreetMapUrl(latitude: number, longitude: number) {
-  return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`
+// The post's place, linked to openstreetmap.org (the same link the mobile
+// app's location preview opens) only when the server uses OpenStreetMap; with
+// maps off or an own tile server it's plain text.
+function PostLocation({
+  latitude,
+  longitude,
+  locationName,
+}: {
+  latitude: number
+  longitude: number
+  locationName?: string | null
+}) {
+  const { t } = useTranslation()
+  const mapConfig = useMapConfig()
+  const link = mapConfig ? openStreetMapLink(mapConfig, latitude, longitude) : null
+  const label = (
+    <>
+      <Icon name="map-pin" size={14} />
+      <span>{locationName || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`}</span>
+    </>
+  )
+  if (!link) return <span className="post-location">{label}</span>
+  return (
+    <a className="post-location" href={link} target="_blank" rel="noreferrer" title={t('feed.openLocation')}>
+      {label}
+    </a>
+  )
 }
 
 // Past this many photos the collage becomes a horizontally scrolling gallery
@@ -360,16 +385,7 @@ function DefaultPostCard({
           )}
 
           {post.latitude != null && post.longitude != null && (
-            <a
-              className="post-location"
-              href={openStreetMapUrl(post.latitude, post.longitude)}
-              target="_blank"
-              rel="noreferrer"
-              title={t('feed.openLocation')}
-            >
-              <Icon name="map-pin" size={14} />
-              <span>{post.locationName || `${post.latitude.toFixed(5)}, ${post.longitude.toFixed(5)}`}</span>
-            </a>
+            <PostLocation latitude={post.latitude} longitude={post.longitude} locationName={post.locationName} />
           )}
 
           {sharedWithNames && (

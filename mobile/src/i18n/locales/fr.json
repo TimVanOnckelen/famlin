@@ -240,7 +240,10 @@
       "pickerTitle": "Choisir un lieu",
       "nameLabel": "Nom du lieu",
       "namePlaceholder": "Ex. : Chez grand-mère",
-      "tapHint": "Touche la carte pour placer l'épingle"
+      "tapHint": "Touche la carte pour placer l'épingle",
+      "mapsOff": "Les cartes sont désactivées sur ce serveur. Utilise ta position actuelle et donne un nom au lieu.",
+      "useCurrentLocation": "Utiliser ma position actuelle",
+      "coordinates": "Position : {{coordinates}}"
     },
     "trip": {
       "helper": "Tu suivras ensuite le voyage avec des étapes depuis la page du voyage",

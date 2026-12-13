@@ -1,6 +1,7 @@
 import { prisma } from '../db.js'
 import { parseNavLinks, type NavLink } from './navLinks.js'
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, SupportedLanguage } from '../i18n/index.js'
+import { MAP_PROVIDERS, type MapProvider } from './maps.js'
 
 // The official pre-built apps — used as the default `playStoreUrl`/`appStoreUrl`
 // for deployments that haven't configured one, so self-hosters get a working
@@ -86,6 +87,13 @@ export interface ServerSettings {
   // (issue #582, services/navLinks.ts). Stored as JSON; written only by
   // PUT /api/admin/nav-links, never the generic settings PATCH.
   navLinks: NavLink[]
+  // Location maps (services/maps.ts). 'openstreetmap' (default) uses OSM's
+  // public tile and Nominatim servers, 'custom' the tile server (and optional
+  // Nominatim-compatible geocoder) below, 'off' shows no maps at all.
+  mapProvider: MapProvider
+  mapTileUrl: string
+  mapAttribution: string
+  mapGeocodingUrl: string
 }
 
 // Allowed range and default of each upload limit. maxAttachments never goes
@@ -136,6 +144,10 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'themesOffered',
   'themeDefault',
   'navLinks',
+  'mapProvider',
+  'mapTileUrl',
+  'mapAttribution',
+  'mapGeocodingUrl',
 ]
 
 function serializeValue(key: keyof ServerSettings, value: unknown): string {
@@ -194,6 +206,12 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
     const { min, max, fallback } = LIMIT_RANGES[key]
     const n = parseInt(value, 10)
     return isNaN(n) || n < min || n > max ? fallback : n
+  }
+  if (key === 'mapProvider') {
+    return MAP_PROVIDERS.includes(value as MapProvider) ? value : 'openstreetmap'
+  }
+  if (key === 'mapTileUrl' || key === 'mapAttribution' || key === 'mapGeocodingUrl') {
+    return value.trim()
   }
   if (key === 'defaultLanguage') {
     return SUPPORTED_LANGUAGES.includes(value as SupportedLanguage) ? value : DEFAULT_LANGUAGE
@@ -258,6 +276,10 @@ async function loadAllSettings(): Promise<ServerSettings> {
     themesOffered: parseValue('themesOffered', map.get('themesOffered') || ''),
     themeDefault: parseValue('themeDefault', map.get('themeDefault') || ''),
     navLinks: parseValue('navLinks', map.get('navLinks') || ''),
+    mapProvider: parseValue('mapProvider', map.get('mapProvider') || 'openstreetmap'),
+    mapTileUrl: parseValue('mapTileUrl', map.get('mapTileUrl') || ''),
+    mapAttribution: parseValue('mapAttribution', map.get('mapAttribution') || ''),
+    mapGeocodingUrl: parseValue('mapGeocodingUrl', map.get('mapGeocodingUrl') || ''),
   }
 }
 

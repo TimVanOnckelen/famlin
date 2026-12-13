@@ -8,6 +8,8 @@ import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { LeafletMap } from '@/components/LeafletMap'
 import { reverseGeocode } from '@/utils/geocode'
+import { mapsEnabled, useMapConfig } from '@/hooks/useMapConfig'
+import { mapAttributionHtml } from '@/utils/mapConfig'
 import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
@@ -29,6 +31,12 @@ interface LocationPickerModalProps {
 
 export function LocationPickerModal({ visible, initialLocation, onCancel, onConfirm }: LocationPickerModalProps) {
   const { t } = useTranslation()
+  const mapConfig = useMapConfig()
+  const showMap = mapsEnabled(mapConfig)
+  // Whether coords are a real place (GPS, a tap, or the post's own) rather
+  // than the default centre. Without a map there's nothing to correct the
+  // default with, so Done waits for a real fix.
+  const [hasFix, setHasFix] = useState(Boolean(initialLocation))
   const [coords, setCoords] = useState(
     initialLocation ? { latitude: initialLocation.latitude, longitude: initialLocation.longitude } : DEFAULT_CENTER
   )
@@ -41,6 +49,7 @@ export function LocationPickerModal({ visible, initialLocation, onCancel, onConf
     if (initialLocation) {
       setCoords({ latitude: initialLocation.latitude, longitude: initialLocation.longitude })
       setLocationName(initialLocation.locationName || '')
+      setHasFix(true)
       return
     }
     useCurrentLocation()
@@ -61,8 +70,11 @@ export function LocationPickerModal({ visible, initialLocation, onCancel, onConf
 
   async function handlePick(picked: { latitude: number; longitude: number }) {
     setCoords(picked)
+    setHasFix(true)
+    const geocodingUrl = mapConfig?.geocodingUrl ?? null
+    if (!geocodingUrl) return
     setGeocoding(true)
-    const name = await reverseGeocode(picked.latitude, picked.longitude)
+    const name = await reverseGeocode(picked.latitude, picked.longitude, geocodingUrl)
     setGeocoding(false)
     if (name) setLocationName(name)
   }
@@ -75,27 +87,63 @@ export function LocationPickerModal({ visible, initialLocation, onCancel, onConf
             <Text style={styles.headerButton}>{t('common.cancel')}</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('newPost.location.pickerTitle')}</Text>
-          <TouchableOpacity onPress={() => onConfirm({ ...coords, locationName })}>
-            <Text style={[styles.headerButton, styles.headerButtonPrimary]}>{t('common.done')}</Text>
+          <TouchableOpacity
+            onPress={() => onConfirm({ ...coords, locationName })}
+            disabled={!showMap && !hasFix}
+            accessibilityState={{ disabled: !showMap && !hasFix }}
+          >
+            <Text
+              style={[
+                styles.headerButton,
+                styles.headerButtonPrimary,
+                !showMap && !hasFix && styles.headerButtonDisabled,
+              ]}
+            >
+              {t('common.done')}
+            </Text>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.mapContainer}>
-          <LeafletMap
-            latitude={coords.latitude}
-            longitude={coords.longitude}
-            interactive
-            onPick={handlePick}
-            style={styles.map}
-          />
-          <TouchableOpacity style={styles.locateButton} onPress={useCurrentLocation} disabled={locating}>
-            {locating ? (
-              <ActivityIndicator size="small" color={colors.primary} />
-            ) : (
-              <Icon name="navigation" size={18} color={colors.primary} />
+        {showMap ? (
+          <View style={styles.mapContainer}>
+            <LeafletMap
+              tileUrl={mapConfig.tileUrl}
+              attributionHtml={mapAttributionHtml(mapConfig)}
+              latitude={coords.latitude}
+              longitude={coords.longitude}
+              interactive
+              onPick={handlePick}
+              style={styles.map}
+            />
+            <TouchableOpacity style={styles.locateButton} onPress={useCurrentLocation} disabled={locating}>
+              {locating ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <Icon name="navigation" size={18} color={colors.primary} />
+              )}
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={styles.noMap}>
+            <Icon name="map-pin" size={28} color={colors.textMuted} />
+            <Text style={styles.noMapText}>{t('newPost.location.mapsOff')}</Text>
+            <TouchableOpacity style={styles.locateRow} onPress={useCurrentLocation} disabled={locating}>
+              {locating ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <Icon name="navigation" size={16} color={colors.primary} />
+              )}
+              <Text style={styles.locateRowText}>{t('newPost.location.useCurrentLocation')}</Text>
+            </TouchableOpacity>
+            {hasFix && (
+              <Text style={styles.noMapText}>
+                {t('newPost.location.coordinates', {
+                  coordinates: `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`,
+                })}
+              </Text>
             )}
-          </TouchableOpacity>
-        </View>
+          </View>
+        )}
 
         <View style={styles.footer}>
           <Text style={styles.label}>{t('newPost.location.nameLabel')}</Text>
@@ -109,7 +157,7 @@ export function LocationPickerModal({ visible, initialLocation, onCancel, onConf
             />
             {geocoding && <ActivityIndicator size="small" color={colors.textMuted} />}
           </View>
-          <Text style={styles.hint}>{t('newPost.location.tapHint')}</Text>
+          {showMap && <Text style={styles.hint}>{t('newPost.location.tapHint')}</Text>}
         </View>
       </KeyboardAvoidingSafeAreaView>
     </Modal>
@@ -139,6 +187,39 @@ const styles = StyleSheet.create({
   headerButtonPrimary: {
     color: colors.primary,
     fontFamily: fonts.bold,
+  },
+  headerButtonDisabled: {
+    opacity: 0.4,
+  },
+  noMap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    gap: 12,
+    backgroundColor: colors.bg,
+  },
+  noMapText: {
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  locateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  locateRowText: {
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    color: colors.primary,
   },
   headerTitle: {
     fontFamily: fonts.bold,

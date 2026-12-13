@@ -13,8 +13,9 @@ import { SettingToggle } from '@famlin/ui/common/setting-toggle'
 import { SettingsCard } from './settings/SettingsCard'
 import { SettingsSaveBar } from './settings/SettingsSaveBar'
 import { useSettingsForm } from './settings/useSettingsForm'
+import type { ServerSettings } from '../types'
 
-type SectionId = 'general' | 'branding' | 'access'
+type SectionId = 'general' | 'branding' | 'access' | 'maps'
 
 // Ranges match the server's validation (backend/src/services/settings.ts).
 const LIMIT_FIELDS = [
@@ -22,6 +23,8 @@ const LIMIT_FIELDS = [
   { key: 'maxVideoDurationSeconds', min: 10, max: 1800 },
   { key: 'maxUploadSizeMb', min: 10, max: 2048 },
 ] as const
+
+const MAP_PROVIDERS: ServerSettings['mapProvider'][] = ['openstreetmap', 'custom', 'off']
 
 // Server-wide settings that aren't a connection to another service. Sign-in
 // providers, email, push, photo sources and storage live under Integrations.
@@ -33,7 +36,7 @@ export function ServerSettingsPage() {
   const [searchParams] = useSearchParams()
   const requested = searchParams.get('section')
   const [activeSection, setActiveSection] = useState<SectionId>(
-    requested === 'branding' || requested === 'access' ? requested : 'general'
+    requested === 'branding' || requested === 'access' || requested === 'maps' ? requested : 'general'
   )
 
   if (loadError)
@@ -66,6 +69,12 @@ export function ServerSettingsPage() {
       status: form.allowedEmails.length
         ? t('serverSettings.accessRestricted', { count: form.allowedEmails.length })
         : t('serverSettings.accessOpen'),
+    },
+    {
+      id: 'maps',
+      icon: 'map',
+      label: t('serverSettings.maps'),
+      status: t(`serverSettings.mapProviders.${form.mapProvider}`),
     },
   ]
 
@@ -213,6 +222,59 @@ export function ServerSettingsPage() {
                   />
                 </label>
                 <p className="hint">{t('serverSettings.allowedEmailsHint')}</p>
+              </SettingsCard>
+            )}
+
+            {activeSection === 'maps' && (
+              <SettingsCard icon="map" title={t('serverSettings.maps')} desc={t('serverSettings.mapsDesc')}>
+                <label>
+                  {t('serverSettings.mapProvider')}
+                  <SelectField
+                    value={form.mapProvider}
+                    onValueChange={(value) => updateField('mapProvider', value as ServerSettings['mapProvider'])}
+                    items={MAP_PROVIDERS.map((provider) => ({
+                      value: provider,
+                      label: <>{t(`serverSettings.mapProviders.${provider}`)}</>,
+                    }))}
+                  />
+                </label>
+                <p className="hint">{t(`serverSettings.mapProviderHints.${form.mapProvider}`)}</p>
+                {form.mapProvider === 'custom' && (
+                  <>
+                    <label>
+                      {t('serverSettings.mapTileUrl')}
+                      <Input
+                        type="text"
+                        required
+                        value={form.mapTileUrl}
+                        onChange={(e) => updateField('mapTileUrl', e.target.value)}
+                        placeholder="https://tiles.example.com/{z}/{x}/{y}.png"
+                      />
+                    </label>
+                    <p className="hint">{t('serverSettings.mapTileUrlHint')}</p>
+                    <label>
+                      {t('serverSettings.mapAttribution')}
+                      <Input
+                        type="text"
+                        maxLength={200}
+                        value={form.mapAttribution}
+                        onChange={(e) => updateField('mapAttribution', e.target.value)}
+                        placeholder="© OpenStreetMap contributors"
+                      />
+                    </label>
+                    <p className="hint">{t('serverSettings.mapAttributionHint')}</p>
+                    <label>
+                      {t('serverSettings.mapGeocodingUrl')}
+                      <Input
+                        type="url"
+                        value={form.mapGeocodingUrl}
+                        onChange={(e) => updateField('mapGeocodingUrl', e.target.value)}
+                        placeholder="https://nominatim.example.com"
+                      />
+                    </label>
+                    <p className="hint">{t('serverSettings.mapGeocodingUrlHint')}</p>
+                  </>
+                )}
               </SettingsCard>
             )}
 

@@ -1,3 +1,4 @@
+import { MAP_PROVIDERS, MAX_MAP_ATTRIBUTION_LENGTH, isValidGeocodingUrl, isValidTileUrl } from './services/maps.js'
 import { z } from 'zod'
 import { SUPPORTED_LANGUAGES } from './i18n/index.js'
 import { MAX_NAV_LINKS, navLinkSchema } from './services/navLinks.js'
@@ -533,6 +534,17 @@ export const updateServerSettingsBodySchema = z.object({
   maxAttachments: z.number().int().min(10).max(MAX_ATTACHMENTS_CEILING).optional(),
   maxVideoDurationSeconds: z.number().int().min(10).max(1800).optional(),
   maxUploadSizeMb: z.number().int().min(10).max(2048).optional(),
+  // Location maps (services/maps.ts). The URLs are checked here; whether a
+  // `custom` provider has a usable tile URL is decided at read time
+  // (resolveMapConfig), which shows no map rather than OpenStreetMap's.
+  mapProvider: z.enum(MAP_PROVIDERS).optional(),
+  mapTileUrl: z
+    .union([z.literal(''), z.string().trim().refine(isValidTileUrl, 'Must be an https URL with {z}, {x} and {y}')])
+    .optional(),
+  mapAttribution: z.string().trim().max(MAX_MAP_ATTRIBUTION_LENGTH).optional(),
+  mapGeocodingUrl: z
+    .union([z.literal(''), z.string().trim().refine(isValidGeocodingUrl, 'Must be an https URL without a query')])
+    .optional(),
 })
 
 // Opt-in member themes (issue #542). Ids are checked against the registry

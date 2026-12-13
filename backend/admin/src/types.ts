@@ -82,6 +82,11 @@ export interface ServerSettings {
   immichMirrorApiKeySet: boolean
   localMediaPath: string
   updateCheckEnabled: boolean
+  // Maps for post locations: OpenStreetMap (default), an own tile server, or off.
+  mapProvider: 'openstreetmap' | 'custom' | 'off'
+  mapTileUrl: string
+  mapAttribution: string
+  mapGeocodingUrl: string
   // Upload limits (issue #436), sent to the apps via /server-info.
   maxAttachments: number
   maxVideoDurationSeconds: number

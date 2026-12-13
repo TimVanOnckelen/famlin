@@ -240,7 +240,10 @@
       "pickerTitle": "Escolher localização",
       "nameLabel": "Nome do local",
       "namePlaceholder": "Ex.: Casa da avó",
-      "tapHint": "Toque no mapa para colocar o marcador"
+      "tapHint": "Toque no mapa para colocar o marcador",
+      "mapsOff": "Os mapas estão desativados neste servidor. Use sua localização atual e dê um nome ao lugar.",
+      "useCurrentLocation": "Usar localização atual",
+      "coordinates": "Localização: {{coordinates}}"
     },
     "trip": {
       "helper": "Depois você vai acompanhando a viagem com check-ins na página da viagem",

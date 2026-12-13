@@ -188,13 +188,15 @@ The web app and the admin UI load everything, including the Nunito font, from yo
 
 ### Maps and places
 
-A post can carry a location. Showing it on a map is the one place where Famlin's apps contact a third party directly, so it's worth knowing what goes where:
+A post can carry a location. Showing it on a map is the one place where Famlin's apps contact a third party directly, so it's worth knowing what goes where. An admin decides which third party, if any, under [Server settings → Maps](./admin-configuration.md#maps). By default it is OpenStreetMap:
 
 - **Map tiles (mobile app).** A post's map and the location picker load map images from OpenStreetMap's tile servers (`tile.openstreetmap.org`). Those servers see the device's IP address and which area of the map it loads, so they can tell roughly where a post was made. They don't see the post, its text, its photos or who wrote it. The map code itself (Leaflet) ships inside the app and is never downloaded from a CDN.
 - **Place names (mobile app).** When someone drops a pin in the location picker, the app sends that coordinate to OpenStreetMap's Nominatim service once to look up a place name such as a street or town. Nothing is looked up when a post is only viewed.
-- **Web app.** A post's location is shown as a link. Nothing is loaded from OpenStreetMap unless someone clicks it.
+- **Web app.** A post's location is shown as a link to openstreetmap.org. Nothing is loaded from OpenStreetMap unless someone clicks it.
 
-If a location shouldn't leave your family at all, don't add one to the post: every other part of a post stays on your server. OpenStreetMap's handling of this data is described in its [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).
+With **Own tile server**, the same requests go to the tile server and the optional place-name server you entered, and nothing goes to OpenStreetMap: no tiles, no lookups, and the web app shows the place as plain text instead of a link. With **Off**, the apps contact no map service at all. Until an app has loaded the server's choice it draws no map, so a server set to off never has a request slip through to OpenStreetMap. The tile address is only given to signed-in members, so an API key in it isn't public, but every member's app can read it.
+
+If a location shouldn't leave your family at all, turn maps off or don't add one to the post: every other part of a post stays on your server. OpenStreetMap's handling of this data is described in its [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).
 
 ### S3-compatible storage
 

@@ -311,6 +311,23 @@ Members see the links in the web app's sidebar and under **Family links** on the
 
 For scripts, `GET /api/admin/nav-links` returns every link and `PUT /api/admin/nav-links` with `{"links": [...]}` replaces the list (signed-in admin; see the API reference).
 
+## Maps
+
+A post can carry a location. By default, the mobile app shows it on a small map and members pick the place on a map, with tiles from OpenStreetMap. Choose how maps work under **Server settings → Maps** (`/admin/settings?section=maps`).
+
+![The Maps section of Server settings](./img/admin-maps.png)
+
+**Map tiles** offers three choices:
+
+- **OpenStreetMap** (default). The apps load map images from `tile.openstreetmap.org` and look up place names at `nominatim.openstreetmap.org`. The web app links a post's place to openstreetmap.org. Nothing to set up.
+- **Own tile server.** The apps load map images from a server you run or pay for, and nothing is sent to OpenStreetMap. Fill in:
+  - **Tile URL**: an `https://` address with `{z}`, `{x}` and `{y}` in it, for example `https://tiles.example.com/{z}/{x}/{y}.png`. `{s}` (subdomain) and `{r}` (`@2x` on sharp screens) also work. Only signed-in members receive this address, so it may contain an API key.
+  - **Attribution**: the credit shown in the corner of the map, as your tile provider's licence requires, for example `© OpenStreetMap contributors`. Plain text, up to 200 characters.
+  - **Place name lookup** (optional): the `https://` address of a [Nominatim](https://nominatim.org)-compatible server. When a member picks a place, the app asks it for a name such as a street or town. Leave it empty and members type the name themselves.
+- **Off.** No map is drawn and nothing is looked up. Members can still add their current location by GPS and give it a name, and it shows as text under the post.
+
+Press **Save**. Apps pick up the change the next time they open. With **Own tile server** chosen but no tile URL saved, the apps treat maps as off and never fall back to OpenStreetMap. Mobile apps connected to a server older than this setting keep using OpenStreetMap. What each choice sends where is under [Maps and places](./security.md#maps-and-places).
+
 ## Next steps
 
 Once your admin account and login method are set up, [invite family members](./inviting-family.md) to start using Famlin.

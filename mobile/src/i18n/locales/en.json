@@ -240,7 +240,10 @@
       "pickerTitle": "Choose location",
       "nameLabel": "Location name",
       "namePlaceholder": "E.g. Grandma's house",
-      "tapHint": "Tap the map to place the pin"
+      "tapHint": "Tap the map to place the pin",
+      "mapsOff": "Maps are turned off on this server. Use your current location and give the place a name.",
+      "useCurrentLocation": "Use current location",
+      "coordinates": "Location: {{coordinates}}"
     },
     "trip": {
       "helper": "You'll track the trip afterwards via check-ins on the trip detail page",

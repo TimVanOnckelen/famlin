@@ -55,3 +55,5 @@ export type { ThemePlatform, ThemeMinClient, ThemeAuthor, ThemeOption, ServerThe
 export { DEFAULT_UI_THEME, fetchThemes, resolveUiTheme, localizedThemeText, isCommunityTheme, themeAuthorUrl, themeScreenshotUrl, screenshotsFor, resolveThemeLayout, STYLE_LAYOUT_DEFAULTS, THEME_LAYOUT_KEYS, WEB_NAV_VALUES, } from './themes';
 export type { NavLink } from './navLinks';
 export { fetchNavLinks } from './navLinks';
+export type { MapConfig, MapProvider } from './maps';
+export { DEFAULT_MAP_CONFIG, fetchMapConfig, openStreetMapLink } from './maps';
