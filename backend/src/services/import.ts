@@ -511,6 +511,42 @@ const DATA_FILES = {
   installedThemes: { file: 'data/installed-themes.json', schema: z.array(installedThemeRow), required: false },
 } as const
 
+// Database table → the archive row schema its rows are restored through.
+// Only used by tests/backup-coverage.test.ts, which fails when a table or
+// column exists in the database that no schema here accepts: the row schemas
+// strip unknown keys, so a column missing from them is exported and then
+// silently dropped on restore.
+export const ARCHIVE_ROW_SCHEMAS: Record<string, z.ZodObject> = {
+  User: userRow,
+  Group: groupRow,
+  GroupMember: groupMemberRow,
+  Circle: circleRow,
+  CircleMember: circleMemberRow,
+  Post: postRow,
+  PostInteraction: postInteractionRow,
+  Comment: commentRow,
+  Like: reactionRow,
+  Favorite: favoriteRow,
+  ChatConversation: chatConversationRow,
+  ChatConversationParticipant: chatConversationParticipantRow,
+  ChatMessage: chatMessageRow,
+  ChatRead: chatReadRow,
+  MediaAlbumLink: mediaAlbumLinkRow,
+  MediaPersonLink: mediaPersonLinkRow,
+  MediaMirrorTarget: mediaMirrorTargetRow,
+  MediaMirror: mediaMirrorRow,
+  Upload: uploadRow,
+  Story: highlightRow,
+  StoryReaction: storyReactionRow,
+  Setting: settingRow,
+  GiftListGuest: giftListGuestRow,
+  GiftListItem: giftListItemRow,
+  GiftDrawAssignment: giftDrawAssignmentRow,
+  WikiPage: wikiPageRow,
+  ThemeCatalog: themeCatalogRow,
+  InstalledTheme: installedThemeRow,
+}
+
 type DataKey = keyof typeof DATA_FILES
 type ArchiveData = { [K in DataKey]: z.output<(typeof DATA_FILES)[K]['schema']> }
 export type RestoreCounts = Record<DataKey | 'groupMembers' | 'circleMembers' | 'files' | 'mirroredFiles', number>
