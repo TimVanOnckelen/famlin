@@ -1,7 +1,8 @@
 import React, { useState, useCallback, useEffect } from 'react'
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, StatusBar, Platform } from 'react-native'
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, StatusBar } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
+import { FlashList } from '@shopify/flash-list'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -46,6 +47,15 @@ import {
 } from '@famlin/api-client'
 
 const postKeyExtractor = (item: Post) => item.id
+// Separators between feed cells (see `listGap` in FeedScreen). Module-level
+// so their identity is stable across renders.
+const Gap8 = () => <View style={{ height: 8 }} />
+const Gap10 = () => <View style={{ height: 10 }} />
+const Gap14 = () => <View style={{ height: 14 }} />
+
+// FlashList recycles a cell only into another cell of the same type, so a
+// trip card isn't rebuilt from a photo post's view tree (or vice versa).
+const postItemType = (item: Post) => item.type
 
 export function FeedScreen() {
   const { t } = useTranslation()
@@ -275,21 +285,27 @@ export function FeedScreen() {
     </>
   )
 
+  // FlashList lays its cells out itself, so the content container's `gap`
+  // doesn't apply between them: the same spacing comes from a separator, and
+  // from a spacer under the header.
+  const listGap = social ? 8 : bevel ? 10 : glass ? 14 : 10
+
   const list = (
-    <FlatList
-      // Remounted when the diagnostics toggle flips: FlatList can't take a
-      // new onViewableItemsChanged on the fly, and outside a diagnostics
-      // session the list should carry none of the recorder's handlers.
+    <FlashList
+      // Remounted when the diagnostics toggle flips, so outside a diagnostics
+      // session the list carries none of the recorder's handlers.
       key={scrollDiagnostics ? 'feed-diagnostics' : 'feed'}
       {...(scrollDiagnostics ? scrollRecorderListProps : undefined)}
       data={hasGroups ? posts : []}
       keyExtractor={postKeyExtractor}
+      getItemType={postItemType}
       contentContainerStyle={[
         styles.feedList,
         bevel && styles.feedListBevel,
         glass && [styles.feedListGlass, { paddingTop: insets.top + 8 }],
         floatingBar && { paddingBottom: FLOATING_BAR_CLEARANCE + insets.bottom },
       ]}
+      ItemSeparatorComponent={listGap === 8 ? Gap8 : listGap === 14 ? Gap14 : Gap10}
       refreshControl={
         <RefreshControl
           refreshing={isRefetching}
@@ -302,22 +318,12 @@ export function FeedScreen() {
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       // Post cards are heavy (hero image, potentially a map WebView or a
-      // video player) — keep fewer off-screen items mounted than the
-      // default windowSize of 21 screens. 7 proved too tight: scroll
-      // diagnostics on a 120 Hz iPhone showed every image mounting about
-      // three times per scroll (315 memory-cache loads for 99 items) and
-      // UI-thread hitches from rebuilding cards that had just left the
-      // window, so keep 5 screens either side instead of 3.
-      // Clipping detaches off-screen cards from the native view tree. On
-      // iOS that re-ran every image's load on reattach (a 120 Hz report
-      // after the window change still showed 156 memory-cache loads for
-      // 104 items in under 6 s, with single-frame UI hitches), and the
-      // compositor already skips off-screen views, so only Android clips.
-      removeClippedSubviews={Platform.OS === 'android'}
-      initialNumToRender={5}
-      maxToRenderPerBatch={4}
-      windowSize={11}
-      updateCellsBatchingPeriod={50}
+      // video player). FlashList recycles the cells that scroll out of view
+      // into the ones scrolling in instead of mounting new ones — the image
+      // re-mounting the FlatList tuning (windowSize 11, Android-only
+      // clipping) could only reduce. Components inside a card must therefore
+      // not keep per-post state in a plain useState flag: key it on the post
+      // or URL instead (see MediaThumbnail/Avatar).
       ListHeaderComponent={
         <>
           {glass && (
@@ -349,6 +355,7 @@ export function FeedScreen() {
               <Icon name="chevron-right" size={18} color={colors.textMuted} />
             </TouchableOpacity>
           ) : undefined}
+          {hasGroups && posts.length > 0 && <View style={{ height: listGap }} />}
         </>
       }
       ListEmptyComponent={
@@ -536,10 +543,10 @@ const styles = StyleSheet.create({
   filterRowBevel: { paddingVertical: 6 },
   filterRowGlass: { paddingTop: 12, paddingBottom: 2 },
   groupListBevel: { paddingHorizontal: 2, gap: 4 },
-  feedListBevel: { padding: 10, paddingBottom: 16, gap: 10 },
+  feedListBevel: { padding: 10, paddingBottom: 16 },
   // Glass: everything scrolls under the floating buttons and tab bar; the
   // top/bottom padding (insets, bar clearance) is added at render time.
-  feedListGlass: { padding: 12, gap: 14 },
+  feedListGlass: { padding: 12 },
   notificationsButton: {
     width: 40,
     height: 40,
@@ -614,11 +621,10 @@ const styles = StyleSheet.create({
   // Social: blocks run edge to edge with an 8px gap of page colour between.
   feedList:
     uiStyle.current === 'social'
-      ? { paddingBottom: 40, gap: 8 }
+      ? { paddingBottom: 40 }
       : {
           padding: 12,
           paddingBottom: 110,
-          gap: 10,
         },
   favoritesButton: {
     width: 40,

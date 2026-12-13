@@ -53,8 +53,15 @@ function VideoThumbnail({ url, style }: MediaThumbnailProps) {
 export function MediaThumbnail({ url, fallbackUrl, style }: MediaThumbnailProps) {
   const state = useUploadProcessing(url)
   const { t } = useTranslation()
-  const [fellBack, setFellBack] = useState(false)
-  const [posterFailed, setPosterFailed] = useState(false)
+  // Remembered per URL rather than as plain booleans: the feed is a FlashList,
+  // which recycles a cell for another post without remounting it, and a plain
+  // flag would carry one post's fallback over to the next. The ?token= query
+  // is ignored so a media-token refresh doesn't reset it.
+  const urlKey = url.split('?')[0]
+  const [fellBackFor, setFellBackFor] = useState<string | null>(null)
+  const [posterFailedFor, setPosterFailedFor] = useState<string | null>(null)
+  const fellBack = fellBackFor === urlKey
+  const posterFailed = posterFailedFor === urlKey
   // Scroll diagnostics (issue #357) count where each image came from. Read
   // without subscribing, and no listener at all while they're off, so a
   // normal feed pays nothing for it.
@@ -98,7 +105,7 @@ export function MediaThumbnail({ url, fallbackUrl, style }: MediaThumbnailProps)
           recyclingKey={posterCacheKey}
           enforceEarlyResizing
           onLoad={onLoad}
-          onError={() => setPosterFailed(true)}
+          onError={() => setPosterFailedFor(urlKey)}
         />
         <PlayBadge />
       </View>
@@ -128,7 +135,7 @@ export function MediaThumbnail({ url, fallbackUrl, style }: MediaThumbnailProps)
       enforceEarlyResizing
       onLoad={onLoad}
       onError={() => {
-        if (fallbackUrl && effectiveUrl !== fallbackUrl) setFellBack(true)
+        if (fallbackUrl && effectiveUrl !== fallbackUrl) setFellBackFor(urlKey)
       }}
     />
   )

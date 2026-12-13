@@ -87,8 +87,8 @@ export function recordImageLoad(event: { cacheType: 'none' | 'disk' | 'memory' }
 }
 
 /**
- * FlatList props that feed a recording. Module-level so their identity never
- * changes — FlatList refuses a new `onViewableItemsChanged` on the fly.
+ * List props (the feed FlashList) that feed a recording. Module-level so their identity never
+ * changes — a list may not take a new `onViewableItemsChanged` on the fly.
  */
 export const scrollRecorderListProps = {
   onScrollBeginDrag: () => setScrolling(true),
