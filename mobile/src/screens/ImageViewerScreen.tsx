@@ -43,6 +43,17 @@ import { formatRelativeDate } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useReactToPost, useToggleFavorite } from '@/hooks/usePostMutations'
 
+// How many pages either side of the visible one are mounted. The Photos tab
+// opens the viewer with every photo it has loaded (hundreds), and mounting
+// them all started a full-size image load per photo and a native player per
+// video at once. Each swipe moves one page (disableIntervalMomentum), so one
+// neighbour each side is always ready before it scrolls into view.
+export const VIEWER_PAGE_WINDOW = 1
+
+export function isPageMounted(index: number, currentIndex: number): boolean {
+  return Math.abs(index - currentIndex) <= VIEWER_PAGE_WINDOW
+}
+
 function ProcessingPage({
   url,
   width,
@@ -572,34 +583,39 @@ export function ImageViewerScreen() {
           scrollEnabled={!isZoomed && !dismissing}
           style={styles.scrollView}
         >
-          {urls.map((url: string, index: number) => (
-            <ProcessingPage key={`${url}-${index}`} url={url} width={width} isActive={index === currentIndex}>
-              {isVideoUrl(url) ? (
-                <VideoPage
-                  key={`${url}-${index}`}
-                  url={url}
-                  width={width}
-                  isActive={index === currentIndex}
-                  accessibilityLabel={t('imageViewer.videoAccessibilityLabel', {
-                    index: index + 1,
-                    total: urls.length,
-                  })}
-                />
-              ) : (
-                <ImagePage
-                  key={`${url}-${index}`}
-                  url={url}
-                  width={width}
-                  isActive={index === currentIndex}
-                  onZoomChange={handleZoomChange}
-                  accessibilityLabel={t('imageViewer.photoAccessibilityLabel', {
-                    index: index + 1,
-                    total: urls.length,
-                  })}
-                />
-              )}
-            </ProcessingPage>
-          ))}
+          {urls.map((url: string, index: number) =>
+            !isPageMounted(index, currentIndex) ? (
+              // Same width as a page, so offsets and snapping are unchanged.
+              <View key={`${url}-${index}`} style={[styles.page, { width }]} testID="image-viewer-placeholder" />
+            ) : (
+              <ProcessingPage key={`${url}-${index}`} url={url} width={width} isActive={index === currentIndex}>
+                {isVideoUrl(url) ? (
+                  <VideoPage
+                    key={`${url}-${index}`}
+                    url={url}
+                    width={width}
+                    isActive={index === currentIndex}
+                    accessibilityLabel={t('imageViewer.videoAccessibilityLabel', {
+                      index: index + 1,
+                      total: urls.length,
+                    })}
+                  />
+                ) : (
+                  <ImagePage
+                    key={`${url}-${index}`}
+                    url={url}
+                    width={width}
+                    isActive={index === currentIndex}
+                    onZoomChange={handleZoomChange}
+                    accessibilityLabel={t('imageViewer.photoAccessibilityLabel', {
+                      index: index + 1,
+                      total: urls.length,
+                    })}
+                  />
+                )}
+              </ProcessingPage>
+            )
+          )}
         </ScrollView>
 
         {/* Remount per post so the bar never briefly shows the previous
