@@ -7,7 +7,8 @@ import path from 'path'
 import { prisma } from '../src/db.js'
 import { uploadsDir } from '../src/config.js'
 import os from 'os'
-import { RESTORED_TOKEN_VERSION, isNewerVersion, restoreArchive } from '../src/services/import.js'
+import { ARCHIVE_ROW_SCHEMAS, RESTORED_TOKEN_VERSION, isNewerVersion, restoreArchive } from '../src/services/import.js'
+import { unexercisedColumns } from './backupCoverage.js'
 import pkg from '../package.json' with { type: 'json' }
 import {
   buildTestApp,
@@ -452,6 +453,79 @@ describe('POST /api/auth/setup/restore', () => {
     fs.mkdirSync(path.join(uploadsDir, 'themes', 'sunset', '1.2.0'), { recursive: true })
     fs.writeFileSync(path.join(uploadsDir, 'themes', 'sunset', '1.2.0', 'Sunset-Regular.woff2'), 'wOF2-font-bytes')
 
+    // Non-default values for every column the rows above leave at their
+    // default, so the round trip proves each one comes back (see the
+    // unexercisedColumns() check below).
+    await prisma.user.update({
+      where: { id: member.id },
+      data: {
+        avatarUrl: `/uploads/${assetKey}.jpg`,
+        emailOnNewPost: false,
+        emailOnNewComment: false,
+        emailOnNewLike: false,
+        pushOnNewPost: false,
+        pushOnNewComment: false,
+        pushOnNewLike: false,
+        pushOnChitchat: false,
+      },
+    })
+    await prisma.group.update({ where: { id: group.id }, data: { description: 'The whole family' } })
+    await prisma.circle.update({
+      where: { id: circle.id },
+      data: { description: 'Opa and Oma', avatarUrl: `/uploads/${assetKey}.jpg` },
+    })
+    await prisma.post.update({
+      where: { id: plain.id },
+      data: {
+        milestoneTag: 'first-steps',
+        editedAt: new Date('2026-07-02T09:00:00Z'),
+        latitude: 51.2194,
+        longitude: 4.4025,
+        locationName: 'Antwerp',
+        crossPostId: crypto.randomUUID(),
+      },
+    })
+    await prisma.comment.update({
+      where: { id: parent.id },
+      data: {
+        editedAt: new Date('2026-07-02T09:30:00Z'),
+        assetUrl: assetPath,
+        attachmentUrl: `/uploads/${highlightKey}.jpg`,
+        attachmentUrls: [`/uploads/${highlightKey}.jpg`],
+      },
+    })
+    await prisma.chatConversation.update({ where: { id: privateConversation.id }, data: { title: 'Us two' } })
+    await prisma.chatMessage.update({
+      where: { id: msg.id },
+      data: { attachmentUrl: `/uploads/${highlightKey}.jpg`, editedAt: new Date('2026-07-02T10:00:00Z') },
+    })
+    await prisma.mediaAlbumLink.updateMany({ data: { newAssetsCheckedAt: new Date('2026-07-03T00:00:00Z') } })
+    await prisma.mediaMirrorTarget.updateMany({
+      data: { enabled: false, lastSyncedAt: new Date('2026-07-03T01:00:00Z') },
+    })
+    await prisma.mediaMirror.updateMany({ data: { attempts: 2, lastError: 'immichUnreachable' } })
+    await prisma.giftListItem.updateMany({
+      where: { guestId: null },
+      data: { note: 'Something warm', photoUrl: `/uploads/${highlightKey}.jpg` },
+    })
+    await prisma.story.update({
+      where: { id: highlight.id },
+      data: { circleId: circle.id, crossStoryId: crypto.randomUUID() },
+    })
+    await prisma.themeCatalog.update({ where: { id: catalog.id }, data: { lastError: 'catalogUnreachable' } })
+    await prisma.upload.create({
+      data: { assetKey: crypto.randomUUID(), uploaderId: admin.id, bound: true, serverWide: true },
+    })
+    await prisma.upload.create({
+      data: {
+        assetKey: crypto.randomUUID(),
+        uploaderId: admin.id,
+        bound: true,
+        chatConversationId: privateConversation.id,
+        participantUserIds: [admin.id, member.id],
+      },
+    })
+
     // --- snapshot + export --------------------------------------------
     const snapshot = async () => ({
       users: await prisma.user.findMany({
@@ -493,6 +567,52 @@ describe('POST /api/auth/setup/restore', () => {
     })
     const before = await snapshot()
 
+    // Every restored column holds a non-default value somewhere in the seed,
+    // so the equality check below would notice it being dropped on export or
+    // restore (tests/backup-coverage.test.ts checks the tables themselves).
+    const byTable: Record<string, Record<string, unknown>[]> = {
+      User: before.users,
+      Group: before.groups,
+      GroupMember: before.groupMembers,
+      Circle: before.circles,
+      CircleMember: before.circleMembers,
+      Post: before.posts,
+      PostInteraction: before.postInteractions,
+      Comment: before.comments,
+      Like: before.likes,
+      Favorite: before.favorites,
+      ChatConversation: before.chatConversations,
+      ChatConversationParticipant: before.chatConversationParticipants,
+      ChatMessage: before.chatMessages,
+      ChatRead: before.chatReads,
+      MediaAlbumLink: before.mediaAlbumLinks,
+      MediaPersonLink: before.mediaPersonLinks,
+      Upload: before.uploads,
+      Story: before.stories,
+      StoryReaction: before.storyReactions,
+      GiftListGuest: before.giftListGuests,
+      GiftListItem: before.giftListItems,
+      GiftDrawAssignment: before.giftDrawAssignments,
+      WikiPage: before.wikiPages,
+      MediaMirrorTarget: before.mediaMirrorTargets,
+      MediaMirror: before.mediaMirrors,
+      ThemeCatalog: before.themeCatalogs,
+      InstalledTheme: before.installedThemes,
+    }
+    expect(Object.keys(byTable).sort()).toEqual(
+      Object.keys(ARCHIVE_ROW_SCHEMAS)
+        .filter((t) => t !== 'Setting')
+        .sort()
+    )
+    expect(
+      await unexercisedColumns(byTable, {
+        // Checked separately below: the restore rewrites both on purpose.
+        User: ['passwordHash', 'tokenVersion'],
+        // 'immich' is the only mirror provider there is.
+        MediaMirrorTarget: ['provider'],
+      })
+    ).toEqual([])
+
     const exportRes = await app.inject({ method: 'GET', url: '/api/admin/export', headers: authHeader(admin) })
     expect(exportRes.statusCode).toBe(200)
     const archive = exportRes.rawPayload
@@ -532,7 +652,7 @@ describe('POST /api/auth/setup/restore', () => {
       chatReads: 2,
       mediaAlbumLinks: 1,
       mediaPersonLinks: 1,
-      uploads: 5,
+      uploads: 7,
       highlights: 1,
       branding: 3,
       settings: 4,
