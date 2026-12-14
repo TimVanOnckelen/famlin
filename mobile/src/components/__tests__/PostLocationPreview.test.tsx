@@ -13,9 +13,11 @@ jest.mock('@/hooks/useMapConfig', () => ({
   mapsEnabled: (config: MapConfig | null) => config !== null && config.provider !== 'off' && config.tileUrl !== null,
 }))
 let mockTileUrl: string | null = null
-jest.mock('@/components/LeafletMap', () => ({
-  LeafletMap: (props: { tileUrl: string }) => {
+let mockAttribution: string | null = null
+jest.mock('@/components/StaticMap', () => ({
+  StaticMap: (props: { tileUrl: string; attribution: string }) => {
     mockTileUrl = props.tileUrl
+    mockAttribution = props.attribution
     return null
   },
 }))
@@ -23,6 +25,7 @@ jest.mock('@/components/LeafletMap', () => ({
 describe('PostLocationPreview', () => {
   beforeEach(() => {
     mockTileUrl = null
+    mockAttribution = null
   })
 
   it('draws an OpenStreetMap map that links to openstreetmap.org', async () => {
@@ -30,6 +33,7 @@ describe('PostLocationPreview', () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
     await render(<PostLocationPreview latitude={51.05} longitude={3.72} locationName="Gent" />)
     expect(mockTileUrl).toBe(DEFAULT_MAP_CONFIG.tileUrl)
+    expect(mockAttribution).toBe('\u00a9 OpenStreetMap contributors')
     await fireEvent.press(screen.getByRole('link'))
     expect(openURL).toHaveBeenCalledWith('https://www.openstreetmap.org/?mlat=51.05&mlon=3.72#map=16/51.05/3.72')
     openURL.mockRestore()
@@ -39,11 +43,13 @@ describe('PostLocationPreview', () => {
     mockConfig = {
       provider: 'custom',
       tileUrl: 'https://t.example/{z}/{x}/{y}.png',
-      attribution: null,
+      attribution: 'Tiles <b>by</b> me',
       geocodingUrl: null,
     }
     await render(<PostLocationPreview latitude={51.05} longitude={3.72} locationName="Gent" />)
     expect(mockTileUrl).toBe('https://t.example/{z}/{x}/{y}.png')
+    // Plain text, drawn as text: nothing to escape.
+    expect(mockAttribution).toBe('Tiles <b>by</b> me')
     expect(screen.queryByRole('link')).toBeNull()
   })
 

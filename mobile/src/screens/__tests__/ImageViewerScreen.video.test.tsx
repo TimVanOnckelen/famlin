@@ -10,10 +10,11 @@ const mockPlayer = {
   addListener: jest.fn(() => ({ remove: jest.fn() })),
 }
 const mockOriginalVideoUrl = 'https://famlin.test/uploads/clip.mp4?token=media-token'
+let mockParams: { urls: string[]; initialIndex: number } = { urls: [mockOriginalVideoUrl], initialIndex: 0 }
 
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: jest.fn() }),
-  useRoute: () => ({ params: { urls: [mockOriginalVideoUrl], initialIndex: 0 } }),
+  useRoute: () => ({ params: mockParams }),
   useIsFocused: () => true,
 }))
 jest.mock('react-native-safe-area-context', () => ({
@@ -64,6 +65,41 @@ jest.mock('@/stores/authStore', () => ({
 }))
 
 import { ImageViewerScreen } from '../ImageViewerScreen'
+
+beforeEach(() => {
+  mockParams = { urls: [mockOriginalVideoUrl], initialIndex: 0 }
+  jest.mocked(useVideoPlayer).mockClear()
+})
+
+function renderViewer() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={client}>
+      <ImageViewerScreen />
+    </QueryClientProvider>
+  )
+}
+
+it('mounts only the visible page and its neighbours of a long list', async () => {
+  const photos = Array.from({ length: 200 }, (_, i) => `https://famlin.test/uploads/p${i}.jpg?token=t`)
+  const videos = Array.from({ length: 50 }, (_, i) => `https://famlin.test/uploads/v${i}.mp4?token=t`)
+  mockParams = { urls: [...photos, ...videos], initialIndex: 100 }
+  const screen = await renderViewer()
+
+  // Pages 99, 100 and 101 are real; the other 247 are empty spacers.
+  expect(screen.getAllByTestId('image-viewer-placeholder')).toHaveLength(247)
+  expect(screen.getAllByLabelText('imageViewer.photoAccessibilityLabel')).toHaveLength(3)
+  expect(useVideoPlayer).not.toHaveBeenCalled()
+})
+
+it('creates a video player only for videos next to the visible page', async () => {
+  const videos = Array.from({ length: 20 }, (_, i) => `https://famlin.test/uploads/v${i}.mp4?token=t`)
+  mockParams = { urls: videos, initialIndex: 0 }
+  await renderViewer()
+
+  const uris = jest.mocked(useVideoPlayer).mock.calls.map(([source]) => (source as { uri: string }).uri)
+  expect(new Set(uris)).toEqual(new Set([videos[0], videos[1]]))
+})
 
 it('plays an authenticated original mp4 opened by the DM attachment navigation', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })

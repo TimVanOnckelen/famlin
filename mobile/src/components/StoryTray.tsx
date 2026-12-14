@@ -14,6 +14,7 @@ import { Icon } from '@/components/Icon'
 import { Button } from '@/components/style/Button'
 import { bevelOuterStyle, BevelInner } from '@/components/style/bevel'
 import { getUploadUrl } from '@/api/uploads'
+import { cachedMediaSource } from '@/utils/media'
 import { useAuthStore } from '@/stores/authStore'
 import { isNotFoundError } from '@famlin/api-client'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
@@ -175,7 +176,7 @@ export function StoryTray({ groupIds, enabled: enabledProp }: { groupIds: string
             >
               {myIndex >= 0 && coverStory(authors[myIndex]) && (
                 <Image
-                  source={{ uri: getUploadUrl(coverStory(authors[myIndex]).imageUrl, 'thumbnail') }}
+                  source={cachedMediaSource(getUploadUrl(coverStory(authors[myIndex]).imageUrl, 'thumbnail'))}
                   style={StyleSheet.absoluteFill}
                   contentFit="cover"
                 />
@@ -211,7 +212,7 @@ export function StoryTray({ groupIds, enabled: enabledProp }: { groupIds: string
                 >
                   {cover && (
                     <Image
-                      source={{ uri: getUploadUrl(cover.imageUrl, 'thumbnail') }}
+                      source={cachedMediaSource(getUploadUrl(cover.imageUrl, 'thumbnail'))}
                       style={StyleSheet.absoluteFill}
                       contentFit="cover"
                     />
@@ -315,7 +316,7 @@ export function StoryTray({ groupIds, enabled: enabledProp }: { groupIds: string
                 accessibilityLabel={t('stories.openHighlight', { name: story.author.name })}
               >
                 <Image
-                  source={{ uri: getUploadUrl(story.imageUrl, 'thumbnail') }}
+                  source={cachedMediaSource(getUploadUrl(story.imageUrl, 'thumbnail'))}
                   style={styles.highlightImage}
                   contentFit="cover"
                 />

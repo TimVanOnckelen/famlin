@@ -2,6 +2,14 @@ import { getUploadUrl } from '@famlin/api-client'
 
 const VIDEO_EXTENSIONS = ['.mp4', '.mov', '.m4v', '.webm']
 
+// An expo-image source for a media URL that carries the rotating ?token=
+// (getUploadUrl): the cache is keyed on the URL without it. The server issues
+// a new media token on every launch, so without the key each one would miss
+// the disk cache and download the image again.
+export function cachedMediaSource(url: string): { uri: string; cacheKey: string } {
+  return { uri: url, cacheKey: url.split('?')[0] }
+}
+
 export function isVideoUrl(url: string): boolean {
   const path = url.split('?')[0].toLowerCase()
   return VIDEO_EXTENSIONS.some((ext) => path.endsWith(ext))
