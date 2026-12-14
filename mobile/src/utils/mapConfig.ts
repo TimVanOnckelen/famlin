@@ -10,6 +10,12 @@ export function mapAttributionHtml(config: MapConfig): string {
   return escapeHtml(config.attribution ?? '')
 }
 
+// The same credit as plain text, for StaticMap (no WebView, so no HTML).
+export function mapAttributionText(config: MapConfig): string {
+  if (config.provider === 'openstreetmap') return '\u00a9 OpenStreetMap contributors'
+  return config.attribution ?? ''
+}
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')

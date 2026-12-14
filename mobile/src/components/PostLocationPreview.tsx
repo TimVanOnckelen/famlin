@@ -3,10 +3,10 @@ import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native'
 
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
-import { LeafletMap } from '@/components/LeafletMap'
+import { StaticMap } from '@/components/StaticMap'
 import { openStreetMapLink } from '@famlin/api-client'
 import { mapsEnabled, useMapConfig } from '@/hooks/useMapConfig'
-import { mapAttributionHtml } from '@/utils/mapConfig'
+import { mapAttributionText } from '@/utils/mapConfig'
 import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 
@@ -17,10 +17,12 @@ interface PostLocationPreviewProps {
   mapHeight?: number
 }
 
-// The post's location: a small map when the server draws maps (its own tile
-// server or OpenStreetMap), otherwise just the place name. Only an
-// OpenStreetMap server makes it a link to openstreetmap.org; with maps off or
-// a custom tile server nothing here contacts OpenStreetMap.
+// The post's location: a small, non-interactive map when the server draws
+// maps (its own tile server or OpenStreetMap), otherwise just the place name.
+// StaticMap draws plain tiles rather than a Leaflet WebView, which is cheap
+// enough for a scrolling feed. Only an OpenStreetMap server makes it a link to
+// openstreetmap.org; with maps off or a custom tile server nothing here
+// contacts OpenStreetMap.
 export function PostLocationPreview({ latitude, longitude, locationName, mapHeight = 140 }: PostLocationPreviewProps) {
   const config = useMapConfig()
   const link = config ? openStreetMapLink(config, latitude, longitude) : null
@@ -29,12 +31,12 @@ export function PostLocationPreview({ latitude, longitude, locationName, mapHeig
     <>
       {mapsEnabled(config) && (
         <View style={[styles.map, { height: mapHeight }]} pointerEvents="none" testID="post-location-map">
-          <LeafletMap
+          <StaticMap
             tileUrl={config.tileUrl}
-            attributionHtml={mapAttributionHtml(config)}
+            attribution={mapAttributionText(config)}
             latitude={latitude}
             longitude={longitude}
-            style={styles.map}
+            style={[styles.map, { height: mapHeight }]}
           />
         </View>
       )}
