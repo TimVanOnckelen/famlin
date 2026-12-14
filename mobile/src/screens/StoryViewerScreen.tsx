@@ -42,6 +42,7 @@ import { REACTION_EMOJI } from '@/constants/reactions'
 import { Avatar } from '@/components/Avatar'
 import { Icon } from '@/components/Icon'
 import { getUploadUrl } from '@/api/uploads'
+import { cachedMediaSource } from '@/utils/media'
 import { formatRelativeDate } from '@/i18n/utils'
 import { nextStoryPosition, previousStoryPosition, StoryPosition } from '@/utils/stories'
 
@@ -246,7 +247,12 @@ function StoryPlayer({ sequences: initial, start }: { sequences: Story[][]; star
       onClose={close}
     >
       <StatusBar barStyle="light-content" />
-      <Image source={{ uri: getUploadUrl(story.imageUrl) }} style={StyleSheet.absoluteFill} contentFit="contain" />
+      <Image
+        source={cachedMediaSource(getUploadUrl(story.imageUrl))}
+        style={StyleSheet.absoluteFill}
+        contentFit="contain"
+        cachePolicy="memory-disk"
+      />
 
       <Pressable
         style={[styles.tapZone, styles.tapPrev]}

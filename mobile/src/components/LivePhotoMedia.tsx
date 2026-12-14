@@ -6,6 +6,7 @@ import { useIsFocused } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { getUploadUrl } from '@famlin/api-client'
 import { LivePhotoIcon } from './LivePhotoIcon'
+import { cachedMediaSource } from '@/utils/media'
 import { useExclusiveVideo } from '@/hooks/useExclusiveVideo'
 
 function Motion({ url, onInterrupted }: { url: string; onInterrupted: () => void }) {
@@ -66,7 +67,14 @@ export function LivePhotoMedia({
   }, [focused])
   return (
     <View ref={view} style={style} collapsable={false}>
-      <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <Image
+        source={cachedMediaSource(imageUrl)}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+        // A recycled feed cell reuses this view for another post.
+        recyclingKey={imageUrl.split('?')[0]}
+      />
       {visible && focused && isActive && !paused && <Motion url={videoUrl} onInterrupted={interrupt} />}
       <TouchableOpacity
         style={styles.badge}

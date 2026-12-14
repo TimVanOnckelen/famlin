@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { getUploadUrl } from '@famlin/api-client'
 
 import { Icon } from '@/components/Icon'
-import { isVideoUrl, getVideoPosterUrl } from '@/utils/media'
+import { cachedMediaSource, isVideoUrl, getVideoPosterUrl } from '@/utils/media'
 import { useScrollDiagnosticsStore } from '@/stores/scrollDiagnosticsStore'
 import { recordImageLoad } from '@/utils/scrollRecorder'
 
@@ -73,7 +73,7 @@ export function MediaThumbnail({ url, fallbackUrl, style }: MediaThumbnailProps)
       <View style={[style as StyleProp<ViewStyle>, styles.processing]}>
         {state.thumbnailUrl && (
           <Image
-            source={{ uri: getUploadUrl(state.thumbnailUrl) }}
+            source={cachedMediaSource(getUploadUrl(state.thumbnailUrl))}
             style={[StyleSheet.absoluteFill, { opacity: 0.25 }]}
             contentFit="cover"
           />
