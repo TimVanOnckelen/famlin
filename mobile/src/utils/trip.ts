@@ -1,24 +1,40 @@
 import { Comment } from '@/types'
 
-// Splits a 'YYYY-MM-DD' (or an ISO datetime's date portion) into
-// [year, monthIndex, day] for Date.UTC.
+// Splits a 'YYYY-MM-DD' date into [year, monthIndex, day] for Date.UTC.
 function parseISODateParts(dateStr: string): [number, number, number] {
   const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number)
   return [y, (m || 1) - 1, d || 1]
 }
 
+// The viewer's own calendar date of a timestamp, as [year, monthIndex, day].
+function localDateParts(at: Date): [number, number, number] {
+  return [at.getFullYear(), at.getMonth(), at.getDate()]
+}
+
 // Derives a check-in's day number from the trip's startDate — day 1 =
-// startDate itself, counting whole UTC calendar days (not 24h periods), per
-// the backend contract ("Day numbers: derive client-side from startDate,
-// UTC date diff + 1"). Clamped to a minimum of 1, matching the backend's own
-// Math.max(1, ...) — a check-in whose createdAt UTC date falls before
-// startDate (e.g. made at 00:30 local in UTC+2 on the start date itself,
-// where UTC is still the prior day) must still read as day 1, not day 0.
-export function computeTripDayNumber(startDate: string, atIso: string): number {
+// startDate itself, counting whole calendar days (not 24h periods) in the
+// viewer's own time zone. startDate is a plain date the traveler picked, so
+// the check-in is compared by its local calendar date, never its UTC one:
+// a 9 pm check-in west of UTC is already the next day in UTC and would
+// otherwise jump to the next day number (issue #629). Clamped to a minimum
+// of 1 so a check-in made before startDate still reads as day 1.
+export function computeTripDayNumber(startDate: string, atIso: string | Date): number {
   const start = Date.UTC(...parseISODateParts(startDate))
-  const at = Date.UTC(...parseISODateParts(atIso))
+  const at = Date.UTC(...localDateParts(new Date(atIso)))
   const diffDays = Math.round((at - start) / (24 * 60 * 60 * 1000))
   return Math.max(1, diffDays + 1)
+}
+
+// The trip's current day for its "Day N" badges and the check-in composer.
+// The server's `trip.dayNumber` is computed against UTC "today"; it still
+// decides whether the trip is running at all (null = not started or closed),
+// but the number shown is recomputed against the viewer's local date.
+export function currentTripDayNumber(
+  trip: { startDate: string; dayNumber: number | null },
+  now: Date = new Date()
+): number | null {
+  if (trip.dayNumber == null) return null
+  return computeTripDayNumber(trip.startDate, now)
 }
 
 export interface TripCheckinEntry {

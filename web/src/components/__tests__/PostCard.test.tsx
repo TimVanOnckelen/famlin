@@ -360,6 +360,12 @@ describe('PostCard', () => {
 
   describe('trip posts', () => {
     it('renders the active trip card: badge, destination, last stop, stops-so-far, and follow CTA', () => {
+      // The badge's day is recomputed from the local date (issue #629): pin it
+      // to the fixture's day 4 (startDate 2026-07-03).
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 6, 6, 12, 0) })
+      onTestFinished(() => {
+        vi.useRealTimers()
+      })
       renderWithQueryClient(<PostCard post={makePost({ type: 'TRIP', content: null, trip: makeTrip() })} />)
       expect(screen.getByText(/Day 4/)).toBeInTheDocument()
       expect(screen.getByText('→ Tuscany & Emilia-Romagna, Italy')).toBeInTheDocument()
