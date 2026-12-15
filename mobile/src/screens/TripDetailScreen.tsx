@@ -33,7 +33,7 @@ import { getUploadUrl } from '@/api/uploads'
 import { formatTime, formatDayMonth } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { patchPostInCaches } from '@/utils/postCache'
-import { splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
+import { currentTripDayNumber, splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
 import { useKindPagedComments, PagedSection } from '@/hooks/useKindPagedComments'
 
 export function TripDetailScreen() {
@@ -296,7 +296,7 @@ export function TripDetailScreen() {
       <CheckInComposerModal
         visible={checkinComposerOpen}
         tripTitle={trip.title}
-        dayNumber={trip.dayNumber ?? 1}
+        dayNumber={currentTripDayNumber(trip) ?? 1}
         submitting={checkinMutation.isPending}
         onCancel={() => setCheckinComposerOpen(false)}
         onSubmit={(data) => checkinMutation.mutate(data)}
@@ -377,7 +377,9 @@ function TripHeader({
         <View style={trip.closed ? styles.closedBadge : styles.activeBadge}>
           <Icon name="briefcase" size={12} color={trip.closed ? colors.tripDark : colors.white} />
           <Text style={trip.closed ? styles.closedBadgeText : styles.activeBadgeText}>
-            {trip.closed ? t('trip.detail.closedBadge') : t('trip.detail.activeBadge', { day: trip.dayNumber ?? 1 })}
+            {trip.closed
+              ? t('trip.detail.closedBadge')
+              : t('trip.detail.activeBadge', { day: currentTripDayNumber(trip) ?? 1 })}
           </Text>
         </View>
         <Text style={styles.title}>{trip.title}</Text>

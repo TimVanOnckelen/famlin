@@ -16,6 +16,7 @@ import { CircleTag } from './CircleTag'
 import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
+import { currentTripDayNumber } from '@/utils/trip'
 
 // The feed card for a TRIP post (design 6a active / 6b closed) — different
 // enough from the generic UPDATE/MILESTONE card (gradient frame, its own
@@ -112,7 +113,9 @@ export function TripCard({ post, showGroup = false }: { post: Post; showGroup?: 
         {trip.dayNumber != null && (
           <View style={styles.activeBadge}>
             <Icon name="briefcase" size={12} color={colors.white} />
-            <Text style={styles.activeBadgeText}>{t('feed.trip.activeBadge', { day: trip.dayNumber })}</Text>
+            <Text style={styles.activeBadgeText}>
+              {t('feed.trip.activeBadge', { day: currentTripDayNumber(trip) })}
+            </Text>
           </View>
         )}
         <View style={styles.authorBadge}>

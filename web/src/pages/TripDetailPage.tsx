@@ -23,7 +23,7 @@ import { Lightbox } from '@/components/Lightbox'
 import { UploadMedia } from '@/components/UploadMedia'
 import { formatDayMonth, formatTime } from '@/utils/time'
 import { usePagedComments } from '@/hooks/usePagedComments'
-import { splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
+import { currentTripDayNumber, splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
 import './TripDetailPage.css'
 
 // Trip journal, reactions and replies. Authors and companions can add
@@ -151,7 +151,9 @@ export function TripDetailPage({
       <section className="trip-detail-header">
         <Badge color="info" variant={trip.closed ? 'outline' : 'solid'}>
           <Icon name="briefcase" size={12} strokeWidth={2.2} />
-          {trip.closed ? t('trip.detail.closedBadge') : t('trip.detail.activeBadge', { day: trip.dayNumber ?? 1 })}
+          {trip.closed
+            ? t('trip.detail.closedBadge')
+            : t('trip.detail.activeBadge', { day: currentTripDayNumber(trip) ?? 1 })}
         </Badge>
         <h1 className="trip-detail-title">{trip.title}</h1>
         {trip.destination && <div className="trip-detail-destination">→ {trip.destination}</div>}
@@ -271,7 +273,7 @@ export function TripDetailPage({
           key={postId}
           postId={postId}
           tripTitle={trip.title}
-          dayNumber={trip.dayNumber!}
+          dayNumber={currentTripDayNumber(trip)!}
           onClose={() => setCheckinOpen(false)}
         />
       )}
