@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.14.0](https://github.com/TimVanOnckelen/famlin/compare/v0.13.0...v0.14.0) (2026-12-18)
+
+
+### Features
+
+* **admin:** make the admin usable on phones ([#423](https://github.com/TimVanOnckelen/famlin/issues/423)) ([8520e21](https://github.com/TimVanOnckelen/famlin/commit/8520e21045d07e6705dbeb434762d3e711db4195))
+* **mobile:** read the feed and write posts without a connection ([3a1fe3c](https://github.com/TimVanOnckelen/famlin/commit/3a1fe3c2966ff177e473443e3c86b8a49aa27ca6))
+* **uploads:** scope legacy uploads to the content that uses them ([3a0fc32](https://github.com/TimVanOnckelen/famlin/commit/3a0fc32d140e6c407a6cf029b487ee5dd7194035))
+
+
+### Bug Fixes
+
+* **admin:** settings tiles, push log padding and member cards on phones ([#423](https://github.com/TimVanOnckelen/famlin/issues/423)) ([0db8bd1](https://github.com/TimVanOnckelen/famlin/commit/0db8bd1383a6b2b91032f29534059316a7c42c67))
+
 ## [0.13.0](https://github.com/TimVanOnckelen/famlin/compare/v0.12.0...v0.13.0) (2026-12-15)
 
 
