@@ -2,7 +2,7 @@ import { UploadProcessingContext } from '@/hooks/useUploadProcessing'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Post, PostPerson, REACTION_TYPES, getUploadUrl } from '@famlin/api-client'
+import { Post, PostPerson, REACTION_TYPES, getUploadUrl, openStreetMapLink } from '@famlin/api-client'
 import { REACTION_EMOJI } from '@/constants/reactions'
 import { Avatar } from '@/components/Avatar'
 import { Badge } from '@/components/Badge'
@@ -21,7 +21,37 @@ import { useAuthStore } from '@/stores/authStore'
 import { formatRelativeDate } from '@/utils/time'
 import { isVideoUrl } from '@/utils/media'
 import { paths } from '@/utils/routes'
+import { useMapConfig } from '@/hooks/useMapConfig'
 import './PostCard.css'
+
+// The post's place, linked to openstreetmap.org (the same link the mobile
+// app's location preview opens) only when the server uses OpenStreetMap; with
+// maps off or an own tile server it's plain text.
+function PostLocation({
+  latitude,
+  longitude,
+  locationName,
+}: {
+  latitude: number
+  longitude: number
+  locationName?: string | null
+}) {
+  const { t } = useTranslation()
+  const mapConfig = useMapConfig()
+  const link = mapConfig ? openStreetMapLink(mapConfig, latitude, longitude) : null
+  const label = (
+    <>
+      <Icon name="map-pin" size={14} />
+      <span>{locationName || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`}</span>
+    </>
+  )
+  if (!link) return <span className="post-location">{label}</span>
+  return (
+    <a className="post-location" href={link} target="_blank" rel="noreferrer" title={t('feed.openLocation')}>
+      {label}
+    </a>
+  )
+}
 
 // Past this many photos the collage becomes a horizontally scrolling gallery
 // instead — every photo stays reachable on the card itself rather than hiding
@@ -352,6 +382,10 @@ function DefaultPostCard({
                 <PersonChip key={person.id} person={person} />
               ))}
             </div>
+          )}
+
+          {post.latitude != null && post.longitude != null && (
+            <PostLocation latitude={post.latitude} longitude={post.longitude} locationName={post.locationName} />
           )}
 
           {sharedWithNames && (

@@ -14,6 +14,7 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchCircleMembers } from '@famlin/api-client'
 import { Avatar } from './Avatar'
 import { colors } from '../constants/colors'
+import { fonts } from '../constants/fonts'
 
 // Who is in this circle — opened by tapping the "shared in <Circle>" tag on a
 // post, which is where a reader wonders "so who actually saw this?".
@@ -102,14 +103,14 @@ const styles = StyleSheet.create({
   },
   headerSpacer: { width: 50 },
   headerTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 17,
     color: colors.textTitle,
     flex: 1,
     textAlign: 'center',
   },
   headerButton: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.primary,
     width: 50,
@@ -117,15 +118,15 @@ const styles = StyleSheet.create({
   },
   body: { padding: 16, gap: 12 },
   hint: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 13,
     color: colors.textMuted,
     lineHeight: 19,
     marginBottom: 4,
   },
-  state: { fontFamily: 'Nunito_400Regular', fontSize: 14, color: colors.textMuted, paddingVertical: 12 },
+  state: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted, paddingVertical: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowInfo: { flex: 1 },
-  rowName: { fontFamily: 'Nunito_700Bold', fontSize: 15, color: colors.textTitle },
-  rowJoined: { fontFamily: 'Nunito_400Regular', fontSize: 12, color: colors.textMuted },
+  rowName: { fontFamily: fonts.bold, fontSize: 15, color: colors.textTitle },
+  rowJoined: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
 })

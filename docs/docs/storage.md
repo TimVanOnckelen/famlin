@@ -16,7 +16,7 @@ If you're installing Famlin for the first time, the defaults from [Server setup]
 | **Media**: photos, videos and avatars members upload | `famlin-uploads` volume at `/app/uploads` | `STORAGE_DRIVER` (default `local`), `UPLOADS_DIR` | Usually the largest by far. Can live in S3 instead, see [below](#option-c-s3-or-an-s3-compatible-service). |
 | **Branding logo** | `/app/uploads/branding/` | (always local) | Always stays on the local uploads volume, even with S3. |
 | **Scheduled backups** | `famlin-backups` volume at `/app/backups` | `BACKUPS_DIR` | Database dumps plus a mirror of the media. See [Maintenance](./maintenance.md#scheduled-backups). |
-| **Temporary files** while processing an upload | container's temp dir (`/tmp`) | (none) | Up to 200 MB per uploaded file, removed right after processing. |
+| **Temporary files** while processing an upload | container's temp dir (`/tmp`) | (none) | Up to the **Largest upload (MB)** admin setting (200 MB by default) per uploaded file, removed right after processing. |
 
 For every uploaded photo, Famlin keeps three copies inside its media storage:
 
@@ -27,7 +27,7 @@ For every uploaded photo, Famlin keeps three copies inside its media storage:
 Videos are stored as uploaded, plus a poster image. Old HEIC photos get a browser-friendly copy under `derived/` the first time someone opens them. Plan for **media storage of about 1.5× the size of what your family uploads**.
 
 :::info[Not the same as "Media integrations"]
-**Immich** and **Local folders** under Server settings → Media are *sources* that members can pick photos from. Famlin only reads from them and never stores its own uploads there. See [Media integrations](./admin-configuration.md#media-integrations). This page is about where Famlin keeps the files that members upload *to Famlin*.
+**Immich** and **Local folders** under Integrations are *sources* that members can pick photos from. Famlin only reads from them and never stores its own uploads there. See [Media integrations](./admin-configuration.md#media-integrations). This page is about where Famlin keeps the files that members upload *to Famlin*.
 :::
 
 ## Choosing where media lives
@@ -262,7 +262,7 @@ docker compose -f docker-compose.yml up -d
 
 ### Keep the uploads volume
 
-Keep the `famlin-uploads` volume mounted, even with S3. Your branding logo always stays there, and `/app/uploads` is the fallback source when you migrate. Also make sure the container has some free temporary space (the container's `/tmp`): each upload, up to 200 MB, is processed there before it goes to the bucket.
+Keep the `famlin-uploads` volume mounted, even with S3. Your branding logo always stays there, and `/app/uploads` is the fallback source when you migrate. Also make sure the container has some free temporary space (the container's `/tmp`): each upload, up to the **Largest upload (MB)** admin setting (200 MB by default), is processed there before it goes to the bucket.
 
 :::note[Tested providers]
 Famlin's S3 driver is tested against MinIO. Other services that implement the S3 API, such as AWS S3, Hetzner Object Storage, Garage, Backblaze B2, Cloudflare R2 and Wasabi, are expected to work, but aren't tested automatically. If you run into a provider-specific issue, please [open an issue](https://github.com/TimVanOnckelen/famlin/issues).
@@ -276,7 +276,7 @@ Famlin can move all media from one storage to the other **while it keeps running
 - photos that aren't copied yet are read from the old storage, which is called the **fallback**;
 - members don't notice anything.
 
-![The Storage page in the admin UI during a migration](./img/admin-storage.png)
+![Integrations → Media storage in the admin UI](./img/admin-storage.png)
 
 ### Step by step: local → S3
 
@@ -331,7 +331,7 @@ Make sure the uploads volume has enough free space for the whole media library f
 - **Rotating credentials is fine** during a migration: the fingerprint identifies a location by driver, bucket, prefix, endpoint and region, not by key. If you change one of those, an interrupted migration doesn't resume, and you start it again from the Storage page.
 - **What's copied:** every media file, including old files from before Famlin tracked uploads. Branding, temporary files and Famlin's own internal files are skipped.
 - **How it's verified:** each copy is read back from the destination and compared by SHA-256 checksum. S3 ETags aren't trusted for this.
-- Errors and conflicts are kept in the Storage page's history. They're operational data, so they aren't part of data exports.
+- Errors and conflicts are kept in the history on Integrations → Media storage. They're operational data, so they aren't part of data exports.
 
 <details>
 <summary>How the migration works under the hood</summary>
@@ -347,8 +347,8 @@ An interrupted migration resumes after a restart only when both locations' finge
 ## Backups and exports with S3
 
 - **S3 is not a backup.** A bucket protects against a failing disk, not against deleting something by accident or a provider problem. Keep an independent copy.
-- **Scheduled backups** ([Maintenance](./maintenance.md#scheduled-backups)) copy media from wherever it lives, primary and fallback, into `/app/backups/uploads/`. With a large library in S3 that means a full local copy. Under **Server settings → Backups**, you can switch off **Include media in backups** if you back up the bucket in another way (for example with bucket versioning or replication). The database dump and the branding logo are always backed up.
-- **Data export** (Server settings → General) has the same **Include media** switch. An export without media is small, but it can only be restored onto a server that can already reach the same media, for example the same bucket. When restoring, Famlin checks that every file the export refers to is present and the right size before it writes anything. See [Restoring from a data export](./maintenance.md#restoring-from-a-data-export).
+- **Scheduled backups** ([Maintenance](./maintenance.md#scheduled-backups)) copy media from wherever it lives, primary and fallback, into `/app/backups/uploads/`. With a large library in S3 that means a full local copy. On the admin **Backups** page, you can switch off **Include media in backups** if you back up the bucket in another way (for example with bucket versioning or replication). The backup zip, the database dump and the branding logo are always backed up; a restore then expects the photos to still be in the bucket.
+- **Data export** (on the admin **Backups** page) has the same **Include media** switch. An export without media is small, but it can only be restored onto a server that can already reach the same media, for example the same bucket, or whose backups volume holds a media mirror with them. When restoring, Famlin checks that every file the export refers to is present and the right size — in the media storage, or else in the mirror, from where it's copied back — before it writes anything. See [Restoring a backup](./maintenance.md#restoring-a-backup).
 
 ## Disk space
 

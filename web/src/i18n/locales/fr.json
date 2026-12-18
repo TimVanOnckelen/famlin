@@ -13,7 +13,12 @@
     "playLivePhoto": "Lire la Live Photo",
     "playVideo": "Lire la vidéo",
     "processing": "Média en cours de traitement…",
-    "processingFailed": "Le traitement du média a échoué"
+    "processingFailed": "Le traitement du média a échoué",
+    "limits": {
+      "tooMany": "Vous pouvez ajouter jusqu'à {{max}} photos ou vidéos ; les autres ont été ignorées.",
+      "fileTooLarge": "« {{name}} » a été ignoré : les fichiers ne peuvent pas dépasser {{max}} Mo.",
+      "videoTooLong": "« {{name}} » a été ignoré : les vidéos ne peuvent pas dépasser {{max}}."
+    }
   },
   "common": {
     "appName": "Famlin",
@@ -60,6 +65,7 @@
     "loadMore": "Afficher plus",
     "loadFailed": "Impossible de charger le fil.",
     "sharedWith": "Partagé avec {{names}}",
+    "openLocation": "Ouvrir dans OpenStreetMap",
     "trip": {
       "activeBadge": "Jour {{day}} · en route",
       "lastStopLabel": "Dernière étape :",
@@ -99,6 +105,7 @@
   },
   "comments": {
     "placeholder": "Écrire un commentaire…",
+    "loadOlder": "Charger les commentaires précédents",
     "send": "Envoyer",
     "sendFailed": "Ton commentaire n'a pas pu être publié. Réessaie.",
     "like": "J'aime",
@@ -198,6 +205,8 @@
     "detailsSaved": "Tes informations ont été enregistrées",
     "detailsFailed": "Impossible d'enregistrer tes informations",
     "emailInUse": "Cette adresse e-mail est déjà utilisée",
+    "emailChangePassword": "Saisissez votre mot de passe actuel pour modifier votre adresse e-mail",
+    "emailChangePasswordWrong": "Le mot de passe actuel est incorrect",
     "title": "Profil",
     "changePhoto": "Changer la photo de profil",
     "photoUploadFailed": "Ta photo n'a pas pu être envoyée. Réessaie.",
@@ -241,23 +250,37 @@
       "nl": "Nederlands",
       "zh": "简体中文",
       "pt-PT": "Português (Portugal)",
-      "fr": "Français"
+      "pt-BR": "Português (Brasil)",
+      "fr": "Français",
+      "es": "Español"
     },
     "notifyNewStory": "Stories (notification sur le téléphone uniquement)",
     "myGiftLists": "Mes listes de cadeaux",
     "notifyGiftList": "Listes de cadeaux",
+    "notifyDirectMessage": "Messages de chat",
     "cropTitle": "Recadrer la photo de profil",
     "cropHint": "Fais glisser la photo pour la placer. Utilise + et − pour zoomer.",
     "cropPreview": "Aperçu de la photo de profil",
     "cropZoomIn": "Zoomer",
     "cropZoomOut": "Dézoomer",
-    "cropSave": "Enregistrer"
+    "cropSave": "Enregistrer",
+    "appearance": {
+      "title": "Apparence",
+      "description": "Choisis l'apparence de Famlin pour toi.",
+      "fellBack": "Le thème choisi n'est plus disponible, le thème par défaut est affiché.",
+      "saveError": "Impossible d'enregistrer votre thème. Veuillez réessayer.",
+      "currentTheme": "Thème : {{name}}",
+      "change": "Modifier"
+    }
   },
   "apiTokens": {
     "menuItem": "Jetons d'API",
     "title": "Jetons d'API",
-    "intro": "Les jetons d'accès personnels permettent d'utiliser l'API Famlin depuis tes propres scripts et intégrations. Un jeton peut faire tout ce que ton compte peut faire : traite-le comme un mot de passe.",
+    "intro": "Les jetons d'accès personnels permettent d'utiliser l'API Famlin depuis tes propres scripts et intégrations. Un jeton agit avec l'accès de ton compte à tes familles : traite-le comme un mot de passe. Il ne peut utiliser des droits d'administrateur que si cela a été autorisé à sa création.",
     "docsLink": "Lire la documentation de l'API",
+    "adminAccessLabel": "Autoriser l'accès administrateur",
+    "adminAccessHint": "Permet à ce jeton de modifier les réglages du serveur, de gérer les utilisateurs et de tout exporter. Laisse cette option désactivée sauf si un script en a vraiment besoin.",
+    "adminAccessBadge": "Admin",
     "nameLabel": "Nom",
     "namePlaceholder": "ex. : Script du cadre photo",
     "expiryLabel": "Expiration",
@@ -297,13 +320,13 @@
   "photos": {
     "title": "Photos",
     "filterLabel": "Filtrer par famille",
-    "allFamilies": "Toutes les familles",
     "filterByPerson": "Filtrer par personne",
     "allPeople": "Tout le monde",
     "empty": "Pas encore de photos",
     "loadFailed": "Impossible de charger les photos.",
     "shareToFeed": "Partager dans le fil",
     "viewPost": "Voir la publication",
+    "openPhoto": "Ouvrir la photo",
     "albumsTitle": "Albums partagés",
     "allPhotosTitle": "Toutes les photos"
   },
@@ -326,6 +349,32 @@
   },
   "chat": {
     "title": "Discussion",
+    "directMessages": "Messages directs",
+    "familyChats": "Discussions familiales",
+    "encryptedPreview": "Message chiffré",
+    "attachmentPreview": "Photo ou vidéo",
+    "unreadCount_one": "{{count}} message non lu",
+    "unreadCount_other": "{{count}} messages non lus",
+    "inboxLoadFailed": "Impossible de charger les discussions.",
+    "backToInbox": "Retour à la boîte de réception",
+    "directMessage": "Message direct",
+    "familyChat": "Discussion familiale",
+    "unavailable": "Cette discussion n'est pas disponible.",
+    "noConversationSelected": "Aucune conversation sélectionnée.",
+    "emptyInbox": "Aucune discussion pour le moment. Utilise le bouton Nouveau message en haut à droite pour en commencer une.",
+    "encryptedMessage": "Message chiffré",
+    "newMessage": "Nouveau message",
+    "searchPeople": "Rechercher des personnes",
+    "peopleLoadFailed": "Impossible de charger les personnes.",
+    "noPeople": "Aucune personne trouvée.",
+    "conversationCreateFailed": "Impossible d'ouvrir la discussion. Réessaie.",
+    "messageLabel": "Message",
+    "uploadFailed": "Impossible d'envoyer la pièce jointe.",
+    "deleteMessage": "Supprimer le message",
+    "deleteConfirm": "Supprimer ce message ?",
+    "replyTo": "Répondre à {{name}}",
+    "replyingTo": "Réponse à {{name}}",
+    "cancelReply": "Annuler la réponse",
     "groupListLabel": "Discussions",
     "noChatGroups": "La discussion n'est encore activée pour aucune de tes familles.",
     "empty": "Pas encore de message. Dis bonjour !",
@@ -385,7 +434,8 @@
       "commentsCountButton_other": "{{count}} réponses",
       "closingLine": "Voyage terminé par {{author}} · {{date}}",
       "emptyTitle": "Le voyage a commencé…",
-      "emptyDescription": "Pas encore d'étape. Dès que {{name}} sera en route, les premières étapes apparaîtront ici."
+      "emptyDescription": "Pas encore d'étape. Dès que {{name}} sera en route, les premières étapes apparaîtront ici.",
+      "loadEarlierDays": "Charger les jours précédents"
     },
     "checkin": {
       "headerTitle": "Étape",
@@ -420,7 +470,8 @@
       "commentsSectionTitle": "Commentaires",
       "emptyTitle": "Pas encore de photos",
       "emptyDescription": "Sois le premier à ajouter des photos à cet album.",
-      "emptyClosedDescription": "Cet album a été clos avant que des photos y soient ajoutées."
+      "emptyClosedDescription": "Cet album a été clos avant que des photos y soient ajoutées.",
+      "loadMorePhotos": "Charger plus de photos"
     }
   },
   "circles": {
@@ -486,7 +537,9 @@
     "deleteFailed": "La publication n'a pas pu être supprimée. Réessaie."
   },
   "a11y": {
-    "skipToContent": "Aller au contenu"
+    "skipToContent": "Aller au contenu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
@@ -525,7 +578,15 @@
     "empty": "Aucune publication trouvée. Essaie une autre recherche.",
     "noGroups": "Rejoins une famille pour chercher dans ses publications.",
     "loadFailed": "Impossible de charger les résultats.",
-    "loadMore": "Charger plus"
+    "loadMore": "Charger plus",
+    "resultsType": "Type de résultats",
+    "tabPosts": "Publications",
+    "tabPhotos": "Photos",
+    "photosPlaceholder": "Rechercher des photos…",
+    "photosHint": "Recherche ce qui figure dans les albums photo liés de votre famille, comme « plage » ou « gâteau d'anniversaire ».",
+    "photosPrompt": "Décrivez ce qu'il y a sur l'image pour trouver des photos dans les albums liés de cette famille.",
+    "photosNotSearchable": "Cette famille n'a aucun album photo lié à rechercher.",
+    "photosEmpty": "Aucune photo ne correspond à « {{query}} »."
   },
   "join": {
     "title": "Rejoindre ta famille",
@@ -553,6 +614,9 @@
   "members": {
     "title": "Membres",
     "description": "Tes familles et les cercles dont tu fais partie.",
+    "searchPlaceholder": "Rechercher des membres…",
+    "adminsOnly": "Admins uniquement",
+    "noResults": "Aucun membre ne correspond à tes filtres.",
     "yourCircles": "Tes cercles",
     "noCircles": "Tu ne fais partie d'aucun cercle dans cette famille.",
     "noFamilies": "Tu ne fais encore partie d'aucune famille. Demande à l'administrateur de ta famille de t'ajouter.",
@@ -562,7 +626,21 @@
     "circlesFailed": "Impossible de charger tes cercles dans cette famille.",
     "circleMembersFailed": "Impossible de charger les membres de ce cercle.",
     "count_one": "{{count}} membre",
-    "count_other": "{{count}} membres"
+    "count_other": "{{count}} membres",
+    "familyAdminBadge": "Admin de la famille",
+    "appoint": "Nommer {{name}} admin de la famille",
+    "appointShort": "Nommer admin",
+    "demote": "Retirer {{name}} des admins de la famille",
+    "demoteShort": "Retirer admin",
+    "remove": "Retirer {{name}} de cette famille",
+    "removeShort": "Retirer",
+    "removeConfirm": "Retirer {{name}} de {{family}} ? Cette personne quitte aussi tous les cercles de cette famille.",
+    "lastAdminConfirm": "Vous êtes le dernier admin de la famille. Si vous renoncez, seul un admin du serveur pourra gérer cette famille. Continuer ?",
+    "manage": {
+      "invites": "Invitations",
+      "settings": "Paramètres de la famille",
+      "circles": "Gérer les cercles"
+    }
   },
   "giftList": {
     "badge": "LISTE DE CADEAUX",
@@ -615,7 +693,18 @@
     "exclusionPerson": "Personne {{number}}",
     "addExclusion": "Ajouter une exclusion",
     "saveSettings": "Enregistrer les réglages",
-    "photoUploadFailed": "La photo n'a pas pu être envoyée. Essaie avec une autre."
+    "photoUploadFailed": "La photo n'a pas pu être envoyée. Essaie avec une autre.",
+    "addGuest": "Ajouter une liste pour quelqu'un sans compte",
+    "addGuestSubmit": "Ajouter la liste",
+    "guestNamePlaceholder": "Nom, p. ex. un enfant",
+    "guestHint": "Pour les enfants ou toute personne absente de Famlin. Vous tenez sa liste à jour ; elle ne participe pas au tirage.",
+    "guestBadge": "Sans compte",
+    "guestManagedBy": "Tenue par {{name}}",
+    "guestManagedByYou": "Tenue par vous",
+    "renameGuest": "Renommer",
+    "renameGuestPrompt": "Nouveau nom",
+    "removeGuest": "Supprimer la liste",
+    "removeGuestConfirm": "Supprimer la liste de {{name}} et tous ses souhaits ?"
   },
   "wiki": {
     "title": "Wiki de la famille",
@@ -686,5 +775,149 @@
     "saveFailed": "Impossible d'enregistrer la page.",
     "save": "Enregistrer",
     "saving": "Enregistrement…"
+  },
+  "calendarFeed": {
+    "title": "Abonnement au calendrier",
+    "description": "Abonnez-vous aux événements de votre famille dans Google Agenda, Calendrier d'Apple ou Outlook. Le flux contient les événements de toutes vos familles (les 3 derniers mois et tout ce qui est à venir) et indique si vous y participez.",
+    "create": "Créer un lien d'abonnement",
+    "urlLabel": "Votre lien d'abonnement",
+    "copy": "Copier",
+    "copied": "Copié",
+    "shownOnce": "Ce lien n'est affiché qu'une seule fois : copiez-le maintenant. Gardez-le privé : toute personne qui le possède peut voir les événements de votre famille.",
+    "openInApp": "Ouvrir dans l'app de calendrier",
+    "createdAt": "Créé le {{date}}",
+    "lastUsed": "Dernière utilisation le {{date}}",
+    "neverUsed": "Pas encore utilisé par une app de calendrier",
+    "regenerate": "Générer un nouveau lien",
+    "regenerateConfirm": "Créer un nouveau lien ? L'ancien lien cessera de fonctionner et les calendriers abonnés ne seront plus mis à jour.",
+    "revoke": "Désactiver",
+    "revokeConfirm": "Désactiver l'abonnement au calendrier ? Le lien cessera de fonctionner et les calendriers abonnés ne seront plus mis à jour.",
+    "createFailed": "Le lien d'abonnement n'a pas pu être créé. Veuillez réessayer.",
+    "revokeFailed": "L'abonnement n'a pas pu être désactivé. Veuillez réessayer.",
+    "loadFailed": "Votre abonnement au calendrier n'a pas pu être chargé.",
+    "howTo": "Comment s'abonner",
+    "howToGoogle": "Google Agenda : Autres agendas → + → À partir de l'URL, puis collez le lien.",
+    "howToApple": "Calendrier d'Apple : Fichier → Nouvel abonnement à un calendrier, puis collez le lien.",
+    "howToOutlook": "Outlook : Ajouter un calendrier → S'abonner à partir du web, puis collez le lien.",
+    "howToNote": "Les apps de calendrier actualisent les abonnements à leur propre rythme ; les modifications peuvent donc mettre quelques heures à apparaître."
+  },
+  "familyAdmin": {
+    "actionFailed": "Cela n’a pas fonctionné. Réessayez.",
+    "invites": {
+      "title": "Invitations",
+      "emailLabel": "E-mail (facultatif)",
+      "emailPlaceholder": "nom@exemple.fr",
+      "expiryLabel": "Expire après",
+      "expiryNever": "Jamais",
+      "expiryDays_one": "{{count}} jour",
+      "expiryDays_other": "{{count}} jours",
+      "create": "Créer une invitation",
+      "loadFailed": "Impossible de charger les invitations.",
+      "empty": "Aucune invitation pour l’instant.",
+      "anyone": "Invitation ouverte",
+      "usedBy": "Utilisée par {{name}}",
+      "expired": "Expirée",
+      "pending": "En attente",
+      "createdBy": "créée par {{name}}",
+      "copy": "Copier le lien",
+      "copied": "Copié",
+      "revoke": "Révoquer",
+      "revokeConfirm": "Révoquer cette invitation ? Le lien cessera de fonctionner."
+    },
+    "settings": {
+      "title": "Paramètres de la famille",
+      "loadFailed": "Impossible de charger les paramètres de la famille.",
+      "nameLabel": "Nom",
+      "descriptionLabel": "Description",
+      "chitchat": "Discussion de famille",
+      "stories": "Stories",
+      "postTypes": "Types de publications que les membres peuvent créer",
+      "save": "Enregistrer",
+      "postType": {
+        "UPDATE": "Actualité",
+        "MILESTONE": "Étape marquante",
+        "POLL": "Sondage",
+        "EVENT": "Événement",
+        "TRIP": "Voyage",
+        "ALBUM": "Album",
+        "GIFT_LIST": "Liste de cadeaux"
+      }
+    },
+    "circles": {
+      "title": "Gérer les cercles",
+      "hint": "Les cercles sont des groupes privés au sein de cette famille. Les admins gèrent qui en fait partie mais ne peuvent pas lire leurs publications.",
+      "nameLabel": "Nom du cercle",
+      "descriptionLabel": "Description",
+      "namePlaceholder": "Nom du nouveau cercle",
+      "create": "Créer",
+      "loadFailed": "Impossible de charger les cercles.",
+      "empty": "Aucun cercle pour l’instant.",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer le cercle « {{name}} » ?",
+      "deleteContentConfirm": "« {{name}} » contient encore {{postCount}} publications et {{wikiPageCount}} pages de wiki. Supprimer le cercle les supprime aussi définitivement. Tout supprimer ?",
+      "removeMember": "Retirer {{name}} du cercle",
+      "addMember": "Ajouter un membre",
+      "add": "Ajouter"
+    }
+  },
+  "social": {
+    "nav": {
+      "label": "Sections",
+      "members": "Membres",
+      "onThisDay": "Ce jour-là",
+      "wiki": "Wiki familial",
+      "giftLists": "Listes de cadeaux",
+      "families": "Vos familles"
+    },
+    "composer": {
+      "label": "Partager quelque chose",
+      "prompt": "Quoi de neuf dans la famille, {{name}} ?",
+      "photo": "Photo",
+      "milestone": "Étape clé",
+      "poll": "Sondage"
+    },
+    "search": {
+      "placeholder": "Rechercher dans {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "Thèmes",
+    "breadcrumb": "Profil / Apparence",
+    "back": "Retour au profil",
+    "subtitle": "Changez l'apparence de Famlin pour vous. Vos publications, vos familles et vos réglages restent exactement les mêmes.",
+    "filterLabel": "Filtrer les thèmes",
+    "thumbLabel": "Aperçu du thème {{name}}",
+    "inUse": "Utilisé",
+    "apply": "Appliquer",
+    "applyNamed": "Appliquer {{name}}",
+    "preview": "Aperçu",
+    "previewNamed": "Aperçu de {{name}}",
+    "previewing": "Aperçu de {{name}}",
+    "cancel": "Annuler",
+    "useServerDefault": "Utiliser le thème par défaut du serveur ({{theme}})",
+    "followingServerDefault": "Vous suivez le thème par défaut du serveur ({{theme}}).",
+    "none": "Il n'y a pas d'autre thème au choix.",
+    "footer": "Les couleurs de votre famille sont conservées dans chaque thème. L'administrateur du serveur choisit les thèmes proposés ici.",
+    "tags": {
+      "all": "Tous",
+      "modern": "Moderne",
+      "retro": "Rétro",
+      "default": "Par défaut"
+    },
+    "community": "Communauté",
+    "by": "par {{name}}",
+    "screenshots": "Captures d'écran de {{name}}",
+    "screenshotOpen": "Agrandir la capture d'écran : {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} sur {{total}})",
+    "screenshotPrevious": "Précédent",
+    "screenshotNext": "Suivant",
+    "screenshotDevice": {
+      "desktop": "Ordinateur",
+      "mobile": "Téléphone"
+    }
+  },
+  "navLinks": {
+    "title": "Liens de la famille"
   }
 }

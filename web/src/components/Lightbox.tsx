@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { UploadMedia } from '@/components/UploadMedia'
 import './PostCard.css'
 
@@ -8,12 +8,17 @@ export function Lightbox({
   assetUrls,
   initialIndex,
   onClose,
+  renderActions,
 }: {
   assetUrls: string[]
   initialIndex: number
   onClose: () => void
+  // Optional controls for the item being shown (e.g. the search page's
+  // "View post"), rendered in a bar below the media.
+  renderActions?: (index: number) => ReactNode
 }) {
   const [index, setIndex] = useState(initialIndex)
+  const actions = renderActions?.(index)
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -57,6 +62,11 @@ export function Lightbox({
         >
           ›
         </button>
+      )}
+      {actions && (
+        <div className="lightbox-actions" onClick={(e) => e.stopPropagation()}>
+          {actions}
+        </div>
       )}
     </div>
   )

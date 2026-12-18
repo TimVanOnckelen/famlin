@@ -20,7 +20,7 @@
   height: 20px;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-knob);
   transition: transform 0.15s ease;
 }
 
@@ -34,5 +34,5 @@
 
 .fam-switch:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }

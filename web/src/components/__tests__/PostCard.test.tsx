@@ -1,9 +1,19 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { PostCard } from '@/components/PostCard'
 import { makePost, makePoll, makeEvent, makeTrip, makeAlbum, renderWithQueryClient } from '@/test/fixtures'
-import { Post, reactToPost, rsvpEvent, toggleFavoritePost, votePoll } from '@famlin/api-client'
+import {
+  DEFAULT_MAP_CONFIG,
+  Post,
+  fetchMapConfig,
+  fetchServerInfo,
+  reactToPost,
+  rsvpEvent,
+  toggleFavoritePost,
+  votePoll,
+  type ServerInfo,
+} from '@famlin/api-client'
 
 vi.mock('@famlin/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@famlin/api-client')>()),
@@ -11,13 +21,67 @@ vi.mock('@famlin/api-client', async (importOriginal) => ({
   toggleFavoritePost: vi.fn().mockResolvedValue({ favorited: true }),
   votePoll: vi.fn(),
   rsvpEvent: vi.fn(),
+  fetchServerInfo: vi.fn(),
+  fetchMapConfig: vi.fn(),
 }))
+
+const osmServer = () => {
+  vi.mocked(fetchServerInfo).mockResolvedValue({ version: '0.13.0', features: ['mapSettings'] } as ServerInfo)
+  vi.mocked(fetchMapConfig).mockResolvedValue(DEFAULT_MAP_CONFIG)
+}
 
 beforeEach(() => {
   vi.clearAllMocks()
+  osmServer()
 })
 
 describe('PostCard', () => {
+  it('links a post with a location to OpenStreetMap', async () => {
+    renderWithQueryClient(
+      <PostCard post={makePost({ latitude: 51.0543, longitude: 3.7174, locationName: 'Korenmarkt, Gent' })} />
+    )
+    const link = await screen.findByRole('link', { name: /Korenmarkt, Gent/ })
+    expect(link).toHaveAttribute(
+      'href',
+      'https://www.openstreetmap.org/?mlat=51.0543&mlon=3.7174#map=16/51.0543/3.7174'
+    )
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  it('shows the place as plain text when the server turned maps off or uses its own tiles', async () => {
+    for (const provider of ['off', 'custom'] as const) {
+      vi.mocked(fetchMapConfig).mockResolvedValue({
+        provider,
+        tileUrl: provider === 'custom' ? 'https://t.example/{z}/{x}/{y}.png' : null,
+        attribution: null,
+        geocodingUrl: null,
+      })
+      const { unmount } = renderWithQueryClient(
+        <PostCard post={makePost({ latitude: 51.0543, longitude: 3.7174, locationName: 'Korenmarkt, Gent' })} />
+      )
+      await waitFor(() => expect(fetchMapConfig).toHaveBeenCalled())
+      expect(screen.getByText('Korenmarkt, Gent')).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /Korenmarkt, Gent/ })).not.toBeInTheDocument()
+      unmount()
+      vi.mocked(fetchMapConfig).mockClear()
+    }
+  })
+
+  it('keeps linking to OpenStreetMap on a server that predates the map setting', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '0.12.0', features: ['customNavLinks'] } as ServerInfo)
+    renderWithQueryClient(<PostCard post={makePost({ latitude: 51.0543, longitude: 3.7174, locationName: 'Gent' })} />)
+    expect(await screen.findByRole('link', { name: /Gent/ })).toBeInTheDocument()
+    expect(fetchMapConfig).not.toHaveBeenCalled()
+  })
+
+  it('shows coordinates when a located post has no place name, and nothing without a location', async () => {
+    const { unmount } = renderWithQueryClient(<PostCard post={makePost({ latitude: 51.0543, longitude: 3.7174 })} />)
+    expect(await screen.findByRole('link', { name: /51\.05430, 3\.71740/ })).toBeInTheDocument()
+    unmount()
+    renderWithQueryClient(<PostCard post={makePost()} />)
+    expect(screen.queryByTitle('Open in OpenStreetMap')).not.toBeInTheDocument()
+  })
+
   it('renders a standard post with author, content, and counts', () => {
     renderWithQueryClient(<PostCard post={makePost({ likeCount: 3, commentCount: 2 })} />)
     expect(screen.getByText('Grandpa John')).toBeInTheDocument()
@@ -296,6 +360,12 @@ describe('PostCard', () => {
 
   describe('trip posts', () => {
     it('renders the active trip card: badge, destination, last stop, stops-so-far, and follow CTA', () => {
+      // The badge's day is recomputed from the local date (issue #629): pin it
+      // to the fixture's day 4 (startDate 2026-07-03).
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 6, 6, 12, 0) })
+      onTestFinished(() => {
+        vi.useRealTimers()
+      })
       renderWithQueryClient(<PostCard post={makePost({ type: 'TRIP', content: null, trip: makeTrip() })} />)
       expect(screen.getByText(/Day 4/)).toBeInTheDocument()
       expect(screen.getByText('→ Tuscany & Emilia-Romagna, Italy')).toBeInTheDocument()

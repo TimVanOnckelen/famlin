@@ -8,26 +8,45 @@ export function ProfileDetailsForm({ user, onSaved }: { user: User; onSaved: (us
   const { t } = useTranslation()
   const [name, setName] = useState(user.name)
   const [email, setEmail] = useState(user.email)
+  const [currentPassword, setCurrentPassword] = useState('')
   const mutation = useMutation({
-    mutationFn: (details: { name: string; email: string }) => updateMe(details),
+    mutationFn: (details: { name: string; email: string; currentPassword?: string }) => updateMe(details),
     onSuccess: (updated) => {
       setName(updated.name)
       setEmail(updated.email)
+      setCurrentPassword('')
       onSaved(updated)
     },
   })
-  const changed = name.trim() !== user.name || email.trim().toLowerCase() !== user.email.toLowerCase()
+  const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase()
+  const changed = name.trim() !== user.name || emailChanged
+  // The server only lets an account with a password change its address after
+  // confirming that password (the address is the sign-in identity).
+  const needsPassword = emailChanged && user.hasPassword
+  const errorCode =
+    isAxiosError(mutation.error) && mutation.error.response?.status === 403
+      ? (mutation.error.response.data as { code?: string } | undefined)?.code
+      : undefined
+  const passwordRejected = errorCode === 'currentPasswordIncorrect' || errorCode === 'currentPasswordRequired'
   const error = mutation.isError
     ? t(
-        isAxiosError(mutation.error) && mutation.error.response?.status === 409
-          ? 'profile.emailInUse'
-          : 'profile.detailsFailed'
+        passwordRejected
+          ? errorCode === 'currentPasswordIncorrect'
+            ? 'profile.emailChangePasswordWrong'
+            : 'profile.emailChangePassword'
+          : isAxiosError(mutation.error) && mutation.error.response?.status === 409
+            ? 'profile.emailInUse'
+            : 'profile.detailsFailed'
       )
     : null
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (changed && name.trim() && !mutation.isPending)
-      mutation.mutate({ name: name.trim(), email: email.trim().toLowerCase() })
+    if (changed && name.trim() && !mutation.isPending && (!needsPassword || currentPassword))
+      mutation.mutate({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        ...(needsPassword ? { currentPassword } : {}),
+      })
   }
   return (
     <section className="profile-section" aria-labelledby="profile-details-title">
@@ -71,6 +90,32 @@ export function ProfileDetailsForm({ user, onSaved }: { user: User; onSaved: (us
             }}
           />
         </label>
+        {needsPassword && (
+          <label className="field">
+            <span className="field-label">{t('profile.currentPassword')}</span>
+            <input
+              className="field-input"
+              name="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              value={currentPassword}
+              maxLength={200}
+              required
+              disabled={mutation.isPending}
+              aria-invalid={passwordRejected ? true : undefined}
+              aria-describedby="profile-details-password-hint"
+              onChange={(event) => {
+                setCurrentPassword(event.target.value)
+                mutation.reset()
+              }}
+            />
+          </label>
+        )}
+        {needsPassword && (
+          <p className="field-hint" id="profile-details-password-hint">
+            {t('profile.emailChangePassword')}
+          </p>
+        )}
         {error && (
           <p className="profile-error" role="alert">
             {error}
@@ -81,7 +126,11 @@ export function ProfileDetailsForm({ user, onSaved }: { user: User; onSaved: (us
             {t('profile.detailsSaved')}
           </p>
         )}
-        <button className="btn btn-primary" type="submit" disabled={!changed || !name.trim() || mutation.isPending}>
+        <button
+          className="btn btn-primary"
+          type="submit"
+          disabled={!changed || !name.trim() || mutation.isPending || (needsPassword && !currentPassword)}
+        >
           {mutation.isPending ? t('common.loading') : t('profile.saveDetails')}
         </button>
       </form>

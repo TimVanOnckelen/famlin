@@ -13,6 +13,8 @@ import {
   getDismissedServerVersion,
   shouldShowOldServerBanner,
 } from '@/utils/serverVersion'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 export const SERVER_VERSIONS_DOCS_URL = 'https://famlin.app/docs/maintenance#app-and-server-versions'
 
@@ -88,7 +90,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.updateBg,
     borderColor: colors.updateBorder,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: radii.card,
     padding: 14,
     marginBottom: 10,
   },
@@ -97,11 +99,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   title: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     color: colors.updateText,
   },
   message: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     color: colors.textBody,
   },
   link: {
@@ -111,7 +113,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   linkText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     color: colors.primary,
   },
 })

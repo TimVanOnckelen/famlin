@@ -214,6 +214,11 @@ export function invalidateSessionCache(userId: string) {
   sessionCache.delete(userId)
 }
 
+// After a restore on a running server every user's tokenVersion changed at once.
+export function clearSessionCache() {
+  sessionCache.clear()
+}
+
 // Confirms a decoded token still corresponds to an existing user at its
 // issued tokenVersion — the DB check that `verifyToken`/`verifyMediaToken`
 // (signature + expiry only) can't do on their own. Used by the /uploads auth
@@ -283,6 +288,42 @@ export async function authenticateMediaRequest(request: FastifyRequest): Promise
 export function requireAdmin(request: FastifyRequest, reply: FastifyReply): boolean {
   if (!request.user?.isAdmin) {
     reply.status(403).send({ error: getT(request)('errors.adminRequired') })
+    return true
+  }
+  return false
+}
+
+// requireAdmin, and only from a signed-in session — never an API token, even
+// one with admin access (key material, destructive restores). Same contract.
+export function requireAdminSession(request: FastifyRequest, reply: FastifyReply): boolean {
+  if (requireAdmin(request, reply)) return true
+  if (request.authMethod !== 'session') {
+    reply.status(403).send({ error: getT(request)('errors.sessionRequired') })
+    return true
+  }
+  return false
+}
+
+// Returns true (and sends a 403) unless the caller is a server admin or a
+// family admin of groupId (GroupMember.role 'ADMIN'). Session-only, like
+// requireAdminSession: a leaked API token must not manage a family. Same
+// contract as requireAdmin: callers MUST `return` when this returns true.
+export async function requireFamilyAdmin(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  groupId: string
+): Promise<boolean> {
+  if (request.authMethod !== 'session') {
+    reply.status(403).send({ error: getT(request)('errors.sessionRequired') })
+    return true
+  }
+  if (request.user?.isAdmin) return false
+  const membership = await prisma.groupMember.findUnique({
+    where: { groupId_userId: { groupId, userId: request.user!.id } },
+    select: { role: true },
+  })
+  if (membership?.role !== 'ADMIN') {
+    reply.status(403).send({ error: getT(request)('errors.familyAdminRequired') })
     return true
   }
   return false

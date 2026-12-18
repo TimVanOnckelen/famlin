@@ -55,8 +55,12 @@ export function PhotosPage({
   const groupsQuery = useQuery({ queryKey: ['groups'], queryFn: fetchGroups })
   const groups = groupsQuery.data ?? []
 
-  // Default to first group if user has groups
-  const activeGroupId = selectedGroupId ?? groups[0]?.id ?? null
+  // The photo timeline, people and albums endpoints are all single-family, so
+  // the Photos tab always shows exactly one family: the picked one, else the
+  // first. There is deliberately no "All families" chip (mobile has none
+  // either) — it used to show here while still loading only the first family.
+  const activeGroupId =
+    (selectedGroupId && groups.some((g) => g.id === selectedGroupId) ? selectedGroupId : groups[0]?.id) ?? null
 
   const peopleQuery = useQuery({
     queryKey: ['media-people', activeGroupId],
@@ -174,18 +178,17 @@ export function PhotosPage({
       <div className="photos-column">
         {groups.length > 1 && (
           <div className="photos-filter" role="group" aria-label={t('photos.filterLabel')}>
-            <button
-              className={`filter-chip${selectedGroupId === null ? ' filter-chip-active' : ''}`}
-              onClick={() => setSelectedGroupId(null)}
-            >
-              {t('photos.allFamilies')}
-            </button>
             {groups.map((group) => (
               <button
                 key={group.id}
-                className={`filter-chip${selectedGroupId === group.id ? ' filter-chip-active' : ''}`}
-                onClick={() => setSelectedGroupId(group.id)}
-                aria-pressed={selectedGroupId === group.id}
+                className={`filter-chip${activeGroupId === group.id ? ' filter-chip-active' : ''}`}
+                onClick={() => {
+                  setSelectedGroupId(group.id)
+                  // Person ids are per family, so a filter from the previous
+                  // family would 404 the new family's timeline.
+                  setSelectedPersonId(null)
+                }}
+                aria-pressed={activeGroupId === group.id}
               >
                 {group.name}
               </button>
@@ -348,22 +351,26 @@ function AlbumTile({ post, onOpen }: { post: Post; onOpen: () => void }) {
 interface PhotoTileProps {
   photo: PhotoItem
   onOpen: () => void
-  onShare: () => void
+  onShare?: () => void
+  // Opens the post that embeds this photo (items carrying a postId), where it
+  // can be liked, commented on and favorited. Used by the search page.
+  onViewPost?: () => void
 }
 
-function PhotoTile({ photo, onOpen, onShare }: PhotoTileProps) {
+export function PhotoTile({ photo, onOpen, onShare, onViewPost }: PhotoTileProps) {
   const { t } = useTranslation()
-  const [showActions, setShowActions] = useState(false)
   const mediaUrl = photo.type === 'VIDEO' ? photo.originalUrl : photo.previewUrl
 
   return (
-    <div className="photo-tile" onMouseEnter={() => setShowActions(true)} onMouseLeave={() => setShowActions(false)}>
+    // The actions overlay is always in the DOM (so its buttons stay in the Tab
+    // order) and revealed by CSS on hover or when focus is inside the tile.
+    <div className="photo-tile">
       <div
         className="photo-tile-button"
         role="button"
         tabIndex={0}
         onClick={onOpen}
-        aria-label={photo.albumName || 'Open photo'}
+        aria-label={photo.albumName || t('photos.openPhoto')}
         onKeyDown={(event) => {
           if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault()
@@ -379,11 +386,18 @@ function PhotoTile({ photo, onOpen, onShare }: PhotoTileProps) {
         />
       </div>
 
-      {showActions && photo.source === 'album' && (
+      {((onShare && photo.source === 'album') || (onViewPost && photo.postId)) && (
         <div className="photo-tile-actions">
-          <button className="photo-tile-action" onClick={onShare} title={t('photos.shareToFeed')}>
-            {t('photos.shareToFeed')}
-          </button>
+          {onViewPost && photo.postId && (
+            <button className="photo-tile-action" onClick={onViewPost} title={t('photos.viewPost')}>
+              {t('photos.viewPost')}
+            </button>
+          )}
+          {onShare && photo.source === 'album' && (
+            <button className="photo-tile-action" onClick={onShare} title={t('photos.shareToFeed')}>
+              {t('photos.shareToFeed')}
+            </button>
+          )}
         </div>
       )}
     </div>

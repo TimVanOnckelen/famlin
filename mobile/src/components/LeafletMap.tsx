@@ -1,6 +1,10 @@
 import React, { useMemo, useRef } from 'react'
-import { StyleProp, ViewStyle } from 'react-native'
+import { Linking, StyleProp, ViewStyle } from 'react-native'
 import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview'
+import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes'
+
+import { LEAFLET_CSS, LEAFLET_JS, MARKER_ICON, MARKER_ICON_2X, MARKER_SHADOW } from '@/vendor/leaflet.generated'
+import { scriptString } from '@/utils/mapConfig'
 
 // react-native-webview 14.0.1's index.d.ts defaults WebView's props generic to
 // `undefined` (13.x had `{}`), which collapses its props to `never`. Pin the
@@ -9,6 +13,10 @@ import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview'
 const WebView = RNWebView as typeof RNWebView<{}>
 
 interface LeafletMapProps {
+  // Leaflet URL template from the server's map setting (useMapConfig).
+  tileUrl: string
+  // The map credit as HTML (mapAttributionHtml), already escaped.
+  attributionHtml: string
   latitude: number
   longitude: number
   zoom?: number
@@ -17,26 +25,35 @@ interface LeafletMapProps {
   onPick?: (coords: { latitude: number; longitude: number }) => void
 }
 
-// Renders OpenStreetMap tiles via Leaflet inside a WebView — no native map SDK
+// Page origin for the inline HTML. Without one the WebView sends tile requests
+// with no Referer, which OpenStreetMap's tile servers block.
+const MAP_BASE_URL = 'https://famlin.app/'
+
+// Renders map tiles (OpenStreetMap's, or the server admin's own tile server)
+// via Leaflet inside a WebView — no native map SDK
 // (and no Google/Apple Maps API key) is required on either platform this way.
+// Leaflet itself is bundled (src/vendor/leaflet.generated.ts), not loaded from a
+// CDN, so only the map tiles come from the network.
 function buildHtml({
+  tileUrl,
+  attributionHtml,
   latitude,
   longitude,
   zoom,
   interactive,
-}: Required<Pick<LeafletMapProps, 'latitude' | 'longitude' | 'zoom' | 'interactive'>>) {
+}: Required<Omit<LeafletMapProps, 'style' | 'onPick'>>) {
   return `<!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>${LEAFLET_CSS}</style>
   <style>
     html, body, #map { height: 100%; margin: 0; padding: 0; }
   </style>
 </head>
 <body>
   <div id="map"></div>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>${LEAFLET_JS}</script>
   <script>
     const map = L.map('map', {
       zoomControl: ${interactive},
@@ -49,17 +66,25 @@ function buildHtml({
       attributionControl: true,
     }).setView([${latitude}, ${longitude}], ${zoom});
 
-    // CARTO Voyager — OSM data rendered with a light, colorful style (green parks,
-    // blue water, white/yellow roads) similar to Google Maps, unlike the more
-    // muted default OSM tile style.
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    // OpenStreetMap's standard tiles by default: free and keyless. OSM's tile
+    // usage policy requires an identifying Referer, which the WebView only
+    // sends because its source has a baseUrl (below).
+    L.tileLayer(${scriptString(tileUrl)}, {
       maxZoom: 19,
-      subdomains: 'abcd',
-      detectRetina: true,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      attribution: ${scriptString(attributionHtml)},
     }).addTo(map);
 
-    let marker = L.marker([${latitude}, ${longitude}]).addTo(map);
+    // Leaflet's default icon resolves its image paths from the stylesheet's URL,
+    // which an inline stylesheet doesn't have; use the bundled images directly.
+    const icon = L.icon({
+      iconUrl: '${MARKER_ICON}',
+      iconRetinaUrl: '${MARKER_ICON_2X}',
+      shadowUrl: '${MARKER_SHADOW}',
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      shadowSize: [41, 41],
+    });
+    let marker = L.marker([${latitude}, ${longitude}], { icon }).addTo(map);
 
     if (${interactive}) {
       map.on('click', (e) => {
@@ -80,15 +105,34 @@ function buildHtml({
 </html>`
 }
 
-export function LeafletMap({ latitude, longitude, zoom = 15, interactive = false, style, onPick }: LeafletMapProps) {
+export function LeafletMap({
+  tileUrl,
+  attributionHtml,
+  latitude,
+  longitude,
+  zoom = 15,
+  interactive = false,
+  style,
+  onPick,
+}: LeafletMapProps) {
   const webviewRef = useRef<InstanceType<typeof WebView>>(null)
   const html = useMemo(
-    () => buildHtml({ latitude, longitude, zoom, interactive }),
+    () => buildHtml({ tileUrl, attributionHtml, latitude, longitude, zoom, interactive }),
     // Intentionally built once — subsequent marker moves happen imperatively via
     // window.setMarker so the WebView (and Leaflet map instance) isn't torn down.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
+
+  // The map page itself is the only document the WebView may show. Anything
+  // else (the attribution links) opens in the browser instead of replacing the
+  // map inside its small frame with no way back.
+  function handleNavigation(request: ShouldStartLoadRequest) {
+    const { url } = request
+    if (url === MAP_BASE_URL || url.startsWith('about:') || url.startsWith('data:')) return true
+    if (/^https?:\/\//.test(url)) Linking.openURL(url).catch(() => {})
+    return false
+  }
 
   function handleMessage(event: WebViewMessageEvent) {
     if (!onPick) return
@@ -103,9 +147,10 @@ export function LeafletMap({ latitude, longitude, zoom = 15, interactive = false
   return (
     <WebView
       ref={webviewRef}
-      source={{ html }}
+      source={{ html, baseUrl: MAP_BASE_URL }}
       style={style}
       onMessage={handleMessage}
+      onShouldStartLoadWithRequest={handleNavigation}
       scrollEnabled={false}
       originWhitelist={['*']}
     />

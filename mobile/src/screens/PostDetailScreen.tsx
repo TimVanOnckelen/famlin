@@ -14,11 +14,14 @@ import {
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation, useRoute } from '@react-navigation/native'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import * as ImagePicker from 'expo-image-picker'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
+import { elevation } from '@/constants/elevation'
 import { Icon } from '@/components/Icon'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
 import { UploadProgressOverlay } from '@/components/UploadProgressOverlay'
@@ -33,11 +36,12 @@ import { postTypeRenderers } from '@/components/postTypes'
 import { Comment, ReactionType } from '@/types'
 import {
   fetchPost,
-  fetchComments,
+  fetchCommentsPage,
+  flattenCommentPages,
+  pagedCommentsQueryKey,
   fetchGroupMembers,
   GroupMember,
   CommentGroup,
-  MAX_COMMENT_ATTACHMENTS,
   createComment,
   reactToComment,
   updatePost,
@@ -55,6 +59,7 @@ import { formatRelativeDate } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useReactToPost, useToggleFavorite } from '@/hooks/usePostMutations'
 import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
+import { useServerLimits } from '@/hooks/useServerInfo'
 
 // Matches a trailing "@partial-name" at the end of the text being typed —
 // deliberately only the end, not anywhere in the string, since that's the
@@ -69,9 +74,6 @@ const COMMENT_GRID_MAX_TILES = 4
 // Same rule for the post's own photos: up to four (hero included) lay out as
 // the wrapping grid, more than that scrolls sideways.
 const POST_GRID_MAX_PHOTOS = 4
-
-/** Mirrors uploadedAssetUrls' max in the backend's updatePostBodySchema. */
-const MAX_POST_ASSETS = 20
 
 export function PostDetailScreen() {
   const { t } = useTranslation()
@@ -122,10 +124,22 @@ export function PostDetailScreen() {
     }
   }, [post?.type, postId])
 
-  const { data: comments, refetch } = useQuery({
-    queryKey: ['comments', postId],
-    queryFn: () => fetchComments(postId),
+  // Paged newest-first (issue #130) — a long thread loads its most recent
+  // comments first, with "Load older comments" above them for the rest. An
+  // older server ignores the paging and sends everything as one page.
+  const {
+    data: commentPages,
+    refetch,
+    hasNextPage: hasOlderComments,
+    fetchNextPage: fetchOlderComments,
+    isFetchingNextPage: isFetchingOlderComments,
+  } = useInfiniteQuery({
+    queryKey: pagedCommentsQueryKey(postId),
+    queryFn: ({ pageParam }) => fetchCommentsPage(postId, { cursor: pageParam }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
   })
+  const comments = useMemo(() => (commentPages ? flattenCommentPages(commentPages.pages) : undefined), [commentPages])
 
   const { data: groupMembers } = useQuery<GroupMember[]>({
     queryKey: ['groupMembers', post?.groupId],
@@ -270,7 +284,9 @@ export function PostDetailScreen() {
     })
   }
 
-  const attachmentRoom = MAX_COMMENT_ATTACHMENTS - commentAttachments.length
+  // One server-wide cap for posts and comments alike (issue #436).
+  const { maxAttachments } = useServerLimits()
+  const attachmentRoom = maxAttachments - commentAttachments.length
   // How many placeholders the batch in flight appended, so a failed upload
   // removes exactly those and leaves earlier picks alone.
   const attachmentBatchSize = useRef(0)
@@ -285,7 +301,6 @@ export function PostDetailScreen() {
       allowsMultipleSelection: true,
       selectionLimit: Math.max(1, attachmentRoom),
       quality: 0.8,
-      videoMaxDuration: 120,
     },
     includeIndexInName: true,
     // Show the local previews (with the uploading overlay) while the upload
@@ -321,7 +336,7 @@ export function PostDetailScreen() {
   // Same pick-then-upload flow as the composer's, for photos added while
   // editing the post. Removing one is local until save — nothing is deleted
   // from the server, the saved list just stops referring to it.
-  const editPostAssetRoom = MAX_POST_ASSETS - editPostAssets.length
+  const editPostAssetRoom = maxAttachments - editPostAssets.length
 
   const {
     pick: pickEditPostMedia,
@@ -333,7 +348,6 @@ export function PostDetailScreen() {
       allowsMultipleSelection: true,
       selectionLimit: Math.max(1, editPostAssetRoom),
       quality: 0.8,
-      videoMaxDuration: 120,
     },
     includeIndexInName: true,
     onPicked: setEditPostPendingAssets,
@@ -691,8 +705,20 @@ export function PostDetailScreen() {
                 </View>
 
                 <Text style={styles.commentsHeader}>
-                  {t('postDetail.commentsHeader', { count: comments?.length || 0 })}
+                  {t('postDetail.commentsHeader', { count: Math.max(post.commentCount, comments?.length || 0) })}
                 </Text>
+                {hasOlderComments && (
+                  <TouchableOpacity
+                    style={styles.loadOlderComments}
+                    onPress={() => void fetchOlderComments()}
+                    disabled={isFetchingOlderComments}
+                    accessibilityRole="button"
+                  >
+                    <Text style={styles.loadOlderCommentsText}>
+                      {isFetchingOlderComments ? t('common.loading') : t('postDetail.loadOlderComments')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </>
           }
@@ -911,7 +937,8 @@ function CommentBody({
   const [editPendingAttachments, setEditPendingAttachments] = useState<{ uri: string; isVideo: boolean }[]>([])
   const [saving, setSaving] = useState(false)
 
-  const editAttachmentRoom = MAX_COMMENT_ATTACHMENTS - editAttachments.length
+  const { maxAttachments } = useServerLimits()
+  const editAttachmentRoom = maxAttachments - editAttachments.length
 
   const {
     pick: pickEditMedia,
@@ -923,7 +950,6 @@ function CommentBody({
       allowsMultipleSelection: true,
       selectionLimit: Math.max(1, editAttachmentRoom),
       quality: 0.8,
-      videoMaxDuration: 120,
     },
     includeIndexInName: true,
     onPicked: setEditPendingAttachments,
@@ -1148,14 +1174,14 @@ function CommentBody({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   flex: {
     flex: 1,
   },
   postContainer: {
     padding: 14,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1.5,
     borderBottomColor: colors.border,
     marginBottom: 14,
@@ -1180,21 +1206,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   heroMilestoneTitle: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 23,
     color: colors.white,
     letterSpacing: -0.3,
   },
   postContainerOverlap: {
     marginTop: -36,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderTopLeftRadius: radii.xxl,
+    borderTopRightRadius: radii.xxl,
     paddingTop: 18,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    elevation: 4,
+    ...elevation.bottomBar,
   },
   floatingBack: {
     position: 'absolute',
@@ -1206,11 +1228,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 5,
+    ...elevation.sticky,
   },
   commentPad: {
     paddingHorizontal: 14,
@@ -1229,11 +1247,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.milestone,
     paddingHorizontal: 13,
     paddingVertical: 4,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     alignSelf: 'flex-start',
   },
   milestoneBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.milestoneText,
   },
@@ -1247,12 +1265,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   authorName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
   postTime: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -1261,7 +1279,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   postContent: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 17,
     color: colors.textBody,
     lineHeight: 26,
@@ -1271,12 +1289,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   postEditInput: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     lineHeight: 24,
     backgroundColor: colors.bg,
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 12,
@@ -1292,27 +1310,27 @@ const styles = StyleSheet.create({
   postEditCancelButton: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.bg,
   },
   postEditCancelText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textMuted,
   },
   postEditSaveButton: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.primary,
   },
   postEditSaveText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.white,
   },
   milestoneTitle: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 23,
     color: colors.textTitle,
     marginBottom: 12,
@@ -1333,13 +1351,13 @@ const styles = StyleSheet.create({
   photoStripItem: {
     width: 150,
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: radii.input,
     overflow: 'hidden',
   },
   photoWrapper: {
     width: '48%',
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: radii.input,
     overflow: 'hidden',
   },
   photoWrapperSingle: {
@@ -1368,13 +1386,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
     paddingHorizontal: 18,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   likeButtonActive: {
     backgroundColor: 'rgba(217, 106, 94, 0.12)',
   },
   likeButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textMuted,
   },
@@ -1382,7 +1400,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   commentCount: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
     flex: 1,
@@ -1391,13 +1409,23 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   commentsHeader: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 12,
     color: colors.textMuted,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
     marginTop: 20,
     marginBottom: 14,
+  },
+  loadOlderComments: {
+    alignSelf: 'flex-start',
+    marginTop: -4,
+    marginBottom: 14,
+  },
+  loadOlderCommentsText: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: colors.primary,
   },
   commentsList: {
     padding: 14,
@@ -1418,15 +1446,15 @@ const styles = StyleSheet.create({
   },
   commentBubble: {
     backgroundColor: colors.bg,
-    borderRadius: 4,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 16,
+    borderRadius: radii.xs,
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
+    borderBottomRightRadius: radii.card,
     paddingHorizontal: 13,
     paddingVertical: 10,
   },
   commentAuthor: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
     marginBottom: 3,
@@ -1435,7 +1463,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     width: 160,
     height: 160,
-    borderRadius: 14,
+    borderRadius: radii.md,
     overflow: 'hidden',
   },
   commentAttachmentImage: {
@@ -1470,7 +1498,7 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: radii.pill,
     backgroundColor: 'rgba(20, 10, 5, 0.62)',
   },
   commentAttachmentCountText: {
@@ -1481,7 +1509,7 @@ const styles = StyleSheet.create({
   commentAttachmentTile: {
     width: 78,
     height: 78,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     overflow: 'hidden',
   },
   commentAttachmentTileImage: {
@@ -1489,13 +1517,13 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   commentText: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.textBody,
     lineHeight: 24,
   },
   commentTime: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 4,
@@ -1509,7 +1537,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   commentAction: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12,
     color: colors.textMuted,
   },
@@ -1520,12 +1548,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   commentEditInput: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
     lineHeight: 22,
     backgroundColor: colors.bg,
-    borderRadius: 16,
+    borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 13,
@@ -1563,17 +1591,17 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   replyingBarText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
   replyingBarCancel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
   },
   attachmentPreviewRow: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingHorizontal: 14,
     paddingTop: 10,
     flexDirection: 'row',
@@ -1594,13 +1622,13 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.bg,
   },
   editAddPhotoText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
   },
@@ -1610,7 +1638,7 @@ const styles = StyleSheet.create({
   attachmentPreview: {
     width: 64,
     height: 64,
-    borderRadius: 10,
+    borderRadius: radii.sm,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -1644,7 +1672,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   inputContainer: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: 14,
@@ -1656,10 +1684,10 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     backgroundColor: colors.bg,
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     borderWidth: 1,
@@ -1686,7 +1714,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   mentionList: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingVertical: 6,
@@ -1700,7 +1728,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   mentionItemText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
   },

@@ -1,3 +1,4 @@
+import type { ServerThemes } from './themes';
 import { User, Group } from './types';
 export interface LoginResponse {
     token: string;
@@ -33,13 +34,16 @@ export interface NotificationPrefs {
     pushOnNewPost?: boolean;
     pushOnNewComment?: boolean;
     pushOnNewLike?: boolean;
+    pushOnChitchat?: boolean;
     pushOnStory?: boolean;
     pushOnGiftList?: boolean;
 }
 export interface UpdateMeBody extends NotificationPrefs {
     name?: string;
     email?: string;
+    currentPassword?: string;
     avatarUrl?: string | null;
+    uiTheme?: string | null;
 }
 export declare function updateMe(data: UpdateMeBody): Promise<User>;
 export declare function fetchNotificationConfig(): Promise<{
@@ -54,7 +58,15 @@ export interface ServerInfo {
     readOnly?: boolean;
     branding?: Branding | null;
     features?: string[];
+    limits?: ServerLimits;
+    themes?: ServerThemes;
 }
+export interface ServerLimits {
+    maxAttachments: number;
+    maxVideoDurationSeconds: number;
+    maxUploadSizeMb: number;
+}
+export declare function resolveServerLimits(serverInfo: ServerInfo | null | undefined): ServerLimits;
 export interface BrandPalette {
     primary: string;
     primaryDark: string;

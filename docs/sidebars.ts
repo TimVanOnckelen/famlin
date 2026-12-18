@@ -19,6 +19,7 @@ const sidebars: SidebarsConfig = {
         'trips',
         'gift-lists',
         'family-wiki',
+        'calendar-subscription',
       ],
     },
     {
@@ -52,6 +53,7 @@ const sidebars: SidebarsConfig = {
             'storage',
             'inviting-family',
             'managing-users-and-content',
+            'creating-themes',
           ],
         },
         {

@@ -1,0 +1,322 @@
+/* Layouts: the dock, rail, header and drawer menus (`data-nav` on <html>, set
+   from the theme's layout.webNav, whatever its style). Like topbar.css these
+   only move the existing sidebar markup around; a style adds its skin on top.
+   Wide screens only: narrow screens keep the compact header and bottom tab
+   bar every layout shares.
+
+   - dock:   the sidebar becomes a floating pill of round icons at the bottom
+             centre; the brand sits top left and the avatar top right.
+   - rail:   the sidebar is always the slim icon-only rail (the one every
+             layout uses between 721 and 1100px), with round items.
+   - header: a centred header (menu button, brand, notifications) whose menu
+             button slides the full sidebar in as a drawer.
+   - drawer: only a floating menu button; the sidebar slides in the same way.
+
+   AppShell mounts the header and its menu button only for header/drawer. */
+
+.shell-header,
+.shell-menu-backdrop {
+  display: none;
+}
+
+@media (min-width: 721px) {
+  /* ── Dock ─────────────────────────────────────────────────────────────── */
+  [data-nav='dock'] .app-shell {
+    display: block;
+  }
+
+  [data-nav='dock'] .sidebar {
+    position: fixed;
+    top: auto;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--fam-border);
+    border-radius: var(--r-pill);
+    background: var(--fam-surface);
+    box-shadow: var(--shadow-raised);
+    overflow: visible;
+  }
+
+  /* No transform on the dock, so these are placed against the viewport. */
+  [data-nav='dock'] .sidebar-brand {
+    position: fixed;
+    top: 16px;
+    left: 24px;
+  }
+  [data-nav='dock'] .sidebar-wordmark {
+    display: inline;
+  }
+
+  [data-nav='dock'] .sidebar-footer {
+    position: fixed;
+    top: 12px;
+    right: 24px;
+    border-top: none;
+    padding-top: 0;
+  }
+  [data-nav='dock'] .user-menu-sidebar .user-menu-trigger {
+    width: auto;
+    padding: 0;
+  }
+  [data-nav='dock'] .user-menu-name-inline {
+    display: none;
+  }
+  [data-nav='dock'] .user-menu-sidebar .user-menu-dropdown {
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: auto;
+    right: 0;
+  }
+
+  [data-nav='dock'] .sidebar-nav {
+    flex-direction: row;
+    gap: 4px;
+  }
+  [data-nav='dock'] .sidebar-links {
+    margin: 0;
+    padding: 0 0 0 6px;
+    border-top: none;
+    border-left: 1px solid var(--fam-border);
+  }
+  [data-nav='dock'] .sidebar-item {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: var(--r-pill);
+  }
+  [data-nav='dock'] .sidebar-item-active,
+  [data-nav='dock'] .sidebar-item-active:hover {
+    background: var(--fam-primary);
+    color: white;
+  }
+  [data-nav='dock'] .sidebar-label {
+    display: none;
+  }
+  [data-nav='dock'] .sidebar-item-badge {
+    left: auto;
+    right: 6px;
+    top: 6px;
+  }
+
+  [data-nav='dock'] .btn.sidebar-new-post {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: 6px;
+    padding: 0;
+    border-radius: var(--r-pill);
+  }
+
+  /* `?` still opens the shortcuts; the dock has no room for the hint. */
+  [data-nav='dock'] .sidebar-shortcuts-hint {
+    display: none;
+  }
+
+  [data-nav='dock'] .app-shell-main {
+    padding-top: 64px;
+    padding-bottom: 96px;
+  }
+  [data-nav='dock'] .feed-side-panel {
+    top: 76px;
+  }
+
+  /* ── Rail ─────────────────────────────────────────────────────────────── */
+  [data-nav='rail'] .sidebar {
+    width: 76px;
+    align-items: center;
+    padding: 16px 10px;
+  }
+  [data-nav='rail'] .sidebar-wordmark,
+  [data-nav='rail'] .sidebar-label,
+  [data-nav='rail'] .user-menu-name-inline {
+    display: none;
+  }
+  [data-nav='rail'] .sidebar-item {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: var(--r-pill);
+  }
+  [data-nav='rail'] .sidebar-item-active,
+  [data-nav='rail'] .sidebar-item-active:hover {
+    background: var(--fam-primary);
+    color: white;
+  }
+  [data-nav='rail'] .sidebar-item-badge {
+    left: auto;
+    right: 6px;
+    top: 6px;
+  }
+  [data-nav='rail'] .btn.sidebar-new-post {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: var(--r-pill);
+  }
+  [data-nav='rail'] .sidebar-shortcuts-hint {
+    justify-content: center;
+  }
+
+  /* ── Header and drawer: a button slides the sidebar in ────────────────── */
+  [data-nav='header'] .app-shell,
+  [data-nav='drawer'] .app-shell {
+    display: block;
+  }
+
+  [data-nav='header'] .shell-header,
+  [data-nav='drawer'] .shell-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 41;
+  }
+  [data-nav='header'] .shell-header {
+    position: sticky;
+    top: 0;
+    height: 68px;
+    padding: 0 20px;
+    background: var(--fam-bg);
+  }
+  [data-nav='drawer'] .shell-header {
+    position: fixed;
+    top: 16px;
+    left: 20px;
+  }
+
+  .shell-menu-button,
+  .shell-header-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--fam-border);
+    border-radius: var(--r-pill);
+    background: var(--fam-surface);
+    color: var(--fam-text-title);
+    box-shadow: var(--shadow-raised);
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .shell-menu-button:hover,
+  .shell-header-action:hover,
+  .shell-header-action[aria-current='page'] {
+    background: var(--fam-primary-tint);
+    color: var(--fam-primary);
+  }
+
+  .shell-header-brand {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  [data-nav='header'] .shell-menu-backdrop,
+  [data-nav='drawer'] .shell-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  [data-nav='header'] .sidebar,
+  [data-nav='drawer'] .sidebar {
+    position: fixed;
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: 280px;
+    height: auto;
+    align-items: stretch;
+    padding: 20px 16px;
+    border: 1px solid var(--fam-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-raised);
+    z-index: 40;
+    /* Hidden (and out of the tab order) until opened. */
+    visibility: hidden;
+    transform: translateX(calc(-100% - 24px));
+    transition:
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+  /* Below the header bar; the drawer's own floating button sits on top. */
+  [data-nav='header'] .sidebar {
+    top: 80px;
+  }
+  [data-nav='drawer'] .sidebar {
+    padding-top: 72px;
+  }
+  [data-nav='header'] .sidebar.sidebar-open,
+  [data-nav='drawer'] .sidebar.sidebar-open {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.2s ease;
+  }
+
+  /* Always the full menu, also between 721 and 1100px (AppShell.css draws
+     the icon-only rail there for every other layout). */
+  [data-nav='header'] .sidebar-wordmark,
+  [data-nav='drawer'] .sidebar-wordmark,
+  [data-nav='header'] .sidebar-label,
+  [data-nav='drawer'] .sidebar-label {
+    display: inline;
+  }
+  [data-nav='header'] .user-menu-name-inline,
+  [data-nav='drawer'] .user-menu-name-inline {
+    display: block;
+  }
+  [data-nav='header'] .sidebar-item,
+  [data-nav='drawer'] .sidebar-item {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 10px 12px;
+  }
+  [data-nav='header'] .btn.sidebar-new-post,
+  [data-nav='drawer'] .btn.sidebar-new-post {
+    justify-content: flex-start;
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: var(--r-md);
+  }
+  [data-nav='header'] .sidebar-shortcuts-hint,
+  [data-nav='drawer'] .sidebar-shortcuts-hint {
+    justify-content: flex-start;
+  }
+
+  [data-nav='drawer'] .app-shell-main {
+    padding-top: 64px;
+  }
+  [data-nav='header'] .app-shell-main {
+    min-height: calc(100vh - 68px);
+  }
+  [data-nav='header'] .feed-side-panel {
+    top: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-nav='header'] .sidebar,
+  [data-nav='drawer'] .sidebar,
+  [data-nav='header'] .sidebar.sidebar-open,
+  [data-nav='drawer'] .sidebar.sidebar-open {
+    transition: none;
+  }
+}

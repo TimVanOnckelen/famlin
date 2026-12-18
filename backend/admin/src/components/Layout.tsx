@@ -1,39 +1,91 @@
 import { InitialAvatar } from './common/InitialAvatar'
-import { Button } from '@famlin/ui/button'
 import { Alert } from '@famlin/ui/alert'
+import { Button } from '@famlin/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@famlin/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetTitle } from '@famlin/ui/sheet'
 import { useEffect, useId, useState } from 'react'
-import { NavLink } from 'react-router-dom'
-import { useLocation } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Logo } from './Logo'
 import { User } from '../types'
 import { api } from '../api/client'
-import { LanguageSelector } from './LanguageSelector'
 import { AlertBanner } from './AlertBanner'
-import { Icon } from './Icon'
+import { Icon, type IconName } from './Icon'
+import { useSystemAlerts } from '../lib/useSystemAlerts'
+import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES, storeLanguage, type SupportedLanguage } from '../i18n'
 
 interface LayoutProps {
   user: User
   children: React.ReactNode
 }
 
-const OPERATIONS_ROUTES = ['/push-log', '/devices', '/storage', '/status']
+interface NavItem {
+  to: string
+  icon: IconName
+  labelKey: string
+  end?: boolean
+  // Which alert conditions mark this entry with a dot (useSystemAlerts).
+  alertGroup?: 'backup' | 'disk' | 'webhook'
+}
+
+// Every destination stays visible — labeled sections instead of the old
+// collapsible "Operations" group, so nothing hides behind a click.
+const NAV_SECTIONS: { labelKey: string; items: NavItem[] }[] = [
+  {
+    labelKey: 'layout.sectionFamily',
+    items: [
+      { to: '/users', icon: 'users', labelKey: 'layout.users' },
+      { to: '/groups', icon: 'home', labelKey: 'layout.groups' },
+      { to: '/content', icon: 'content', labelKey: 'layout.content' },
+    ],
+  },
+  {
+    labelKey: 'layout.sectionServer',
+    items: [
+      { to: '/integrations', icon: 'integrations', labelKey: 'layout.integrations' },
+      { to: '/webhooks', icon: 'webhooks', labelKey: 'layout.webhooks', alertGroup: 'webhook' },
+      { to: '/backups', icon: 'backups', labelKey: 'layout.backups', alertGroup: 'backup' },
+      { to: '/themes', icon: 'palette', labelKey: 'layout.themes' },
+      { to: '/nav-links', icon: 'globe', labelKey: 'layout.navLinks' },
+      { to: '/settings', icon: 'settings', labelKey: 'layout.serverSettings' },
+    ],
+  },
+  {
+    labelKey: 'layout.sectionMonitoring',
+    items: [
+      { to: '/status', icon: 'status', labelKey: 'layout.systemStatus', alertGroup: 'disk' },
+      { to: '/push-log', icon: 'push-log', labelKey: 'layout.pushLog' },
+      { to: '/devices', icon: 'devices', labelKey: 'layout.devices' },
+      { to: '/diagnostics', icon: 'diagnostics', labelKey: 'layout.diagnostics' },
+    ],
+  },
+]
 
 export function Layout({ user, children }: LayoutProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
-  const operationsActive = OPERATIONS_ROUTES.includes(pathname)
-  const [operationsOpen, setOperationsOpen] = useState(operationsActive)
+  const { alerts, update } = useSystemAlerts(pathname)
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuDrawerId = useId()
   const [version, setVersion] = useState<string | null>(null)
   const [readOnly, setReadOnly] = useState(false)
-  const operationsListId = useId()
-  const menuDrawerId = useId()
 
-  useEffect(() => {
-    if (OPERATIONS_ROUTES.includes(pathname)) setOperationsOpen(true)
-  }, [pathname])
+  const alertDots = {
+    backup: alerts.some((a) => a.condition === 'backup_failed' || a.condition === 'backup_stale'),
+    webhook: alerts.some((a) => a.condition === 'webhook_disabled'),
+    disk: alerts.some((a) => a.condition === 'disk_low_uploads' || a.condition === 'disk_low_backups'),
+  }
 
   // Fail-soft, one-shot — a failed fetch just means no version line, same as
   // DashboardPage's update-check.
@@ -52,72 +104,89 @@ export function Layout({ user, children }: LayoutProps) {
     window.location.href = '/admin/'
   }
 
-  // Shared between the desktop sidebar and the mobile drawer; ids are unique
-  // per instance because both render in the DOM at once. The drawer omits the
-  // logo mark next to the wordmark.
-  const renderNav = (operationsLinksId: string, showLogo: boolean) => (
+  const handleLanguage = (lang: string) => {
+    storeLanguage(lang as SupportedLanguage)
+    void i18n.changeLanguage(lang)
+  }
+
+  const renderItem = (item: NavItem) => (
+    <NavLink
+      key={item.to}
+      to={item.to}
+      end={item.end}
+      className="sidebar-nav-item"
+      onClick={() => setMenuOpen(false)}
+    >
+      <span className="sidebar-nav-icon">
+        <Icon name={item.icon} size={17} />
+      </span>
+      <span className="sidebar-nav-label">{t(item.labelKey)}</span>
+      {item.alertGroup && alertDots[item.alertGroup] && (
+        <span className="sidebar-nav-dot" role="img" aria-label={t('layout.alertIndicator')} />
+      )}
+    </NavLink>
+  )
+
+  // Shared by the desktop sidebar and the mobile drawer (≤720px). The drawer
+  // omits the logo mark next to the wordmark.
+  const renderSidebar = (showLogo: boolean) => (
     <>
       <div className="sidebar-brand">
         {showLogo && <Logo size={40} />}
         <h1>{t('common.appName')}</h1>
       </div>
       <nav>
-        <NavLink to="/" end onClick={() => setMenuOpen(false)}>
-          {t('layout.dashboard')}
-        </NavLink>
-        <NavLink to="/users" onClick={() => setMenuOpen(false)}>
-          {t('layout.users')}
-        </NavLink>
-        <NavLink to="/groups" onClick={() => setMenuOpen(false)}>
-          {t('layout.groups')}
-        </NavLink>
-        <NavLink to="/content" onClick={() => setMenuOpen(false)}>
-          {t('layout.content')}
-        </NavLink>
-        <Button
-          variant="ghost"
-          type="button"
-          className={`h-auto justify-start whitespace-normal rounded-sm px-3 py-3 sidebar-nav-group-trigger ${operationsOpen ? 'expanded' : ''}`}
-          aria-expanded={operationsOpen}
-          aria-controls={operationsLinksId}
-          onClick={() => setOperationsOpen((open) => !open)}
-        >
-          {t('layout.operations')}
-          <span className={operationsOpen ? 'sidebar-nav-chevron expanded' : 'sidebar-nav-chevron'}>
-            <Icon name="chevron-down" size={16} />
-          </span>
-        </Button>
-        <div id={operationsLinksId} className="sidebar-subnav" hidden={!operationsOpen}>
-          <NavLink to="/push-log" onClick={() => setMenuOpen(false)}>
-            {t('layout.pushLog')}
-          </NavLink>
-          <NavLink to="/devices" onClick={() => setMenuOpen(false)}>
-            {t('layout.devices')}
-          </NavLink>
-          <NavLink to="/storage" onClick={() => setMenuOpen(false)}>
-            {t('storage.title')}
-          </NavLink>
-          <NavLink to="/status" onClick={() => setMenuOpen(false)}>
-            {t('layout.systemStatus')}
-          </NavLink>
-        </div>
-        <NavLink to="/settings" onClick={() => setMenuOpen(false)}>
-          {t('layout.serverSettings')}
-        </NavLink>
-      </nav>
-      <div className="user">
-        <div className="flex items-center gap-3">
-          <InitialAvatar name={user.name} avatarUrl={user.avatarUrl} />
-          <div className="min-w-0">
-            <div className="truncate font-bold">{user.name}</div>
-            <div className="truncate text-xs">{user.email}</div>
+        {renderItem({ to: '/', icon: 'dashboard', labelKey: 'layout.dashboard', end: true })}
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.labelKey} className="sidebar-nav-section">
+            <div className="sidebar-nav-heading">{t(section.labelKey)}</div>
+            {section.items.map(renderItem)}
           </div>
-        </div>
-        <LanguageSelector className="sidebar-language" />
-        <Button variant="secondary" className="secondary" onClick={handleLogout}>
-          {t('layout.logout')}
-        </Button>
-        {version && <div style={{ marginTop: '0.75rem', fontSize: '0.75rem' }}>{t('layout.version', { version })}</div>}
+        ))}
+      </nav>
+      <div className="sidebar-user">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="sidebar-user-trigger" aria-label={t('layout.accountMenu')}>
+            <InitialAvatar name={user.name} avatarUrl={user.avatarUrl} />
+            <span className="sidebar-user-name">{user.name}</span>
+            <span className="sidebar-user-chevron">
+              <Icon name="chevron-down" size={16} />
+            </span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="sidebar-user-menu">
+            <div className="sidebar-user-email">{user.email}</div>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Icon name="language" size={16} />
+                {t('layout.language')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup
+                  value={i18n.resolvedLanguage ?? i18n.language}
+                  onValueChange={(value) => handleLanguage(String(value))}
+                >
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <DropdownMenuRadioItem key={lang} value={lang}>
+                      {LANGUAGE_NAMES[lang]}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            {version && (
+              <>
+                <DropdownMenuSeparator />
+                <div className="sidebar-user-version">{t('layout.version', { version })}</div>
+              </>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleLogout}>
+              <Icon name="logout" size={16} />
+              {t('layout.logout')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </>
   )
@@ -141,19 +210,17 @@ export function Layout({ user, children }: LayoutProps) {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent id={menuDrawerId} side="left" className="w-[min(20rem,85vw)]" closeLabel={t('layout.closeMenu')}>
           <SheetTitle className="sr-only">{t('layout.menu')}</SheetTitle>
-          <div className="sidebar static h-full w-full overflow-y-auto border-r-0 p-5">
-            {renderNav(`${operationsListId}-drawer`, false)}
-          </div>
+          <div className="sidebar static h-full w-full overflow-y-auto border-r-0 p-5">{renderSidebar(false)}</div>
         </SheetContent>
       </Sheet>
-      <aside className="sidebar max-md:hidden">{renderNav(`${operationsListId}-sidebar`, true)}</aside>
+      <aside className="sidebar max-md:hidden">{renderSidebar(true)}</aside>
       <main className="main">
         {readOnly && (
           <Alert className="mb-6 border-warning/20 bg-warning/10 p-5 font-semibold" role="status">
             {t('layout.demoBanner')}
           </Alert>
         )}
-        <AlertBanner />
+        <AlertBanner alerts={alerts} update={update} />
         {children}
       </main>
     </div>

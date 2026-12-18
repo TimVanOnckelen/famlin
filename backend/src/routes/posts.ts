@@ -36,6 +36,7 @@ import { paginationArgs, paginate } from '../services/pagination.js'
 import { copyMediaAssetsToUploads, CrossPostAssetCopyError } from '../services/media/copyAsset.js'
 import { getPostTypeHandler, resolveAllowedPostTypes, PostTypeError } from '../services/postTypes/registry.js'
 import { getT } from '../i18n/index.js'
+import { assertAttachmentLimit } from '../services/settings.js'
 import {
   GIFT_LIST_POST_TYPE,
   deleteOrphanedGiftListCircles,
@@ -250,6 +251,7 @@ export default async function postRoutes(fastify: FastifyInstance) {
   fastify.post('/', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     const t = getT(request)
     const body = createPostBodySchema.parse(request.body)
+    await assertAttachmentLimit(body.uploadedAssetUrls?.length ?? 0)
 
     // Cross-posting: `groupIds` (1–20) fans one write out into one Post row
     // per target group, all sharing a crossPostId — the legacy single
@@ -503,6 +505,7 @@ export default async function postRoutes(fastify: FastifyInstance) {
       // the circle's existence can't be probed).
       return reply.status(404).send({ error: t('errors.postNotFound') })
     }
+    await assertAttachmentLimit(body.uploadedAssetUrls?.length ?? 0, post.uploadedAssetUrls.length)
 
     // Only the author's own edit fans out to cross-posted siblings. An admin
     // moderating stays single-row and group-scoped, exactly like admin delete
@@ -534,6 +537,10 @@ export default async function postRoutes(fastify: FastifyInstance) {
         }
       }
 
+      const editedRows = await prisma.post.findMany({
+        where: { crossPostId: post.crossPostId, authorId: request.user!.id },
+        select: { id: true, groupId: true },
+      })
       await prisma.post.updateMany({
         where: { crossPostId: post.crossPostId, authorId: request.user!.id },
         data: {
@@ -559,6 +566,13 @@ export default async function postRoutes(fastify: FastifyInstance) {
       })
       const [merged] = await mergeCrossPostActivity([current!], request.user!.id)
       const [shaped] = await attachSharedWithGroups([shapePost(merged, request.user!.id)], [current!], request.user!.id)
+      emitDomainEvent('post.updated', {
+        posts: editedRows.map((r) => ({ postId: r.id, groupId: r.groupId })),
+        type: post.type,
+        circleId: post.circleId,
+        actorId: request.user!.id,
+      })
+
       // Same reasoning as the non-cross-post branch below — don't make an
       // edit wait on Immich.
       return (await attachUploadProcessing([{ ...shaped, people: [] }]))[0]
@@ -600,6 +614,13 @@ export default async function postRoutes(fastify: FastifyInstance) {
         request.user!.id
       )
     }
+
+    emitDomainEvent('post.updated', {
+      posts: [{ postId: updated.id, groupId: updated.groupId }],
+      type: updated.type,
+      circleId: updated.circleId,
+      actorId: request.user!.id,
+    })
 
     // Same reasoning as POST / above — don't make an edit wait on Immich.
     const [merged] = await mergeCrossPostActivity([updated], request.user!.id)
@@ -647,11 +668,23 @@ export default async function postRoutes(fastify: FastifyInstance) {
     // reachable via the isAdmin bypass above) always stays single-row and
     // group-scoped — an admin may not even be a member of a sibling's other
     // groups, and moderation is deliberately per-group (see admin.ts).
+    let deletedRows = [{ id: post.id, groupId: post.groupId }]
     if (post.crossPostId && post.authorId === request.user!.id) {
+      // Captured before the delete: the rows can't be looked up afterwards.
+      deletedRows = await prisma.post.findMany({
+        where: { crossPostId: post.crossPostId, authorId: request.user!.id },
+        select: { id: true, groupId: true },
+      })
       await prisma.post.deleteMany({ where: { crossPostId: post.crossPostId, authorId: request.user!.id } })
     } else {
       await prisma.post.delete({ where: { id } })
     }
+    emitDomainEvent('post.deleted', {
+      posts: deletedRows.map((r) => ({ postId: r.id, groupId: r.groupId })),
+      type: post.type,
+      circleId: post.circleId,
+      actorId: request.user!.id,
+    })
     // A GIFT_LIST post's hidden audience circle exists only for it.
     if (post.type === GIFT_LIST_POST_TYPE) {
       await deleteOrphanedGiftListCircles()

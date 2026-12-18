@@ -10,7 +10,18 @@ jest.mock('@/utils/storage', () => ({
   deletePushToken: jest.fn().mockResolvedValue(undefined),
   getDeviceInstallId: jest.fn().mockResolvedValue(null),
   deleteDeviceReport: jest.fn().mockResolvedValue(undefined),
+  setCachedUser: jest.fn().mockResolvedValue(undefined),
+  deleteCachedUser: jest.fn().mockResolvedValue(undefined),
 }))
+
+jest.mock('@/utils/offlineCache', () => ({
+  stopOfflineCache: jest.fn().mockResolvedValue(undefined),
+}))
+
+jest.mock('@/stores/outboxStore', () => {
+  const clear = jest.fn()
+  return { useOutboxStore: { getState: () => ({ clear }) } }
+})
 
 jest.mock('@/api/uploads', () => ({
   refreshMediaToken: jest.fn().mockResolvedValue(undefined),
@@ -78,6 +89,10 @@ describe('authStore', () => {
     expect(storage.deleteToken).toHaveBeenCalledTimes(1)
     expect(storage.deleteServerUrl).toHaveBeenCalledTimes(1)
     expect(client.setMediaToken).toHaveBeenCalledWith(null)
+    // Nothing of this account's stays on the device for the next one.
+    expect(storage.deleteCachedUser).toHaveBeenCalledTimes(1)
+    expect(require('@/utils/offlineCache').stopOfflineCache).toHaveBeenCalledTimes(1)
+    expect(require('@/stores/outboxStore').useOutboxStore.getState().clear).toHaveBeenCalledTimes(1)
 
     const state = useAuthStore.getState()
     expect(state.user).toBeNull()
@@ -139,6 +154,32 @@ describe('authStore', () => {
     expect(useAuthStore.getState().user).toBeNull()
   })
 
+  it('setAuth remembers the profile for an offline launch', async () => {
+    const storage = require('@/utils/storage')
+    const { useAuthStore } = require('@/stores/authStore')
+
+    await useAuthStore.getState().setAuth(testUser, 'tok-abc', 'http://example.com')
+
+    expect(storage.setCachedUser).toHaveBeenCalledWith({ serverUrl: 'http://example.com', user: testUser })
+    expect(useAuthStore.getState().offline).toBe(false)
+  })
+
+  it('restoreOffline fills in the session without touching stored credentials', () => {
+    const storage = require('@/utils/storage')
+    const client = require('@famlin/api-client')
+    const { useAuthStore } = require('@/stores/authStore')
+
+    useAuthStore.getState().restoreOffline(testUser, 'tok-abc', 'http://example.com')
+
+    const state = useAuthStore.getState()
+    expect(state.user).toEqual(testUser)
+    expect(state.token).toBe('tok-abc')
+    expect(state.offline).toBe(true)
+    expect(client.setApiBaseUrl).toHaveBeenCalledWith('http://example.com')
+    expect(storage.setToken).not.toHaveBeenCalled()
+    expect(storage.setCachedUser).not.toHaveBeenCalled()
+  })
+
   it('clearSession deletes the token but PRESERVES the server URL', async () => {
     const storage = require('@/utils/storage')
     const client = require('@famlin/api-client')
@@ -150,6 +191,10 @@ describe('authStore', () => {
     expect(storage.deleteToken).toHaveBeenCalledTimes(1)
     expect(storage.deleteServerUrl).not.toHaveBeenCalled()
     expect(client.setMediaToken).toHaveBeenCalledWith(null)
+    expect(storage.deleteCachedUser).toHaveBeenCalledTimes(1)
+    expect(require('@/utils/offlineCache').stopOfflineCache).toHaveBeenCalledTimes(1)
+    // Posts written offline survive an expired session (same account).
+    expect(require('@/stores/outboxStore').useOutboxStore.getState().clear).not.toHaveBeenCalled()
 
     const state = useAuthStore.getState()
     expect(state.user).toBeNull()
@@ -168,10 +213,10 @@ describe('authStore', () => {
           isVideo: false,
           width: 1,
           height: 1,
+          duration: null,
         },
       ],
       unsupported: 0,
-      tooLong: 0,
     }
 
     it('logout clears a pending share so it never reaches the next account', async () => {

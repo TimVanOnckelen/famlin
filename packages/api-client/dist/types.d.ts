@@ -145,6 +145,12 @@ export interface GiftListParticipant {
     avatarUrl: string | null;
     itemCount: number;
 }
+export interface GiftListGuest {
+    id: string;
+    name: string;
+    managedById: string;
+    itemCount: number;
+}
 export interface GiftListEnrichment {
     title: string;
     occasionDate: string | null;
@@ -155,6 +161,7 @@ export interface GiftListEnrichment {
     managerId: string;
     isManager: boolean;
     participants: GiftListParticipant[];
+    guests?: GiftListGuest[];
     itemCount: number;
     exclusions: Array<[string, string]> | null;
     myRecipient: {
@@ -172,6 +179,7 @@ export interface GiftListItem {
     url: string | null;
     photoUrl: string | null;
     position: number;
+    guestId?: string | null;
     createdAt: string;
     updatedAt: string;
 }
@@ -188,8 +196,10 @@ export interface User {
     pushOnNewPost: boolean;
     pushOnNewComment: boolean;
     pushOnNewLike: boolean;
+    pushOnChitchat?: boolean;
     pushOnStory?: boolean;
     pushOnGiftList?: boolean;
+    uiTheme?: string | null;
 }
 export interface Group {
     id: string;
@@ -200,7 +210,9 @@ export interface Group {
     allowedPostTypes?: string[];
     chitchatEnabled: boolean;
     storiesEnabled?: boolean;
+    myRole?: GroupMemberRole;
 }
+export type GroupMemberRole = 'MEMBER' | 'ADMIN';
 export interface Post {
     id: string;
     authorId: string;
@@ -279,6 +291,7 @@ export interface Notification {
     type: string;
     relatedPostId?: string | null;
     relatedStoryId?: string | null;
+    relatedChatConversationId?: string | null;
     message: string;
     readAt?: string | null;
     createdAt: string;

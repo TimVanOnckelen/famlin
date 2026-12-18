@@ -20,6 +20,11 @@ import { colors } from '@/constants/colors'
 // they already know rather than as a line drawing.
 export type IconName = keyof typeof Feather.glyphMap
 
+// For names that come from the server (admin-chosen nav link icons).
+export function isIconName(name: string): name is IconName {
+  return Object.prototype.hasOwnProperty.call(Feather.glyphMap, name)
+}
+
 // Feather is outline-only, so an "on" state drawn as just a tint change
 // (e.g. textMuted → primary, two close blue-greys) is near-invisible on a thin
 // stroke. For the icons with a meaningful "on" state, `filled` draws the same

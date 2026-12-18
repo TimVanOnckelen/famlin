@@ -36,7 +36,7 @@
 
 .profile-avatar-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 .profile-avatar-badge {
@@ -170,7 +170,7 @@
 .profile-language-select:focus {
   outline: none;
   border-color: var(--fam-primary);
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }
 
 /* ── Password ────────────────────────────────────────────────────────────── */
@@ -294,6 +294,11 @@
 }
 
 /* "My gift lists" rows. */
+a.profile-nav-link {
+  color: inherit;
+  text-decoration: none;
+}
+
 .profile-gift-list-row {
   display: flex;
   align-items: center;
@@ -316,5 +321,12 @@
 
 .profile-gift-list-meta {
   font-size: 13px;
+  color: var(--fam-text-muted);
+}
+
+/* Appearance */
+.theme-fallback-note {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
   color: var(--fam-text-muted);
 }

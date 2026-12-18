@@ -30,6 +30,8 @@ import * as MediaLibrary from 'expo-media-library'
 import { File, Paths } from 'expo-file-system'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { SwipeToDismiss } from '@/components/SwipeToDismiss'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
@@ -40,6 +42,17 @@ import { REACTION_EMOJI } from '@/constants/reactions'
 import { formatRelativeDate } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useReactToPost, useToggleFavorite } from '@/hooks/usePostMutations'
+
+// How many pages either side of the visible one are mounted. The Photos tab
+// opens the viewer with every photo it has loaded (hundreds), and mounting
+// them all started a full-size image load per photo and a native player per
+// video at once. Each swipe moves one page (disableIntervalMomentum), so one
+// neighbour each side is always ready before it scrolls into view.
+export const VIEWER_PAGE_WINDOW = 1
+
+export function isPageMounted(index: number, currentIndex: number): boolean {
+  return Math.abs(index - currentIndex) <= VIEWER_PAGE_WINDOW
+}
 
 function ProcessingPage({
   url,
@@ -570,34 +583,39 @@ export function ImageViewerScreen() {
           scrollEnabled={!isZoomed && !dismissing}
           style={styles.scrollView}
         >
-          {urls.map((url: string, index: number) => (
-            <ProcessingPage key={`${url}-${index}`} url={url} width={width} isActive={index === currentIndex}>
-              {isVideoUrl(url) ? (
-                <VideoPage
-                  key={`${url}-${index}`}
-                  url={url}
-                  width={width}
-                  isActive={index === currentIndex}
-                  accessibilityLabel={t('imageViewer.videoAccessibilityLabel', {
-                    index: index + 1,
-                    total: urls.length,
-                  })}
-                />
-              ) : (
-                <ImagePage
-                  key={`${url}-${index}`}
-                  url={url}
-                  width={width}
-                  isActive={index === currentIndex}
-                  onZoomChange={handleZoomChange}
-                  accessibilityLabel={t('imageViewer.photoAccessibilityLabel', {
-                    index: index + 1,
-                    total: urls.length,
-                  })}
-                />
-              )}
-            </ProcessingPage>
-          ))}
+          {urls.map((url: string, index: number) =>
+            !isPageMounted(index, currentIndex) ? (
+              // Same width as a page, so offsets and snapping are unchanged.
+              <View key={`${url}-${index}`} style={[styles.page, { width }]} testID="image-viewer-placeholder" />
+            ) : (
+              <ProcessingPage key={`${url}-${index}`} url={url} width={width} isActive={index === currentIndex}>
+                {isVideoUrl(url) ? (
+                  <VideoPage
+                    key={`${url}-${index}`}
+                    url={url}
+                    width={width}
+                    isActive={index === currentIndex}
+                    accessibilityLabel={t('imageViewer.videoAccessibilityLabel', {
+                      index: index + 1,
+                      total: urls.length,
+                    })}
+                  />
+                ) : (
+                  <ImagePage
+                    key={`${url}-${index}`}
+                    url={url}
+                    width={width}
+                    isActive={index === currentIndex}
+                    onZoomChange={handleZoomChange}
+                    accessibilityLabel={t('imageViewer.photoAccessibilityLabel', {
+                      index: index + 1,
+                      total: urls.length,
+                    })}
+                  />
+                )}
+              </ProcessingPage>
+            )
+          )}
         </ScrollView>
 
         {/* Remount per post so the bar never briefly shows the previous
@@ -776,13 +794,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   counter: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.white,
     backgroundColor: 'rgba(255,255,255,0.15)',
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     overflow: 'hidden',
   },
   placeholder: {
@@ -824,7 +842,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionBarCount: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.white,
   },
@@ -843,9 +861,9 @@ const sheetStyles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   sheet: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.xxxl,
+    borderTopRightRadius: radii.xxxl,
     maxHeight: '75%',
     paddingBottom: 20,
   },
@@ -868,7 +886,7 @@ const sheetStyles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   title: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 16,
     color: colors.textTitle,
   },
@@ -880,7 +898,7 @@ const sheetStyles = StyleSheet.create({
     gap: 14,
   },
   emptyText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
     textAlign: 'center',
@@ -896,21 +914,21 @@ const sheetStyles = StyleSheet.create({
   },
   commentBubble: {
     backgroundColor: colors.bg,
-    borderRadius: 4,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 16,
+    borderRadius: radii.xs,
+    borderTopLeftRadius: radii.card,
+    borderTopRightRadius: radii.card,
+    borderBottomRightRadius: radii.card,
     paddingHorizontal: 13,
     paddingVertical: 10,
   },
   commentAuthor: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textTitle,
     marginBottom: 3,
   },
   commentText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
     lineHeight: 20,
@@ -923,12 +941,12 @@ const sheetStyles = StyleSheet.create({
     marginLeft: 4,
   },
   commentTime: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 11,
     color: colors.textMuted,
   },
   commentDelete: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.textMuted,
   },
@@ -944,10 +962,10 @@ const sheetStyles = StyleSheet.create({
   input: {
     flex: 1,
     backgroundColor: colors.bg,
-    borderRadius: 20,
+    borderRadius: radii.xl,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
     borderWidth: 1,

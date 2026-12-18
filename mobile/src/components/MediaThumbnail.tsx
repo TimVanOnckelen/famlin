@@ -9,7 +9,9 @@ import { useTranslation } from 'react-i18next'
 import { getUploadUrl } from '@famlin/api-client'
 
 import { Icon } from '@/components/Icon'
-import { isVideoUrl, getVideoPosterUrl } from '@/utils/media'
+import { cachedMediaSource, isVideoUrl, getVideoPosterUrl } from '@/utils/media'
+import { useScrollDiagnosticsStore } from '@/stores/scrollDiagnosticsStore'
+import { recordImageLoad } from '@/utils/scrollRecorder'
 
 interface MediaThumbnailProps {
   url: string
@@ -51,8 +53,19 @@ function VideoThumbnail({ url, style }: MediaThumbnailProps) {
 export function MediaThumbnail({ url, fallbackUrl, style }: MediaThumbnailProps) {
   const state = useUploadProcessing(url)
   const { t } = useTranslation()
-  const [fellBack, setFellBack] = useState(false)
-  const [posterFailed, setPosterFailed] = useState(false)
+  // Remembered per URL rather than as plain booleans: the feed is a FlashList,
+  // which recycles a cell for another post without remounting it, and a plain
+  // flag would carry one post's fallback over to the next. The ?token= query
+  // is ignored so a media-token refresh doesn't reset it.
+  const urlKey = url.split('?')[0]
+  const [fellBackFor, setFellBackFor] = useState<string | null>(null)
+  const [posterFailedFor, setPosterFailedFor] = useState<string | null>(null)
+  const fellBack = fellBackFor === urlKey
+  const posterFailed = posterFailedFor === urlKey
+  // Scroll diagnostics (issue #357) count where each image came from. Read
+  // without subscribing, and no listener at all while they're off, so a
+  // normal feed pays nothing for it.
+  const onLoad = useScrollDiagnosticsStore.getState().enabled ? recordImageLoad : undefined
 
   // Failed video jobs remain playable through the backend’s original-file fallback.
   if (state.pending || (state.failed && !isVideoUrl(url))) {
@@ -60,7 +73,7 @@ export function MediaThumbnail({ url, fallbackUrl, style }: MediaThumbnailProps)
       <View style={[style as StyleProp<ViewStyle>, styles.processing]}>
         {state.thumbnailUrl && (
           <Image
-            source={{ uri: getUploadUrl(state.thumbnailUrl) }}
+            source={cachedMediaSource(getUploadUrl(state.thumbnailUrl))}
             style={[StyleSheet.absoluteFill, { opacity: 0.25 }]}
             contentFit="cover"
           />
@@ -90,7 +103,9 @@ export function MediaThumbnail({ url, fallbackUrl, style }: MediaThumbnailProps)
           cachePolicy="memory-disk"
           transition={100}
           recyclingKey={posterCacheKey}
-          onError={() => setPosterFailed(true)}
+          enforceEarlyResizing
+          onLoad={onLoad}
+          onError={() => setPosterFailedFor(urlKey)}
         />
         <PlayBadge />
       </View>
@@ -111,8 +126,16 @@ export function MediaThumbnail({ url, fallbackUrl, style }: MediaThumbnailProps)
       cachePolicy="memory-disk"
       transition={100}
       recyclingKey={cacheKey}
+      // iOS decodes the whole source bitmap by default — a 1920px display
+      // copy costs ~10MB per tile even when rendered at 240pt, and that
+      // memory pressure is a prime source of feed-scroll jank. Decode at the
+      // view's pixel size instead (no-op on Android, where Glide already
+      // downsamples). Tiles are fixed-size, so the dynamic-resize caveat in
+      // expo-image's docs doesn't apply.
+      enforceEarlyResizing
+      onLoad={onLoad}
       onError={() => {
-        if (fallbackUrl && effectiveUrl !== fallbackUrl) setFellBack(true)
+        if (fallbackUrl && effectiveUrl !== fallbackUrl) setFellBackFor(urlKey)
       }}
     />
   )

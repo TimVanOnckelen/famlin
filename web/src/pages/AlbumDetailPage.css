@@ -112,6 +112,18 @@
   margin: 16px 0;
 }
 
+/* Infinite scroll (issue #494): the sentinel triggers the next page as it
+   nears the viewport; the button is the keyboard/no-observer fallback. */
+.album-detail-load-more {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 16px;
+}
+
+.album-detail-sentinel {
+  height: 1px;
+}
+
 .album-detail-grid-tile {
   position: relative;
   aspect-ratio: 1;

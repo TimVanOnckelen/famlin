@@ -186,6 +186,11 @@ describe('admin status routes', () => {
       'backup',
       'systemAlerts',
       'updateCheck',
+      'pruneDiagnosticReports',
+      'pruneWebhookDeliveries',
+      'pruneNotifications',
+      'themeCatalogCheck',
+      'mediaMirror',
     ])
     expect(body.migrations.pending).toEqual([])
     expect(body.migrations.latestApplied).toMatch(/^\d{14}_/)

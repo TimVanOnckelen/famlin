@@ -11,23 +11,29 @@ import {
   ActivityIndicator,
   SectionList,
 } from 'react-native'
-import { Image } from 'expo-image'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { tabScreenEdges, uiLayout, uiStyle } from '@/constants/uiStyle'
+import { FilterChip, TabTitleBar } from '@/components/style/FeedChrome'
+import { useTabBarClearance } from '@/components/style/FloatingTabBar'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/i18n'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { BrandLogo } from '@/components/Logo'
 import { getBranding } from '@/branding'
 import { Icon } from '@/components/Icon'
 import { EmptyState } from '@/components/EmptyState'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
+import { PhotoGridSpacer, PhotoGridTile, photoViewerParams } from '@/components/PhotoGridTile'
 import { useCursorPagination } from '@/hooks/useCursorPagination'
 import { PhotoItem, Post } from '@/types'
 import { fetchAlbumPosts, fetchGroups, getGroupPhotoTimeline, getGroupMediaPeople } from '@famlin/api-client'
 import { getUploadUrl } from '@/api/uploads'
+import { getThemeScheme } from '@/themes'
 
 const PhotoRow = React.memo(function PhotoRow({
   row,
@@ -43,35 +49,12 @@ const PhotoRow = React.memo(function PhotoRow({
   return (
     <View style={styles.gridRow}>
       {row.map((photo) => (
-        <TouchableOpacity
-          key={photo.id}
-          style={[styles.photoWrapper, { width: photoSize, height: photoSize }]}
-          onPress={() => onPress(photo)}
-          activeOpacity={0.7}
-        >
-          <Image
-            // cacheKey pins the disk cache to the asset path — the
-            // full URL carries the rotating ?token=, which would
-            // otherwise invalidate every cached thumbnail on each
-            // media-token refresh.
-            source={{ uri: getUploadUrl(photo.thumbnailUrl), cacheKey: photo.thumbnailUrl }}
-            style={styles.photo}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={100}
-            recyclingKey={photo.id}
-          />
-          {photo.type === 'VIDEO' && (
-            <View style={styles.playIconOverlay} pointerEvents="none">
-              <Icon name="play" size={24} color={colors.white} />
-            </View>
-          )}
-        </TouchableOpacity>
+        <PhotoGridTile key={photo.id} photo={photo} size={photoSize} onPress={onPress} />
       ))}
       {/* Fill empty spaces in the last row */}
       {row.length < columns &&
         Array.from({ length: columns - row.length }).map((_, idx) => (
-          <View key={`empty-${idx}`} style={[styles.photoWrapper, { width: photoSize, height: photoSize }]} />
+          <PhotoGridSpacer key={`empty-${idx}`} size={photoSize} />
         ))}
     </View>
   )
@@ -126,6 +109,11 @@ const AlbumStripTile = React.memo(function AlbumStripTile({
 export function PhotosScreen() {
   const { t } = useTranslation()
   const brandName = getBranding()?.name ?? null
+  const topBar = uiLayout.current.mobileTabBar === 'top'
+  const tabBarClearance = useTabBarClearance()
+  const styledBar = uiStyle.current === 'glossy' || uiStyle.current === 'bevel'
+  // The feed's styled chips, so the filter rows look the same on both tabs.
+  const styledChips = styledBar || uiStyle.current === 'glass'
   const navigation = useNavigation<any>()
   const { width } = useWindowDimensions()
 
@@ -221,31 +209,7 @@ export function PhotosScreen() {
   }, [sections])
 
   const handlePhotoTap = useCallback(
-    (photo: PhotoItem) => {
-      // Match PostCard's ImageViewer contract: every URL must be absolute and
-      // carry the media token (getUploadUrl), since <Image>/<Video> requests
-      // bypass axios entirely. Videos need the original rendition (real video
-      // extension, so ImageViewerScreen's isVideoUrl() routes them to the
-      // native player); images get the preview jpg — the original can be a
-      // huge/HEIC file <Image> may not render (same split MediaPickerModal
-      // makes when attaching assets to a post).
-      const urls = allPhotos.map((p) => getUploadUrl(p.type === 'VIDEO' ? p.originalUrl : p.previewUrl))
-      // Per-photo metadata: photos that belong to a post (direct uploads, or
-      // album assets a post embeds — postAssetUrl) enable the viewer's
-      // like/comment/favorite bar; downloadUrl points at the original
-      // rendition since the pager itself shows the smaller preview.
-      const items = allPhotos.map((p) => ({
-        ...(p.postId ? { postId: p.postId, assetUrl: p.postAssetUrl ?? p.originalUrl } : {}),
-        downloadUrl: getUploadUrl(p.originalUrl),
-      }))
-      const initialIndex = allPhotos.findIndex((p) => p.id === photo.id)
-
-      navigation.navigate('ImageViewer', {
-        urls,
-        items,
-        initialIndex: initialIndex >= 0 ? initialIndex : 0,
-      })
-    },
+    (photo: PhotoItem) => navigation.navigate('ImageViewer', photoViewerParams(allPhotos, photo)),
     [allPhotos, navigation]
   )
 
@@ -288,20 +252,25 @@ export function PhotosScreen() {
   }, [albums, openAlbum, t])
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView style={styles.container} edges={tabScreenEdges()}>
+      <StatusBar barStyle={getThemeScheme() === 'dark' ? 'light-content' : 'dark-content'} />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <BrandLogo size={36} />
-        {(hasGroups && groups!.length === 1) || !!brandName ? (
-          <View style={styles.headerTitleWrapper}>
-            <Text style={styles.headerGroupName} numberOfLines={1}>
-              {hasGroups && groups!.length === 1 ? groups![0].name : brandName}
-            </Text>
-          </View>
-        ) : null}
-      </View>
+      {/* Header: the top tab row's header (Social) already sits above this
+      screen; Glossy and Famlin 95 draw the same bar their feed has. */}
+      {topBar ? null : styledBar ? (
+        <TabTitleBar title={t('tabs.photos')} icon="grid" />
+      ) : (
+        <View style={styles.header}>
+          <BrandLogo size={36} />
+          {(hasGroups && groups!.length === 1) || !!brandName ? (
+            <View style={styles.headerTitleWrapper}>
+              <Text style={styles.headerGroupName} numberOfLines={1}>
+                {hasGroups && groups!.length === 1 ? groups![0].name : brandName}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      )}
 
       {/* Group filter chips */}
       {hasGroups && groups!.length > 1 && (
@@ -313,13 +282,15 @@ export function PhotosScreen() {
             showsHorizontalScrollIndicator={false}
             renderItem={({ item }) => {
               const isActive = activeGroupId === item.id
+              const onPress = () => {
+                setSelectedGroupId(item.id)
+                setSelectedPersonId(null)
+              }
+              if (styledChips) return <FilterChip label={item.name} active={isActive} onPress={onPress} />
               return (
                 <TouchableOpacity
                   style={[styles.groupChip, isActive && styles.groupChipActive]}
-                  onPress={() => {
-                    setSelectedGroupId(item.id)
-                    setSelectedPersonId(null)
-                  }}
+                  onPress={onPress}
                   accessibilityState={{ selected: isActive }}
                 >
                   <Text style={[styles.groupChipText, isActive && styles.groupChipTextActive]}>{item.name}</Text>
@@ -342,15 +313,15 @@ export function PhotosScreen() {
             renderItem={({ item }) => {
               const isAll = item.id === null
               const isActive = isAll ? selectedPersonId === null : selectedPersonId === item.id
+              const onPress = () => (isAll ? setSelectedPersonId(null) : setSelectedPersonId(item.id))
+              if (styledChips) return <FilterChip label={item.label} active={isActive} onPress={onPress} />
               return (
                 <TouchableOpacity
                   style={[styles.personChip, isActive && styles.personChipActive]}
-                  onPress={() => (isAll ? setSelectedPersonId(null) : setSelectedPersonId(item.id))}
+                  onPress={onPress}
                   accessibilityState={{ selected: isActive }}
                 >
-                  <Text style={[styles.personChipText, isActive && styles.personChipTextActive]}>
-                    {isAll ? item.label : item.label}
-                  </Text>
+                  <Text style={[styles.personChipText, isActive && styles.personChipTextActive]}>{item.label}</Text>
                 </TouchableOpacity>
               )
             }}
@@ -376,7 +347,7 @@ export function PhotosScreen() {
           maxToRenderPerBatch={4}
           windowSize={7}
           updateCellsBatchingPeriod={50}
-          contentContainerStyle={styles.gridContainer}
+          contentContainerStyle={[styles.gridContainer, !!tabBarClearance && { paddingBottom: tabBarClearance }]}
           refreshControl={
             <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />
           }
@@ -412,7 +383,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingVertical: 10,
     paddingLeft: 16,
     paddingRight: 12,
@@ -426,7 +397,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerGroupName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
   },
@@ -443,8 +414,8 @@ const styles = StyleSheet.create({
   groupChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
-    backgroundColor: colors.white,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -453,7 +424,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   groupChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -468,8 +439,8 @@ const styles = StyleSheet.create({
   personChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
-    backgroundColor: colors.white,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -478,7 +449,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   personChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -493,7 +464,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   sectionHeaderText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
     paddingHorizontal: 4,
@@ -512,7 +483,7 @@ const styles = StyleSheet.create({
   albumTileCover: {
     width: 132,
     height: 132,
-    borderRadius: 12,
+    borderRadius: radii.input,
     overflow: 'hidden',
     backgroundColor: colors.bg,
   },
@@ -534,21 +505,21 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
   },
   albumTileCountText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.white,
   },
   albumTileTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
   },
   albumTileMeta: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
   },
@@ -556,25 +527,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
     marginBottom: 4,
-  },
-  photoWrapper: {
-    backgroundColor: colors.bg,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  photo: {
-    width: '100%',
-    height: '100%',
-  },
-  playIconOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   monthHeader: {
     backgroundColor: colors.bg,
@@ -584,7 +536,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   monthHeaderText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },

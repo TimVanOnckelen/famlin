@@ -6,10 +6,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
+import { elevation } from '@/constants/elevation'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { fetchNotifications, markNotificationRead, markAllNotificationsRead } from '@famlin/api-client'
 import { formatDateTime } from '@/i18n/utils'
+import { notificationTarget, notificationTargetRoute, refreshNotificationTarget } from '@/utils/notificationTarget'
 
 export function NotificationsScreen() {
   const { t } = useTranslation()
@@ -72,11 +76,11 @@ export function NotificationsScreen() {
             style={[styles.notificationItem, !item.readAt && styles.unreadItem]}
             onPress={() => {
               markRead.mutate(item.id)
-              if (item.relatedPostId) {
-                navigation.navigate('PostDetail', { postId: item.relatedPostId })
-              } else if (item.relatedStoryId) {
-                navigation.navigate('StoryViewer', { storyId: item.relatedStoryId })
-              }
+              const target = notificationTarget(item)
+              if (!target) return
+              refreshNotificationTarget(queryClient, target)
+              const route = notificationTargetRoute(target)
+              navigation.navigate(route.name, route.params)
             }}
           >
             <View style={styles.dotContainer}>{!item.readAt && <View style={styles.unreadDot} />}</View>
@@ -98,7 +102,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   markAllText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.primary,
   },
@@ -107,15 +111,11 @@ const styles = StyleSheet.create({
   },
   notificationItem: {
     flexDirection: 'row',
-    backgroundColor: colors.white,
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: radii.md,
     padding: 14,
     marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    ...elevation.row,
   },
   unreadItem: {
     backgroundColor: colors.primaryTint,
@@ -134,13 +134,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   notificationMessage: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     lineHeight: 23,
   },
   notificationTime: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 6,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   // Notifications' empty text is deliberately smaller/muted than the shared
   // EmptyState default.
   emptyText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textMuted,
   },

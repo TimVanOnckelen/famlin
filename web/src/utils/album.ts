@@ -31,10 +31,3 @@ export function collectAlbumPhotos(comments: Comment[]): AlbumPhoto[] {
   }
   return photos
 }
-
-// The album's ordinary comments — everything that isn't a photo contribution
-// or a reply. Used to feed CommentsSection's filterComments so the discussion
-// section stays separate from the photo grid.
-export function isAlbumDiscussionComment(comment: Comment): boolean {
-  return comment.metadata?.kind !== 'album_photo'
-}

@@ -19,6 +19,7 @@
     "appName": "Famlin",
     "error": "Erro",
     "edited": "Editado",
+    "clear": "Limpar",
     "delete": "Eliminar",
     "edit": "Editar",
     "close": "Fechar"
@@ -148,13 +149,25 @@
       "contributedBy_other": "Adicionadas por {{name}} e mais {{others}}",
       "addPhotosCta": "Adicionar fotografias",
       "openCta": "Abrir álbum →"
-    }
+    },
+    "love": "Adorar",
+    "commentAction": "Comentar",
+    "composerPrompt": "Que novidades há na família?",
+    "addPhoto": "Adicionar foto"
   },
   "search": {
     "title": "Pesquisar em {{group}}",
     "placeholder": "Pesquisar publicações...",
     "emptyTitle": "Sem resultados",
-    "emptySubtitle": "Experimenta outro termo de pesquisa."
+    "emptySubtitle": "Experimenta outro termo de pesquisa.",
+    "tabPosts": "Publicações",
+    "tabPhotos": "Fotos",
+    "photosPlaceholder": "Pesquisar fotos...",
+    "photosHint": "Pesquisa o conteúdo dos álbuns de fotos ligados da tua família.",
+    "photosEmptyTitle": "Nenhuma foto corresponde a “{{query}}”",
+    "photosErrorTitle": "Não foi possível pesquisar fotos",
+    "photosErrorSubtitle": "Algo correu mal. Tenta novamente daqui a pouco.",
+    "photosUnavailable": "Esta família não tem álbuns de fotos ligados para pesquisar."
   },
   "groupMembers": {
     "count_one": "{{count}} membro",
@@ -181,6 +194,7 @@
       "update": "Update",
       "milestone": "Momento marcante",
       "poll": "Sondagem",
+      "event": "Evento",
       "trip": "Viagem",
       "album": "Álbum",
       "gift_list": "Lista de presentes"
@@ -189,6 +203,7 @@
       "update": "Partilha um momento, uma fotografia ou um vídeo",
       "milestone": "Aniversário, nascimento, aniversário de casamento",
       "poll": "Faz uma pergunta à família",
+      "event": "Organiza um encontro e vê quem vem",
       "trip": "Acompanha uma viagem com check-ins",
       "album": "Um álbum de fotografias para toda a família",
       "gift_list": "Listas de desejos, com sorteio de Amigo Secreto opcional"
@@ -207,7 +222,9 @@
       "postFailed": "Não foi possível publicar a mensagem",
       "permissionRequiredTitle": "Permissão necessária",
       "permissionRequiredMessage": "Precisamos de acesso à tua galeria de fotografias e vídeos.",
-      "uploadFailed": "O carregamento falhou"
+      "uploadFailed": "O carregamento falhou",
+      "videoTooLarge_one": "{{count}} vídeo tem mais de {{max}} MB e não foi adicionado.",
+      "videoTooLarge_other": "{{count}} vídeos têm mais de {{max}} MB e não foram adicionados."
     },
     "milestoneTags": {
       "birthday": "Aniversário",
@@ -223,7 +240,10 @@
       "pickerTitle": "Escolher localização",
       "nameLabel": "Nome do local",
       "namePlaceholder": "Ex.: Casa da avó",
-      "tapHint": "Toca no mapa para colocar o marcador"
+      "tapHint": "Toca no mapa para colocar o marcador",
+      "mapsOff": "Os mapas estão desativados neste servidor. Usa a tua localização atual e dá um nome ao local.",
+      "useCurrentLocation": "Usar localização atual",
+      "coordinates": "Localização: {{coordinates}}"
     },
     "trip": {
       "helper": "Depois vais acompanhando a viagem com check-ins na página da viagem",
@@ -243,6 +263,19 @@
       "travelersSubtitle": "Opcional — também podem fazer check-in",
       "travelersSelected_one": "{{count}} companheiro de viagem",
       "travelersSelected_other": "{{count}} companheiros de viagem"
+    },
+    "event": {
+      "titlePlaceholder": "Qual é a ocasião?",
+      "startsAtLabel": "Começa",
+      "endsAtLabel": "Termina",
+      "locationLabel": "Local",
+      "locationPlaceholder": "Ex.: o jardim da avó",
+      "rsvpDeadlineLabel": "Responder até",
+      "rsvpDeadlineHint": "Opcional. Se deixares em branco, as respostas fecham quando o evento começar.",
+      "datePlaceholder": "Escolhe a data e a hora",
+      "optional": "opcional",
+      "clearEndsAt": "Limpar hora de fim",
+      "clearRsvpDeadline": "Limpar data de resposta"
     },
     "audience": "Quem pode ver isto?",
     "audienceHint": "Os círculos permitem-te partilhar só com parte da família. Só as pessoas do círculo vão ver esta publicação.",
@@ -273,6 +306,15 @@
     "totalVotes_other": "{{count}} votos no total",
     "closed": "Sondagem encerrada"
   },
+  "event": {
+    "rsvpLabel": "Vens?",
+    "yes": "Vou",
+    "maybe": "Talvez",
+    "no": "Não posso",
+    "rsvpBy": "Responde até {{date}}",
+    "closed": "Respostas encerradas",
+    "rsvpFailed": "Não foi possível guardar a tua resposta. Tenta novamente."
+  },
   "mediaPicker": {
     "title": "Escolher fotografias",
     "addCount_one": "Adicionar {{count}}",
@@ -287,6 +329,7 @@
     "postedInGroup": "em {{group}} · {{time}}",
     "milestoneBadge": "MOMENTO MARCANTE",
     "commentsHeader": "Comentários · {{count}}",
+    "loadOlderComments": "Carregar comentários anteriores",
     "commentPlaceholder": "Escreve um comentário...",
     "replyPlaceholder": "Escreve uma resposta...",
     "comments_one": "{{count}} comentário",
@@ -342,7 +385,32 @@
     "replyingTo": "A responder a {{name}}",
     "cancelReply": "Cancelar resposta",
     "attachmentPhoto": "Fotografia",
-    "attachmentVideo": "Vídeo"
+    "attachmentVideo": "Vídeo",
+    "inboxTitle": "Conversas",
+    "familyChats": "Conversas familiares",
+    "privateMessages": "Mensagens privadas",
+    "newMessage": "Nova mensagem",
+    "searchChats": "Pesquisar conversas",
+    "previewPhoto": "Fotografia ou vídeo",
+    "previewEmpty": "Ainda não há mensagens",
+    "unsupportedEncryption": "Esta mensagem usa um formato não suportado",
+    "inboxError": "Não foi possível carregar as conversas",
+    "inboxErrorSubtitle": "Verifica a ligação e puxa para tentar novamente.",
+    "inboxEmptyTitle": "Ainda não há conversas",
+    "inboxEmptySubtitle": "Inicia uma mensagem privada ou aguarda uma conversa de família.",
+    "choosePerson": "Nova mensagem",
+    "searchPeople": "Pesquisar membros da família",
+    "peopleError": "Não foi possível carregar as pessoas",
+    "peopleErrorSubtitle": "Verifica a ligação e tenta novamente.",
+    "peopleNoMatch": "Nenhuma pessoa corresponde",
+    "peopleEmpty": "Não há ninguém disponível para enviar mensagem",
+    "conversationUnavailable": "Conversa indisponível",
+    "conversationUnavailableSubtitle": "Pode ter sido removida ou já não partilham uma família.",
+    "send": "Enviar mensagem",
+    "deleteMessageTitle": "Eliminar mensagem?",
+    "deleteMessageConfirm": "Esta ação remove definitivamente a mensagem para todos nesta conversa.",
+    "delete": "Eliminar",
+    "deleteMessage": "Eliminar mensagem"
   },
   "photos": {
     "title": "Fotografias",
@@ -363,6 +431,7 @@
     "notifyNewPost": "Novas publicações",
     "notifyNewComment": "Novos comentários",
     "notifyNewLike": "Gostos",
+    "notifyDirectMessage": "Mensagens de chat",
     "language": "Idioma",
     "languageDescription": "Escolhe o teu idioma preferido",
     "security": "Palavra-passe",
@@ -376,6 +445,7 @@
     "server": "Servidor",
     "connectedTo": "Ligado a",
     "serverVersion": "Versão do servidor {{version}}",
+    "advanced": "Avançado",
     "app": "App",
     "version": "Versão {{version}}",
     "logout": "Terminar sessão",
@@ -398,7 +468,9 @@
       "nl": "Nederlands",
       "zh": "简体中文",
       "pt-PT": "Português (Portugal)",
-      "fr": "Français"
+      "pt-BR": "Português (Brasil)",
+      "fr": "Français",
+      "es": "Español"
     },
     "notifyNewStory": "Histórias",
     "myGiftLists": "As minhas listas de presentes",
@@ -420,13 +492,49 @@
         "denied": "Recusada",
         "undetermined": "Por decidir"
       }
-    }
+    },
+    "calendarFeed": {
+      "title": "Subscrição de calendário",
+      "description": "Subscreva uma ligação privada e os eventos de todas as suas famílias aparecem na sua própria aplicação de calendário, com a sua resposta. Atualiza-se automaticamente.",
+      "create": "Criar ligação de subscrição",
+      "shownOnce": "A sua ligação privada só é mostrada desta vez. Qualquer pessoa com ela pode ver os eventos da sua família, por isso não a partilhe.",
+      "addToCalendar": "Adicionar ao calendário",
+      "copy": "Copiar ou partilhar ligação",
+      "instructions": "Calendário da Apple e Outlook: toque em \"Adicionar ao calendário\" ou adicione a ligação como subscrição de calendário. Google Calendar: a aplicação não consegue adicionar ligações, por isso abra calendar.google.com num computador e use Outros calendários → A partir do URL. As aplicações de calendário atualizam de poucas em poucas horas.",
+      "createdAt": "Criada {{date}}",
+      "lastUsedAt": "Obtida por uma aplicação de calendário {{date}}",
+      "neverUsed": "Ainda não obtida por nenhuma aplicação de calendário",
+      "lostLink": "Perdeu a ligação? Gere uma nova.",
+      "regenerate": "Gerar nova ligação",
+      "regenerateTitle": "Gerar nova ligação?",
+      "regenerateMessage": "A sua ligação atual deixa de funcionar. Os calendários subscritos precisam da nova ligação.",
+      "revoke": "Desativar",
+      "revokeTitle": "Desativar a subscrição de calendário?",
+      "revokeMessage": "A sua ligação deixa de funcionar e os calendários subscritos deixam de ser atualizados.",
+      "openFailedTitle": "Nenhuma aplicação de calendário encontrada",
+      "openFailedMessage": "Copie a ligação e adicione-a como subscrição na sua aplicação de calendário.",
+      "error": "Algo correu mal. Tente novamente.",
+      "loadFailed": "Não foi possível carregar a tua subscrição de calendário."
+    },
+    "appearance": {
+      "title": "Aspeto",
+      "appliesNextTime": "Aplica-se da próxima vez que abrir o Famlin.",
+      "fellBack": "O tema que escolheu não está disponível neste dispositivo, por isso é usada a predefinição do servidor.",
+      "saveFailed": "Não foi possível guardar a sua escolha. Tente novamente.",
+      "currentTheme": "Tema: {{name}}",
+      "change": "Alterar"
+    },
+    "account": "Conta",
+    "about": "Sobre",
+    "devicesShort": "Dispositivos"
   },
   "tabs": {
     "feed": "Feed",
     "photos": "Fotografias",
     "profile": "Perfil",
-    "chat": "Conversa"
+    "chat": "Conversa",
+    "notifications": "Notificações",
+    "search": "Pesquisar"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Fotografia {{index}} de {{total}}",
@@ -454,6 +562,7 @@
       "addCheckinButton": "+ Check-in",
       "timelineLabelActive": "Cronologia · mais recentes primeiro",
       "timelineLabelClosed": "Diário · mais antigos primeiro",
+      "loadEarlierDays": "Carregar dias anteriores",
       "dayTimeLabel": "Dia {{day}} · {{time}}",
       "dayDateLabel": "Dia {{day}} · {{date}}",
       "likesLabel": "{{count}}",
@@ -514,7 +623,8 @@
       "commentsSectionTitle": "Comentários",
       "emptyTitle": "Ainda não há fotografias",
       "emptyDescription": "Sê o primeiro a adicionar fotografias a este álbum.",
-      "emptyClosedDescription": "Este álbum foi encerrado antes de serem adicionadas fotografias."
+      "emptyClosedDescription": "Este álbum foi encerrado antes de serem adicionadas fotografias.",
+      "loadMorePhotos": "Carregar mais fotografias"
     },
     "addPhotos": {
       "headerTitle": "Adicionar fotografias",
@@ -653,7 +763,18 @@
     "saveSettings": "Guardar definições",
     "exclusionsHintMobile": "Toca numa pessoa e depois noutra para que não se possam sortear uma à outra (ex.: casais).",
     "continue": "Continuar",
-    "notAvailable": "Esta lista de presentes não está disponível."
+    "notAvailable": "Esta lista de presentes não está disponível.",
+    "addGuest": "Adicionar uma lista para alguém sem conta",
+    "addGuestSubmit": "Adicionar lista",
+    "guestNamePlaceholder": "Nome, p. ex. uma criança",
+    "guestHint": "Para crianças ou quem não esteja no Famlin. É você quem mantém a lista; não entram no sorteio.",
+    "guestBadge": "Sem conta",
+    "guestManagedBy": "Mantida por {{name}}",
+    "guestManagedByYou": "Mantida por si",
+    "renameGuest": "Mudar o nome",
+    "renameGuestPrompt": "Novo nome",
+    "removeGuest": "Remover lista",
+    "removeGuestConfirm": "Remover a lista de {{name}} e todos os seus desejos?"
   },
   "serverVersion": {
     "title": "O seu servidor está desatualizado",
@@ -731,5 +852,107 @@
     "saveFailed": "Não foi possível guardar a página.",
     "save": "Guardar",
     "saving": "A guardar…"
+  },
+  "scrollDiagnostics": {
+    "title": "Diagnóstico de deslocamento",
+    "hint": "Toque em Iniciar e depois percorra o feed.",
+    "recording": "A gravar… percorra o feed e depois toque em Parar.",
+    "uiResult": "Ecrã: {{hitches}} ms/s de soluços, {{dropped}} fotogramas perdidos",
+    "jsResult": "App: {{hitches}} ms/s de soluços, {{dropped}} fotogramas perdidos",
+    "start": "Iniciar",
+    "stop": "Parar",
+    "share": "Partilhar",
+    "settingLabel": "Reportar o desempenho do deslocamento",
+    "settingDescription": "Mostra uma barra por cima do feed que mede a fluidez do deslocamento. Pode enviar o resultado ao administrador do seu servidor ou partilhá-lo; nada é enviado automaticamente. Desliga-se quando fecha a app.",
+    "sendToAdmin": "Enviar ao administrador",
+    "sending": "A enviar…",
+    "sent": "Enviado ao administrador",
+    "sendFailed": "Não enviado, tente novamente",
+    "close": "Fechar diagnóstico de deslocamento"
+  },
+  "familyAdmin": {
+    "manage": "Gerir",
+    "actions": "Ações",
+    "roleAdmin": "Admin da família",
+    "appoint": "Nomear admin da família",
+    "demote": "Remover como admin da família",
+    "removeMember": "Remover da família",
+    "removeMemberConfirm": "Remover {{name}} desta família?",
+    "lastAdminWarning": "É o último admin da família. Sem um, só os admins do servidor podem gerir esta família.",
+    "confirm": "Confirmar",
+    "actionFailed": "Não funcionou. Pode não ter permissão.",
+    "settings": "Definições da família",
+    "name": "Nome",
+    "description": "Descrição",
+    "chat": "Chat da família",
+    "stories": "Stories",
+    "postTypes": "Tipos de publicação permitidos",
+    "settingsSaved": "Definições guardadas",
+    "invites": "Convites",
+    "inviteLink": "Ligação de convite",
+    "inviteUsed": "Usado por {{name}}",
+    "inviteExpires": "Expira em {{date}}",
+    "inviteNoExpiry": "Nunca expira",
+    "expiryDays_one": "{{count}} dia",
+    "expiryDays_other": "{{count}} dias",
+    "share": "Partilhar",
+    "revoke": "Revogar",
+    "createInvite": "Criar ligação de convite",
+    "circles": "Círculos",
+    "circleMembers_one": "{{count}} membro",
+    "circleMembers_other": "{{count}} membros",
+    "rename": "Mudar o nome",
+    "newCircle": "Nome do novo círculo",
+    "createCircle": "Criar círculo",
+    "deleteCircle": "Eliminar círculo",
+    "deleteCircleConfirm": "Eliminar o círculo {{name}}?",
+    "circleNotEmptyTitle": "O círculo tem conteúdo",
+    "circleNotEmpty_one": "Este círculo ainda tem {{count}} publicação ou página wiki. Eliminá-lo elimina-as também.",
+    "circleNotEmpty_other": "Este círculo ainda tem {{count}} publicações ou páginas wiki. Eliminá-lo elimina-as também.",
+    "deleteWithContent": "Eliminar com o conteúdo"
+  },
+  "themeStore": {
+    "title": "Temas",
+    "subtitle": "Altere o aspeto do Famlin neste telemóvel. As suas publicações e famílias mantêm-se iguais.",
+    "thumbLabel": "Pré-visualização do tema {{name}}",
+    "sheetTitle": "Usar o tema {{name}}",
+    "sheetBody": "O Famlin precisa de reiniciar para mudar o aspeto. Tudo o que estava a escrever fica guardado.",
+    "restartAndApply": "Reiniciar e aplicar",
+    "nextTime": "Da próxima vez que abrir o Famlin",
+    "savedTitle": "Tema guardado",
+    "closeAndReopen": "Feche o Famlin e abra-o de novo para ver o novo aspeto.",
+    "done": "Concluído",
+    "useServerDefault": "Usar o predefinido do servidor ({{theme}})",
+    "footer": "As cores da sua família são mantidas em todos os temas. O administrador do servidor escolhe os temas disponíveis aqui.",
+    "community": "Comunidade",
+    "by": "por {{name}}",
+    "screenshots": "Capturas de ecrã de {{name}}",
+    "screenshotOpen": "Ampliar captura de ecrã: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} de {{total}})",
+    "screenshotPrevious": "Anterior",
+    "screenshotNext": "Seguinte",
+    "screenshotDevice": {
+      "desktop": "Computador",
+      "mobile": "Telemóvel"
+    }
+  },
+  "navLinks": {
+    "title": "Ligações da família"
+  },
+  "outbox": {
+    "queuedTitle": "Guardado para mais tarde",
+    "queuedMessage": "Está offline. A sua publicação será partilhada assim que houver ligação.",
+    "pending_one": "{{count}} publicação à espera de ser partilhada",
+    "pending_other": "{{count}} publicações à espera de serem partilhadas",
+    "sendNow": "Enviar agora",
+    "failed": "Não foi possível partilhar uma publicação: {{error}}",
+    "retry": "Tentar novamente",
+    "discard": "Descartar",
+    "uploadsLater": "Envia mais tarde",
+    "removePhoto": "Remover fotografia",
+    "logoutTitle": "Publicações por partilhar",
+    "logoutMessage_one": "{{count}} publicação escrita offline ainda não foi partilhada. Terminar sessão elimina-a.",
+    "logoutMessage_other": "{{count}} publicações escritas offline ainda não foram partilhadas. Terminar sessão elimina-as.",
+    "typeNeedsConnection": "Este tipo de publicação precisa de ligação. Remova as fotografias marcadas “Envia mais tarde” ou escolha uma atualização."
   }
 }

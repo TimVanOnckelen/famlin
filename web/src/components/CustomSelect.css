@@ -38,7 +38,7 @@
   flex: 0 0 40px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--r-input);
   color: var(--fam-primary);
   background: var(--fam-primary-tint);
 }
@@ -76,7 +76,7 @@
 }
 .custom-select-option {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: transparent;
   padding: 10px;
 }

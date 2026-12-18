@@ -33,6 +33,20 @@ export const SERVER_FEATURES = [
   'livePhotos', // 0.8.7 — Live Photo pairing (`kind: 'livePhoto'`, `videoUrl`)
   'deviceDiagnostics', // unreleased after 0.8.7 — /api/devices
   'wiki', // unreleased after 0.8.7 — Family Wiki (/api/wiki)
+  'diagnosticReports', // unreleased after 0.8.7 — POST /api/diagnostics/reports
+  'giftListGuests', // unreleased after 0.8.7 — gift-list wishlists for people without an account
+  'paginatedComments', // unreleased after 0.8.7 — GET /api/posts/:postId/comments?take=&cursor= (issue #130)
+  'configurableLimits', // unreleased after 0.8.7 — server-info `limits` (issue #436)
+  'calendarFeed', // unreleased after 0.8.7 — /api/calendar iCal feed + /api/auth/me/calendar-feed (issue #499)
+  'directMessages', // unreleased after 0.10.0 — private one-to-one /api/chat conversations
+  'familyAdmins', // unreleased after 0.10.1 — GroupMember.role + family-admin routes under /api/groups (issue #514)
+  'themeCatalogs', // unreleased after 0.10.1 — installed community themes in /api/themes + server-info, /api/admin/theme-catalogs (issue #542)
+  'themeLayouts', // unreleased after 0.10.1 — `layout` (menu placement) on theme options in /api/themes + server-info (issue #542)
+  'uiThemes', // unreleased after 0.10.1 — User.uiTheme, server-info `themes`, /api/themes (issue #542)
+  'customNavLinks', // unreleased after 0.11.0 — /api/nav-links, admin /api/admin/nav-links (issue #582)
+  'smartPhotoSearch', // unreleased after 0.11.0 — GET /api/media/groups/:groupId/search (Immich smart search, issue #421)
+  'commentKindFilter', // unreleased after 0.11.0 — GET /api/posts/:postId/comments?kind= + totalCount (issue #494)
+  'mapSettings', // unreleased after 0.12.0 — GET /api/maps/config (map provider: OpenStreetMap, custom tile server or off)
 ] as const
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number]

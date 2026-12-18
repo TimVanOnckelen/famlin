@@ -1,8 +1,11 @@
 version: 2
 
-# Famlin installs in five independent trees, so each needs its own entry:
-# the root npm workspace (web/ + packages/api-client), backend/,
-# backend/admin/, mobile/, and docs/. See AGENTS.md > Commands.
+# Famlin installs in several independent trees, so each needs its own entry:
+# the root npm workspace (web/, backend/admin/ and packages/*, sharing the
+# root package-lock.json), backend/, mobile/, docs/ and e2e/. See AGENTS.md >
+# Commands. backend/admin/ has no lockfile of its own, so it must not get a
+# separate entry: Dependabot would bump its package.json without the root
+# lockfile and break `npm ci`.
 #
 # Updates are grouped so one PR carries a whole ecosystem's patch/minor bumps
 # instead of one PR per package — the lockfiles are large and CI runs a full
@@ -11,8 +14,8 @@ version: 2
 
 updates:
   # ---------------------------------------------------------------- root
-  # npm workspace: web/ (member-facing app) + packages/api-client (shared
-  # data layer consumed by web, admin and mobile).
+  # npm workspace: web/ (member-facing app), backend/admin/ (admin UI) and
+  # packages/* (api-client, design-tokens, ui).
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -42,13 +45,6 @@ updates:
       interval: weekly
     open-pull-requests-limit: 10
     labels: [dependencies, backend]
-    # sharp >= 0.35 needs libvips 8.18.7+, newer than the Alpine release
-    # under node:22-alpine ships (8.18.2), and then silently loses HEIC
-    # decoding in the Docker image — see the sharp comment in
-    # backend/Dockerfile. Lift once Alpine's libvips catches up.
-    ignore:
-      - dependency-name: sharp
-        versions: ['>=0.35.0']
     groups:
       fastify:
         patterns: ['fastify', '@fastify/*', 'fastify-plugin']
@@ -59,18 +55,6 @@ updates:
         exclude-patterns: ['fastify', '@fastify/*', 'fastify-plugin', 'prisma', '@prisma/*']
         update-types: [minor, patch]
 
-  # --------------------------------------------------------- backend/admin
-  - package-ecosystem: npm
-    directory: /backend/admin
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    labels: [dependencies, admin]
-    groups:
-      admin-minor-patch:
-        patterns: ['*']
-        update-types: [minor, patch]
-
   # -------------------------------------------------------------- mobile
   # Expo pins its native modules to the exact versions in
   # expo/bundledNativeModules.json. Bumping one off that set builds it from
@@ -79,6 +63,8 @@ updates:
   # Jest all stay green — the react-native-worklets 0.10.2 incident. So the
   # whole Expo/React Native surface is ignored here and must move via
   # `npx expo install` instead (CI enforces this with `expo install --check`).
+  # Patch bumps within the current SDK are proposed weekly by
+  # .github/workflows/expo-deps.yml (`npx expo install --fix`) instead.
   # Dependabot is left to propose only the plain-JS dependencies.
   - package-ecosystem: npm
     directory: /mobile
@@ -105,6 +91,15 @@ updates:
       # Must match the root workspace's version and moves with the root's
       # tanstack-query PR instead (see the root entry above).
       - dependency-name: '@tanstack/*'
+      # The Expo SDK pins Babel 7 (`expo install --check` expects
+      # @babel/core ^7), so a Babel major moves with an SDK upgrade.
+      - dependency-name: '@babel/core'
+        update-types: [version-update:semver-major]
+      # eslint-config-expo pulls in eslint-plugin-react, which crashes on
+      # ESLint 10 (`contextOrFilename.getFilename is not a function`). Revisit
+      # once eslint-config-expo supports ESLint 10.
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
     groups:
       mobile-minor-patch:
         patterns: ['*']

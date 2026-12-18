@@ -1,5 +1,7 @@
 import { prisma } from '../db.js'
+import { parseNavLinks, type NavLink } from './navLinks.js'
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, SupportedLanguage } from '../i18n/index.js'
+import { MAP_PROVIDERS, type MapProvider } from './maps.js'
 
 // The official pre-built apps — used as the default `playStoreUrl`/`appStoreUrl`
 // for deployments that haven't configured one, so self-hosters get a working
@@ -44,6 +46,10 @@ export interface ServerSettings {
   emailNotificationsEnabled: boolean
   immichServerUrl: string
   immichApiKey: string
+  // Optional second Immich key with write scopes, used only by the upload
+  // mirror (services/mediaMirror.ts). Kept apart so the read key above can
+  // stay read-only.
+  immichMirrorApiKey: string
   localMediaPath: string
   // Daily GitHub release check behind the admin "update available" notice
   // (services/updateCheck.ts). Nothing about the instance is sent.
@@ -54,8 +60,15 @@ export interface ServerSettings {
   backupSchedule: BackupSchedule
   // Server-local hour (0–23) the backup runs at; weekly backups run Sundays.
   backupHour: number
-  // How many DB dumps to keep.
+  // How many backups (zips, and dumps until v1.0.0) to keep.
   backupRetention: number
+  // Upload limits (issue #436), exposed to clients on /api/auth/server-info.
+  // maxAttachments caps every photo/video list (post, comment, album
+  // contribution, trip check-in); maxVideoDurationSeconds is enforced by the
+  // clients only; maxUploadSizeMb caps each file in POST /api/uploads.
+  maxAttachments: number
+  maxVideoDurationSeconds: number
+  maxUploadSizeMb: number
   // Per-family branding (services/branding/). Deliberately not writable via
   // PATCH /api/admin/settings — only the validated /api/admin/branding routes
   // set these.
@@ -64,7 +77,33 @@ export interface ServerSettings {
   brandName: string
   // Content hash of the current logo renditions (uploadsDir/branding/), or ''.
   brandLogo: string
+  // Opt-in member themes (issue #542, services/themes.ts). Written only by
+  // PUT /api/admin/themes, never the generic settings PATCH. [] = every
+  // built-in theme is offered; '' default = famlin. Read through
+  // getThemeConfig(), which drops unknown ids and always offers famlin.
+  themesOffered: string[]
+  themeDefault: string
+  // Admin-configured navigation links to the family's other services
+  // (issue #582, services/navLinks.ts). Stored as JSON; written only by
+  // PUT /api/admin/nav-links, never the generic settings PATCH.
+  navLinks: NavLink[]
+  // Location maps (services/maps.ts). 'openstreetmap' (default) uses OSM's
+  // public tile and Nominatim servers, 'custom' the tile server (and optional
+  // Nominatim-compatible geocoder) below, 'off' shows no maps at all.
+  mapProvider: MapProvider
+  mapTileUrl: string
+  mapAttribution: string
+  mapGeocodingUrl: string
 }
+
+// Allowed range and default of each upload limit. maxAttachments never goes
+// below 10, the cap installed apps were built with, so they never hit a 400.
+// The admin PATCH schema (types.ts) mirrors these ranges.
+const LIMIT_RANGES = {
+  maxAttachments: { min: 10, max: 50, fallback: 10 },
+  maxVideoDurationSeconds: { min: 10, max: 1800, fallback: 120 },
+  maxUploadSizeMb: { min: 10, max: 2048, fallback: 200 },
+} as const
 
 const SETTING_KEYS: (keyof ServerSettings)[] = [
   'defaultLanguage',
@@ -87,6 +126,7 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'emailNotificationsEnabled',
   'immichServerUrl',
   'immichApiKey',
+  'immichMirrorApiKey',
   'localMediaPath',
   'updateCheckEnabled',
   'backupIncludeMedia',
@@ -94,13 +134,27 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'backupSchedule',
   'backupHour',
   'backupRetention',
+  'maxAttachments',
+  'maxVideoDurationSeconds',
+  'maxUploadSizeMb',
   'brandPreset',
   'brandColor',
   'brandName',
   'brandLogo',
+  'themesOffered',
+  'themeDefault',
+  'navLinks',
+  'mapProvider',
+  'mapTileUrl',
+  'mapAttribution',
+  'mapGeocodingUrl',
 ]
 
 function serializeValue(key: keyof ServerSettings, value: unknown): string {
+  if (key === 'navLinks') return JSON.stringify(value ?? [])
+  if (key === 'themesOffered') {
+    return Array.isArray(value) ? value.map((v) => String(v).trim()).join(',') : String(value ?? '')
+  }
   if (key === 'allowedEmails') {
     // Normalize casing on write so a later case-sensitive comparison in
     // isEmailAllowed() can't miss an entry the admin typed with different
@@ -117,7 +171,7 @@ function serializeValue(key: keyof ServerSettings, value: unknown): string {
 
 function parseValue<K extends keyof ServerSettings>(key: K, value: string): ServerSettings[K]
 function parseValue(key: keyof ServerSettings, value: string): ServerSettings[keyof ServerSettings] {
-  if (key === 'allowedEmails') {
+  if (key === 'allowedEmails' || key === 'themesOffered') {
     return value
       .split(',')
       .map((s) => s.trim())
@@ -126,6 +180,7 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
   if (key === 'publicUrl') {
     return value.trim().replace(/\/+$/, '')
   }
+  if (key === 'navLinks') return parseNavLinks(value)
   if (key === 'smtpPort') {
     const n = parseInt(value, 10)
     return isNaN(n) ? 587 : n
@@ -146,6 +201,17 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
   if (key === 'backupRetention') {
     const n = parseInt(value, 10)
     return isNaN(n) || n < 1 ? 7 : n
+  }
+  if (key === 'maxAttachments' || key === 'maxVideoDurationSeconds' || key === 'maxUploadSizeMb') {
+    const { min, max, fallback } = LIMIT_RANGES[key]
+    const n = parseInt(value, 10)
+    return isNaN(n) || n < min || n > max ? fallback : n
+  }
+  if (key === 'mapProvider') {
+    return MAP_PROVIDERS.includes(value as MapProvider) ? value : 'openstreetmap'
+  }
+  if (key === 'mapTileUrl' || key === 'mapAttribution' || key === 'mapGeocodingUrl') {
+    return value.trim()
   }
   if (key === 'defaultLanguage') {
     return SUPPORTED_LANGUAGES.includes(value as SupportedLanguage) ? value : DEFAULT_LANGUAGE
@@ -192,6 +258,7 @@ async function loadAllSettings(): Promise<ServerSettings> {
     emailNotificationsEnabled: parseValue('emailNotificationsEnabled', map.get('emailNotificationsEnabled') ?? 'true'),
     immichServerUrl: parseValue('immichServerUrl', map.get('immichServerUrl') || ''),
     immichApiKey: parseValue('immichApiKey', map.get('immichApiKey') || ''),
+    immichMirrorApiKey: parseValue('immichMirrorApiKey', map.get('immichMirrorApiKey') || ''),
     localMediaPath: parseValue('localMediaPath', map.get('localMediaPath') || ''),
     updateCheckEnabled: parseValue('updateCheckEnabled', map.get('updateCheckEnabled') ?? 'true'),
     backupIncludeMedia: parseValue('backupIncludeMedia', map.get('backupIncludeMedia') ?? 'true'),
@@ -199,10 +266,20 @@ async function loadAllSettings(): Promise<ServerSettings> {
     backupSchedule: parseValue('backupSchedule', map.get('backupSchedule') || 'daily'),
     backupHour: parseValue('backupHour', map.get('backupHour') || '3'),
     backupRetention: parseValue('backupRetention', map.get('backupRetention') || '7'),
+    maxAttachments: parseValue('maxAttachments', map.get('maxAttachments') || ''),
+    maxVideoDurationSeconds: parseValue('maxVideoDurationSeconds', map.get('maxVideoDurationSeconds') || ''),
+    maxUploadSizeMb: parseValue('maxUploadSizeMb', map.get('maxUploadSizeMb') || ''),
     brandPreset: parseValue('brandPreset', map.get('brandPreset') || ''),
     brandColor: parseValue('brandColor', map.get('brandColor') || ''),
     brandName: parseValue('brandName', map.get('brandName') || ''),
     brandLogo: parseValue('brandLogo', map.get('brandLogo') || ''),
+    themesOffered: parseValue('themesOffered', map.get('themesOffered') || ''),
+    themeDefault: parseValue('themeDefault', map.get('themeDefault') || ''),
+    navLinks: parseValue('navLinks', map.get('navLinks') || ''),
+    mapProvider: parseValue('mapProvider', map.get('mapProvider') || 'openstreetmap'),
+    mapTileUrl: parseValue('mapTileUrl', map.get('mapTileUrl') || ''),
+    mapAttribution: parseValue('mapAttribution', map.get('mapAttribution') || ''),
+    mapGeocodingUrl: parseValue('mapGeocodingUrl', map.get('mapGeocodingUrl') || ''),
   }
 }
 
@@ -214,6 +291,22 @@ export async function getAllSettings(): Promise<ServerSettings> {
   const value = await loadAllSettings()
   settingsCache = { value, expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS }
   return value
+}
+
+// Thrown when a request carries more photos/videos than maxAttachments
+// allows; app.ts's error handler turns it into a translated 400.
+export class TooManyAttachmentsError extends Error {
+  constructor(public max: number) {
+    super('tooManyAttachments')
+  }
+}
+
+// `existing` is what an edited post/comment already holds: an edit that
+// doesn't grow the list passes even over the cap, so lowering the setting
+// (or the old 20-per-post cap) never makes an existing post uneditable.
+export async function assertAttachmentLimit(count: number, existing = 0): Promise<void> {
+  const { maxAttachments } = await getAllSettings()
+  if (count > maxAttachments && count > existing) throw new TooManyAttachmentsError(maxAttachments)
 }
 
 export async function updateSettings(partial: Partial<ServerSettings>) {
@@ -230,6 +323,63 @@ export async function updateSettings(partial: Partial<ServerSettings>) {
 
   settingsCache = null
   return getAllSettings()
+}
+
+// Credentials for other systems. The admin API never returns their values:
+// a stolen admin session or token would otherwise also hand over the SMTP
+// account, the OIDC client secret and the Immich API key. Responses carry an
+// empty string plus a `<key>Set` flag instead; see redactSettings().
+export const SECRET_SETTING_KEYS = ['oidcClientSecret', 'smtpPass', 'immichApiKey', 'immichMirrorApiKey'] as const
+export type SecretSettingKey = (typeof SECRET_SETTING_KEYS)[number]
+
+// Settings a Famlin backup carries (services/export.ts) and a restore writes
+// back (services/import.ts): everything except credentials, which an admin
+// re-enters after a restore, and branding, which travels in its own file.
+export const RESTORABLE_SETTING_KEYS: readonly (keyof ServerSettings)[] = SETTING_KEYS.filter(
+  (key) => !(SECRET_SETTING_KEYS as readonly string[]).includes(key) && !key.startsWith('brand')
+)
+
+export type RedactedServerSettings = ServerSettings & Record<`${SecretSettingKey}Set`, boolean>
+
+export function redactSettings(settings: ServerSettings): RedactedServerSettings {
+  const redacted = { ...settings } as RedactedServerSettings
+  for (const key of SECRET_SETTING_KEYS) {
+    redacted[`${key}Set`] = settings[key] !== ''
+    redacted[key] = ''
+  }
+  return redacted
+}
+
+// Where each secret is sent. Changing one of these without supplying the
+// secret again removes the stored secret: otherwise whoever holds an admin
+// session could point the SMTP host, OIDC issuer or Immich URL at a server of
+// their own and have Famlin deliver the secret it refuses to show them.
+export const SECRET_DESTINATION_KEYS = {
+  oidcClientSecret: 'oidcIssuer',
+  smtpPass: 'smtpHost',
+  immichApiKey: 'immichServerUrl',
+  immichMirrorApiKey: 'immichServerUrl',
+} as const satisfies Record<SecretSettingKey, keyof ServerSettings>
+
+export const sameDestination = (a: string, b: string) => a.trim().replace(/\/+$/, '') === b.trim().replace(/\/+$/, '')
+
+// The write side of redactSettings(). A client that read the redacted
+// settings sends the secrets back as empty strings, so empty (or omitted)
+// means "keep the stored value" and `null` is the explicit "remove it".
+export function applySecretWriteRules<
+  T extends Partial<Record<SecretSettingKey, string | null>> & Partial<Omit<ServerSettings, SecretSettingKey>>,
+>(body: T, current: ServerSettings): Omit<T, SecretSettingKey> & Partial<Record<SecretSettingKey, string>> {
+  const { oidcClientSecret, smtpPass, immichApiKey, immichMirrorApiKey, ...rest } = body
+  const secrets: Partial<Record<SecretSettingKey, string>> = {}
+  for (const [name, value] of Object.entries({ oidcClientSecret, smtpPass, immichApiKey, immichMirrorApiKey })) {
+    const key = name as SecretSettingKey
+    const destination = SECRET_DESTINATION_KEYS[key]
+    const next = body[destination]
+    if (value === null) secrets[key] = ''
+    else if (value) secrets[key] = value
+    else if (typeof next === 'string' && !sameDestination(next, current[destination])) secrets[key] = ''
+  }
+  return { ...rest, ...secrets }
 }
 
 // For writers that bypass updateSettings() (the archive restore in
@@ -300,10 +450,12 @@ export interface ImmichSettings {
   configured: boolean
 }
 
-export async function getImmichSettings(): Promise<ImmichSettings> {
+// `key: 'mirror'` returns the upload mirror's write key (immichMirrorApiKey)
+// against the same server; `configured` then needs that key.
+export async function getImmichSettings(key: 'read' | 'mirror' = 'read'): Promise<ImmichSettings> {
   const settings = await getAllSettings()
   const serverUrl = settings.immichServerUrl.trim().replace(/\/$/, '')
-  const apiKey = settings.immichApiKey.trim()
+  const apiKey = (key === 'mirror' ? settings.immichMirrorApiKey : settings.immichApiKey).trim()
   return { serverUrl, apiKey, configured: !!serverUrl && !!apiKey }
 }
 

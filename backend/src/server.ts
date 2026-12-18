@@ -2,14 +2,20 @@ import { resumeStorageMigration } from './services/storage/migration.js'
 import cron from 'node-cron'
 import { buildApp } from './app.js'
 import { config } from './config.js'
-import { prisma } from './db.js'
+import { prisma, storagePrisma } from './db.js'
 import { runOnThisDayJob } from './jobs/onThisDay.js'
 import { runNewAssetsJob } from './jobs/newAssets.js'
 import { runExpireStoriesJob } from './jobs/expireStories.js'
-import { recordJobRun } from './services/jobRuns.js'
+import { claimScheduledRun, runScheduledJob } from './services/jobRuns.js'
+import { pruneNotifications } from './services/notifications.js'
+import { pruneDiagnosticReports } from './services/diagnosticReports.js'
 import { runScheduledBackupIfDue } from './services/backup/index.js'
 import { runSystemAlertsCheck } from './services/systemAlerts.js'
 import { runUpdateCheck } from './services/updateCheck.js'
+import { runThemeCatalogCheck } from './services/themeCatalogs/index.js'
+import { startMediaMirrorRun } from './services/mediaMirror.js'
+import { pruneWebhookDeliveries, startWebhookWorker } from './services/webhooks/queue.js'
+import { runUploadScopeBackfill } from './services/uploadScopeBackfill.js'
 
 // Just under docker-compose.yml's stop_grace_period (30s).
 const SHUTDOWN_TIMEOUT_MS = 25_000
@@ -26,19 +32,30 @@ async function start() {
     process.exit(1)
   }
 
+  // Every replica's cron fires at the same moment; runScheduledJob() lets one
+  // of them run each tick (services/jobRuns.ts). The gap only has to be
+  // shorter than the schedule's period and longer than any clock skew.
+  const EVERY_TEN_MINUTES = { minGapMs: 5 * 60_000 }
+  const HOURLY = { minGapMs: 30 * 60_000 }
+  const DAILY = { minGapMs: 12 * 60 * 60_000 }
+
   resumeStorageMigration().catch(() => fastify.log.error('Storage migration resume failed'))
 
   // Fixed daily time (server-local) rather than an admin-configurable
   // setting — kept simple for an MVP-scale feature.
   const onThisDayTask = cron.schedule('0 8 * * *', () => {
-    recordJobRun('onThisDay', () => runOnThisDayJob()).catch((err) => fastify.log.error(err, 'on-this-day job failed'))
+    runScheduledJob('onThisDay', DAILY, () => runOnThisDayJob()).catch((err) =>
+      fastify.log.error(err, 'on-this-day job failed')
+    )
   })
 
   // Hourly, offset from the top of the hour so it doesn't compete with other
   // scheduled work — surfaces newly-added assets on MANUAL/AUTO-mode linked
   // albums (see src/jobs/newAssets.ts).
   const newAssetsTask = cron.schedule('15 * * * *', () => {
-    recordJobRun('newAssets', () => runNewAssetsJob()).catch((err) => fastify.log.error(err, 'new-assets job failed'))
+    runScheduledJob('newAssets', HOURLY, () => runNewAssetsJob()).catch((err) =>
+      fastify.log.error(err, 'new-assets job failed')
+    )
   })
 
   // Every 10 minutes: deletes stories that expired without being pinned,
@@ -46,8 +63,9 @@ async function start() {
   // a server that was down for a while doesn't keep expired media around
   // until the first tick.
   const expireStories = () =>
-    recordJobRun(
+    runScheduledJob(
       'expireStories',
+      EVERY_TEN_MINUTES,
       () => runExpireStoriesJob(),
       (deleted) => ({ deleted })
     ).catch((err) => fastify.log.error(err, 'expire-stories job failed'))
@@ -76,8 +94,9 @@ async function start() {
   // Hourly: emails admins about a failed/stale backup or low disk space (at
   // most once per condition per day — services/systemAlerts.ts).
   const systemAlertsTask = cron.schedule('45 * * * *', () => {
-    recordJobRun(
+    runScheduledJob(
       'systemAlerts',
+      HOURLY,
       () => runSystemAlertsCheck(),
       (emailed) => ({ emailed })
     ).catch((err) => fastify.log.error(err, 'system alerts job failed'))
@@ -88,13 +107,91 @@ async function start() {
   // Also run shortly after boot so a fresh deploy doesn't wait a day. A
   // network failure is recorded on the job's status row and otherwise ignored.
   const updateCheck = () =>
-    recordJobRun(
+    runScheduledJob(
       'updateCheck',
+      DAILY,
       () => runUpdateCheck(),
       (result) => ({ checked: result.checked, updateAvailable: result.updateAvailable })
     ).catch((err) => fastify.log.warn({ err }, 'update check failed'))
   const updateCheckTask = cron.schedule('20 6 * * *', updateCheck)
   setTimeout(updateCheck, 30_000).unref()
+
+  // Daily: refreshes every theme catalog (GitHub's latest release) and flags
+  // installed themes with a newer version for the admin to update by hand
+  // (services/themeCatalogs/). Nothing is ever installed automatically; a
+  // failing catalog records its error code on its own row.
+  const themeCatalogCheck = () =>
+    runScheduledJob(
+      'themeCatalogCheck',
+      DAILY,
+      () => runThemeCatalogCheck(),
+      (result) => result
+    ).catch((err) => fastify.log.warn({ err }, 'theme catalog check failed'))
+  const themeCatalogCheckTask = cron.schedule('35 5 * * *', themeCatalogCheck)
+  setTimeout(themeCatalogCheck, 45_000).unref()
+
+  // Daily: deletes diagnostic reports older than the retention window
+  // (services/diagnosticReports.ts).
+  const pruneDiagnosticReportsTask = cron.schedule('40 4 * * *', () => {
+    runScheduledJob(
+      'pruneDiagnosticReports',
+      DAILY,
+      () => pruneDiagnosticReports(),
+      (deleted) => ({ deleted })
+    ).catch((err) => fastify.log.error(err, 'prune-diagnostic-reports job failed'))
+  })
+
+  // Daily: deletes webhook delivery attempts older than 30 days
+  // (services/webhooks/queue.ts).
+  const pruneWebhookDeliveriesTask = cron.schedule('50 4 * * *', () => {
+    runScheduledJob(
+      'pruneWebhookDeliveries',
+      DAILY,
+      () => pruneWebhookDeliveries(),
+      (deleted) => ({ deleted })
+    ).catch((err) => fastify.log.error(err, 'prune-webhook-deliveries job failed'))
+  })
+
+  // Daily: deletes notification history older than a year and push delivery
+  // log rows older than 90 days (services/notifications.ts).
+  const pruneNotificationsTask = cron.schedule('55 4 * * *', () => {
+    runScheduledJob(
+      'pruneNotifications',
+      DAILY,
+      () => pruneNotifications(),
+      (deleted) => deleted
+    ).catch((err) => fastify.log.error(err, 'prune-notifications job failed'))
+  })
+
+  // Gives uploads still on the legacy readable-by-anyone path the audience
+  // of the content that uses them (issue #184 step 5a,
+  // services/uploadScopeBackfill.ts). Shortly after boot, so an upgrade is
+  // covered at once, and daily, so an archive restored from an older server
+  // is too. Idempotent: once done, a run only reads.
+  const uploadScopeBackfill = () =>
+    runScheduledJob(
+      'uploadScopeBackfill',
+      DAILY,
+      () => runUploadScopeBackfill(),
+      (result) => result
+    ).catch((err) => fastify.log.error(err, 'upload scope backfill failed'))
+  const uploadScopeBackfillTask = cron.schedule('25 3 * * *', uploadScopeBackfill)
+  setTimeout(uploadScopeBackfill, 60_000).unref()
+
+  // Outbound webhook delivery queue (issue #500). Started here, not in
+  // buildApp(), so tests drive the worker explicitly.
+  const stopWebhookWorker = startWebhookWorker(fastify.log)
+
+  // Every 10 minutes: the opt-in Famlin -> Immich upload mirror (issue #420,
+  // services/mediaMirror.ts). A run with nothing configured is a single
+  // query.
+  const mediaMirrorTask = cron.schedule('5-59/10 * * * *', () => {
+    // A run can outlast the ten minutes between ticks, so a run still in
+    // progress on another replica blocks this one too.
+    claimScheduledRun('mediaMirror', EVERY_TEN_MINUTES.minGapMs, 2 * 60 * 60_000)
+      .then((claimed) => (claimed ? startMediaMirrorRun() : null))
+      .catch((err) => fastify.log.warn({ err }, 'media mirror job failed'))
+  })
 
   // `docker stop` sends SIGTERM, then SIGKILLs after the compose file's
   // stop_grace_period (30s). Drain in-flight requests (an upload mid-write)
@@ -111,11 +208,25 @@ async function start() {
       fastify.log.error('graceful shutdown timed out, forcing exit')
       process.exit(1)
     }, SHUTDOWN_TIMEOUT_MS).unref()
-    for (const task of [onThisDayTask, newAssetsTask, expireStoriesTask, backupTask, systemAlertsTask, updateCheckTask])
+    for (const task of [
+      onThisDayTask,
+      newAssetsTask,
+      expireStoriesTask,
+      uploadScopeBackfillTask,
+      backupTask,
+      systemAlertsTask,
+      updateCheckTask,
+      themeCatalogCheckTask,
+      pruneDiagnosticReportsTask,
+      pruneWebhookDeliveriesTask,
+      pruneNotificationsTask,
+      mediaMirrorTask,
+    ])
       task.stop()
+    stopWebhookWorker()
     try {
       await fastify.close()
-      await prisma.$disconnect()
+      await Promise.all([prisma.$disconnect(), storagePrisma.$disconnect()])
       process.exit(0)
     } catch (err) {
       fastify.log.error(err, 'error during shutdown')

@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchGroupMembers } from '@famlin/api-client'
 import { colors } from '@/constants/colors'
 import { Avatar } from '@/components/Avatar'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 // Chips for choosing a gift list's participants from one family — shared by
 // the composer (NewPostScreen) and the starter's editor on GiftListScreen.
@@ -56,12 +58,12 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   chipActive: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
-  chipText: { fontFamily: 'Nunito_700Bold', fontSize: 13, color: colors.textBody },
+  chipText: { fontFamily: fonts.bold, fontSize: 13, color: colors.textBody },
   chipTextActive: { color: colors.primaryDark },
 })

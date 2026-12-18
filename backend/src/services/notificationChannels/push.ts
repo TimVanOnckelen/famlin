@@ -28,6 +28,7 @@ const PUSH_PREF_FIELD: Record<
   on_this_day: 'pushOnNewPost',
   new_media_assets: 'pushOnNewPost',
   new_chat_message: 'pushOnChitchat',
+  new_direct_message: 'pushOnChitchat',
   trip_checkin: 'pushOnNewPost',
   album_photo: 'pushOnNewPost',
   new_story: 'pushOnStory',
@@ -38,6 +39,21 @@ const PUSH_PREF_FIELD: Record<
   gift_list_updated: 'pushOnGiftList',
 }
 
+// What the client's notification-tap handler routes on (mobile's
+// usePushNotifications.ts). Keys are only ever added: older app builds ignore
+// ones they don't know.
+export function pushData(args: {
+  postId: string | null
+  storyId?: string | null
+  chatConversationId?: string | null
+  chatGroupId?: string | null
+}): Record<string, string | null> {
+  if (args.chatConversationId) return { relatedPostId: null, relatedChatConversationId: args.chatConversationId }
+  if (args.chatGroupId) return { relatedPostId: null, relatedChatGroupId: args.chatGroupId }
+  if (args.storyId) return { relatedPostId: args.postId, relatedStoryId: args.storyId }
+  return { relatedPostId: args.postId }
+}
+
 // The actual send, plus its PushDeliveryLog write — shared by the organic
 // NotificationChannel path (pushChannel.send, below) and the admin "resend
 // push" content-moderation action (services/notifications.ts's
@@ -46,7 +62,8 @@ const PUSH_PREF_FIELD: Record<
 // deliberately hides from callers that only iterate the generic channel
 // list.
 export async function sendPush(args: ChannelSendArgs): Promise<PushSendResult> {
-  const { recipients, message, settings, postId, storyId, type, triggeredByAdminId } = args
+  const { recipients, message, settings, postId, storyId, chatConversationId, chatGroupId, type, triggeredByAdminId } =
+    args
   const tokens = await prisma.pushToken.findMany({
     where: { userId: { in: recipients.map((r) => r.id) } },
   })
@@ -67,7 +84,7 @@ export async function sendPush(args: ChannelSendArgs): Promise<PushSendResult> {
       body: message,
       // Lets the client's notification-tap handler navigate straight to the
       // relevant post (see mobile's usePushNotifications.ts).
-      data: storyId ? { relatedPostId: postId, relatedStoryId: storyId } : { relatedPostId: postId },
+      data: pushData({ postId, storyId, chatConversationId, chatGroupId }),
     }))
 
     const chunks = expo.chunkPushNotifications(messages)

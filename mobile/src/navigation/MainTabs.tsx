@@ -9,9 +9,13 @@ import { FeedScreen } from '@/screens/FeedScreen'
 import { PhotosScreen } from '@/screens/PhotosScreen'
 import { ProfileScreen } from '@/screens/ProfileScreen'
 import { Icon } from '@/components/Icon'
+import { StyledTabBar } from '@/components/style/StyledTabBar'
 import { colors } from '@/constants/colors'
-import { Group } from '@/types'
-import { fetchGroups, fetchChatUnreadCounts } from '@famlin/api-client'
+import { fetchUnreadNotificationCount } from '@famlin/api-client'
+import { useChatEntry } from '@/hooks/useChatEntry'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
+import { uiLayout, uiStyle } from '../constants/uiStyle'
 
 const Tab = createBottomTabNavigator()
 
@@ -41,42 +45,44 @@ function NoopScreen() {
 // The new-post FAB is shown while one of these tabs is focused — creating a
 // post makes sense from the feed and the photo timeline, not from the profile.
 const FAB_TABS = ['Feed', 'Photos']
+// The top row's header and Glass's floating buttons put "new post" in the
+// feed's own chrome, and Famlin 95's taskbar carries it on every tab, so the
+// FAB is only needed on Photos (top row, Glass) or nowhere (Famlin 95; Glossy
+// '07 has the header's "+").
+function fabTabs(): string[] {
+  const current = uiStyle.current
+  if (current === 'bevel' || current === 'glossy') return []
+  const top = uiLayout.current.mobileTabBar === 'top'
+  return top || current === 'glass' ? ['Photos'] : FAB_TABS
+}
 
 export function MainTabs() {
+  // The top layout (Social's default) draws the tab row along the top instead
+  // of the bottom.
+  const social = uiLayout.current.mobileTabBar === 'top'
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
   const [activeTab, setActiveTab] = useState('Feed')
-
-  // Shares the ['groups']/['chat-unread'] cache FeedScreen already populates.
-  const { data: groups } = useQuery({ queryKey: ['groups'], queryFn: fetchGroups })
-  const { data: chatUnreadCounts } = useQuery({
-    queryKey: ['chat-unread'],
-    queryFn: fetchChatUnreadCounts,
+  const { showChat: chatAvailable, unreadTotal, openChat } = useChatEntry()
+  // Social offers chat from the feed header (as in its design), so its tab row
+  // trades the Chat tab for Notifications.
+  const showChat = chatAvailable && !social
+  const { data: unreadNotifications } = useQuery({
+    queryKey: ['unread-count'],
+    queryFn: fetchUnreadNotificationCount,
     refetchInterval: 30000,
+    enabled: social,
   })
-  const chatGroups = (groups ?? []).filter((g: Group) => g.chitchatEnabled)
-  const chatUnreadTotal = Object.values(chatUnreadCounts ?? {}).reduce((sum, count) => sum + count, 0)
-
-  // The chat tab has no screen of its own inside this navigator — Chat/
-  // ChatGroupPicker are sibling stack screens (see App.tsx), same precedent
-  // as FeedScreen's own openChat(): a single chat-enabled group jumps
-  // straight in, more than one goes through the picker.
-  function openChat() {
-    if (chatGroups.length === 0) return
-    if (chatGroups.length === 1) {
-      navigation.navigate('Chat', { groupId: chatGroups[0].id, groupName: chatGroups[0].name })
-      return
-    }
-    navigation.navigate('ChatGroupPicker')
-  }
 
   return (
     <View style={styles.container}>
       <Tab.Navigator
+        tabBar={(props) => <StyledTabBar {...props} />}
         screenOptions={{
           headerShown: false,
-          tabBarShowLabel: true,
-          tabBarStyle: styles.tabBar,
+          tabBarShowLabel: !social,
+          tabBarStyle: social ? styles.tabBarTop : styles.tabBar,
+          ...(social ? { tabBarPosition: 'top' as const, tabBarItemStyle: styles.tabItemTop } : {}),
           tabBarActiveTintColor: colors.primary,
           tabBarInactiveTintColor: colors.textMuted,
           tabBarLabelStyle: styles.tabLabel,
@@ -105,19 +111,36 @@ export function MainTabs() {
             tabBarLabel: t('tabs.photos'),
           }}
         />
-        {chatGroups.length > 0 && (
+        {showChat && (
           <Tab.Screen
             name="Chat"
             component={NoopScreen}
             options={{
               tabBarIcon: ({ color }) => <ChatIcon color={color} />,
               tabBarLabel: t('tabs.chat'),
-              tabBarBadge: chatUnreadTotal > 0 ? (chatUnreadTotal > 9 ? '9+' : chatUnreadTotal) : undefined,
+              tabBarBadge: unreadTotal > 0 ? (unreadTotal > 9 ? '9+' : unreadTotal) : undefined,
             }}
             listeners={{
               tabPress: (e) => {
                 e.preventDefault()
                 openChat()
+              },
+            }}
+          />
+        )}
+        {social && (
+          <Tab.Screen
+            name="Notifications"
+            component={NoopScreen}
+            options={{
+              tabBarIcon: ({ color }) => <Icon name="bell" size={22} color={color} />,
+              tabBarLabel: t('tabs.notifications'),
+              tabBarBadge: unreadNotifications ? (unreadNotifications > 9 ? '9+' : unreadNotifications) : undefined,
+            }}
+            listeners={{
+              tabPress: (e) => {
+                e.preventDefault()
+                navigation.navigate('Notifications')
               },
             }}
           />
@@ -132,9 +155,9 @@ export function MainTabs() {
         />
       </Tab.Navigator>
 
-      {FAB_TABS.includes(activeTab) && (
+      {fabTabs().includes(activeTab) && (
         <TouchableOpacity
-          style={styles.fab}
+          style={[styles.fab, social && styles.fabTopTabs]}
           onPress={() => navigation.navigate('NewPost')}
           accessibilityLabel={t('newPost.title')}
           accessibilityRole="button"
@@ -152,15 +175,31 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabBar: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: 8,
     paddingBottom: 24,
     height: 84,
   },
+  // Social's top row: white, 48px items, hairline under it. The navigator adds
+  // the safe-area top padding itself.
+  tabBarTop: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  tabItemTop: {
+    height: 48,
+    paddingVertical: 0,
+  },
+  fabTopTabs: {
+    // No bottom bar to clear.
+    bottom: 28,
+  },
   tabLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
   },
   fab: {
@@ -176,9 +215,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 14,
-    elevation: 6,
+    ...elevation.fab,
   },
 })

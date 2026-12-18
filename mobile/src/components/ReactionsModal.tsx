@@ -8,6 +8,8 @@ import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { REACTION_EMOJI } from '@/constants/reactions'
 import { fetchPostReactions, PostReactor } from '@famlin/api-client'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 // Who reacted with what, opened by tapping the ReactorStack avatars on a
 // post — a bottom sheet rather than the full-screen pickers elsewhere, since
@@ -78,9 +80,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
   sheet: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
     maxHeight: '70%',
     paddingBottom: 24,
   },
@@ -95,7 +97,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   title: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   errorText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
   },
@@ -120,7 +122,7 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },

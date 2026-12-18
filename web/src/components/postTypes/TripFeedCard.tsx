@@ -8,7 +8,7 @@ import { Icon } from '@/components/Icon'
 import { CircleBadge } from '@/components/CircleBadge'
 import { UploadMedia } from '@/components/UploadMedia'
 import { formatTime } from '@/utils/time'
-import { formatTripDateRange } from '@/utils/trip'
+import { currentTripDayNumber, formatTripDateRange } from '@/utils/trip'
 import '../PostCard.css'
 import './TripFeedCard.css'
 
@@ -181,7 +181,7 @@ export function TripFeedCard({
           {trip.dayNumber != null && (
             <Badge color="info" className="trip-card-hero-badge">
               <Icon name="briefcase" size={12} strokeWidth={2.2} />
-              {t('feed.trip.activeBadge', { day: trip.dayNumber })}
+              {t('feed.trip.activeBadge', { day: currentTripDayNumber(trip) })}
             </Badge>
           )}
           <span className="trip-card-hero-author">

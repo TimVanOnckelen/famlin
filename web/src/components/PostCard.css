@@ -73,12 +73,15 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  /* Overlay on a photo, so a fixed light-chip/dark-text pair: --fam-text-title
+     turns light under a dark theme scheme (e.g. Glass dark) and would vanish
+     on this near-white background. */
   background: rgba(255, 255, 255, 0.92);
   border-radius: var(--r-pill);
   padding: 3px 12px 3px 3px;
   font-size: 13px;
   font-weight: 800;
-  color: var(--fam-text-title);
+  color: #233036;
   backdrop-filter: blur(4px);
 }
 
@@ -291,6 +294,30 @@ a.post-time:focus-visible {
 }
 
 /* Author-only hint that a post was cross-posted to several families. */
+.post-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fam-text-muted);
+  text-decoration: none;
+  margin-bottom: 10px;
+}
+
+.post-location span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-location:hover {
+  color: var(--fam-primary);
+  text-decoration: underline;
+}
+
 .post-shared-indicator {
   display: flex;
   align-items: center;
@@ -745,6 +772,26 @@ a.post-time:focus-visible {
   color: var(--fam-text-muted);
 }
 
+.comments-load-older {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fam-primary);
+  cursor: pointer;
+}
+
+.comments-load-older:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.comments-load-older:disabled {
+  color: var(--fam-text-muted);
+  cursor: default;
+}
+
 .comment {
   display: flex;
   gap: 8px;
@@ -824,7 +871,7 @@ a.post-time:focus-visible {
 .comment-attachment .comment-attachment-tile video {
   max-width: 180px;
   max-height: 180px;
-  border-radius: 12px;
+  border-radius: var(--r-input);
   display: block;
   object-fit: cover;
 }
@@ -832,7 +879,7 @@ a.post-time:focus-visible {
 .comment-attachment .shimmer-frame:not(.shimmer-frame-loaded) {
   width: 180px;
   height: 180px;
-  border-radius: 12px;
+  border-radius: var(--r-input);
 }
 
 /* Several attachments — either one multi-photo comment or a bundle of
@@ -889,7 +936,7 @@ a.post-time:focus-visible {
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(20, 10, 5, 0.62);
   color: #fff;
   font-size: 12px;
@@ -910,7 +957,7 @@ a.post-time:focus-visible {
 .comment-attachment-gallery .shimmer-frame {
   width: 86px;
   height: 86px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   display: block;
   object-fit: cover;
 }
@@ -945,7 +992,7 @@ a.post-time:focus-visible {
 .comment-attachment-preview video {
   width: 72px;
   height: 72px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   object-fit: cover;
   display: block;
 }
@@ -960,7 +1007,7 @@ a.post-time:focus-visible {
   gap: 3px;
   width: 72px;
   height: 72px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   background: var(--fam-primary-tint);
   color: var(--fam-primary);
 }
@@ -1105,4 +1152,14 @@ a.post-time:focus-visible {
 
 .lightbox-next {
   right: 24px;
+}
+
+.lightbox-actions {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  cursor: default;
 }

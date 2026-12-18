@@ -2,6 +2,7 @@ import crypto from 'crypto'
 import { prisma } from '../db.js'
 import { getAllSettings } from './settings.js'
 import { createTransporter } from './notifications.js'
+import { emitDomainEvent } from '../events.js'
 
 export function generateInviteToken(): string {
   return crypto.randomBytes(24).toString('base64url')
@@ -54,6 +55,7 @@ export async function getValidInvite(token: string) {
 // concurrent requests both pass the "is this invite still valid" check and
 // both join a single-use invite's group.
 export async function consumeInvite(token: string, userId: string) {
+  let joinedGroupId: string | null = null
   await prisma.$transaction(async (tx) => {
     const invite = await tx.invite.findUnique({ where: { token } })
     if (!invite) return
@@ -72,12 +74,19 @@ export async function consumeInvite(token: string, userId: string) {
       if (claim.count === 0) return
     }
 
+    const already = await tx.groupMember.findUnique({
+      where: { groupId_userId: { groupId: invite.groupId, userId } },
+      select: { id: true },
+    })
     await tx.groupMember.upsert({
       where: { groupId_userId: { groupId: invite.groupId, userId } },
       update: {},
       create: { groupId: invite.groupId, userId },
     })
+    if (!already) joinedGroupId = invite.groupId
   })
+  // After the commit, and only for a membership that didn't exist before.
+  if (joinedGroupId) emitDomainEvent('member.joined', { groupId: joinedGroupId, userId })
 }
 
 // Best-effort: never throws, since a failed email shouldn't fail invite

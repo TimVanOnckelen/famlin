@@ -19,7 +19,7 @@ Tap **New post** (the plus button in the mobile app, or the new-post button on t
 - **Update** — write a note for your family and optionally attach photos or videos. In the mobile app, you can also add a place.
 - **Milestone** — mark a birthday, birth, anniversary, graduation, or another special moment.
 - **Poll** — ask a question and add 2–10 answer choices. Family members can vote and see the results.
-- **Event** — invite the family to a get-together with a start time and, optionally, an end time, a place, and a reply-by date. Everyone answers **Going**, **Maybe**, or **Can't go** and can see who's coming. Replies close at the reply-by date, or when the event starts if you didn't set one. Answer the same way again to take your reply back. An event can be shared with several families at once: each family sees its own members' replies. Events are available in the web app; until the mobile app supports them, they show there as a plain post with the event's title.
+- **Event** — invite the family to a get-together with a start time and, optionally, an end time, a place, and a reply-by date. Everyone answers **Going**, **Maybe**, or **Can't go** and can see who's coming. Replies close at the reply-by date, or when the event starts if you didn't set one. Answer the same way again to take your reply back. An event can be shared with several families at once: each family sees its own members' replies. Events work in the web app and the mobile app. On an older version of the mobile app, an event shows as a plain post with the event's title, so update the app to answer. To see events in Google Calendar, Apple Calendar or Outlook, [subscribe to your family events](./calendar-subscription.md).
 - **Trip** — start a travel journal with dates, destination, cover photo, and travel companions. See [Trips](./trips.md).
 - **Album** — start a shared photo album that family members can add to. See [Photos and albums](./photos-and-albums.mdx).
 - **Gift list** — collect wishes for an occasion and optionally draw Secret Santa names. See [Gift lists](./gift-lists.md).
@@ -31,14 +31,14 @@ Tap **New post** (the plus button in the mobile app, or the new-post button on t
 
 ## Add photos, videos, or a place
 
-Updates and milestones can include photos and videos—up to 10 attachments per post. Videos can be up to 2 minutes long. In the mobile app, you can also add a place to an update when it helps tell the story.
+Updates and milestones can include photos and videos—up to 10 attachments per post and videos up to 2 minutes long by default. Your admin can raise both limits; older app versions keep 10 attachments and 2 minutes. In the mobile app, you can also add a place to an update when it helps tell the story.
 
 ### Share from another app
 
 Looking at a photo in Photos, Google Photos, Files, WhatsApp or another app? Tap **Share → Famlin** to open a post with the selected photos or videos attached. Choose the audience, add a caption, and share as usual. On iPhone, Famlin appears in the share sheet as **Famlin Share**. If you don't see it, scroll the app row to the end, tap **More**, and switch it on.
 
-- Shared photos and videos go into one post. A post holds at most **10** attachments; anything beyond that is skipped, and the app tells you how many.
-- Only photos and videos can be shared—not documents or links. Videos can be up to **2 minutes** long, the same as when you pick media inside Famlin.
+- Shared photos and videos go into one post. A post holds at most **10** attachments by default (your admin can raise this); anything beyond that is skipped, and the app tells you how many.
+- Only photos and videos can be shared—not documents or links. Videos can be as long as when you pick media inside Famlin: **2 minutes** by default, unless your admin changed it.
 - If you aren't signed in, log in first; Famlin then opens the post with your shared media still attached.
 - If you're already writing a post, the shared photos and videos are added to it.
 - Shared media goes to the server you're currently signed in to.
@@ -47,6 +47,19 @@ Looking at a photo in Photos, Google Photos, Files, WhatsApp or another app? Tap
   <img src="/docs/img/user-guide/multi-image.webp" alt="A post containing a caption and several photos, with a comment composer below" width="320" />
   <figcaption>A post can hold several photos or videos alongside its caption.</figcaption>
 </figure>
+
+## Without a connection
+
+The mobile app keeps working when you're offline, for example on a plane or on holiday without signal.
+
+- **Reading:** the feed shows the posts it last loaded, with their photos, even after a restart without a connection. Older posts further down, comments and chat need a connection. New posts appear as soon as you're back online.
+- **Posting:** write an update, milestone, poll or event as usual. If there's no connection, Famlin saves it on your phone and tells you it will be shared later. Photos and videos that couldn't upload stay in the post, marked **Uploads later**.
+- The feed shows how many posts are waiting, with **Send now** to try straight away. Otherwise Famlin tries again when you open the app and every minute while it's open. Posts are shared in the order you wrote them.
+- If the server refuses a waiting post (for example because you're no longer in that family), the feed shows the reason. Choose **Try again** or **Discard**.
+- Albums, trips and gift lists can't be created offline.
+- Signing out deletes posts that haven't been shared yet; the app warns you first. The saved feed is deleted too.
+
+In rare cases a post can be shared twice: when the server received it but the connection dropped before the app heard back. Delete the duplicate like any other post.
 
 ## Revisit a memory
 

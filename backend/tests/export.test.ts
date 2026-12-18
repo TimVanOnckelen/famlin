@@ -89,6 +89,43 @@ describe('GET /api/admin/export', () => {
     expect(body).not.toContain('data/devices.json')
   })
 
+  it('includes private conversations, participants, messages, and reads in full backups', async () => {
+    const admin = await createUser({ isAdmin: true })
+    const peer = await createUser()
+    const group = await createGroupWithMember(admin)
+    await prisma.groupMember.create({ data: { groupId: group.id, userId: peer.id } })
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/chat/conversations',
+      headers: authHeader(admin),
+      payload: { kind: 'PRIVATE', participantIds: [peer.id] },
+    })
+    const conversationId = created.json().id
+    await app.inject({
+      method: 'POST',
+      url: `/api/chat/conversations/${conversationId}/messages`,
+      headers: authHeader(admin),
+      payload: { content: 'Private message retained by the full backup' },
+    })
+    await app.inject({
+      method: 'POST',
+      url: `/api/chat/conversations/${conversationId}/read`,
+      headers: authHeader(peer),
+    })
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/admin/export',
+      headers: authHeader(admin),
+    })
+    const body = response.rawPayload.toString('latin1')
+    expect(body).toContain('data/chat-conversations.json')
+    expect(body).toContain('data/chat-conversation-participants.json')
+    expect(body).toContain('data/chat-reads.json')
+    expect(body).toContain('Private message retained by the full backup')
+    expect(body).toContain(conversationId)
+  })
+
   it('omits media bytes but retains required keys, sizes and branding when includeMedia=false', async () => {
     const admin = await createUser({ isAdmin: true })
     const key = `${randomUUID()}.jpg`
@@ -116,8 +153,17 @@ describe('GET /api/admin/export', () => {
     }
   })
 
-  it('never includes password hashes', async () => {
+  it('includes password hashes and non-secret settings, never credential settings', async () => {
     const admin = await createUser({ isAdmin: true, password: 'super-secret-pw' })
+    await prisma.setting.createMany({
+      data: [
+        { key: 'defaultLanguage', value: 'nl' },
+        { key: 'smtpHost', value: 'smtp.example.com' },
+        { key: 'smtpPass', value: 'distinctive-smtp-secret' },
+        { key: 'oidcClientSecret', value: 'distinctive-oidc-secret' },
+        { key: 'immichApiKey', value: 'distinctive-immich-key' },
+      ],
+    })
     const stored = await prisma.user.findUniqueOrThrow({
       where: { id: admin.id },
       select: { passwordHash: true },
@@ -133,8 +179,18 @@ describe('GET /api/admin/export', () => {
     expect(res.statusCode).toBe(200)
     const body = res.rawPayload.toString('latin1')
 
-    expect(body).not.toContain('passwordHash')
-    expect(body).not.toContain(stored.passwordHash as string)
+    // A backup restores everyone's sign-in (issue #461)...
+    expect(body).toContain(stored.passwordHash as string)
+    expect(body).toContain('"format": 2')
+    expect(body).toContain('"credentials": true')
+    expect(body).toContain('"key": "smtpHost"')
+    // ...but never a third-party credential.
+    expect(body).not.toContain('distinctive-smtp-secret')
+    expect(body).not.toContain('distinctive-oidc-secret')
+    expect(body).not.toContain('distinctive-immich-key')
+    await prisma.setting.deleteMany({
+      where: { key: { in: ['defaultLanguage', 'smtpHost', 'smtpPass', 'oidcClientSecret', 'immichApiKey'] } },
+    })
   })
 })
 
@@ -169,7 +225,9 @@ describe('export download tokens', () => {
       method: 'POST',
       url: '/api/api-tokens',
       headers: authHeader(admin),
-      payload: { name: 'script' },
+      // With admin access, so the 403 below is the session-only rule and not
+      // just a token that isn't allowed near /api/admin at all.
+      payload: { name: 'script', adminAccess: true },
     })
     expect(pat.statusCode).toBe(201)
     const res = await app.inject({

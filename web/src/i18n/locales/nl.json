@@ -13,7 +13,12 @@
     "playLivePhoto": "Live Photo afspelen",
     "playVideo": "Video afspelen",
     "processing": "Media wordt verwerkt…",
-    "processingFailed": "Verwerken van media mislukt"
+    "processingFailed": "Verwerken van media mislukt",
+    "limits": {
+      "tooMany": "Je kunt maximaal {{max}} foto's of video's toevoegen; de rest is overgeslagen.",
+      "fileTooLarge": "\"{{name}}\" is overgeslagen: bestanden mogen maximaal {{max}} MB zijn.",
+      "videoTooLong": "\"{{name}}\" is overgeslagen: video's mogen maximaal {{max}} lang zijn."
+    }
   },
   "common": {
     "appName": "Famlin",
@@ -60,6 +65,7 @@
     "loadMore": "Toon meer",
     "loadFailed": "De feed kon niet geladen worden.",
     "sharedWith": "Gedeeld met {{names}}",
+    "openLocation": "Openen in OpenStreetMap",
     "trip": {
       "activeBadge": "Dag {{day}} · onderweg",
       "lastStopLabel": "Laatste stop:",
@@ -99,6 +105,7 @@
   },
   "comments": {
     "placeholder": "Schrijf een reactie…",
+    "loadOlder": "Oudere reacties laden",
     "send": "Versturen",
     "sendFailed": "Je reactie kon niet geplaatst worden. Probeer opnieuw.",
     "like": "Vind ik leuk",
@@ -198,6 +205,8 @@
     "detailsSaved": "Je gegevens zijn opgeslagen",
     "detailsFailed": "Je gegevens konden niet worden opgeslagen",
     "emailInUse": "Dit e-mailadres is al in gebruik",
+    "emailChangePassword": "Voer je huidige wachtwoord in om je e-mailadres te wijzigen",
+    "emailChangePasswordWrong": "Huidig wachtwoord is onjuist",
     "title": "Profiel",
     "changePhoto": "Profielfoto wijzigen",
     "photoUploadFailed": "Je foto kon niet geüpload worden. Probeer opnieuw.",
@@ -241,23 +250,37 @@
       "nl": "Nederlands",
       "zh": "简体中文",
       "pt-PT": "Português (Portugal)",
-      "fr": "Français"
+      "pt-BR": "Português (Brasil)",
+      "fr": "Français",
+      "es": "Español"
     },
     "notifyNewStory": "Verhalen (alleen push)",
     "myGiftLists": "Mijn cadeaulijsten",
     "notifyGiftList": "Cadeaulijsten",
+    "notifyDirectMessage": "Chatberichten",
     "cropTitle": "Profielfoto bijsnijden",
     "cropHint": "Sleep de foto om deze te positioneren. Gebruik + en − om te zoomen.",
     "cropPreview": "Voorbeeld van profielfoto",
     "cropZoomIn": "Inzoomen",
     "cropZoomOut": "Uitzoomen",
-    "cropSave": "Opslaan"
+    "cropSave": "Opslaan",
+    "appearance": {
+      "title": "Uiterlijk",
+      "description": "Kies hoe Famlin er voor jou uitziet.",
+      "fellBack": "Het gekozen thema is niet meer beschikbaar, dus het standaardthema wordt getoond.",
+      "saveError": "Je thema kon niet worden opgeslagen. Probeer het opnieuw.",
+      "currentTheme": "Thema: {{name}}",
+      "change": "Wijzigen"
+    }
   },
   "apiTokens": {
     "menuItem": "API-tokens",
     "title": "API-tokens",
-    "intro": "Met persoonlijke toegangstokens gebruik je de Famlin-API vanuit je eigen scripts en integraties. Een token kan alles wat jouw account kan, dus behandel het als een wachtwoord.",
+    "intro": "Met persoonlijke toegangstokens gebruik je de Famlin-API vanuit je eigen scripts en integraties. Een token werkt met de toegang van je account tot je families, dus behandel het als een wachtwoord. Beheerdersrechten kan het alleen gebruiken als dat bij het aanmaken is toegestaan.",
     "docsLink": "Lees de API-documentatie",
+    "adminAccessLabel": "Beheerderstoegang toestaan",
+    "adminAccessHint": "Hiermee kan dit token serverinstellingen wijzigen, gebruikers beheren en alles exporteren. Laat dit uit, tenzij een script het echt nodig heeft.",
+    "adminAccessBadge": "Beheerder",
     "nameLabel": "Naam",
     "namePlaceholder": "bijv. Fotolijst-script",
     "expiryLabel": "Verloopt",
@@ -297,13 +320,13 @@
   "photos": {
     "title": "Foto's",
     "filterLabel": "Filter op familie",
-    "allFamilies": "Alle families",
     "filterByPerson": "Filter op persoon",
     "allPeople": "Alle personen",
     "empty": "Nog geen foto's",
     "loadFailed": "Foto's konden niet geladen worden.",
     "shareToFeed": "Delen op feed",
     "viewPost": "Bericht bekijken",
+    "openPhoto": "Foto openen",
     "albumsTitle": "Gedeelde albums",
     "allPhotosTitle": "Alle foto's"
   },
@@ -326,6 +349,32 @@
   },
   "chat": {
     "title": "Groepschat",
+    "directMessages": "Directe berichten",
+    "familyChats": "Familiechats",
+    "encryptedPreview": "Versleuteld bericht",
+    "attachmentPreview": "Foto of video",
+    "unreadCount_one": "{{count}} ongelezen bericht",
+    "unreadCount_other": "{{count}} ongelezen berichten",
+    "inboxLoadFailed": "Chats konden niet geladen worden.",
+    "backToInbox": "Terug naar inbox",
+    "directMessage": "Direct bericht",
+    "familyChat": "Familiechat",
+    "unavailable": "Dit gesprek is niet beschikbaar.",
+    "noConversationSelected": "Geen gesprek geselecteerd.",
+    "emptyInbox": "Nog geen gesprekken. Gebruik de knop Nieuw bericht rechtsboven om er een te starten.",
+    "encryptedMessage": "Versleuteld bericht",
+    "newMessage": "Nieuw bericht",
+    "searchPeople": "Personen zoeken",
+    "peopleLoadFailed": "Personen konden niet geladen worden.",
+    "noPeople": "Geen personen gevonden.",
+    "conversationCreateFailed": "Het gesprek kon niet worden geopend. Probeer opnieuw.",
+    "messageLabel": "Bericht",
+    "uploadFailed": "De bijlage kon niet worden geüpload.",
+    "deleteMessage": "Bericht verwijderen",
+    "deleteConfirm": "Dit bericht verwijderen?",
+    "replyTo": "Reageer op {{name}}",
+    "replyingTo": "Je reageert op {{name}}",
+    "cancelReply": "Reactie annuleren",
     "groupListLabel": "Chats",
     "noChatGroups": "Chat is nog niet ingeschakeld voor één van je families.",
     "empty": "Nog geen berichten — zeg hallo!",
@@ -385,7 +434,8 @@
       "commentsCountButton_other": "{{count}} reacties",
       "closingLine": "Reis afgesloten door {{author}} · {{date}}",
       "emptyTitle": "De reis is begonnen…",
-      "emptyDescription": "Nog geen check-ins. Zodra {{name}} onderweg is, verschijnen de eerste stops hier."
+      "emptyDescription": "Nog geen check-ins. Zodra {{name}} onderweg is, verschijnen de eerste stops hier.",
+      "loadEarlierDays": "Eerdere dagen laden"
     },
     "checkin": {
       "headerTitle": "Check-in",
@@ -420,7 +470,8 @@
       "commentsSectionTitle": "Reacties",
       "emptyTitle": "Nog geen foto's",
       "emptyDescription": "Voeg als eerste foto's toe aan dit album.",
-      "emptyClosedDescription": "Dit album werd afgesloten voordat er foto's werden toegevoegd."
+      "emptyClosedDescription": "Dit album werd afgesloten voordat er foto's werden toegevoegd.",
+      "loadMorePhotos": "Meer foto's laden"
     }
   },
   "circles": {
@@ -486,7 +537,9 @@
     "deleteFailed": "Het bericht kon niet worden verwijderd. Probeer het opnieuw."
   },
   "a11y": {
-    "skipToContent": "Ga naar de inhoud"
+    "skipToContent": "Ga naar de inhoud",
+    "openMenu": "Menu openen",
+    "closeMenu": "Menu sluiten"
   },
   "shortcuts": {
     "title": "Sneltoetsen",
@@ -525,7 +578,15 @@
     "empty": "Geen berichten gevonden. Probeer een andere zoekterm.",
     "noGroups": "Word lid van een familie om berichten te zoeken.",
     "loadFailed": "Zoekresultaten konden niet worden geladen.",
-    "loadMore": "Meer laden"
+    "loadMore": "Meer laden",
+    "resultsType": "Soort resultaten",
+    "tabPosts": "Berichten",
+    "tabPhotos": "Foto's",
+    "photosPlaceholder": "Foto's zoeken…",
+    "photosHint": "Zoekt op wat er te zien is in de gekoppelde fotoalbums van je familie, zoals “strand” of “verjaardagstaart”.",
+    "photosPrompt": "Beschrijf wat er op de foto staat om foto's in de gekoppelde albums van deze familie te vinden.",
+    "photosNotSearchable": "Deze familie heeft geen gekoppelde fotoalbums om te doorzoeken.",
+    "photosEmpty": "Geen foto's gevonden voor “{{query}}”."
   },
   "join": {
     "title": "Word lid van je familie",
@@ -553,6 +614,9 @@
   "members": {
     "title": "Leden",
     "description": "Je families en de kringen waar je bij hoort.",
+    "searchPlaceholder": "Leden zoeken…",
+    "adminsOnly": "Alleen admins",
+    "noResults": "Geen leden komen overeen met je filters.",
     "yourCircles": "Jouw kringen",
     "noCircles": "Je zit niet in een kring binnen deze familie.",
     "noFamilies": "Je bent nog geen lid van een familie. Vraag de beheerder van je familie om je toe te voegen.",
@@ -562,7 +626,21 @@
     "circlesFailed": "Je kringen binnen deze familie konden niet worden geladen.",
     "circleMembersFailed": "De leden van deze kring konden niet worden geladen.",
     "count_one": "{{count}} lid",
-    "count_other": "{{count}} leden"
+    "count_other": "{{count}} leden",
+    "familyAdminBadge": "Gezinsbeheerder",
+    "appoint": "Maak {{name}} gezinsbeheerder",
+    "appointShort": "Beheerder maken",
+    "demote": "Verwijder {{name}} als gezinsbeheerder",
+    "demoteShort": "Beheerder weghalen",
+    "remove": "Verwijder {{name}} uit dit gezin",
+    "removeShort": "Verwijderen",
+    "removeConfirm": "{{name}} verwijderen uit {{family}}? Diegene verlaat ook alle kringen in dit gezin.",
+    "lastAdminConfirm": "Je bent de laatste gezinsbeheerder. Als je stopt, kan alleen een serverbeheerder dit gezin nog beheren. Doorgaan?",
+    "manage": {
+      "invites": "Uitnodigingen",
+      "settings": "Gezinsinstellingen",
+      "circles": "Kringen beheren"
+    }
   },
   "giftList": {
     "badge": "CADEAULIJST",
@@ -615,7 +693,18 @@
     "exclusionPerson": "Persoon {{number}}",
     "addExclusion": "Uitsluiting toevoegen",
     "saveSettings": "Instellingen opslaan",
-    "photoUploadFailed": "De foto kon niet worden geüpload. Probeer een andere."
+    "photoUploadFailed": "De foto kon niet worden geüpload. Probeer een andere.",
+    "addGuest": "Lijstje toevoegen voor iemand zonder account",
+    "addGuestSubmit": "Lijstje toevoegen",
+    "guestNamePlaceholder": "Naam, bv. een kind",
+    "guestHint": "Voor kinderen of iemand die niet op Famlin zit. Jij houdt hun lijstje bij; ze doen niet mee aan de lottrekking.",
+    "guestBadge": "Geen account",
+    "guestManagedBy": "Bijgehouden door {{name}}",
+    "guestManagedByYou": "Bijgehouden door jou",
+    "renameGuest": "Naam wijzigen",
+    "renameGuestPrompt": "Nieuwe naam",
+    "removeGuest": "Lijstje verwijderen",
+    "removeGuestConfirm": "Het lijstje van {{name}} en alle wensen erop verwijderen?"
   },
   "wiki": {
     "title": "Familiewiki",
@@ -686,5 +775,149 @@
     "saveFailed": "De pagina kon niet worden opgeslagen.",
     "save": "Opslaan",
     "saving": "Opslaan…"
+  },
+  "calendarFeed": {
+    "title": "Agenda-abonnement",
+    "description": "Abonneer je op de gebeurtenissen van je familie in Google Agenda, Apple Agenda of Outlook. De feed bevat de gebeurtenissen van al je families (de afgelopen 3 maanden en alles wat nog komt) en toont of je erbij bent.",
+    "create": "Abonnementslink maken",
+    "urlLabel": "Je abonnementslink",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "shownOnce": "Deze link wordt maar één keer getoond, dus kopieer hem nu. Houd hem privé: iedereen die hem heeft, kan de gebeurtenissen van je familie zien.",
+    "openInApp": "Openen in agenda-app",
+    "createdAt": "Gemaakt op {{date}}",
+    "lastUsed": "Laatst gebruikt op {{date}}",
+    "neverUsed": "Nog niet gebruikt door een agenda-app",
+    "regenerate": "Nieuwe link maken",
+    "regenerateConfirm": "Een nieuwe link maken? De oude link werkt dan niet meer, dus agenda's die erop geabonneerd zijn, worden niet meer bijgewerkt.",
+    "revoke": "Uitschakelen",
+    "revokeConfirm": "Het agenda-abonnement uitschakelen? De link werkt dan niet meer en geabonneerde agenda's worden niet meer bijgewerkt.",
+    "createFailed": "De abonnementslink kon niet worden gemaakt. Probeer het opnieuw.",
+    "revokeFailed": "Het abonnement kon niet worden uitgeschakeld. Probeer het opnieuw.",
+    "loadFailed": "Je agenda-abonnement kon niet worden geladen.",
+    "howTo": "Zo abonneer je je",
+    "howToGoogle": "Google Agenda: Andere agenda's → + → Via URL, en plak de link.",
+    "howToApple": "Apple Agenda: Archief → Nieuw agenda-abonnement, en plak de link.",
+    "howToOutlook": "Outlook: Agenda toevoegen → Abonneren vanaf internet, en plak de link.",
+    "howToNote": "Agenda-apps vernieuwen abonnementen volgens hun eigen schema, dus het kan een paar uur duren voordat wijzigingen verschijnen."
+  },
+  "familyAdmin": {
+    "actionFailed": "Dat is niet gelukt. Probeer het opnieuw.",
+    "invites": {
+      "title": "Uitnodigingen",
+      "emailLabel": "E-mail (optioneel)",
+      "emailPlaceholder": "naam@voorbeeld.nl",
+      "expiryLabel": "Verloopt na",
+      "expiryNever": "Nooit",
+      "expiryDays_one": "{{count}} dag",
+      "expiryDays_other": "{{count}} dagen",
+      "create": "Uitnodiging maken",
+      "loadFailed": "Kon de uitnodigingen niet laden.",
+      "empty": "Nog geen uitnodigingen.",
+      "anyone": "Open uitnodiging",
+      "usedBy": "Gebruikt door {{name}}",
+      "expired": "Verlopen",
+      "pending": "In afwachting",
+      "createdBy": "gemaakt door {{name}}",
+      "copy": "Link kopiëren",
+      "copied": "Gekopieerd",
+      "revoke": "Intrekken",
+      "revokeConfirm": "Deze uitnodiging intrekken? De link werkt dan niet meer."
+    },
+    "settings": {
+      "title": "Gezinsinstellingen",
+      "loadFailed": "Kon de gezinsinstellingen niet laden.",
+      "nameLabel": "Naam",
+      "descriptionLabel": "Beschrijving",
+      "chitchat": "Gezinschat",
+      "stories": "Verhalen",
+      "postTypes": "Berichttypes die leden mogen maken",
+      "save": "Opslaan",
+      "postType": {
+        "UPDATE": "Update",
+        "MILESTONE": "Mijlpaal",
+        "POLL": "Peiling",
+        "EVENT": "Evenement",
+        "TRIP": "Reis",
+        "ALBUM": "Album",
+        "GIFT_LIST": "Verlanglijst"
+      }
+    },
+    "circles": {
+      "title": "Kringen beheren",
+      "hint": "Kringen zijn privégroepen binnen dit gezin. Beheerders bepalen wie erin zit, maar kunnen de berichten niet lezen.",
+      "nameLabel": "Naam van de kring",
+      "descriptionLabel": "Beschrijving",
+      "namePlaceholder": "Naam van nieuwe kring",
+      "create": "Maken",
+      "loadFailed": "Kon de kringen niet laden.",
+      "empty": "Nog geen kringen.",
+      "edit": "Bewerken",
+      "delete": "Verwijderen",
+      "deleteConfirm": "De kring “{{name}}” verwijderen?",
+      "deleteContentConfirm": "“{{name}}” bevat nog {{postCount}} berichten en {{wikiPageCount}} wikipagina’s. Als je de kring verwijdert, gaan die ook definitief verloren. Alles verwijderen?",
+      "removeMember": "{{name}} uit de kring verwijderen",
+      "addMember": "Lid toevoegen",
+      "add": "Toevoegen"
+    }
+  },
+  "social": {
+    "nav": {
+      "label": "Secties",
+      "members": "Leden",
+      "onThisDay": "Op deze dag",
+      "wiki": "Familiewiki",
+      "giftLists": "Verlanglijsten",
+      "families": "Jouw families"
+    },
+    "composer": {
+      "label": "Iets delen",
+      "prompt": "Wat is er nieuw in de familie, {{name}}?",
+      "photo": "Foto",
+      "milestone": "Mijlpaal",
+      "poll": "Peiling"
+    },
+    "search": {
+      "placeholder": "Zoek in {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "Thema's",
+    "breadcrumb": "Profiel / Uiterlijk",
+    "back": "Terug naar profiel",
+    "subtitle": "Wijzig hoe Famlin er voor jou uitziet. Je berichten, families en instellingen blijven precies hetzelfde.",
+    "filterLabel": "Thema's filteren",
+    "thumbLabel": "Voorbeeld van het thema {{name}}",
+    "inUse": "In gebruik",
+    "apply": "Toepassen",
+    "applyNamed": "{{name}} toepassen",
+    "preview": "Voorbeeld",
+    "previewNamed": "Voorbeeld van {{name}}",
+    "previewing": "Voorbeeld van {{name}}",
+    "cancel": "Annuleren",
+    "useServerDefault": "Standaard van de server gebruiken ({{theme}})",
+    "followingServerDefault": "Je volgt de standaard van de server ({{theme}}).",
+    "none": "Er zijn geen andere thema's om uit te kiezen.",
+    "footer": "De kleuren van je familie blijven in elk thema behouden. Je serverbeheerder bepaalt welke thema's hier beschikbaar zijn.",
+    "tags": {
+      "all": "Alle",
+      "modern": "Modern",
+      "retro": "Retro",
+      "default": "Standaard"
+    },
+    "community": "Community",
+    "by": "door {{name}}",
+    "screenshots": "Schermafbeeldingen van {{name}}",
+    "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
+    "screenshotPrevious": "Vorige",
+    "screenshotNext": "Volgende",
+    "screenshotDevice": {
+      "desktop": "Computer",
+      "mobile": "Telefoon"
+    }
+  },
+  "navLinks": {
+    "title": "Familielinks"
   }
 }

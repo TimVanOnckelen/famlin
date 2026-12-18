@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation, useRoute } from '@react-navigation/native'
@@ -17,17 +18,20 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
 import { AddAlbumPhotosModal } from '@/components/AddAlbumPhotosModal'
 import { Comment } from '@/types'
-import { fetchPost, fetchComments, createComment, addAlbumPhotos, closeAlbum } from '@famlin/api-client'
+import { fetchPost, createComment, addAlbumPhotos, closeAlbum } from '@famlin/api-client'
 import { getUploadUrl } from '@/api/uploads'
 import { formatTime } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { patchPostInCaches } from '@/utils/postCache'
 import { collectAlbumPhotos, isAlbumDiscussionComment } from '@/utils/album'
+import { useKindPagedComments, PagedSection } from '@/hooks/useKindPagedComments'
 
 // The detail + contribute view of a collaborative photo album — the mobile
 // counterpart of web's AlbumDetailPage. Unlike the trip screen, an album is
@@ -46,10 +50,15 @@ export function AlbumDetailScreen() {
   const [commentText, setCommentText] = useState('')
 
   const { data: post } = useQuery({ queryKey: ['post', postId], queryFn: () => fetchPost(postId) })
-  const { data: comments, refetch: refetchComments } = useQuery({
-    queryKey: ['comments', postId],
-    queryFn: () => fetchComments(postId),
-  })
+  // Photo contributions and comments page separately, newest first, on a
+  // server with `commentKindFilter` (issue #494); older servers send the
+  // whole thread at once. The header's counts come from `post.album`.
+  const {
+    comments,
+    primary: photoPages,
+    plain: commentPages,
+    refetch: refetchComments,
+  } = useKindPagedComments(postId, 'album_photo')
 
   const album = post?.album
 
@@ -211,12 +220,16 @@ export function AlbumDetailScreen() {
               ))}
             </View>
           )}
+          {/* The grid is newest first, so older photos load below it. */}
+          <LoadMoreButton section={photoPages} label={t('album.detail.loadMorePhotos')} />
 
           <View style={styles.section}>
             <View style={styles.sectionTitleRow}>
               <Icon name="message-square" size={15} color={colors.textTitle} />
               <Text style={styles.sectionTitle}>{t('album.detail.commentsSectionTitle')}</Text>
             </View>
+            {/* Oldest first, so older comments load above the loaded ones. */}
+            <LoadMoreButton section={commentPages} label={t('postDetail.loadOlderComments')} />
             {discussion.length === 0 ? (
               <Text style={styles.noComments}>{t('comments.empty')}</Text>
             ) : (
@@ -270,6 +283,26 @@ export function AlbumDetailScreen() {
   return <UploadProcessingContext.Provider value={post?.uploadProcessing}>{content}</UploadProcessingContext.Provider>
 }
 
+// Renders nothing unless the server has more of that section to send (never
+// on an older server, which sends everything at once).
+function LoadMoreButton({ section, label }: { section: PagedSection; label: string }) {
+  if (!section.hasMore) return null
+  return (
+    <TouchableOpacity
+      style={styles.loadMoreButton}
+      onPress={section.loadMore}
+      disabled={section.isLoadingMore}
+      accessibilityRole="button"
+    >
+      {section.isLoadingMore ? (
+        <ActivityIndicator size="small" color={colors.primaryDark} />
+      ) : (
+        <Text style={styles.loadMoreText}>{label}</Text>
+      )}
+    </TouchableOpacity>
+  )
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
@@ -286,11 +319,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 17,
     color: colors.textTitle,
   },
-  headerAction: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.primaryDark, textAlign: 'right' },
+  headerAction: { fontFamily: fonts.bold, fontSize: 14, color: colors.primaryDark, textAlign: 'right' },
   scroll: { paddingBottom: 24 },
   cover: { width: '100%', height: 240 },
   coverPlaceholder: { backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
@@ -302,11 +335,11 @@ const styles = StyleSheet.create({
     gap: 5,
     alignSelf: 'flex-start',
     backgroundColor: colors.primary,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
-  badgeText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 11, color: colors.white },
+  badgeText: { fontFamily: fonts.extrabold, fontSize: 11, color: colors.white },
   closedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -314,18 +347,18 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderWidth: 1.5,
     borderColor: colors.primaryTint,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
-  closedBadgeText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 11, color: colors.primaryDark },
-  title: { fontFamily: 'Nunito_900Black', fontSize: 24, color: colors.textTitle, letterSpacing: -0.4 },
-  description: { fontFamily: 'Nunito_400Regular', fontSize: 15, color: colors.textBody, lineHeight: 22 },
+  closedBadgeText: { fontFamily: fonts.extrabold, fontSize: 11, color: colors.primaryDark },
+  title: { fontFamily: fonts.black, fontSize: 24, color: colors.textTitle, letterSpacing: -0.4 },
+  description: { fontFamily: fonts.regular, fontSize: 15, color: colors.textBody, lineHeight: 22 },
   statsRow: { flexDirection: 'row', gap: 28, marginTop: 4 },
   stat: {},
-  statNumber: { fontFamily: 'Nunito_900Black', fontSize: 20, color: colors.primaryDark },
+  statNumber: { fontFamily: fonts.black, fontSize: 20, color: colors.primaryDark },
   statLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.textMuted,
     textTransform: 'uppercase',
@@ -335,45 +368,54 @@ const styles = StyleSheet.create({
   contributorStack: { flexDirection: 'row' },
   contributorFace: { borderRadius: 13, borderWidth: 2, borderColor: colors.surface },
   contributorFaceOverlap: { marginLeft: -8 },
-  contributorText: { fontFamily: 'Nunito_600SemiBold', fontSize: 13, color: colors.textMuted, flexShrink: 1 },
+  contributorText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textMuted, flexShrink: 1 },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
     backgroundColor: colors.primary,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingVertical: 12,
     marginTop: 6,
   },
-  addButtonText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 15, color: colors.white },
+  addButtonText: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.white },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, paddingHorizontal: 16 },
   gridTile: {
     width: '32.5%',
     aspectRatio: 1,
-    borderRadius: 8,
+    borderRadius: radii.s,
     overflow: 'hidden',
     backgroundColor: colors.primaryTint,
   },
   gridImage: { width: '100%', height: '100%' },
+  loadMoreButton: {
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    marginTop: 6,
+    minHeight: 40,
+    justifyContent: 'center',
+  },
+  loadMoreText: { fontFamily: fonts.bold, fontSize: 14, color: colors.primaryDark },
   empty: { alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24 },
   emptyEmoji: { fontSize: 44 },
-  emptyTitle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 17, color: colors.textTitle, marginTop: 8 },
+  emptyTitle: { fontFamily: fonts.extrabold, fontSize: 17, color: colors.textTitle, marginTop: 8 },
   emptyDescription: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 14,
     color: colors.textMuted,
     marginTop: 4,
     textAlign: 'center',
   },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  sectionTitle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 15, color: colors.textTitle },
-  noComments: { fontFamily: 'Nunito_400Regular', fontSize: 14, color: colors.textMuted },
+  sectionTitle: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.textTitle },
+  noComments: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
   comment: { flexDirection: 'row', gap: 10, marginTop: 12 },
   commentBody: { flex: 1 },
-  commentAuthor: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.textTitle },
-  commentTime: { fontFamily: 'Nunito_400Regular', fontSize: 12, color: colors.textMuted },
-  commentText: { fontFamily: 'Nunito_400Regular', fontSize: 15, color: colors.textBody, marginTop: 2 },
+  commentAuthor: { fontFamily: fonts.bold, fontSize: 14, color: colors.textTitle },
+  commentTime: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
+  commentText: { fontFamily: fonts.regular, fontSize: 15, color: colors.textBody, marginTop: 2 },
   commentComposer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -386,12 +428,12 @@ const styles = StyleSheet.create({
   },
   commentInput: {
     flex: 1,
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 15,
     color: colors.textTitle,
     maxHeight: 100,
     paddingVertical: 6,
   },
-  commentSend: { fontFamily: 'Nunito_800ExtraBold', fontSize: 15, color: colors.primary },
+  commentSend: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.primary },
   commentSendDisabled: { opacity: 0.4 },
 })

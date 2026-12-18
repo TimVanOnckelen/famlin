@@ -6,7 +6,9 @@ import fs from 'fs'
 import path from 'path'
 import { prisma } from '../src/db.js'
 import { uploadsDir } from '../src/config.js'
-import { RESTORED_TOKEN_VERSION, isNewerVersion } from '../src/services/import.js'
+import os from 'os'
+import { ARCHIVE_ROW_SCHEMAS, RESTORED_TOKEN_VERSION, isNewerVersion, restoreArchive } from '../src/services/import.js'
+import { unexercisedColumns } from './backupCoverage.js'
 import pkg from '../package.json' with { type: 'json' }
 import {
   buildTestApp,
@@ -108,6 +110,11 @@ describe('POST /api/auth/setup/restore', () => {
     const member = await createUser({ email: 'member@example.com', name: 'Member', password: 'member-password' })
     const group = await createGroupWithMember(admin)
     await addMember(group.id, member.id)
+    // Family-admin role (issue #514) must survive the round trip.
+    await prisma.groupMember.update({
+      where: { groupId_userId: { groupId: group.id, userId: member.id } },
+      data: { role: 'ADMIN' },
+    })
     await prisma.group.update({
       where: { id: group.id },
       data: { chitchatEnabled: true, allowedPostTypes: ['UPDATE', 'POLL'] },
@@ -214,14 +221,52 @@ describe('POST /api/auth/setup/restore', () => {
     await prisma.like.create({ data: { commentId: parent.id, userId: member.id } })
     await prisma.favorite.create({ data: { postId: plain.id, userId: admin.id } })
 
-    const msg = await prisma.chatMessage.create({ data: { groupId: group.id, authorId: admin.id, content: 'Hi' } })
-    await prisma.chatMessage.create({
-      data: { groupId: group.id, authorId: member.id, content: 'Hey', replyToMessageId: msg.id },
+    const chatConversation = await prisma.chatConversation.create({ data: { kind: 'FAMILY', groupId: group.id } })
+    const msg = await prisma.chatMessage.create({
+      data: { conversationId: chatConversation.id, groupId: group.id, authorId: admin.id, content: 'Hi' },
     })
     await prisma.chatMessage.create({
-      data: { groupId: group.id, authorId: member.id, kind: 'SYSTEM_MILESTONE', refPostId: plain.id },
+      data: {
+        conversationId: chatConversation.id,
+        groupId: group.id,
+        authorId: member.id,
+        content: 'Hey',
+        replyToMessageId: msg.id,
+      },
     })
-    await prisma.chatRead.create({ data: { groupId: group.id, userId: admin.id } })
+    await prisma.chatMessage.create({
+      data: {
+        conversationId: chatConversation.id,
+        groupId: group.id,
+        authorId: member.id,
+        kind: 'SYSTEM_MILESTONE',
+        refPostId: plain.id,
+      },
+    })
+    await prisma.chatRead.create({
+      data: { conversationId: chatConversation.id, groupId: group.id, userId: admin.id },
+    })
+    const privateConversation = await prisma.chatConversation.create({
+      data: {
+        kind: 'PRIVATE',
+        participantKey: [admin.id, member.id].sort().join(':'),
+        createdById: admin.id,
+        participants: { create: [{ userId: admin.id }, { userId: member.id }] },
+      },
+    })
+    await prisma.chatMessage.create({
+      data: {
+        conversationId: privateConversation.id,
+        authorId: admin.id,
+        kind: 'USER',
+        content: 'opaque encrypted placeholder',
+        encryption: 'future-cipher',
+        encryptedPayload: { ciphertext: 'preserve-this' },
+      },
+    })
+    await prisma.chatRead.create({
+      data: { conversationId: privateConversation.id, userId: member.id },
+    })
     await prisma.mediaAlbumLink.create({
       data: {
         groupId: group.id,
@@ -233,6 +278,25 @@ describe('POST /api/auth/setup/restore', () => {
     })
     await prisma.mediaPersonLink.create({
       data: { provider: 'immich', externalPersonId: 'p1', label: 'Grandma', userId: member.id },
+    })
+    const mirrorAlbumId = '11111111-2222-4333-8444-555555555555'
+    await prisma.mediaMirrorTarget.create({
+      data: {
+        groupId: group.id,
+        externalAlbumId: mirrorAlbumId,
+        albumName: 'Famlin – Family',
+        mirrorSince: new Date('2026-01-01T00:00:00Z'),
+      },
+    })
+    await prisma.mediaMirror.create({
+      data: {
+        provider: 'immich',
+        externalAlbumId: mirrorAlbumId,
+        assetKey: '99999999-2222-4333-8444-555555555555',
+        externalAssetId: 'immich-asset-1',
+        addedByFamlin: true,
+        status: 'mirrored',
+      },
     })
 
     // A gift list: hidden circle, a wish, and a (two-person, test-only) draw.
@@ -256,6 +320,12 @@ describe('POST /api/auth/setup/restore', () => {
     })
     await prisma.giftListItem.create({
       data: { postId: giftList.id, ownerId: member.id, title: 'Scarf', url: 'https://example.com', position: 0 },
+    })
+    const guest = await prisma.giftListGuest.create({
+      data: { postId: giftList.id, name: 'Little one', managedById: member.id },
+    })
+    await prisma.giftListItem.create({
+      data: { postId: giftList.id, ownerId: member.id, guestId: guest.id, title: 'Blocks', position: 0 },
     })
     await prisma.giftDrawAssignment.createMany({
       data: [
@@ -285,7 +355,7 @@ describe('POST /api/auth/setup/restore', () => {
     // Stories: a pinned Highlight (restored, with its reaction) and a live
     // story (deliberately not exported — nor are views or private replies).
     await prisma.group.update({ where: { id: group.id }, data: { storiesEnabled: false } })
-    await prisma.user.update({ where: { id: member.id }, data: { pushOnStory: true } })
+    await prisma.user.update({ where: { id: member.id }, data: { pushOnStory: true, uiTheme: 'famlin' } })
     const highlightKey = crypto.randomUUID()
     const liveKey = crypto.randomUUID()
     fs.writeFileSync(path.join(uploadsDir, `${highlightKey}.jpg`), 'highlight-bytes')
@@ -324,10 +394,137 @@ describe('POST /api/auth/setup/restore', () => {
         { key: 'brandName', value: 'The Janssens' },
         { key: 'brandLogo', value: '0123456789abcdef' },
         { key: 'smtpPass', value: 'secret' },
+        { key: 'smtpHost', value: 'smtp.example.com' },
+        { key: 'defaultLanguage', value: 'nl' },
+        // Theme choice (issue #542) is server config that restores.
+        { key: 'themesOffered', value: 'famlin' },
+        { key: 'themeDefault', value: 'famlin' },
       ],
     })
     fs.mkdirSync(path.join(uploadsDir, 'branding'), { recursive: true })
     fs.writeFileSync(path.join(uploadsDir, 'branding', 'logo-0123456789abcdef.png'), 'logo-bytes')
+
+    // Theme catalogs (issue #542): the catalog row (its token is a credential
+    // and stays out) and the installed theme with its font file travel.
+    const themeEntry = {
+      id: 'sunset',
+      version: '1.2.0',
+      name: { en: 'Sunset' },
+      description: { en: 'Warm evening colours.' },
+      tags: ['modern'],
+      style: 'social',
+      hasDark: false,
+      package: { asset: 'sunset-1.2.0.json', sha256: 'a'.repeat(64) },
+      fonts: [{ asset: 'Sunset-Regular.woff2', sha256: 'b'.repeat(64) }],
+    }
+    const socialTheme = JSON.parse(
+      fs.readFileSync(
+        new URL('../../packages/design-tokens/tests/fixtures/themes/social.json', import.meta.url),
+        'utf8'
+      )
+    )
+    const catalog = await prisma.themeCatalog.create({
+      data: {
+        owner: 'acme',
+        repo: 'themes',
+        token: 'ghp_restoretoken1234567890',
+        lastCheckedAt: new Date('2026-12-01T10:00:00Z'),
+        latestRelease: 'v1.2.0',
+        themes: [themeEntry],
+      },
+    })
+    await prisma.installedTheme.create({
+      data: {
+        id: 'sunset',
+        catalogId: catalog.id,
+        version: '1.2.0',
+        revision: 3,
+        manifest: themeEntry,
+        package: {
+          ...socialTheme,
+          id: 'sunset',
+          fonts: [
+            { family: 'Sun Set', weight: 400, style: 'normal', asset: 'Sunset-Regular.woff2', license: 'OFL-1.1' },
+          ],
+        },
+        availableVersion: '1.3.0',
+      },
+    })
+    fs.mkdirSync(path.join(uploadsDir, 'themes', 'sunset', '1.2.0'), { recursive: true })
+    fs.writeFileSync(path.join(uploadsDir, 'themes', 'sunset', '1.2.0', 'Sunset-Regular.woff2'), 'wOF2-font-bytes')
+
+    // Non-default values for every column the rows above leave at their
+    // default, so the round trip proves each one comes back (see the
+    // unexercisedColumns() check below).
+    await prisma.user.update({
+      where: { id: member.id },
+      data: {
+        avatarUrl: `/uploads/${assetKey}.jpg`,
+        emailOnNewPost: false,
+        emailOnNewComment: false,
+        emailOnNewLike: false,
+        pushOnNewPost: false,
+        pushOnNewComment: false,
+        pushOnNewLike: false,
+        pushOnChitchat: false,
+      },
+    })
+    await prisma.group.update({ where: { id: group.id }, data: { description: 'The whole family' } })
+    await prisma.circle.update({
+      where: { id: circle.id },
+      data: { description: 'Opa and Oma', avatarUrl: `/uploads/${assetKey}.jpg` },
+    })
+    await prisma.post.update({
+      where: { id: plain.id },
+      data: {
+        milestoneTag: 'first-steps',
+        editedAt: new Date('2026-07-02T09:00:00Z'),
+        latitude: 51.2194,
+        longitude: 4.4025,
+        locationName: 'Antwerp',
+        crossPostId: crypto.randomUUID(),
+      },
+    })
+    await prisma.comment.update({
+      where: { id: parent.id },
+      data: {
+        editedAt: new Date('2026-07-02T09:30:00Z'),
+        assetUrl: assetPath,
+        attachmentUrl: `/uploads/${highlightKey}.jpg`,
+        attachmentUrls: [`/uploads/${highlightKey}.jpg`],
+      },
+    })
+    await prisma.chatConversation.update({ where: { id: privateConversation.id }, data: { title: 'Us two' } })
+    await prisma.chatMessage.update({
+      where: { id: msg.id },
+      data: { attachmentUrl: `/uploads/${highlightKey}.jpg`, editedAt: new Date('2026-07-02T10:00:00Z') },
+    })
+    await prisma.mediaAlbumLink.updateMany({ data: { newAssetsCheckedAt: new Date('2026-07-03T00:00:00Z') } })
+    await prisma.mediaMirrorTarget.updateMany({
+      data: { enabled: false, lastSyncedAt: new Date('2026-07-03T01:00:00Z') },
+    })
+    await prisma.mediaMirror.updateMany({ data: { attempts: 2, lastError: 'immichUnreachable' } })
+    await prisma.giftListItem.updateMany({
+      where: { guestId: null },
+      data: { note: 'Something warm', photoUrl: `/uploads/${highlightKey}.jpg` },
+    })
+    await prisma.story.update({
+      where: { id: highlight.id },
+      data: { circleId: circle.id, crossStoryId: crypto.randomUUID() },
+    })
+    await prisma.themeCatalog.update({ where: { id: catalog.id }, data: { lastError: 'catalogUnreachable' } })
+    await prisma.upload.create({
+      data: { assetKey: crypto.randomUUID(), uploaderId: admin.id, bound: true, serverWide: true },
+    })
+    await prisma.upload.create({
+      data: {
+        assetKey: crypto.randomUUID(),
+        uploaderId: admin.id,
+        bound: true,
+        chatConversationId: privateConversation.id,
+        participantUserIds: [admin.id, member.id],
+      },
+    })
 
     // --- snapshot + export --------------------------------------------
     const snapshot = async () => ({
@@ -344,6 +541,8 @@ describe('POST /api/auth/setup/restore', () => {
       comments: await prisma.comment.findMany({ orderBy: { id: 'asc' } }),
       likes: await prisma.like.findMany({ orderBy: { id: 'asc' } }),
       favorites: await prisma.favorite.findMany({ orderBy: { id: 'asc' } }),
+      chatConversations: await prisma.chatConversation.findMany({ orderBy: { id: 'asc' } }),
+      chatConversationParticipants: await prisma.chatConversationParticipant.findMany({ orderBy: { id: 'asc' } }),
       chatMessages: await prisma.chatMessage.findMany({ orderBy: { id: 'asc' } }),
       chatReads: await prisma.chatRead.findMany({ orderBy: { id: 'asc' } }),
       mediaAlbumLinks: await prisma.mediaAlbumLink.findMany({ orderBy: { id: 'asc' } }),
@@ -352,9 +551,14 @@ describe('POST /api/auth/setup/restore', () => {
       uploads: await prisma.upload.findMany({ where: { assetKey: { not: liveKey } }, orderBy: { id: 'asc' } }),
       stories: await prisma.story.findMany({ where: { pinnedAt: { not: null } }, orderBy: { id: 'asc' } }),
       storyReactions: await prisma.storyReaction.findMany({ orderBy: { id: 'asc' } }),
+      giftListGuests: await prisma.giftListGuest.findMany({ orderBy: { id: 'asc' } }),
       giftListItems: await prisma.giftListItem.findMany({ orderBy: { id: 'asc' } }),
       giftDrawAssignments: await prisma.giftDrawAssignment.findMany({ orderBy: { id: 'asc' } }),
       wikiPages: await prisma.wikiPage.findMany({ orderBy: { id: 'asc' } }),
+      mediaMirrorTargets: await prisma.mediaMirrorTarget.findMany({ orderBy: { id: 'asc' } }),
+      mediaMirrors: await prisma.mediaMirror.findMany({ orderBy: { id: 'asc' } }),
+      themeCatalogs: await prisma.themeCatalog.findMany({ orderBy: { id: 'asc' }, omit: { token: true } }),
+      installedThemes: await prisma.installedTheme.findMany({ orderBy: { id: 'asc' } }),
       branding: await prisma.setting.findMany({
         where: { key: { startsWith: 'brand' } },
         orderBy: { key: 'asc' },
@@ -362,6 +566,52 @@ describe('POST /api/auth/setup/restore', () => {
       }),
     })
     const before = await snapshot()
+
+    // Every restored column holds a non-default value somewhere in the seed,
+    // so the equality check below would notice it being dropped on export or
+    // restore (tests/backup-coverage.test.ts checks the tables themselves).
+    const byTable: Record<string, Record<string, unknown>[]> = {
+      User: before.users,
+      Group: before.groups,
+      GroupMember: before.groupMembers,
+      Circle: before.circles,
+      CircleMember: before.circleMembers,
+      Post: before.posts,
+      PostInteraction: before.postInteractions,
+      Comment: before.comments,
+      Like: before.likes,
+      Favorite: before.favorites,
+      ChatConversation: before.chatConversations,
+      ChatConversationParticipant: before.chatConversationParticipants,
+      ChatMessage: before.chatMessages,
+      ChatRead: before.chatReads,
+      MediaAlbumLink: before.mediaAlbumLinks,
+      MediaPersonLink: before.mediaPersonLinks,
+      Upload: before.uploads,
+      Story: before.stories,
+      StoryReaction: before.storyReactions,
+      GiftListGuest: before.giftListGuests,
+      GiftListItem: before.giftListItems,
+      GiftDrawAssignment: before.giftDrawAssignments,
+      WikiPage: before.wikiPages,
+      MediaMirrorTarget: before.mediaMirrorTargets,
+      MediaMirror: before.mediaMirrors,
+      ThemeCatalog: before.themeCatalogs,
+      InstalledTheme: before.installedThemes,
+    }
+    expect(Object.keys(byTable).sort()).toEqual(
+      Object.keys(ARCHIVE_ROW_SCHEMAS)
+        .filter((t) => t !== 'Setting')
+        .sort()
+    )
+    expect(
+      await unexercisedColumns(byTable, {
+        // Checked separately below: the restore rewrites both on purpose.
+        User: ['passwordHash', 'tokenVersion'],
+        // 'immich' is the only mirror provider there is.
+        MediaMirrorTarget: ['provider'],
+      })
+    ).toEqual([])
 
     const exportRes = await app.inject({ method: 'GET', url: '/api/admin/export', headers: authHeader(admin) })
     expect(exportRes.statusCode).toBe(200)
@@ -374,6 +624,7 @@ describe('POST /api/auth/setup/restore', () => {
     fs.rmSync(path.join(uploadsDir, `${highlightKey}.jpg`))
     fs.rmSync(path.join(uploadsDir, `${liveKey}.jpg`))
     fs.rmSync(path.join(uploadsDir, 'branding'), { recursive: true })
+    fs.rmSync(path.join(uploadsDir, 'themes'), { recursive: true })
 
     for (const key of pendingKeys) fs.rmSync(path.join(uploadsDir, 'originals', key), { recursive: true })
 
@@ -395,22 +646,43 @@ describe('POST /api/auth/setup/restore', () => {
       comments: 2,
       reactions: 2,
       favorites: 1,
-      chatMessages: 3,
-      chatReads: 1,
+      chatConversations: 2,
+      chatConversationParticipants: 2,
+      chatMessages: 4,
+      chatReads: 2,
       mediaAlbumLinks: 1,
       mediaPersonLinks: 1,
-      uploads: 5,
+      uploads: 7,
       highlights: 1,
       branding: 3,
-      giftListItems: 1,
+      settings: 4,
+      giftListGuests: 1,
+      giftListItems: 2,
       giftDrawAssignments: 2,
       wikiPages: 2,
+      mediaMirrorTargets: 1,
+      mediaMirrors: 1,
+      themeCatalogs: 1,
+      installedThemes: 1,
     })
 
     const after = await snapshot()
+    // Settings come back, credentials don't: the admin re-enters those.
     expect(await prisma.setting.findUnique({ where: { key: 'smtpPass' } })).toBeNull()
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'smtpHost' } })).value).toBe('smtp.example.com')
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'defaultLanguage' } })).value).toBe('nl')
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'themesOffered' } })).value).toBe('famlin')
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'themeDefault' } })).value).toBe('famlin')
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: member.id } })).uiTheme).toBe('famlin')
     expect(fs.readFileSync(path.join(uploadsDir, 'branding', 'logo-0123456789abcdef.png'), 'utf8')).toBe('logo-bytes')
     fs.rmSync(path.join(uploadsDir, 'branding'), { recursive: true })
+    // Themes: rows and font files are back, but the catalog's token is not.
+    expect(fs.readFileSync(path.join(uploadsDir, 'themes', 'sunset', '1.2.0', 'Sunset-Regular.woff2'), 'utf8')).toBe(
+      'wOF2-font-bytes'
+    )
+    fs.rmSync(path.join(uploadsDir, 'themes'), { recursive: true })
+    expect((await prisma.themeCatalog.findUniqueOrThrow({ where: { id: catalog.id } })).token).toBeNull()
+    expect(exportRes.body).not.toContain('ghp_restoretoken1234567890')
     expect(after).toEqual({
       ...before,
       uploads: before.uploads.map((upload) =>
@@ -436,7 +708,7 @@ describe('POST /api/auth/setup/restore', () => {
     expect(fs.readdirSync(uploadsDir).filter((n) => n.startsWith('.restore-'))).toEqual([])
 
     // The restorer logs in with the password they just chose; the other
-    // restored member has no password at all.
+    // restored member keeps theirs.
     const login = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
@@ -444,8 +716,13 @@ describe('POST /api/auth/setup/restore', () => {
     })
     expect(login.statusCode).toBe(200)
     const restoredMember = await prisma.user.findUniqueOrThrow({ where: { id: member.id } })
-    expect(restoredMember.passwordHash).toBeNull()
     expect(restoredMember.tokenVersion).toBe(RESTORED_TOKEN_VERSION)
+    const memberLogin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { email: 'member@example.com', password: 'member-password' },
+    })
+    expect(memberLogin.statusCode).toBe(200)
 
     // A token issued before the restore no longer authenticates.
     const stale = await app.inject({ method: 'GET', url: '/api/auth/me', headers: authHeader(member) })
@@ -479,7 +756,137 @@ describe('POST /api/auth/setup/restore', () => {
     expect(await prisma.user.count()).toBe(2)
     const restored = await prisma.user.findUniqueOrThrow({ where: { id: admin.id } })
     expect(restored.isAdmin).toBe(true)
-    expect(restored.passwordHash).toBeNull()
+  })
+
+  it('restores a Famlin backup without account fields: everyone signs in as before', async () => {
+    const admin = await createUser({ isAdmin: true, email: 'admin@example.com', password: 'admin-password-1' })
+    const member = await createUser({ email: 'member@example.com', password: 'member-password-1' })
+    const group = await createGroupWithMember(admin)
+    await addMember(group.id, member.id)
+    await prisma.user.update({ where: { id: member.id }, data: { tokenVersion: RESTORED_TOKEN_VERSION + 5 } })
+    const archive = (await app.inject({ method: 'GET', url: '/api/admin/export', headers: authHeader(admin) }))
+      .rawPayload
+    await truncateAll()
+
+    const res = await restore({}, archive)
+    expect(res.statusCode).toBe(200)
+    const body = res.json()
+    expect(body).toMatchObject({ restored: true, counts: { users: 2, groups: 1 } })
+    expect(body.token).toBeUndefined()
+    expect(await prisma.user.count()).toBe(2)
+
+    for (const [email, password] of [
+      ['admin@example.com', 'admin-password-1'],
+      ['member@example.com', 'member-password-1'],
+    ]) {
+      const login = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password } })
+      expect(login.statusCode).toBe(200)
+    }
+    // Sessions from before the restore die, even ones issued after an earlier restore.
+    const restoredMember = await prisma.user.findUniqueOrThrow({ where: { id: member.id } })
+    expect(restoredMember.tokenVersion).toBe(RESTORED_TOKEN_VERSION + 6)
+    const stale = await app.inject({
+      method: 'GET',
+      url: '/api/auth/me',
+      headers: authHeader({ ...member, tokenVersion: RESTORED_TOKEN_VERSION + 5 }),
+    })
+    expect(stale.statusCode).toBe(401)
+  })
+
+  it('asks for account fields when the archive is an older export without credentials', async () => {
+    const archive = await zipOf({
+      'manifest.json': JSON.stringify({ serverVersion: pkg.version }),
+      'data/users.json': JSON.stringify([
+        {
+          id: 'u1',
+          email: 'old@example.com',
+          name: 'Old',
+          isAdmin: true,
+          // Ignored: a format-1 archive carries no credentials.
+          passwordHash: '$2b$04$abcdefghijklmnopqrstuuJ0b1H8wqk3mTgWbE2DtJ3sJ5w8.0wqy',
+          createdAt: new Date().toISOString(),
+        },
+      ]),
+      'data/groups.json': '[]',
+    })
+    const res = await restore({}, archive)
+    expect(res.statusCode).toBe(400)
+    expect(res.json().code).toBe('restoreAdminRequired')
+    expect(await prisma.user.count()).toBe(0)
+
+    const withAdmin = await restore(adminFields, archive)
+    expect(withAdmin.statusCode).toBe(200)
+    expect(withAdmin.json().token).toBeTruthy()
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: 'u1' } })).passwordHash).toBeNull()
+  })
+
+  it('asks for account fields when a backup has no admin account', async () => {
+    const archive = await zipOf({
+      'manifest.json': JSON.stringify({ serverVersion: pkg.version, format: 2, credentials: true }),
+      'data/users.json': '[]',
+      'data/groups.json': '[]',
+    })
+    const res = await restore({}, archive)
+    expect(res.statusCode).toBe(400)
+    expect(res.json().code).toBe('restoreAdminRequired')
+  })
+
+  it('never writes a credential setting from an archive', async () => {
+    const archive = await zipOf({
+      'manifest.json': JSON.stringify({ serverVersion: pkg.version, format: 2, credentials: true }),
+      'data/users.json': '[]',
+      'data/groups.json': '[]',
+      'data/settings.json': JSON.stringify([{ key: 'smtpPass', value: 'planted' }]),
+    })
+    const res = await restore(adminFields, archive)
+    expect(res.statusCode).toBe(400)
+    expect(await prisma.setting.findUnique({ where: { key: 'smtpPass' } })).toBeNull()
+  })
+
+  it('copies media a backup lacks from the backups mirror, including files deleted since', async () => {
+    const mirror = fs.mkdtempSync(path.join(os.tmpdir(), 'famlin-mirror-'))
+    const live = `${crypto.randomUUID()}.jpg`
+    const deleted = `originals/${crypto.randomUUID()}.png`
+    fs.writeFileSync(path.join(mirror, live), 'live-bytes')
+    fs.mkdirSync(path.join(mirror, '.deleted', '2026-01-02', 'originals'), { recursive: true })
+    fs.writeFileSync(path.join(mirror, '.deleted', '2026-01-02', deleted), 'deleted-bytes')
+    const archive = await zipOf({
+      'manifest.json': JSON.stringify({
+        serverVersion: pkg.version,
+        format: 2,
+        credentials: true,
+        includeMedia: false,
+        mediaLocation: 'mirror',
+        requiredMedia: [
+          { key: live, size: 10 },
+          { key: deleted, size: 13 },
+        ],
+      }),
+      'data/users.json': '[]',
+      'data/groups.json': '[]',
+    })
+    const zip = path.join(mirror, 'archive.zip')
+    fs.writeFileSync(zip, archive)
+    const workDir = fs.mkdtempSync(path.join(uploadsDir, '.restore-test-'))
+    try {
+      const result = await restoreArchive({
+        zipPath: zip,
+        workDir,
+        admin: { ...adminFields, passwordHash: 'x' },
+        lockKey: 1n,
+        mirrorDir: mirror,
+      })
+      expect(result.counts.mirroredFiles).toBe(2)
+      expect(fs.readFileSync(path.join(uploadsDir, live), 'utf8')).toBe('live-bytes')
+      expect(fs.readFileSync(path.join(uploadsDir, deleted), 'utf8')).toBe('deleted-bytes')
+      // Copied, not moved: the mirror is still a complete backup.
+      expect(fs.existsSync(path.join(mirror, live))).toBe(true)
+    } finally {
+      fs.rmSync(mirror, { recursive: true, force: true })
+      fs.rmSync(workDir, { recursive: true, force: true })
+      fs.rmSync(path.join(uploadsDir, live), { force: true })
+      fs.rmSync(path.join(uploadsDir, deleted), { force: true })
+    }
   })
 
   it('enables scheduled backups on the restored new install', async () => {

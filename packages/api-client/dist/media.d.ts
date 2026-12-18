@@ -47,3 +47,13 @@ export declare function getGroupPhotoTimeline(groupId: string, opts?: {
     take?: number;
     personId?: string;
 }): Promise<PhotoTimelinePage>;
+export interface PhotoSearchPage {
+    items: PhotoItem[];
+    nextCursor: string | null;
+    searchable: boolean;
+}
+export declare function searchGroupPhotos(groupId: string, q: string, opts?: {
+    cursor?: string;
+    take?: number;
+    personId?: string;
+}): Promise<PhotoSearchPage>;

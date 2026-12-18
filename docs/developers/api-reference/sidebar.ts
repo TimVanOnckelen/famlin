@@ -106,6 +106,124 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Navigation links",
+      link: {
+        type: "doc",
+        id: "api-reference/navigation-links",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/list-nav-links",
+          label: "List the navigation links the caller may see",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-admin-nav-links",
+          label: "Read every navigation link (admin only)",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/update-admin-nav-links",
+          label: "Replace the navigation links (admin only)",
+          className: "api-method put",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "Maps",
+      link: {
+        type: "doc",
+        id: "api-reference/maps",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/get-map-config",
+          label: "How this server wants maps drawn",
+          className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "Themes",
+      link: {
+        type: "doc",
+        id: "api-reference/themes",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/get-installed-theme-css",
+          label: "Download an installed theme's stylesheet",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-installed-theme-font",
+          label: "Download a font of an installed theme",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-themes",
+          label: "List the themes members can pick",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-admin-themes",
+          label: "Read which themes are offered (admin only)",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/update-admin-themes",
+          label: "Choose the offered themes and the server default (admin only)",
+          className: "api-method put",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "Calendar",
+      link: {
+        type: "doc",
+        id: "api-reference/calendar",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/get-calendar-feed",
+          label: "Get the status of your calendar subscription",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/create-calendar-feed",
+          label: "Create or regenerate your calendar subscription URL",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/revoke-calendar-feed",
+          label: "Turn off your calendar subscription",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-calendar-feed-ics",
+          label: "Download your events as an iCalendar feed",
+          className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Groups",
       link: {
         type: "doc",
@@ -129,6 +247,94 @@ const sidebar: SidebarsConfig = {
           id: "api-reference/list-group-members",
           label: "List a group's members",
           className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "Family admin",
+      link: {
+        type: "doc",
+        id: "api-reference/family-admin",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/update-family-settings",
+          label: "Update a family's settings",
+          className: "api-method patch",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-family-settings",
+          label: "Read a family's settings",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/set-family-member-role",
+          label: "Appoint or demote a family admin",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
+          id: "api-reference/remove-family-member",
+          label: "Remove a member from the family",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-family-invites",
+          label: "List a family's invites",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/create-family-invite",
+          label: "Create an invite link",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/revoke-family-invite",
+          label: "Revoke an invite",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-family-circles",
+          label: "List every circle in a family",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/create-family-circle",
+          label: "Create a circle",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/update-family-circle",
+          label: "Edit a circle",
+          className: "api-method patch",
+        },
+        {
+          type: "doc",
+          id: "api-reference/delete-family-circle",
+          label: "Delete a circle",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "api-reference/add-family-circle-member",
+          label: "Add a family member to a circle",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/remove-family-circle-member",
+          label: "Remove a member from a circle",
+          className: "api-method delete",
         },
       ],
     },
@@ -324,6 +530,48 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/list-chat-people",
+          label: "List people available for a direct message",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-chat-conversations",
+          label: "List visible family and private conversations",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/create-private-chat-conversation",
+          label: "Create or reuse a private conversation",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-conversation-unread-counts",
+          label: "Get unread counts for visible conversations",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-conversation-messages",
+          label: "List messages in a visible conversation",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/create-conversation-message",
+          label: "Send a conversation message",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/mark-conversation-read",
+          label: "Mark one conversation read",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "api-reference/delete-chat-message",
           label: "Delete a chat message",
           className: "api-method delete",
@@ -488,6 +736,24 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/add-gift-list-guest",
+          label: "Add a wishlist for someone without an account",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/rename-gift-list-guest",
+          label: "Rename a guest wishlist",
+          className: "api-method patch",
+        },
+        {
+          type: "doc",
+          id: "api-reference/remove-gift-list-guest",
+          label: "Remove a guest wishlist and its wishes",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
           id: "api-reference/update-gift-list-item",
           label: "Edit one of your wishes",
           className: "api-method patch",
@@ -620,6 +886,54 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/list-admin-backups",
+          label: "List the backups in the backups volume",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/set-admin-backup-encryption",
+          label: "Turn backup encryption on or off",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
+          id: "api-reference/generate-admin-backup-key",
+          label: "Generate a new backup encryption key",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/download-admin-backup-emergency-kit",
+          label: "Download a backup key's emergency kit",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/download-admin-backup",
+          label: "Download a backup from the backups volume",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/delete-admin-backup",
+          label: "Delete a backup from the backups volume",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
+          id: "api-reference/restore-admin-backup",
+          label: "Restore a backup onto this running server",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-restore-status",
+          label: "Progress of a restore onto this running server",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "api-reference/export-admin-data",
           label: "Portable family export (admin only)",
           className: "api-method get",
@@ -634,6 +948,18 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/restore-scheduled-backup-dump",
           label: "Restore a scheduled-backup dump on a fresh server",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-setup-backups",
+          label: "List every backup in the backups volume on a fresh server",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/restore-setup-backup",
+          label: "Restore a backup from the backups volume on a fresh server",
           className: "api-method post",
         },
       ],
@@ -690,6 +1016,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/list-group-photos",
           label: "List a group's merged photo timeline",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/search-group-photos",
+          label: "Search a group's linked-album photos by content",
           className: "api-method get",
         },
         {
@@ -764,6 +1096,22 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Diagnostics",
+      link: {
+        type: "doc",
+        id: "api-reference/diagnostics",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/send-diagnostic-report",
+          label: "Send a performance report to this server's admin",
+          className: "api-method post",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Invites",
       link: {
         type: "doc",
@@ -820,6 +1168,42 @@ const sidebar: SidebarsConfig = {
       items: [
         {
           type: "doc",
+          id: "api-reference/schemas/calendarfeedstatus",
+          label: "CalendarFeedStatus",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/createdcalendarfeed",
+          label: "CreatedCalendarFeed",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/diagnosticframestats",
+          label: "DiagnosticFrameStats",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/feedscrolldiagnosticreport",
+          label: "FeedScrollDiagnosticReport",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/backupencryption",
+          label: "BackupEncryption",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/restorestatus",
+          label: "RestoreStatus",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/schemas/device",
           label: "Device",
           className: "schema",
@@ -868,6 +1252,36 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/schemas/mapconfig",
+          label: "MapConfig",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/navlink",
+          label: "NavLink",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/adminnavlink",
+          label: "AdminNavLink",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/adminnavlinkinput",
+          label: "AdminNavLinkInput",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/adminthemes",
+          label: "AdminThemes",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/schemas/usersummary",
           label: "UserSummary",
           className: "schema",
@@ -880,6 +1294,30 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/schemas/themelayout",
+          label: "ThemeLayout",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/themeoption",
+          label: "ThemeOption",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/themetokens",
+          label: "ThemeTokens",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/themesummary",
+          label: "ThemeSummary",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/schemas/group",
           label: "Group",
           className: "schema",
@@ -888,6 +1326,30 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/groupmember",
           label: "GroupMember",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/groupmemberrole",
+          label: "GroupMemberRole",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/familysettings",
+          label: "FamilySettings",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/familyinvite",
+          label: "FamilyInvite",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/familycircle",
+          label: "FamilyCircle",
           className: "schema",
         },
         {
@@ -906,6 +1368,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/post",
           label: "Post",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/commentspage",
+          label: "CommentsPage",
           className: "schema",
         },
         {
@@ -954,6 +1422,30 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/chatmessage",
           label: "ChatMessage",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/chatconversation",
+          label: "ChatConversation",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/chatconversationspage",
+          label: "ChatConversationsPage",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/chatconversationmessage",
+          label: "ChatConversationMessage",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/chatconversationmessagespage",
+          label: "ChatConversationMessagesPage",
           className: "schema",
         },
         {
@@ -1038,6 +1530,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/phototimelinepage",
           label: "PhotoTimelinePage",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/photosearchpage",
+          label: "PhotoSearchPage",
           className: "schema",
         },
         {

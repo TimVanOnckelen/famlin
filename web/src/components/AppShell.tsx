@@ -1,7 +1,15 @@
-import { ReactNode, useState } from 'react'
+import { type CSSProperties, ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { User, fetchChatUnreadCounts, fetchGroups, fetchUnreadNotificationCount } from '@famlin/api-client'
+import {
+  User,
+  fetchChatConversationUnreadCounts,
+  fetchChatUnreadCounts,
+  fetchGroups,
+  fetchServerInfo,
+  fetchUnreadNotificationCount,
+  serverFeatureSupport,
+} from '@famlin/api-client'
 import { BrandIcon } from '@/components/Logo'
 import { useBranding } from '@/hooks/useBranding'
 import { Icon, IconName } from '@/components/Icon'
@@ -9,7 +17,11 @@ import { UserMenu } from '@/components/UserMenu'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ShortcutsDialog } from '@/components/ShortcutsDialog'
 import { BottomNav } from '@/components/BottomNav'
+import { useThemeStyle } from '@/hooks/useThemeStyle'
+import { useThemeLayout } from '@/hooks/useThemeLayout'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { useNavLinks } from '@/hooks/useNavLinks'
+import { NavLinkAnchor } from '@/components/NavLinkAnchor'
 import './AppShell.css'
 
 export type NavView =
@@ -69,17 +81,31 @@ export function AppShell({
   const branding = useBranding()
   const [apiTokensOpen, setApiTokensOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  // The slide-out menu of the `header` and `drawer` layouts (wide screens):
+  // the page it was opened on, so going to another page closes it.
+  const [menuOpenOn, setMenuOpenOn] = useState<NavView | null>(null)
 
   // Same ['chat-unread'] cache key + `enabled: !!onChat` convention the old
   // top header/BottomNav used — skipped on ChatPage itself, which doesn't
   // pass onChat since it IS chat.
-  const unreadQuery = useQuery({
+  const serverInfo = useQuery({ queryKey: ['server-info'], queryFn: fetchServerInfo })
+  const directMessagesSupported = serverFeatureSupport(serverInfo.data, 'directMessages') === 'supported'
+  const capabilityResolved = serverInfo.isSuccess || serverInfo.isError
+  const legacyUnreadQuery = useQuery({
     queryKey: ['chat-unread'],
     queryFn: fetchChatUnreadCounts,
     refetchInterval: 30000,
-    enabled: !!onChat,
+    enabled: !!onChat && capabilityResolved && !directMessagesSupported,
   })
-  const hasUnreadChat = Object.values(unreadQuery.data ?? {}).some((count) => count > 0)
+  const conversationUnreadQuery = useQuery({
+    queryKey: ['chat-unread-conversations'],
+    queryFn: fetchChatConversationUnreadCounts,
+    refetchInterval: 30000,
+    enabled: !!onChat && directMessagesSupported,
+  })
+  const hasUnreadChat = directMessagesSupported
+    ? (conversationUnreadQuery.data?.total ?? 0) > 0
+    : Object.values(legacyUnreadQuery.data ?? {}).some((count) => count > 0)
 
   // Photos, Chat, Favorites, Notifications and Search share the family visibility
   // rules: a user in no families has no entry points to these pages.
@@ -132,6 +158,26 @@ export function AppShell({
   })
 
   const brandName = branding?.name ?? t('common.appName')
+  const themeStyle = useThemeStyle()
+  const webNav = useThemeLayout().webNav
+  // The search pill belongs to the top bar layout, whatever the style.
+  const hasTopBar = webNav === 'topbar'
+  // These two hide the menu behind a button that slides the sidebar in.
+  const hasMenuButton = webNav === 'header' || webNav === 'drawer'
+
+  const menuOpen = hasMenuButton && menuOpenOn === active
+  const setMenuOpen = (open: boolean) => setMenuOpenOn(open ? active : null)
+
+  // Escape closes the slide-out menu while it is open.
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpenOn(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+  const navLinks = useNavLinks()
 
   const navItems: {
     view: NavView
@@ -176,22 +222,76 @@ export function AppShell({
   ]
 
   return (
-    <div className="app-shell">
+    <div
+      className="app-shell"
+      // Famlin 95's title bar caption (bevel.css) and Glossy '07's navigation
+      // bar title (glossy.css) are the server's brand name.
+      style={
+        themeStyle === 'bevel' || themeStyle === 'glossy'
+          ? ({ '--shell-brand-name': JSON.stringify(brandName) } as CSSProperties)
+          : undefined
+      }
+    >
       <a className="skip-link" href="#main-content">
         {t('a11y.skipToContent')}
       </a>
 
-      <nav className="sidebar" aria-label={brandName}>
+      {hasMenuButton && (
+        <div className="shell-header">
+          <button
+            type="button"
+            className="shell-menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="app-sidebar"
+            aria-label={menuOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <Icon name={menuOpen ? 'x' : 'menu'} size={20} />
+          </button>
+          {webNav === 'header' && (
+            <div className="shell-header-brand">
+              <BrandIcon size={28} />
+              <span className="sidebar-wordmark">{brandName}</span>
+            </div>
+          )}
+          {webNav === 'header' && notificationsNav && (
+            <button
+              type="button"
+              className="shell-header-action"
+              onClick={notificationsNav}
+              aria-label={t('tabs.notifications')}
+              aria-current={active === 'notifications' ? 'page' : undefined}
+            >
+              <span className="bottom-nav-icon-wrap">
+                <Icon name="bell" size={20} />
+                {hasUnreadNotifications && <span className="bottom-nav-badge" aria-hidden />}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+      {hasMenuButton && menuOpen && (
+        <div className="shell-menu-backdrop" aria-hidden onClick={() => setMenuOpen(false)} />
+      )}
+
+      <nav id="app-sidebar" className={`sidebar${menuOpen ? ' sidebar-open' : ''}`} aria-label={brandName}>
         <div className="sidebar-brand">
           <BrandIcon size={32} />
           <span className="sidebar-wordmark">{brandName}</span>
         </div>
 
+        {hasTopBar && searchNav && (
+          <button type="button" className="social-search" onClick={searchNav}>
+            <Icon name="search" size={16} />
+            <span className="social-search-label">{t('social.search.placeholder', { name: brandName })}</span>
+          </button>
+        )}
+
         <ul className="sidebar-nav">
           {navItems
             .filter((item) => item.show)
             .map((item) => (
-              <li key={item.view}>
+              <li key={item.view} className={item.view === 'search' ? 'sidebar-nav-search' : undefined}>
                 <button
                   type="button"
                   className={`sidebar-item${active === item.view ? ' sidebar-item-active' : ''}`}
@@ -208,11 +308,24 @@ export function AppShell({
             ))}
         </ul>
 
+        {navLinks.length > 0 && (
+          <ul className="sidebar-nav sidebar-links" aria-label={t('navLinks.title')}>
+            {navLinks.map((link) => (
+              <li key={link.id}>
+                <NavLinkAnchor link={link} className="sidebar-item" labelClassName="sidebar-label" />
+              </li>
+            ))}
+          </ul>
+        )}
+
         {onNewPost && (
           <button
             type="button"
             className="btn btn-primary sidebar-new-post"
-            onClick={onNewPost}
+            onClick={() => {
+              setMenuOpen(false)
+              onNewPost()
+            }}
             title={t('shortcuts.hint', { label: t('feed.newPost'), keys: 'n' })}
           >
             <Icon name="plus" size={18} color="white" strokeWidth={2.5} />
@@ -310,9 +423,10 @@ export function AppShell({
         onChat={chatNav}
         onProfile={onProfile}
         onNewPost={onNewPost}
+        chatUnread={hasUnreadChat}
       />
 
-      {apiTokensOpen && <ApiTokensModal onClose={() => setApiTokensOpen(false)} />}
+      {apiTokensOpen && <ApiTokensModal isAdmin={user.isAdmin} onClose={() => setApiTokensOpen(false)} />}
       {shortcutsOpen && <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
     </div>
   )

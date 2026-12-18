@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { SHORTCUTS } from './shortcuts'
 
 // Phase 2's feed-only shortcuts, registered at module load so the "?" help
@@ -19,6 +19,14 @@ SHORTCUTS.push(
 // (document.activeElement), not separate state — so Tab lands on the same
 // cards j/k do, and whichever is now focused is what o/l/f act on.
 //
+// The feed is virtualized (FeedPage), so the next card may not be in the DOM
+// yet: `ensureVisible(index)` scrolls it into the rendered window first, and
+// focus follows once the card registers. The hook tracks which card
+// holds focus (itself or a control inside it), so the virtualizer can keep
+// that card mounted while it scrolls out of view — otherwise unmounting it
+// would drop focus to <body> and j/k would restart from the top
+// (`getFocusedIndex` exposes it).
+//
 // Same guards as useKeyboardShortcuts: ignored while typing in a field, while
 // any modal is open (every modal shares the `.modal-overlay` class), or
 // while a modifier key is held.
@@ -27,18 +35,21 @@ export function useFeedKeyboardNav({
   onOpen,
   onLike,
   onFavorite,
+  ensureVisible,
 }: {
   postIds: string[]
   onOpen: (postId: string) => void
   onLike: (postId: string) => void
   onFavorite: (postId: string) => void
+  ensureVisible?: (index: number) => void
 }) {
   const cardsRef = useRef(new Map<string, HTMLElement>())
+  const focusedIdRef = useRef<string | null>(null)
   const postIdsRef = useRef(postIds)
-  const handlersRef = useRef({ onOpen, onLike, onFavorite })
+  const handlersRef = useRef({ onOpen, onLike, onFavorite, ensureVisible })
   useLayoutEffect(() => {
     postIdsRef.current = postIds
-    handlersRef.current = { onOpen, onLike, onFavorite }
+    handlersRef.current = { onOpen, onLike, onFavorite, ensureVisible }
   })
 
   function registerCard(id: string, el: HTMLElement | null) {
@@ -47,6 +58,18 @@ export function useFeedKeyboardNav({
   }
 
   useEffect(() => {
+    function cardIdContaining(node: Node | null): string | null {
+      if (!node) return null
+      for (const [id, el] of cardsRef.current) {
+        if (el.contains(node)) return id
+      }
+      return null
+    }
+
+    function onFocusIn(e: FocusEvent) {
+      focusedIdRef.current = cardIdContaining(e.target as Node | null)
+    }
+
     function focusedPostId(): string | null {
       const active = document.activeElement
       for (const [id, el] of cardsRef.current) {
@@ -55,13 +78,37 @@ export function useFeedKeyboardNav({
       return null
     }
 
-    function focusCard(id: string) {
-      const el = cardsRef.current.get(id)
-      if (!el) return
+    let pendingFrame: number | null = null
+
+    function focusElement(el: HTMLElement) {
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       el.focus({ preventScroll: true })
       // jsdom (unit tests) has no scrollIntoView implementation at all.
       el.scrollIntoView?.({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' })
+    }
+
+    function focusCard(id: string, index: number) {
+      if (pendingFrame !== null) cancelAnimationFrame(pendingFrame)
+      pendingFrame = null
+      const el = cardsRef.current.get(id)
+      if (el) return focusElement(el)
+      const ensure = handlersRef.current.ensureVisible
+      if (!ensure) return
+      ensure(index)
+      // The virtualizer mounts the card on its next render; wait a few frames.
+      let tries = 0
+      const waitForCard = () => {
+        const mounted = cardsRef.current.get(id)
+        if (mounted) {
+          pendingFrame = null
+          focusElement(mounted)
+        } else if (++tries < 10) {
+          pendingFrame = requestAnimationFrame(waitForCard)
+        } else {
+          pendingFrame = null
+        }
+      }
+      pendingFrame = requestAnimationFrame(waitForCard)
     }
 
     function onKeyDown(e: KeyboardEvent) {
@@ -84,11 +131,12 @@ export function useFeedKeyboardNav({
 
       if (key === 'j') {
         e.preventDefault()
-        focusCard(ids[Math.min(currentIndex + 1, ids.length - 1)] ?? ids[0])
+        const next = Math.min(currentIndex + 1, ids.length - 1)
+        focusCard(ids[next], next)
       } else if (key === 'k') {
         if (currentIndex <= 0) return
         e.preventDefault()
-        focusCard(ids[currentIndex - 1])
+        focusCard(ids[currentIndex - 1], currentIndex - 1)
       } else if ((key === 'o' || e.key === 'Enter') && currentId) {
         e.preventDefault()
         handlersRef.current.onOpen(currentId)
@@ -102,8 +150,19 @@ export function useFeedKeyboardNav({
     }
 
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    document.addEventListener('focusin', onFocusIn)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('focusin', onFocusIn)
+      if (pendingFrame !== null) cancelAnimationFrame(pendingFrame)
+    }
   }, [])
 
-  return { registerCard }
+  // Index (in postIds) of the card holding focus, or -1. Stable identity.
+  const getFocusedIndex = useCallback(
+    () => (focusedIdRef.current ? postIdsRef.current.indexOf(focusedIdRef.current) : -1),
+    []
+  )
+
+  return { registerCard, getFocusedIndex }
 }

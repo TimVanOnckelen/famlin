@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["offered","default"],"properties":{"offered":{"type":"array","maxItems":100,"items":{"type":"string"},"example":["famlin"]},"default":{"type":"string","description":"Must be offered, else a 400 with `code` `themeNotOffered`.","example":"famlin"}}}}}}}

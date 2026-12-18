@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import type { FastifyInstance } from 'fastify'
-import { buildTestApp, createUser, createGroupWithMember, authHeader } from './helpers.js'
+import { buildTestApp, createUser, createGroupWithMember, addMember, authHeader } from './helpers.js'
 
 describe('groups routes', () => {
   let app: FastifyInstance
@@ -59,9 +59,11 @@ describe('groups routes', () => {
     expect(res.statusCode).toBe(403)
   })
 
-  it('lets a member read the member list', async () => {
+  it('lets a member read the member list, including who is an admin', async () => {
     const member = await createUser()
+    const admin = await createUser({ isAdmin: true })
     const group = await createGroupWithMember(member)
+    await addMember(group.id, admin.id)
 
     const res = await app.inject({
       method: 'GET',
@@ -70,7 +72,10 @@ describe('groups routes', () => {
     })
 
     expect(res.statusCode).toBe(200)
-    expect(res.json()).toHaveLength(1)
+    const members = res.json()
+    expect(members).toHaveLength(2)
+    expect(members.find((user: { id: string }) => user.id === admin.id).isAdmin).toBe(true)
+    expect(members.find((user: { id: string }) => user.id === member.id).isAdmin).toBe(false)
   })
 
   it('rejects unauthenticated requests', async () => {
@@ -79,23 +84,21 @@ describe('groups routes', () => {
   })
 
   // groups.ts is documented as deliberately read-only — group/member
-  // mutations must only exist under /api/admin. A regression that re-adds a
-  // mutating route here would silently reopen it to any authenticated user
-  // (no requireAdmin guard exists in this file), so guard against that shape
-  // of route ever coming back.
-  it.each(['POST', 'PATCH', 'PUT', 'DELETE'] as const)(
-    'has no %s route registered under /api/groups',
-    async (method) => {
-      const user = await createUser()
-      const group = await createGroupWithMember(user)
+  // mutations live under /api/admin or in routes/familyAdmin.ts (PATCH
+  // /api/groups/:id, guarded by requireFamilyAdmin). A regression that re-adds
+  // a mutating route here would silently reopen it to any authenticated user
+  // (no guard exists in this file), so guard against that shape of route ever
+  // coming back.
+  it.each(['POST', 'PUT', 'DELETE'] as const)('has no %s route registered under /api/groups', async (method) => {
+    const user = await createUser()
+    const group = await createGroupWithMember(user)
 
-      const res = await app.inject({
-        method,
-        url: `/api/groups/${group.id}`,
-        headers: authHeader(user),
-      })
+    const res = await app.inject({
+      method,
+      url: `/api/groups/${group.id}`,
+      headers: authHeader(user),
+    })
 
-      expect(res.statusCode).toBe(404)
-    }
-  )
+    expect(res.statusCode).toBe(404)
+  })
 })

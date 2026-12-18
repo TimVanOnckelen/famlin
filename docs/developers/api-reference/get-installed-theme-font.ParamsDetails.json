@@ -1,0 +1,1 @@
+{"parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"string"},"example":"sunset"},{"name":"version","in":"path","required":true,"schema":{"type":"string"},"example":"1.2.0"},{"name":"file","in":"path","required":true,"schema":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\\.woff2$"},"example":"Sunset-Regular.woff2"}]}

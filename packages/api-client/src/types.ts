@@ -222,6 +222,15 @@ export interface GiftListParticipant {
   itemCount: number
 }
 
+// A wishlist on a gift list for someone without an account (a young child,
+// say), kept up by one participant (`managedById`). Never part of the draw.
+export interface GiftListGuest {
+  id: string
+  name: string
+  managedById: string
+  itemCount: number
+}
+
 // Present only when type === 'GIFT_LIST' — participants, wishlist counts and
 // the viewer's OWN Secret Santa recipient. The server never sends anyone
 // else's pairing.
@@ -235,6 +244,8 @@ export interface GiftListEnrichment {
   managerId: string
   isManager: boolean
   participants: GiftListParticipant[]
+  // Missing on servers without the giftListGuests feature.
+  guests?: GiftListGuest[]
   itemCount: number
   // Only for the starter; null for everyone else.
   exclusions: Array<[string, string]> | null
@@ -250,6 +261,9 @@ export interface GiftListItem {
   url: string | null
   photoUrl: string | null
   position: number
+  // Set when the wish is on a guest's wishlist; ownerId is then the guest's
+  // manager. Missing (= own wishlist) on older servers.
+  guestId?: string | null
   createdAt: string
   updatedAt: string
 }
@@ -268,10 +282,15 @@ export interface User {
   pushOnNewPost: boolean
   pushOnNewComment: boolean
   pushOnNewLike: boolean
+  // Family-chat push preference. Missing = older server.
+  pushOnChitchat?: boolean
   // Opt-in push for other members' new stories. Missing = older server.
   pushOnStory?: boolean
   // Push for gift lists (added, draw, recipient's new wishes). Missing = older server.
   pushOnGiftList?: boolean
+  // The member's chosen theme id (issue #542); null = the server default.
+  // Missing = older server. Draw with resolveUiTheme() (./themes), never as-is.
+  uiTheme?: string | null
 }
 
 export interface Group {
@@ -289,7 +308,12 @@ export interface Group {
   // Whether members may post stories here. Missing = an older server with
   // no stories at all — clients treat that as off.
   storiesEnabled?: boolean
+  // Your role in this group; 'ADMIN' = family admin. Missing = older server
+  // without the `familyAdmins` feature.
+  myRole?: GroupMemberRole
 }
+
+export type GroupMemberRole = 'MEMBER' | 'ADMIN'
 
 export interface Post {
   id: string
@@ -394,6 +418,8 @@ export interface Notification {
   // Set instead of relatedPostId for new_story/story_reply/story_reaction.
   // Null again once the story has expired and been deleted.
   relatedStoryId?: string | null
+  // Set for a direct-message notification; null or absent for other types.
+  relatedChatConversationId?: string | null
   message: string
   readAt?: string | null
   createdAt: string

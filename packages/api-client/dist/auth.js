@@ -9,6 +9,7 @@ exports.loginWithPassword = loginWithPassword;
 exports.fetchMe = fetchMe;
 exports.updateMe = updateMe;
 exports.fetchNotificationConfig = fetchNotificationConfig;
+exports.resolveServerLimits = resolveServerLimits;
 exports.getBrandingAssetUrl = getBrandingAssetUrl;
 exports.fetchServerInfo = fetchServerInfo;
 exports.deleteAccount = deleteAccount;
@@ -67,6 +68,13 @@ async function updateMe(data) {
 async function fetchNotificationConfig() {
     const response = await client_1.api.get('/auth/notification-config');
     return response.data;
+}
+// The server's defaults — and what a server without `limits` enforces in
+// practice for attachments (10 on comments/albums/check-ins; posts allowed
+// 20 there, but 10 is the safe cap) and uploads (200 MB).
+const DEFAULT_LIMITS = { maxAttachments: 10, maxVideoDurationSeconds: 120, maxUploadSizeMb: 200 };
+function resolveServerLimits(serverInfo) {
+    return { ...DEFAULT_LIMITS, ...serverInfo?.limits };
 }
 // Absolute URL for a branding asset path, for clients (mobile) that don't
 // share the server's origin. Branding assets are public — no media token.

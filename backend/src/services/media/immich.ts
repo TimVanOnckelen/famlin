@@ -1,27 +1,32 @@
 import type { FastifyReply } from 'fastify'
 import { Readable } from 'stream'
 import { getImmichSettings } from '../settings.js'
-import { MediaProviderError, type MediaProvider, type MediaAssetVariant, type MediaPersonSummary } from './types.js'
+import {
+  MediaProviderError,
+  type MediaProvider,
+  type MediaAssetSummary,
+  type MediaAssetVariant,
+  type MediaPersonSummary,
+  type MediaSmartSearchPage,
+  type MediaSmartSearchScope,
+} from './types.js'
 
-interface ImmichCreds {
+export interface ImmichCreds {
   serverUrl: string
   apiKey: string
 }
 
-async function requireImmichSettings(): Promise<ImmichCreds> {
-  const { serverUrl, apiKey, configured } = await getImmichSettings()
+// `key: 'mirror'` = the upload mirror's write key (services/media/immichMirror.ts).
+export async function requireImmichSettings(key: 'read' | 'mirror' = 'read'): Promise<ImmichCreds> {
+  const { serverUrl, apiKey, configured } = await getImmichSettings(key)
   if (!configured) throw new MediaProviderError('immich', 'not_configured')
   return { serverUrl, apiKey }
 }
 
-// `allow404` lets a caller (getAlbumInfo) distinguish "album was deleted on
-// the Immich side" from a real failure instead of it collapsing into the
-// generic `unreachable` error below.
-async function immichFetch(
-  path: string,
-  creds: ImmichCreds,
-  init?: RequestInit & { allow404?: boolean }
-): Promise<Response> {
+// The one place an Immich request is made: auth header, a network failure
+// as `unreachable`, a rejected key as `unauthorized`. Any other status is
+// left to the caller.
+export async function immichRequest(path: string, creds: ImmichCreds, init?: RequestInit): Promise<Response> {
   let res: Response
   try {
     res = await fetch(`${creds.serverUrl}/api${path}`, {
@@ -36,6 +41,20 @@ async function immichFetch(
     throw new MediaProviderError('immich', 'unreachable')
   }
   if (res.status === 401 || res.status === 403) throw new MediaProviderError('immich', 'unauthorized')
+  return res
+}
+
+export const normalizeImmichUrl = (serverUrl: string) => serverUrl.trim().replace(/\/$/, '')
+
+// `allow404` lets a caller (getAlbumInfo) distinguish "album was deleted on
+// the Immich side" from a real failure instead of it collapsing into the
+// generic `unreachable` error below.
+async function immichFetch(
+  path: string,
+  creds: ImmichCreds,
+  init?: RequestInit & { allow404?: boolean }
+): Promise<Response> {
+  const res = await immichRequest(path, creds, init)
   if (init?.allow404 && res.status === 404) return res
   if (!res.ok) {
     // The client only ever sees the generic translated message, so keep the
@@ -54,7 +73,7 @@ export async function testImmichConnection(
   serverUrl: string,
   apiKey: string
 ): Promise<{ ok: true } | { ok: false; error: 'unreachable' | 'unauthorized' }> {
-  const creds = { serverUrl: serverUrl.trim().replace(/\/$/, ''), apiKey: apiKey.trim() }
+  const creds = { serverUrl: normalizeImmichUrl(serverUrl), apiKey: apiKey.trim() }
   try {
     await immichFetch('/server/about', creds)
     return { ok: true }
@@ -71,8 +90,8 @@ const IMMICH_ALBUM_ID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 // Immich's GET /albums/:id doesn't return the album's assets
 // (AlbumResponseDto has no `assets` field) — the documented way to list them
 // is a metadata search scoped to the album via POST /search/metadata. `size`
-// is capped at Immich's own max page size; a single page is plenty for a
-// family album, so pagination (`nextPage`) isn't followed here.
+// is capped at Immich's own max page size, so searchAlbumAssets() below
+// follows `nextPage` until the album is read completely.
 interface ImmichSearchAssetItem {
   id: string
   type: string
@@ -91,19 +110,90 @@ interface ImmichSearchAssetItem {
   people?: Array<{ id: string; name?: string }>
 }
 
-async function searchAlbumAssets(immichAlbumId: string) {
-  const creds = await requireImmichSettings()
-  const res = await immichFetch('/search/metadata', creds, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ albumIds: [immichAlbumId], size: 1000 }),
-  })
-  const data = (await res.json()) as { assets: { items: ImmichSearchAssetItem[] } }
-  return data.assets.items
+// An album is read page by page until Immich reports no next page. Stopping
+// at the first page (as this used to) silently cut every album off at 1000
+// assets: the rest vanished from the Photos tab and the picker, and a post
+// embedding one of them 404'd, because isAssetInAlbum() reads this same list.
+// The cap only bounds a misbehaving server; it is far above any real album.
+const ALBUM_ASSETS_PAGE_SIZE = 1000
+const ALBUM_ASSETS_MAX_PAGES = 200
+
+async function searchAlbumAssets(immichAlbumId: string, creds?: ImmichCreds) {
+  creds ??= await requireImmichSettings()
+  const all: ImmichSearchAssetItem[] = []
+  let page: string | undefined
+  for (let i = 0; i < ALBUM_ASSETS_MAX_PAGES; i++) {
+    // Immich returns `nextPage` as a string but 400s if it's sent back as one.
+    const body: Record<string, unknown> = { albumIds: [immichAlbumId], size: ALBUM_ASSETS_PAGE_SIZE }
+    if (page) body.page = Number(page)
+    const res = await immichFetch('/search/metadata', creds, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const data = (await res.json()) as { assets: { items: ImmichSearchAssetItem[]; nextPage?: string | null } }
+    const items = data.assets?.items ?? []
+    all.push(...items)
+    page = data.assets?.nextPage ?? undefined
+    if (!page || items.length === 0) break
+  }
+  return all
 }
 
-const albumAssetIdsCache = new Map<string, { ids: Set<string>; expiresAt: number }>()
+// `videoIds` rides along on the same search result so streamAsset()/
+// readAsset() can tell a video from a photo without an extra Immich call —
+// see isVideoAsset() below.
+type AlbumAssetIds = { ids: Set<string>; videoIds: Set<string>; expiresAt: number }
+const albumAssetIdsCache = new Map<string, AlbumAssetIds>()
+const albumAssetIdsLoading = new Map<string, Promise<AlbumAssetIds>>()
 const ALBUM_ASSETS_CACHE_TTL_MS = 60 * 1000
+
+function loadAlbumAssetIds(externalAlbumId: string): Promise<AlbumAssetIds> {
+  // One crawl per album at a time: a gallery asks for a hundred thumbnails
+  // at once, and each of those requests used to start its own.
+  let loading = albumAssetIdsLoading.get(externalAlbumId)
+  if (!loading) {
+    loading = searchAlbumAssets(externalAlbumId)
+      .then((items) => {
+        const entry = {
+          ids: new Set(items.map((a) => a.id)),
+          videoIds: new Set(items.filter((a) => a.type === 'VIDEO').map((a) => a.id)),
+          expiresAt: Date.now() + ALBUM_ASSETS_CACHE_TTL_MS,
+        }
+        albumAssetIdsCache.set(externalAlbumId, entry)
+        return entry
+      })
+      .finally(() => albumAssetIdsLoading.delete(externalAlbumId))
+    albumAssetIdsLoading.set(externalAlbumId, loading)
+  }
+  return loading
+}
+
+async function getAlbumAssetIds(externalAlbumId: string, assetId?: string) {
+  const cached = albumAssetIdsCache.get(externalAlbumId)
+  if (!cached) return loadAlbumAssetIds(externalAlbumId)
+  if (cached.expiresAt > Date.now()) return cached
+  // Expired. An asset the old list already contains is answered from it
+  // while one refresh runs in the background (assets rarely leave an album,
+  // and a removed one stops being served at most one more request later).
+  // Anything else, such as an asset added since, waits for the fresh list.
+  if (assetId && cached.ids.has(assetId)) {
+    loadAlbumAssetIds(externalAlbumId).catch(() => {})
+    return cached
+  }
+  return loadAlbumAssetIds(externalAlbumId)
+}
+
+// Normally a cache hit: the proxy routes and copyAsset.ts both call
+// isAssetInAlbum() right before streaming. A failed lookup just means "serve
+// the original file", which is what every asset got before issue #419.
+async function isVideoAsset(externalAlbumId: string, assetId: string): Promise<boolean> {
+  try {
+    return (await getAlbumAssetIds(externalAlbumId, assetId)).videoIds.has(assetId)
+  } catch {
+    return false
+  }
+}
 
 // Immich's GET /people is expected to return { people: PersonResponseDto[],
 // total, hidden } on current server versions — handled defensively in case
@@ -119,7 +209,7 @@ function extractPeopleList(data: unknown): Array<{ id: string; name?: string }> 
 const MAX_PEOPLE = 100
 const MAX_THUMBNAIL_BYTES = 50 * 1024
 
-async function fetchPersonThumbnailDataUri(personId: string, creds: ImmichCreds): Promise<string | null> {
+export async function fetchPersonThumbnailDataUri(personId: string, creds: ImmichCreds): Promise<string | null> {
   try {
     const res = await immichFetch(`/people/${personId}/thumbnail`, creds, {
       headers: { Accept: '*/*' },
@@ -142,7 +232,7 @@ async function fetchPersonThumbnailDataUri(personId: string, creds: ImmichCreds)
 const PERSON_ASSET_ID_CAP = 5000
 const PERSON_ASSET_MAX_PAGES = 20
 
-interface ImmichPersonRef {
+export interface ImmichPersonRef {
   id: string
   name: string
 }
@@ -168,7 +258,7 @@ const ALBUM_PEOPLE_FALLBACK_CONCURRENCY = 5
 // Bulk pass: POST /search/metadata scoped to the album with withPeople:true,
 // paginated like getPersonAssetIds(). This is the fast path and covers most
 // assets, but Immich's search may still scope results to the API key owner's
-// own library even with albumIds set — see getAlbumAssetPeopleUncached's
+// own library even with albumIds set — see fetchAlbumAssetPeople's
 // coverage check below for the cross-owner fallback.
 async function fetchAlbumAssetPeopleBulk(
   externalAlbumId: string,
@@ -244,8 +334,13 @@ async function fetchAlbumAssetPeopleFallback(
   return result
 }
 
-async function getAlbumAssetPeopleUncached(externalAlbumId: string): Promise<Map<string, ImmichPersonRef[]>> {
-  const creds = await requireImmichSettings()
+// Uncached, with explicit credentials: the provider passes the read key,
+// the upload mirror's face lookup (services/media/mirrorPeople.ts) passes
+// the mirror key — the account that owns the mirrored assets.
+export async function fetchAlbumAssetPeople(
+  externalAlbumId: string,
+  creds: ImmichCreds
+): Promise<Map<string, ImmichPersonRef[]>> {
   const bulk = await fetchAlbumAssetPeopleBulk(externalAlbumId, creds)
 
   // Coverage check: compare against the album's actual asset list (the same
@@ -253,7 +348,7 @@ async function getAlbumAssetPeopleUncached(externalAlbumId: string): Promise<Map
   // asset genuinely missing from the bulk result (not just "returned with no
   // people") is assumed to belong to another Immich user and out of scope for
   // the album-search endpoint, so it gets fetched individually instead.
-  const albumAssets = await searchAlbumAssets(externalAlbumId)
+  const albumAssets = await searchAlbumAssets(externalAlbumId, creds)
   const missingIds = albumAssets.map((a) => a.id).filter((id) => !bulk.has(id))
 
   if (missingIds.length > 0) {
@@ -269,20 +364,212 @@ async function getAlbumAssetPeopleUncached(externalAlbumId: string): Promise<Map
 // streamAsset (native video players need 206/Content-Range, see its own
 // comment); readAsset always fetches the whole body since it's writing a
 // complete file to disk, not serving a player incrementally.
+//
+// A video's `original` is served from Immich's playback endpoint (issue
+// #419): the H.264/AAC mp4 Immich already transcoded for its own web viewer,
+// which every browser and phone can decode, instead of e.g. a 4K HEVC .mov
+// straight off an iPhone. Immich itself serves the source file there when it
+// made no transcode. If the endpoint fails anyway (an Immich without it, an
+// API key lacking `asset.view`), fall back to the original file.
 async function fetchAssetFromImmich(
+  externalAlbumId: string,
   assetId: string,
   variant: MediaAssetVariant,
   rangeHeader?: string
 ): Promise<Response> {
   const creds = await requireImmichSettings()
-  const path = variant === 'original' ? `/assets/${assetId}/original` : `/assets/${assetId}/thumbnail?size=${variant}`
   // Override the default JSON Accept header — this response is binary image
   // data, not a JSON payload.
   const headers: Record<string, string> = { Accept: '*/*' }
   if (rangeHeader) headers.Range = rangeHeader
+
+  if (variant === 'original' && (await isVideoAsset(externalAlbumId, assetId))) {
+    try {
+      const res = await immichFetch(`/assets/${assetId}/video/playback`, creds, { headers })
+      if (res.body) return res
+    } catch {
+      // Fall through to the original file below.
+    }
+  }
+
+  const path = variant === 'original' ? `/assets/${assetId}/original` : `/assets/${assetId}/thumbnail?size=${variant}`
   const res = await immichFetch(path, creds, { headers })
   if (!res.body) throw new MediaProviderError('immich', 'unreachable')
   return res
+}
+
+// One Immich search result item as a provider-neutral MediaAssetSummary —
+// shared by listAlbumAssets() and smartSearch(), which both read Immich's
+// AssetResponseDto off a /search/* response.
+function toAssetSummary(a: ImmichSearchAssetItem): MediaAssetSummary {
+  return {
+    id: a.id,
+    type: a.type === 'VIDEO' ? 'VIDEO' : 'IMAGE',
+    width: a.width ?? null,
+    height: a.height ?? null,
+    // thumbnail/preview always come back from Immich as a JPEG still (even
+    // for a video) — only the original rendition can be the real video
+    // file, which is served as Immich's transcoded mp4 (see
+    // fetchAssetFromImmich).
+    originalExt: a.type === 'VIDEO' ? 'mp4' : 'jpg',
+    // Prefer the Asset row's own `createdAt` (roughly "when Immich ingested
+    // this file", i.e. actually added to the source) over `fileCreatedAt`
+    // (the EXIF/file capture date) — the new-assets job cares about the
+    // former. Not every Immich server version's AssetResponseDto includes
+    // `createdAt` on this endpoint, so fall back to `fileCreatedAt` when
+    // it's missing; that's still a reasonable proxy since a freshly
+    // uploaded photo/video usually has a recent capture date too.
+    addedAt: a.createdAt ?? a.fileCreatedAt ?? null,
+    // The EXIF/file capture date, always present on Immich's response —
+    // what the photo timeline orders by (see MediaAssetSummary.takenAt).
+    takenAt: a.fileCreatedAt ?? null,
+  }
+}
+
+// --- Smart (CLIP) search, issue #421 -------------------------------------
+//
+// Immich's POST /search/smart changed shape over time, and what Famlin can
+// send depends on the server version (GET /server/version, cached):
+//  - < 1.135: SmartSearchDto has no `albumIds`, and Immich silently strips
+//    unknown properties, so a "scoped" search would really run over the key
+//    owner's whole library. Not searched at all ('unsupported').
+//  - 1.135 – 3.1: flat `{ query, page, size, albumIds }` ('per-album').
+//    `albumIds` means "in ALL listed albums", so one album per request; and
+//    this path always restricts results to assets OWNED by the key's user or
+//    their partners, so a shared album's photos uploaded by other Immich
+//    users are never found. Documented limitation.
+//  - >= 3.2: the structured `{ query, size, filter: { albumIds: { any } } }`
+//    ('any-album'). A filter confined to albums is access-checked per album
+//    and skips the owner restriction, so shared-album assets are found, and
+//    every linked album is searched in one request in true relevance order.
+//    Mixing it with the deprecated flat fields (`page`, `albumIds`) is a 400.
+//    Pagination: 3.2–3.x returns one page only (no cursor); 4.0 added a
+//    `cursor` request field answered by `assets.nextCursor`.
+// Either way photoSearch.ts post-filters every result through
+// isAssetInAlbum() — the album scoping is never the security boundary.
+
+export type ImmichServerVersion = { major: number; minor: number; patch: number }
+
+const SERVER_VERSION_CACHE_TTL_MS = 10 * 60 * 1000
+// null = the server has no GET /server/version (older than ~1.107).
+const serverVersionCache = new Map<string, { version: ImmichServerVersion | null; expiresAt: number }>()
+const serverVersionLoading = new Map<string, Promise<ImmichServerVersion | null>>()
+
+export function __clearImmichServerVersionCacheForTests(): void {
+  serverVersionCache.clear()
+  serverVersionLoading.clear()
+}
+
+async function loadImmichServerVersion(creds: ImmichCreds): Promise<ImmichServerVersion | null> {
+  const res = await immichRequest('/server/version', creds)
+  if (res.status === 404) return null
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '')
+    console.warn(`Immich request failed: GET /server/version -> ${res.status} ${detail.slice(0, 300)}`)
+    throw new MediaProviderError('immich', 'unreachable')
+  }
+  const data = (await res.json().catch(() => null)) as Partial<Record<'major' | 'minor' | 'patch', unknown>> | null
+  const [major, minor, patch] = [data?.major, data?.minor, data?.patch]
+  if (![major, minor, patch].every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 0)) {
+    // Not Immich's ServerVersionResponseDto (a proxy page?) — don't cache.
+    console.warn('Immich GET /server/version returned an unexpected body')
+    throw new MediaProviderError('immich', 'unreachable')
+  }
+  return { major: major as number, minor: minor as number, patch: patch as number }
+}
+
+export async function getImmichServerVersion(creds: ImmichCreds): Promise<ImmichServerVersion | null> {
+  const cached = serverVersionCache.get(creds.serverUrl)
+  if (cached && cached.expiresAt > Date.now()) return cached.version
+  let loading = serverVersionLoading.get(creds.serverUrl)
+  if (!loading) {
+    loading = loadImmichServerVersion(creds)
+      .then((version) => {
+        serverVersionCache.set(creds.serverUrl, { version, expiresAt: Date.now() + SERVER_VERSION_CACHE_TTL_MS })
+        return version
+      })
+      .finally(() => serverVersionLoading.delete(creds.serverUrl))
+    serverVersionLoading.set(creds.serverUrl, loading)
+  }
+  return loading
+}
+
+const versionAtLeast = (v: ImmichServerVersion, major: number, minor: number) =>
+  v.major > major || (v.major === major && v.minor >= minor)
+
+function smartSearchScopeFor(version: ImmichServerVersion | null): MediaSmartSearchScope {
+  if (!version) return 'unsupported'
+  if (versionAtLeast(version, 3, 2)) return 'any-album'
+  if (versionAtLeast(version, 1, 135)) return 'per-album'
+  return 'unsupported'
+}
+
+async function immichSmartSearchScope(): Promise<MediaSmartSearchScope> {
+  return smartSearchScopeFor(await getImmichServerVersion(await requireImmichSettings()))
+}
+
+// Immich's BadRequestException text when machine learning / CLIP search is
+// switched off (search.service.ts, every version since 1.9x). Matched, never
+// forwarded: the client gets errors.immichSmartSearchDisabled.
+const SMART_SEARCH_DISABLED_RE = /smart search is not enabled/i
+
+// An opaque Immich 4.x cursor is passed back verbatim; bound its size so a
+// misbehaving server can't make us echo arbitrary payloads.
+const MAX_IMMICH_CURSOR_LENGTH = 4096
+
+async function immichSmartSearch(
+  query: string,
+  opts: { albumIds: string[]; cursor: string | null; size: number }
+): Promise<MediaSmartSearchPage> {
+  const creds = await requireImmichSettings()
+  const scope = smartSearchScopeFor(await getImmichServerVersion(creds))
+  // Never run an unscoped (whole-library) search.
+  if (scope === 'unsupported' || opts.albumIds.length === 0) return { assets: [], next: null }
+
+  let body: Record<string, unknown>
+  let legacyPage = 1
+  if (scope === 'any-album') {
+    // trashedAt: structured search (3.2) only excludes trashed assets when asked.
+    body = { query, size: opts.size, filter: { albumIds: { any: opts.albumIds }, trashedAt: { eq: null } } }
+    if (opts.cursor) body.cursor = opts.cursor
+  } else {
+    // The scope can change between the caller's check and this one (version
+    // cache expiry after a server downgrade): fail as request_failed so the
+    // caller retries album by album instead of answering a 500.
+    if (opts.albumIds.length !== 1) throw new MediaProviderError('immich', 'request_failed')
+    const parsed = Number(opts.cursor ?? '1')
+    legacyPage = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1
+    body = { query, page: legacyPage, size: opts.size, albumIds: opts.albumIds }
+  }
+
+  const res = await immichRequest('/search/smart', creds, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '')
+    console.warn(`Immich request failed: POST /search/smart -> ${res.status} ${detail.slice(0, 300)}`)
+    if (res.status === 400 && SMART_SEARCH_DISABLED_RE.test(detail)) {
+      throw new MediaProviderError('immich', 'smart_search_disabled')
+    }
+    // Any other 400 is about this request (e.g. a linked album the key can
+    // no longer read — >= 3.2 access-checks every album id).
+    throw new MediaProviderError('immich', res.status === 400 ? 'request_failed' : 'unreachable')
+  }
+  const data = (await res.json()) as {
+    assets?: { items?: ImmichSearchAssetItem[]; nextPage?: string | null; nextCursor?: string | null }
+  }
+  const items = data.assets?.items ?? []
+  let next: string | null = null
+  if (scope === 'any-album') {
+    const cursor = data.assets?.nextCursor
+    if (typeof cursor === 'string' && cursor.length > 0 && cursor.length <= MAX_IMMICH_CURSOR_LENGTH) next = cursor
+  } else {
+    const page = Number(data.assets?.nextPage)
+    if (Number.isInteger(page) && page > legacyPage) next = String(page)
+  }
+  return { assets: items.filter((a) => typeof a?.id === 'string').map(toAssetSummary), next }
 }
 
 export const immichProvider: MediaProvider = {
@@ -333,26 +620,7 @@ export const immichProvider: MediaProvider = {
 
   async listAlbumAssets(externalAlbumId: string) {
     const items = await searchAlbumAssets(externalAlbumId)
-    return items.map((a) => ({
-      id: a.id,
-      type: (a.type === 'VIDEO' ? 'VIDEO' : 'IMAGE') as 'IMAGE' | 'VIDEO',
-      width: a.width,
-      height: a.height,
-      // thumbnail/preview always come back from Immich as a JPEG still (even
-      // for a video) — only the original rendition can be the real video file.
-      originalExt: a.type === 'VIDEO' ? 'mp4' : 'jpg',
-      // Prefer the Asset row's own `createdAt` (roughly "when Immich ingested
-      // this file", i.e. actually added to the source) over `fileCreatedAt`
-      // (the EXIF/file capture date) — the new-assets job cares about the
-      // former. Not every Immich server version's AssetResponseDto includes
-      // `createdAt` on this endpoint, so fall back to `fileCreatedAt` when
-      // it's missing; that's still a reasonable proxy since a freshly
-      // uploaded photo/video usually has a recent capture date too.
-      addedAt: a.createdAt ?? a.fileCreatedAt ?? null,
-      // The EXIF/file capture date, always present on Immich's response —
-      // what the photo timeline orders by (see MediaAssetSummary.takenAt).
-      takenAt: a.fileCreatedAt ?? null,
-    }))
+    return items.map(toAssetSummary)
   },
 
   // The asset proxy routes re-check that a requested asset id actually
@@ -365,15 +633,7 @@ export const immichProvider: MediaProvider = {
   // discoveryCache), so an image grid doesn't trigger one Immich search per
   // tile.
   async isAssetInAlbum(externalAlbumId: string, assetId: string) {
-    const cached = albumAssetIdsCache.get(externalAlbumId)
-    if (cached && cached.expiresAt > Date.now()) {
-      return cached.ids.has(assetId)
-    }
-
-    const items = await searchAlbumAssets(externalAlbumId)
-    const ids = new Set(items.map((a) => a.id))
-    albumAssetIdsCache.set(externalAlbumId, { ids, expiresAt: Date.now() + ALBUM_ASSETS_CACHE_TTL_MS })
-    return ids.has(assetId)
+    return (await getAlbumAssetIds(externalAlbumId, assetId)).ids.has(assetId)
   },
 
   // Streams a rendition straight from Immich into the response — mirrors how
@@ -382,13 +642,13 @@ export const immichProvider: MediaProvider = {
   // displays, well short of the original's file size) both hit the same
   // endpoint with a different `size`; `original` is the true source file.
   async streamAsset(
-    _externalAlbumId: string,
+    externalAlbumId: string,
     assetId: string,
     variant: MediaAssetVariant,
     reply: FastifyReply,
     rangeHeader?: string
   ) {
-    const res = await fetchAssetFromImmich(assetId, variant, rangeHeader)
+    const res = await fetchAssetFromImmich(externalAlbumId, assetId, variant, rangeHeader)
 
     // Relay the status (206 for a satisfied Range) and range/caching headers
     // so a partial response stays partial for the player.
@@ -410,8 +670,8 @@ export const immichProvider: MediaProvider = {
 
   // Same bytes as streamAsset(), minus the reply/Range plumbing — see the
   // MediaProvider.readAsset doc comment for why this exists (copyAsset.ts).
-  async readAsset(_externalAlbumId: string, assetId: string, variant: MediaAssetVariant) {
-    const res = await fetchAssetFromImmich(assetId, variant)
+  async readAsset(externalAlbumId: string, assetId: string, variant: MediaAssetVariant) {
+    const res = await fetchAssetFromImmich(externalAlbumId, assetId, variant)
     return {
       stream: Readable.fromWeb(res.body as import('stream/web').ReadableStream),
       contentType: res.headers.get('content-type') || undefined,
@@ -482,7 +742,7 @@ export const immichProvider: MediaProvider = {
     const cached = albumAssetPeopleCache.get(externalAlbumId)
     if (cached && cached.expiresAt > Date.now()) return cached.data
 
-    const data = await getAlbumAssetPeopleUncached(externalAlbumId)
+    const data = await fetchAlbumAssetPeople(externalAlbumId, await requireImmichSettings())
     albumAssetPeopleCache.set(externalAlbumId, { data, expiresAt: Date.now() + ALBUM_PEOPLE_CACHE_TTL_MS })
     return data
   },
@@ -494,4 +754,9 @@ export const immichProvider: MediaProvider = {
     const creds = await requireImmichSettings()
     return fetchPersonThumbnailDataUri(externalPersonId, creds)
   },
+
+  // Semantic (CLIP) search — see immichSmartSearch() above and
+  // MediaProvider.smartSearch for the post-filtering contract.
+  smartSearch: immichSmartSearch,
+  smartSearchScope: immichSmartSearchScope,
 }

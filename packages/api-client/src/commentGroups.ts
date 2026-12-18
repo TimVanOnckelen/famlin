@@ -1,8 +1,5 @@
 import type { Comment, ReactionType } from './types'
 
-/** Mirrors MAX_COMMENT_ATTACHMENTS in the backend's types.ts. */
-export const MAX_COMMENT_ATTACHMENTS = 10
-
 /**
  * The photos/videos a comment carries, as an array — regardless of whether
  * the server that produced it knows about `attachmentUrls` (multi) or only

@@ -1,5 +1,6 @@
 import { isRecordNotFound, isUniqueConstraintViolation } from '../utils/prismaErrors.js'
-import { FastifyInstance } from 'fastify'
+import { getRegistry, getThemeConfig, publicThemes, themeConfigFrom } from '../services/themes.js'
+import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
 import fs from 'fs'
@@ -8,6 +9,7 @@ import path from 'path'
 import { pipeline } from 'stream/promises'
 import pkg from '../../package.json' with { type: 'json' }
 import { prisma } from '../db.js'
+import { emitDomainEvent } from '../events.js'
 import {
   createUserToken,
   getDiscovery,
@@ -31,8 +33,16 @@ import { buildMemberExportArchive } from '../services/memberExport.js'
 import { deleteStoriesWithMedia } from '../services/stories.js'
 import { restoreArchive, RestoreError, RESTORE_WORKDIR_PREFIX } from '../services/import.js'
 import { listDumps, restoreDump, RestoreDumpError } from '../services/backup/restoreDump.js'
-import { BACKUP_DB_DIR } from '../services/backup/index.js'
+import { BACKUP_ARCHIVE_DIR, BACKUP_DB_DIR } from '../services/backup/paths.js'
+import { listBackups, parseBackupArchiveFileName } from '../services/backup/archive.js'
+import { decryptForRestore, keepRestoreKey, resolveRestoreKey } from '../services/backup/encryption.js'
+import { SETUP_ADVISORY_LOCK_KEY } from '../services/setupLock.js'
+import { getRestoreStatus } from '../services/backup/restoreRunning.js'
+import { restoreAllMediaFromMirror } from '../services/backup/mediaRestore.js'
 import { SERVER_FEATURES } from '../serverFeatures.js'
+import { calendarFeedUrls, generateCalendarFeedToken } from '../services/calendarFeed.js'
+import { deleteUserWithPrivateConversations } from '../services/accountDeletion.js'
+import { getPublicOrigin } from '../utils/publicOrigin.js'
 import {
   appleLoginBodySchema,
   loginBodySchema,
@@ -42,6 +52,8 @@ import {
   registerBodySchema,
   setupBodySchema,
   restoreDumpBodySchema,
+  restoreBackupBodySchema,
+  backupKeyInputSchema,
   changePasswordBodySchema,
   resetPasswordBodySchema,
   updateUserBodySchema,
@@ -51,11 +63,6 @@ import {
 // pays the cost of a bcrypt.compare, instead of returning immediately, so
 // timing doesn't reveal whether the email exists.
 const DUMMY_PASSWORD_HASH = await hashPassword(crypto.randomUUID())
-
-// Arbitrary fixed key for a Postgres advisory lock — only used to serialize
-// concurrent POST /setup calls against each other (see below), unrelated to
-// any other lock in the app.
-const SETUP_ADVISORY_LOCK_KEY = 4_827_193n
 
 // The oldest mobile app version this server still supports. Mobile clients
 // compare their own build version against this and show a blocking
@@ -236,20 +243,151 @@ export default async function authRoutes(fastify: FastifyInstance) {
     }
   })
 
-  // Public, and like /setup only usable on a fresh install: restores an
-  // archive from GET /api/admin/export (services/import.ts) and provisions
-  // the restoring person's admin login in the same step. It lives here
+  // Public: progress of a restore onto this running server (admin Backups
+  // page). Public because the restore ends the session of the admin who
+  // started it; it reports only a state and an error code.
+  fastify.get('/restore-status', async () => getRestoreStatus())
+
+  // Shared by the three restore routes below.
+  function sendRestoreError(request: FastifyRequest, reply: FastifyReply, err: RestoreError) {
+    const t = getT(request)
+    request.log.warn({ err }, 'restore refused')
+    switch (err.code) {
+      case 'notEmpty':
+        return reply.status(409).send({ error: t('errors.restoreRequiresEmptyInstance') })
+      case 'busy':
+        return reply.status(409).send({ error: t('errors.setupInProgress') })
+      case 'missingMedia':
+        return reply.status(400).send({ error: t('errors.restoreMediaMissing'), missingMedia: err.missingKeys })
+      case 'archiveTooNew':
+        return reply.status(400).send({ error: t('errors.restoreArchiveTooNew') })
+      case 'adminRequired':
+        // The client asks for account fields and retries.
+        return reply.status(400).send({ error: t('errors.restoreAdminRequired'), code: 'restoreAdminRequired' })
+      default:
+        return reply.status(400).send({ error: t('errors.restoreArchiveInvalid') })
+    }
+  }
+
+  function sendDumpError(request: FastifyRequest, reply: FastifyReply, err: RestoreDumpError) {
+    const t = getT(request)
+    // pg_restore's stderr stays in the server log, never the response.
+    if (err.code === 'migrateFailed') {
+      request.log.error({ err }, 'dump restored, but prisma migrate deploy failed: restart the server')
+    } else {
+      request.log.warn({ err }, 'dump restore refused or failed')
+    }
+    switch (err.code) {
+      case 'notEmpty':
+        return reply.status(409).send({ error: t('errors.restoreRequiresEmptyInstance') })
+      case 'busy':
+        return reply.status(409).send({ error: t('errors.setupInProgress') })
+      case 'unknownDump':
+        return reply.status(400).send({ error: t('errors.restoreDumpUnknown') })
+      case 'invalidDump':
+        return reply.status(400).send({ error: t('errors.restoreDumpInvalid') })
+      case 'dumpTooNew':
+        return reply.status(400).send({ error: t('errors.restoreArchiveTooNew') })
+      case 'noPrivilege':
+        return reply.status(500).send({ error: t('errors.restoreDumpNoPrivilege') })
+      case 'migrateFailed':
+        return reply.status(500).send({ error: t('errors.restoreDumpMigrateFailed') })
+      default:
+        return reply.status(500).send({ error: t('errors.restoreDumpFailed') })
+    }
+  }
+
+  // Runs an archive restore and builds the response: a session for the
+  // restoring admin when account fields were given, otherwise just the
+  // counts — everyone signs in with their restored account.
+  async function restoreArchiveAndRespond(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    zipPath: string,
+    workDir: string,
+    admin: { email: string; name: string; password: string } | undefined,
+    keyText: string | undefined
+  ) {
+    // An encrypted backup or export (issue #495): without a key that opens
+    // it, BackupEncryptionError 400s (app.ts) and the client asks for one.
+    const key = await resolveRestoreKey(zipPath, keyText)
+    let result
+    try {
+      const plainZipPath = await decryptForRestore(zipPath, key, workDir)
+      // An uploaded file lives in the work directory: don't keep both copies.
+      if (plainZipPath !== zipPath && path.dirname(zipPath) === workDir) await fsp.rm(zipPath, { force: true })
+      result = await restoreArchive({
+        zipPath: plainZipPath,
+        workDir,
+        admin: admin && {
+          email: admin.email.toLowerCase().trim(),
+          name: admin.name,
+          passwordHash: await hashPassword(admin.password),
+        },
+        lockKey: SETUP_ADVISORY_LOCK_KEY,
+      })
+    } catch (err) {
+      if (!(err instanceof RestoreError)) throw err
+      return sendRestoreError(request, reply, err)
+    }
+
+    // Restored from an encrypted backup: keep encrypting with the same key,
+    // so the emergency kit the admin already has keeps working.
+    await keepRestoreKey(key, true).catch((err) =>
+      request.log.error({ err }, 'could not keep the restored backup key; backup encryption is off')
+    )
+
+    // New install (restored or not): backups on by default, unless the
+    // archive itself carried an explicit choice.
+    if (!(await prisma.setting.findUnique({ where: { key: 'backupEnabled' } }))) {
+      try {
+        await updateSettings({ backupEnabled: true })
+      } catch (err) {
+        request.log.warn({ err }, 'could not enable scheduled backups by default')
+      }
+    }
+
+    if (!result.adminUserId) return { restored: true, counts: result.counts }
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: result.adminUserId } })
+    const token = createUserToken({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      isAdmin: user.isAdmin,
+      tokenVersion: user.tokenVersion,
+    })
+    return { restored: true, token, user: sanitizeUser(user), counts: result.counts }
+  }
+
+  // After a dump restore: the dump has no list of the files it needs, so put
+  // back everything the media mirror has that storage lacks. Best effort —
+  // the database is already restored, so a failure here is reported, not
+  // rolled back.
+  async function restoreDumpMedia(request: FastifyRequest) {
+    try {
+      const media = await restoreAllMediaFromMirror()
+      return { restored: media.restored, restoredBytes: media.restoredBytes }
+    } catch (err) {
+      request.log.error({ err }, 'dump restored, but copying media from the backups mirror failed')
+      return null
+    }
+  }
+
+  // Public, and like /setup only usable on a fresh install: restores a
+  // Famlin backup or export zip (services/import.ts), uploaded. It lives here
   // rather than under /api/admin because an empty instance has no admin to
   // authenticate as — the "zero users" check under SETUP_ADVISORY_LOCK_KEY is
   // its authorization, exactly as it is for /setup (whoever reaches a fresh
   // server first can already make themselves its admin).
   //
-  // multipart/form-data: an `archive` file plus the `email`, `name`,
-  // `password` fields /setup takes. If the backup has an account with that
-  // email, it's promoted to admin and given the password; otherwise a new
-  // admin account is created alongside the restored ones. Every other
-  // restored account has no password — members sign back in via SSO once
-  // it's reconfigured, or after an admin resets their password.
+  // multipart/form-data: an `archive` file, plus optionally the `email`,
+  // `name`, `password` fields /setup takes. A Famlin backup (format 2+)
+  // restores every account with its password, so they're not needed; an
+  // older export carries no credentials and 400s `restoreAdminRequired`
+  // without them. When given: if the backup has an account with that email,
+  // it's promoted to admin and given the password; otherwise a new admin
+  // account is created alongside the restored ones, and a session is issued.
   fastify.post(
     '/setup/restore',
     { config: { rateLimit: { max: 5, timeWindow: '15 minutes' } } },
@@ -291,67 +429,71 @@ export default async function authRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: t('errors.restoreArchiveMissing') })
         }
 
-        const { email, name, password } = setupBodySchema.parse(fields)
-        const passwordHash = await hashPassword(password)
-
-        let result
-        try {
-          result = await restoreArchive({
-            zipPath,
-            workDir,
-            admin: { email: email.toLowerCase().trim(), name, passwordHash },
-            lockKey: SETUP_ADVISORY_LOCK_KEY,
-          })
-        } catch (err) {
-          if (!(err instanceof RestoreError)) throw err
-          request.log.warn({ err }, 'restore refused')
-          if (err.code === 'notEmpty') {
-            return reply.status(409).send({ error: t('errors.restoreRequiresEmptyInstance') })
-          }
-          if (err.code === 'busy') {
-            return reply.status(409).send({ error: t('errors.setupInProgress') })
-          }
-          if (err.code === 'missingMedia') {
-            return reply.status(400).send({ error: t('errors.restoreMediaMissing'), missingMedia: err.missingKeys })
-          }
-          if (err.code === 'archiveTooNew') {
-            return reply.status(400).send({ error: t('errors.restoreArchiveTooNew') })
-          }
-          return reply.status(400).send({ error: t('errors.restoreArchiveInvalid') })
-        }
-
-        // New install (restored or not): backups on by default, unless the
-        // archive itself carried an explicit choice.
-        if (!(await prisma.setting.findUnique({ where: { key: 'backupEnabled' } }))) {
-          try {
-            await updateSettings({ backupEnabled: true })
-          } catch (err) {
-            request.log.warn({ err }, 'could not enable scheduled backups by default')
-          }
-        }
-
-        const user = await prisma.user.findUniqueOrThrow({ where: { id: result.adminUserId } })
-        const token = createUserToken({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          isAdmin: user.isAdmin,
-          tokenVersion: user.tokenVersion,
-        })
-
-        return {
-          token,
-          user: sanitizeUser(user),
-          counts: result.counts,
-        }
+        const hasAdminFields = ['email', 'name', 'password'].some((k) => fields[k])
+        const admin = hasAdminFields ? setupBodySchema.parse(fields) : undefined
+        const key = fields.key ? backupKeyInputSchema.parse(fields.key) : undefined
+        return await restoreArchiveAndRespond(request, reply, zipPath, workDir, admin, key)
       } finally {
         await fsp.rm(workDir, { recursive: true, force: true })
       }
     }
   )
 
-  // Public, zero-users only, like /setup/restore: the scheduled-backup dumps
-  // already in the backups volume's db/ folder, for the setup screen to offer.
+  // Public, zero-users only, like /setup/restore: every backup already in
+  // the backups volume — Famlin backup zips and legacy .dump files — for the
+  // setup screen to offer.
+  fastify.get(
+    '/setup/backups',
+    { config: { rateLimit: { max: 30, timeWindow: '15 minutes' } } },
+    async (request, reply) => {
+      if ((await prisma.user.count()) > 0) {
+        return reply.status(409).send({ error: getT(request)('errors.restoreRequiresEmptyInstance') })
+      }
+      return listBackups(BACKUP_ARCHIVE_DIR, BACKUP_DB_DIR)
+    }
+  )
+
+  // Restores one of those backups. A zip goes through the same import as an
+  // upload (media the zip lacks come from the backups volume's mirror); a
+  // .dump goes through pg_restore (services/backup/restoreDump.ts — only ever
+  // from the volume, never uploaded, since its SQL runs as the database
+  // role), followed by copying the mirror's media back.
+  fastify.post(
+    '/setup/restore-backup',
+    { config: { rateLimit: { max: 5, timeWindow: '15 minutes' } } },
+    async (request, reply) => {
+      const t = getT(request)
+      const { file, admin, key } = restoreBackupBodySchema.parse(request.body)
+      if ((await prisma.user.count()) > 0) {
+        return reply.status(409).send({ error: t('errors.restoreRequiresEmptyInstance') })
+      }
+
+      if (parseBackupArchiveFileName(file)) {
+        const zipPath = path.join(BACKUP_ARCHIVE_DIR, file)
+        const stat = await fsp.lstat(zipPath).catch(() => null)
+        if (!stat?.isFile()) return reply.status(400).send({ error: t('errors.restoreDumpUnknown') })
+        const workDir = path.join(uploadsDir, `${RESTORE_WORKDIR_PREFIX}${crypto.randomUUID()}`)
+        await fsp.mkdir(workDir, { recursive: true })
+        try {
+          return await restoreArchiveAndRespond(request, reply, zipPath, workDir, admin, key)
+        } finally {
+          await fsp.rm(workDir, { recursive: true, force: true })
+        }
+      }
+
+      try {
+        await restoreDump(BACKUP_DB_DIR, file, SETUP_ADVISORY_LOCK_KEY)
+      } catch (err) {
+        if (!(err instanceof RestoreDumpError)) throw err
+        if (err.code === 'unknownDump') return reply.status(400).send({ error: t('errors.restoreDumpUnknown') })
+        return sendDumpError(request, reply, err)
+      }
+      return { restored: true, media: await restoreDumpMedia(request) }
+    }
+  )
+
+  // Legacy (kept for API compatibility; GET /setup/backups lists these too):
+  // the scheduled-backup dumps in the backups volume's db/ folder.
   fastify.get(
     '/setup/dumps',
     { config: { rateLimit: { max: 30, timeWindow: '15 minutes' } } },
@@ -363,10 +505,8 @@ export default async function authRoutes(fastify: FastifyInstance) {
     }
   )
 
-  // Restores one of those dumps over the whole database
-  // (services/backup/restoreDump.ts). Deliberately no upload: pg_restore runs
-  // the dump's SQL as the database role, so only a file someone with access
-  // to the server's backups volume put there is ever restored. The old
+  // Legacy (kept for API compatibility; POST /setup/restore-backup does the
+  // same): restores one of those dumps over the whole database. The old
   // accounts, passwords and settings come back, so no session is issued —
   // the person signs in with their existing account afterwards.
   fastify.post(
@@ -383,33 +523,10 @@ export default async function authRoutes(fastify: FastifyInstance) {
         await restoreDump(BACKUP_DB_DIR, name, SETUP_ADVISORY_LOCK_KEY)
       } catch (err) {
         if (!(err instanceof RestoreDumpError)) throw err
-        // pg_restore's stderr stays in the server log, never the response.
-        if (err.code === 'migrateFailed') {
-          request.log.error({ err }, 'dump restored, but prisma migrate deploy failed: restart the server')
-        } else {
-          request.log.warn({ err }, 'dump restore refused or failed')
-        }
-        switch (err.code) {
-          case 'notEmpty':
-            return reply.status(409).send({ error: t('errors.restoreRequiresEmptyInstance') })
-          case 'busy':
-            return reply.status(409).send({ error: t('errors.setupInProgress') })
-          case 'unknownDump':
-            return reply.status(400).send({ error: t('errors.restoreDumpUnknown') })
-          case 'invalidDump':
-            return reply.status(400).send({ error: t('errors.restoreDumpInvalid') })
-          case 'dumpTooNew':
-            return reply.status(400).send({ error: t('errors.restoreArchiveTooNew') })
-          case 'noPrivilege':
-            return reply.status(500).send({ error: t('errors.restoreDumpNoPrivilege') })
-          case 'migrateFailed':
-            return reply.status(500).send({ error: t('errors.restoreDumpMigrateFailed') })
-          default:
-            return reply.status(500).send({ error: t('errors.restoreDumpFailed') })
-        }
+        return sendDumpError(request, reply, err)
       }
 
-      return { restored: true }
+      return { restored: true, media: await restoreDumpMedia(request) }
     }
   )
 
@@ -684,6 +801,8 @@ export default async function authRoutes(fastify: FastifyInstance) {
       return created
     })
 
+    for (const groupId of uniqueGroupIds) emitDomainEvent('member.joined', { groupId, userId: user.id })
+
     return {
       user: sanitizeUser(user),
     }
@@ -785,15 +904,69 @@ export default async function authRoutes(fastify: FastifyInstance) {
     }
   })
 
+  // Password guesses through the email-change check below get the same
+  // budget as POST /change-password, without limiting ordinary profile and
+  // preference updates on this route.
+  const checkEmailChangeLimit = fastify.createRateLimit({ max: 10, timeWindow: '15 minutes' })
+
   fastify.patch('/me', { preHandler: [fastify.authenticate] }, async (request, reply) => {
-    const body = updateUserBodySchema.parse(request.body)
-    const emailConflict = () => reply.status(409).send({ error: getT(request)('errors.emailAlreadyInUse') })
+    const { currentPassword, ...body } = updateUserBodySchema.parse(request.body)
+    const t = getT(request)
+    const emailConflict = () => reply.status(409).send({ error: t('errors.emailAlreadyInUse') })
+    if (body.email !== undefined) {
+      const current = await prisma.user.findUnique({
+        where: { id: request.user!.id },
+        select: { email: true, passwordHash: true },
+      })
+      if (!current) return reply.status(401).send({ error: t('errors.unauthorized') })
+      // Clients send the address along with every profile save, so only a
+      // different one counts as a change.
+      if (body.email === current.email.toLowerCase()) {
+        delete body.email
+      } else {
+        // The email is the account's login identity: federated sign-in
+        // (OIDC, Apple) matches an account on it alone. Whoever can change it
+        // can sign in as this user with their own identity, so an API token
+        // must never be able to (it would become a full session carrying the
+        // owner's admin rights, outliving the token), and a session has to
+        // prove it knows the password — a stolen session token alone must
+        // not be enough to survive a password change.
+        if (request.authMethod !== 'session') {
+          return reply.status(403).send({ error: t('errors.sessionRequired') })
+        }
+        if (current.passwordHash) {
+          const limit = await checkEmailChangeLimit(request)
+          if (!limit.isAllowed && limit.isExceeded) {
+            reply.header('retry-after', limit.ttlInSeconds)
+            throw Object.assign(new Error(`Rate limit exceeded, retry in ${limit.ttlInSeconds} seconds`), {
+              statusCode: 429,
+            })
+          }
+          // 403, not 401: clients treat a 401 as "this session is gone".
+          if (!currentPassword) {
+            return reply
+              .status(403)
+              .send({ error: t('errors.currentPasswordRequired'), code: 'currentPasswordRequired' })
+          }
+          if (!(await bcrypt.compare(currentPassword, current.passwordHash))) {
+            return reply
+              .status(403)
+              .send({ error: t('errors.currentPasswordIncorrect'), code: 'currentPasswordIncorrect' })
+          }
+        }
+      }
+    }
     if (body.email !== undefined) {
       const existing = await prisma.user.findFirst({
         where: { email: { equals: body.email, mode: 'insensitive' }, id: { not: request.user!.id } },
         select: { id: true },
       })
       if (existing) return emailConflict()
+    }
+    // Only a theme the admin currently offers can be picked; null goes back
+    // to the server default (issue #542).
+    if (body.uiTheme && !(await getThemeConfig()).offered.includes(body.uiTheme)) {
+      return reply.status(400).send({ error: getT(request)('errors.themeNotOffered'), code: 'themeNotOffered' })
     }
 
     let user
@@ -858,6 +1031,62 @@ export default async function authRoutes(fastify: FastifyInstance) {
     }
   )
 
+  // Personal iCal feed of family events (issue #499, served by
+  // routes/calendar.ts). All three require an interactive login session —
+  // like minting a PAT, a leaked API token must not be able to read the
+  // feed's secret URL or swap it for one of its own.
+  fastify.get('/me/calendar-feed', { preHandler: [fastify.authenticate] }, async (request, reply) => {
+    if (request.authMethod !== 'session') {
+      return reply.status(403).send({ error: getT(request)('errors.sessionRequired') })
+    }
+    const feed = await prisma.calendarFeedToken.findUnique({
+      where: { userId: request.user!.id },
+      select: { createdAt: true, lastUsedAt: true },
+    })
+    return { enabled: !!feed, createdAt: feed?.createdAt ?? null, lastUsedAt: feed?.lastUsedAt ?? null }
+  })
+
+  // Creates the feed, or regenerates it: the row is replaced, so the old URL
+  // 404s from the next fetch on. The only response that carries the secret.
+  fastify.post(
+    '/me/calendar-feed',
+    {
+      preHandler: [fastify.authenticate],
+      config: { rateLimit: { max: 20, timeWindow: '15 minutes' } },
+    },
+    async (request, reply) => {
+      if (request.authMethod !== 'session') {
+        return reply.status(403).send({ error: getT(request)('errors.sessionRequired') })
+      }
+      const userId = request.user!.id
+      const { token, tokenHash } = generateCalendarFeedToken()
+      // An upsert on the one-per-user row, so two simultaneous requests can't
+      // both try to create it; a regenerate resets createdAt/lastUsedAt and
+      // overwrites the old hash, so nothing of the old secret survives.
+      const created = await prisma.calendarFeedToken.upsert({
+        where: { userId },
+        create: { userId, tokenHash },
+        update: { tokenHash, createdAt: new Date(), lastUsedAt: null },
+        select: { createdAt: true },
+      })
+
+      // publicUrl when the admin set one (the address calendar apps should
+      // poll from anywhere), else the address this request came in on.
+      const { publicUrl } = await getAllSettings()
+      const { url, webcalUrl } = calendarFeedUrls(publicUrl || getPublicOrigin(request), token)
+      reply.header('cache-control', 'no-store')
+      return reply.status(201).send({ url, webcalUrl, createdAt: created.createdAt })
+    }
+  )
+
+  fastify.delete('/me/calendar-feed', { preHandler: [fastify.authenticate] }, async (request, reply) => {
+    if (request.authMethod !== 'session') {
+      return reply.status(403).send({ error: getT(request)('errors.sessionRequired') })
+    }
+    await prisma.calendarFeedToken.deleteMany({ where: { userId: request.user!.id } })
+    return { success: true }
+  })
+
   // Self-service account deletion — the same permanent, cascading delete an
   // admin can perform via DELETE /api/admin/users/:id, but initiated by the
   // account's owner without needing an admin (App Store guideline 5.1.1(v)
@@ -891,7 +1120,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
     // delete them (media included) first.
     await deleteStoriesWithMedia({ authorId: userId })
     const giftLists = await giftListsOfUser(userId)
-    await prisma.user.delete({ where: { id: userId } })
+    await deleteUserWithPrivateConversations(userId)
     invalidateSessionCache(userId)
     await afterGiftListParticipantsRemoved(giftLists, userId)
     return { success: true }
@@ -917,6 +1146,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
   // the right store for this deployment.
   fastify.get('/server-info', async () => {
     const settings = await getAllSettings()
+    const themeRegistry = await getRegistry()
     return {
       version: pkg.version,
       minAppVersion: MIN_APP_VERSION,
@@ -929,6 +1159,16 @@ export default async function authRoutes(fastify: FastifyInstance) {
       // Named capabilities (issue #380) — see serverFeatures.ts. Additive:
       // clients treat a missing array as their implicit baseline.
       features: [...SERVER_FEATURES],
+      // Admin-configured upload limits (issue #436). Additive: clients fall
+      // back to their built-in defaults when it's missing.
+      limits: {
+        maxAttachments: settings.maxAttachments,
+        maxVideoDurationSeconds: settings.maxVideoDurationSeconds,
+        maxUploadSizeMb: settings.maxUploadSizeMb,
+      },
+      // Offered themes and the default (issue #542). Public so signed-out
+      // pages can draw the default; additive, older clients ignore it.
+      themes: publicThemes(themeConfigFrom(settings, themeRegistry), themeRegistry),
     }
   })
 }

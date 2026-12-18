@@ -1,4 +1,7 @@
+import type { AdminNavLink } from '../lib/navLinks'
 import i18n from '../i18n'
+import { themeScreenshotPath } from '../lib/themes'
+import type { ThemeAuthor, ThemeSummary } from '@famlin/api-client'
 import {
   User,
   Group,
@@ -12,6 +15,13 @@ import {
   Invite,
   MediaAlbumSummary,
   MediaAlbumLink,
+  MediaMirrorOverview,
+  IntegrationsOverview,
+  IntegrationSummary,
+  IntegrationFamily,
+  IntegrationId,
+  IntegrationState,
+  MediaMirrorAlbumChoice,
   MediaProviderId,
   NewAssetMode,
   MediaPerson,
@@ -24,7 +34,6 @@ import {
   AdminBranding,
   DerivedBrand,
   SystemStatus,
-  IntegrationsStatus,
   IntegrationStatus,
   ActiveAlert,
   UpdateNotice,
@@ -32,6 +41,9 @@ import {
   JobStatus,
   AdminDevice,
   DeviceSummary,
+  DiagnosticReport,
+  Webhook,
+  WebhookDelivery,
 } from '../types'
 
 export type {
@@ -47,6 +59,13 @@ export type {
   Invite,
   MediaAlbumSummary,
   MediaAlbumLink,
+  MediaMirrorOverview,
+  IntegrationsOverview,
+  IntegrationSummary,
+  IntegrationFamily,
+  IntegrationId,
+  IntegrationState,
+  MediaMirrorAlbumChoice,
   MediaProviderId,
   NewAssetMode,
   MediaPerson,
@@ -59,13 +78,121 @@ export type {
   AdminBranding,
   DerivedBrand,
   SystemStatus,
-  IntegrationsStatus,
   IntegrationStatus,
   ActiveAlert,
   DiskUsage,
   JobStatus,
   AdminDevice,
   DeviceSummary,
+  DiagnosticReport,
+  Webhook,
+  WebhookDelivery,
+}
+
+export interface SetupAdmin {
+  email: string
+  name: string
+  password: string
+}
+
+// A session is only issued when account fields were sent; otherwise everyone
+// signs in with their restored account.
+export interface RestoreResult {
+  restored: true
+  token?: string
+  user?: User
+  counts?: Record<string, number>
+}
+
+export interface VolumeBackup {
+  name: string
+  type: 'archive' | 'dump'
+  size: number
+  createdAt: string
+  serverVersion: string | null
+  mediaLocation: 'archive' | 'storage' | 'mirror' | null
+  credentials: boolean
+  // Taken automatically right before a restore.
+  safety?: boolean
+  valid: boolean
+  // Age-encrypted: `keyId` is the public key (age1…) it needs,
+  // `keyAvailable` whether this server holds it (else the restore needs the
+  // emergency kit).
+  encrypted?: boolean
+  keyId?: string | null
+  keyAvailable?: boolean
+}
+
+export interface BackupKey {
+  id: string
+  createdAt: string
+}
+
+export interface BackupEncryption {
+  enabled: boolean
+  currentKey: BackupKey | null
+  // Generated, but its kit not yet confirmed saved: not used for backups yet.
+  pendingKey: BackupKey | null
+  keys: BackupKey[]
+}
+
+export interface RestoreStatus {
+  running: boolean
+  file: string | null
+  startedAt: string | null
+  finishedAt: string | null
+  ok: boolean | null
+  error: string | null
+  safetyBackup: string | null
+}
+
+export interface BackupsOverview {
+  backups: VolumeBackup[]
+  backupRunning: boolean
+  restore: RestoreStatus
+  // What to type to confirm a restore: the family's name.
+  confirmName: string
+  encryption: BackupEncryption
+}
+
+// GET/PUT /api/admin/nav-links (backend services/navLinks.ts).
+export type { AdminNavLink }
+
+// GET/PUT /api/admin/themes (backend services/themes.ts adminThemes()).
+export interface AdminThemes {
+  available: ThemeSummary[]
+  offered: string[]
+  default: string
+}
+
+// Theme catalogs (GitHub releases, `/api/admin/theme-catalogs`). The token is
+// write-only: the API only ever says whether one is saved.
+export interface CatalogTheme {
+  id: string
+  version: string
+  name: Record<string, string>
+  description: Record<string, string>
+  tags: string[]
+  style: string
+  hasDark: boolean
+  // Who made it, when the catalog entry says (name is plain text).
+  author?: ThemeAuthor
+  installedVersion: string | null
+  availableVersion: string | null
+  // Author-supplied previews the server stored (`n` indexes the image route).
+  screenshots: { n: number; alt: Record<string, string> }[]
+}
+
+export interface AdminThemeCatalog {
+  id: string
+  owner: string
+  repo: string
+  tokenSet: boolean
+  lastCheckedAt: string | null
+  // An error code (`catalogNotFound`, ...), never a message.
+  lastError: string | null
+  latestRelease: string | null
+  themes: CatalogTheme[]
 }
 
 export class ApiError extends Error {
@@ -116,8 +243,9 @@ function getToken() {
   return localStorage.getItem('famlin_admin_token')
 }
 
-async function request<T>(path: string, options?: { method?: string; body?: unknown }): Promise<T> {
-  const method = options?.method || 'GET'
+// A fetch with the admin's language and token that throws ApiError on a
+// non-2xx response; request() parses the JSON body on top of it.
+async function send(path: string, options?: { method?: string; body?: unknown }): Promise<Response> {
   const headers: Record<string, string> = { 'Accept-Language': currentLanguage() }
 
   // Only set Content-Type when there's an actual body to send — Fastify's
@@ -133,17 +261,35 @@ async function request<T>(path: string, options?: { method?: string; body?: unkn
   }
 
   const res = await fetch(path, {
-    method,
+    method: options?.method || 'GET',
     headers,
     body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
   })
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({ error: i18n.t('common.error') }))
-    throw new ApiError(res.status, data.error || `HTTP ${res.status}`, data.code)
+    throw new ApiError(
+      res.status,
+      data.error || `HTTP ${res.status}`,
+      data.code,
+      Array.isArray(data.missingMedia) ? data.missingMedia.filter((key: unknown) => typeof key === 'string') : undefined
+    )
   }
+  return res
+}
 
-  return res.json()
+async function request<T>(path: string, options?: { method?: string; body?: unknown }): Promise<T> {
+  return (await send(path, options)).json()
+}
+
+// Hands a URL to the browser's own download handling.
+function triggerDownload(href: string, filename = '') {
+  const link = document.createElement('a')
+  link.href = href
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
 }
 
 export interface StorageLocationStatus {
@@ -183,11 +329,18 @@ export const api = {
 
   // Multipart rather than JSON, so it can't go through request(): the
   // browser must set the multipart Content-Type (with its boundary) itself.
-  restoreBackup: async (archive: File, data: { email: string; name: string; password: string }) => {
+  // `admin` is only needed for an older export without accounts' passwords
+  // (the server answers ApiError code 'restoreAdminRequired' without it).
+  // `key`: an encrypted backup's emergency kit, or an encrypted export's
+  // passphrase (the server answers code 'backupKeyRequired' without it).
+  restoreBackup: async (archive: File, admin?: SetupAdmin, key?: string) => {
     const form = new FormData()
-    form.append('email', data.email)
-    form.append('name', data.name)
-    form.append('password', data.password)
+    if (key) form.append('key', key)
+    if (admin) {
+      form.append('email', admin.email)
+      form.append('name', admin.name)
+      form.append('password', admin.password)
+    }
     // Fields before the file, so the server has them without buffering it.
     form.append('archive', archive)
 
@@ -207,16 +360,18 @@ export const api = {
           : undefined
       )
     }
-    return res.json() as Promise<{ token: string; user: User; counts: Record<string, number> }>
+    return res.json() as Promise<RestoreResult>
   },
 
-  // Scheduled-backup dumps already in the server's backups volume (db/).
-  listSetupDumps: () => request<{ name: string; size: number; createdAt: string }[]>('/api/auth/setup/dumps'),
+  // Every backup already in the server's backups volume: Famlin backup zips
+  // and legacy pg_dump files.
+  listSetupBackups: () => request<VolumeBackup[]>('/api/auth/setup/backups'),
 
-  // Replaces the whole database with one of them: the old accounts come
-  // back, so no session is issued.
-  restoreDump: (name: string) =>
-    request<{ restored: true }>('/api/auth/setup/restore-dump', { method: 'POST', body: { name } }),
+  restoreVolumeBackup: (file: string, admin?: SetupAdmin, key?: string) =>
+    request<RestoreResult>('/api/auth/setup/restore-backup', {
+      method: 'POST',
+      body: { file, admin, key },
+    }),
 
   getOidcConfig: () => request<OidcConfig>('/api/auth/oidc-config'),
 
@@ -251,13 +406,25 @@ export const api = {
 
   deleteDevice: (id: string) => request<void>(`/api/admin/devices/${id}`, { method: 'DELETE' }),
 
+  getDiagnosticReports: (params: { cursor?: string } = {}) => {
+    const query = new URLSearchParams()
+    if (params.cursor) query.set('cursor', params.cursor)
+    const qs = query.toString()
+    return request<{ retentionDays: number } & Page<DiagnosticReport>>(`/api/admin/diagnostics${qs ? `?${qs}` : ''}`)
+  },
+
+  deleteDiagnosticReport: (id: string) => request<void>(`/api/admin/diagnostics/${id}`, { method: 'DELETE' }),
+
   // Public endpoint (no auth required) — used by the dashboard's
   // update-available notice.
   getServerInfo: () => request<ServerInfo>('/api/auth/server-info'),
 
-  getUsers: (params: { cursor?: string } = {}) => {
+  getUsers: (params: { cursor?: string; q?: string; groupId?: string; isAdmin?: boolean } = {}) => {
     const query = new URLSearchParams()
     if (params.cursor) query.set('cursor', params.cursor)
+    if (params.q) query.set('q', params.q)
+    if (params.groupId) query.set('groupId', params.groupId)
+    if (params.isAdmin) query.set('isAdmin', 'true')
     const qs = query.toString()
     return request<Page<User>>(`/api/admin/users${qs ? `?${qs}` : ''}`)
   },
@@ -318,6 +485,12 @@ export const api = {
   removeGroupMember: (groupId: string, userId: string) =>
     request<void>(`/api/admin/groups/${groupId}/members/${userId}`, {
       method: 'DELETE',
+    }),
+
+  setGroupMemberRole: (groupId: string, userId: string, role: GroupMember['role']) =>
+    request<{ userId: string; role: GroupMember['role'] }>(`/api/admin/groups/${groupId}/members/${userId}/role`, {
+      method: 'PUT',
+      body: { role },
     }),
 
   // --- Family Circles -------------------------------------------------------
@@ -385,6 +558,15 @@ export const api = {
     return URL.createObjectURL(await res.blob())
   },
 
+  // A catalog theme's screenshot is admin-only and needs the bearer token, so
+  // it is fetched and handed back as an object URL (the caller revokes it).
+  fetchThemeScreenshotObjectUrl: async (catalogId: string, themeId: string, n: number): Promise<string | null> => {
+    const res = await fetch(themeScreenshotPath(catalogId, themeId, n), {
+      headers: getToken() ? { Authorization: `Bearer ${getToken()}` } : {},
+    })
+    return res.ok ? URL.createObjectURL(await res.blob()) : null
+  },
+
   deletePost: (id: string) => request<void>(`/api/posts/${id}`, { method: 'DELETE' }),
 
   // Admins may edit any post they can see (never a circle they aren't in) —
@@ -405,15 +587,79 @@ export const api = {
     return request<Page<PushDeliveryLog>>(`/api/admin/push-log${qs ? `?${qs}` : ''}`)
   },
 
+  getWebhooks: (groupId?: string) =>
+    request<{ items: Webhook[] }>(`/api/admin/webhooks${groupId ? `?groupId=${encodeURIComponent(groupId)}` : ''}`),
+
+  getWebhookEvents: () => request<{ items: string[] }>('/api/admin/webhooks/events'),
+
+  // The secret is returned exactly once, on create and whenever it changes.
+  createWebhook: (data: { groupId: string; url: string; events: string[]; enabled: boolean }) =>
+    request<{ webhook: Webhook; secret: string }>('/api/admin/webhooks', { method: 'POST', body: data }),
+
+  updateWebhook: (id: string, data: { url?: string; events?: string[]; enabled?: boolean }) =>
+    request<{ webhook: Webhook; secret?: string }>(`/api/admin/webhooks/${id}`, { method: 'PATCH', body: data }),
+
+  rotateWebhookSecret: (id: string) =>
+    request<{ webhook: Webhook; secret: string }>(`/api/admin/webhooks/${id}/rotate-secret`, { method: 'POST' }),
+
+  deleteWebhook: async (id: string) => {
+    await send(`/api/admin/webhooks/${id}`, { method: 'DELETE' })
+  },
+
+  testWebhook: (id: string) => request<{ deliveryId: string }>(`/api/admin/webhooks/${id}/test`, { method: 'POST' }),
+
+  getWebhookDeliveries: (id: string, params: { cursor?: string } = {}) =>
+    request<Page<WebhookDelivery>>(
+      `/api/admin/webhooks/${id}/deliveries${params.cursor ? `?cursor=${encodeURIComponent(params.cursor)}` : ''}`
+    ),
+
   getSettings: () => request<ServerSettings>('/api/admin/settings'),
 
   getSystemStatus: () => request<SystemStatus>('/api/admin/status'),
 
-  getIntegrationsStatus: () => request<IntegrationsStatus>('/api/admin/status/integrations'),
+  getIntegrations: (check = false) =>
+    request<IntegrationsOverview>(`/api/admin/integrations${check ? '?check=1' : ''}`),
 
   getSystemAlerts: () => request<{ alerts: ActiveAlert[]; update: UpdateNotice | null }>('/api/admin/status/alerts'),
 
   runBackup: () => request<{ started: true }>('/api/admin/backups/run', { method: 'POST' }),
+
+  getThemes: () => request<AdminThemes>('/api/admin/themes'),
+
+  updateThemes: (data: { offered: string[]; default: string }) =>
+    request<AdminThemes>('/api/admin/themes', { method: 'PUT', body: data }),
+
+  getThemeCatalogs: () => request<{ items: AdminThemeCatalog[] }>('/api/admin/theme-catalogs'),
+
+  addThemeCatalog: (data: { owner: string; repo: string; token?: string }) =>
+    request<AdminThemeCatalog>('/api/admin/theme-catalogs', { method: 'POST', body: data }),
+
+  updateThemeCatalog: (id: string, data: { owner?: string; repo?: string; token?: string | null }) =>
+    request<AdminThemeCatalog>(`/api/admin/theme-catalogs/${id}`, { method: 'PATCH', body: data }),
+
+  refreshThemeCatalog: (id: string) =>
+    request<AdminThemeCatalog>(`/api/admin/theme-catalogs/${id}/refresh`, { method: 'POST' }),
+
+  deleteThemeCatalog: async (id: string) => {
+    await send(`/api/admin/theme-catalogs/${id}`, { method: 'DELETE' })
+  },
+
+  installTheme: async (data: { catalogId: string; themeId: string }) => {
+    await send('/api/admin/installed-themes', { method: 'POST', body: data })
+  },
+
+  updateInstalledTheme: async (themeId: string) => {
+    await send(`/api/admin/installed-themes/${encodeURIComponent(themeId)}/update`, { method: 'POST' })
+  },
+
+  removeInstalledTheme: async (themeId: string) => {
+    await send(`/api/admin/installed-themes/${encodeURIComponent(themeId)}`, { method: 'DELETE' })
+  },
+
+  getNavLinks: () => request<{ links: AdminNavLink[] }>('/api/admin/nav-links'),
+
+  updateNavLinks: (links: AdminNavLink[]) =>
+    request<{ links: AdminNavLink[] }>('/api/admin/nav-links', { method: 'PUT', body: { links } }),
 
   getBranding: () => request<AdminBranding>('/api/admin/branding'),
 
@@ -463,6 +709,22 @@ export const api = {
       body: { serverUrl, apiKey },
     }),
 
+  testImmichMirrorKey: (serverUrl: string, apiKey: string) =>
+    request<{ ok: true; missingScopes: string[] | null } | { ok: false; error: 'unreachable' | 'unauthorized' }>(
+      '/api/admin/immich/mirror-test',
+      { method: 'POST', body: { serverUrl, apiKey } }
+    ),
+
+  getMediaMirror: (groupId: string) => request<MediaMirrorOverview>(`/api/admin/groups/${groupId}/media-mirror`),
+
+  updateMediaMirror: (
+    groupId: string,
+    data: { enabled: boolean; album?: MediaMirrorAlbumChoice; mirrorSince?: string }
+  ) => request<MediaMirrorOverview>(`/api/admin/groups/${groupId}/media-mirror`, { method: 'PUT', body: data }),
+
+  syncMediaMirror: (groupId: string) =>
+    request<{ started: boolean }>(`/api/admin/groups/${groupId}/media-mirror/sync`, { method: 'POST' }),
+
   testLocalMediaPath: (rootPath: string) =>
     request<{ ok: true } | { ok: false; error: 'not_found' | 'not_a_directory' }>('/api/admin/media/local/test', {
       method: 'POST',
@@ -499,14 +761,59 @@ export const api = {
   // A real browser navigation rather than fetch + blob, so the browser streams
   // a multi-GB zip straight to disk with its own progress UI. Navigation can't
   // send the Authorization header, hence the one-time download token.
-  downloadExport: async (includeMedia = true): Promise<void> => {
+  // The admin Backups page.
+  getBackups: () => request<BackupsOverview>('/api/admin/backups'),
+
+  // A plain navigation with a one-time token, like downloadExport.
+  downloadBackup: async (file: string): Promise<void> => {
     const { token } = await request<{ token: string }>('/api/admin/export/token', { method: 'POST' })
-    const params = new URLSearchParams({ includeMedia: String(includeMedia), downloadToken: token })
-    const link = document.createElement('a')
-    link.href = `/api/admin/export?${params}`
-    link.download = ''
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
+    triggerDownload(
+      `/api/admin/backups/${encodeURIComponent(file)}/download?downloadToken=${encodeURIComponent(token)}`
+    )
+  },
+
+  deleteBackup: async (file: string): Promise<void> => {
+    await send(`/api/admin/backups/${encodeURIComponent(file)}`, { method: 'DELETE' })
+  },
+
+  restoreBackupOnServer: (file: string, confirm: string, key?: string) =>
+    request<{ started: true }>(`/api/admin/backups/${encodeURIComponent(file)}/restore`, {
+      method: 'POST',
+      body: { confirm, key },
+    }),
+
+  // Backup encryption: generate a (new, pending) key; turning encryption on
+  // with the kit confirmed makes the pending key the one backups use.
+  generateBackupKey: () =>
+    request<{ encryption: BackupEncryption }>('/api/admin/backups/encryption/key', { method: 'POST' }),
+
+  setBackupEncryption: (enabled: boolean, kitSaved = false) =>
+    request<{ encryption: BackupEncryption }>('/api/admin/backups/encryption', {
+      method: 'PUT',
+      body: { enabled, kitSaved },
+    }),
+
+  // A small text file, so fetch + blob (with the Authorization header) rather
+  // than a navigation with a download token: the kit never sits in a URL.
+  downloadEmergencyKit: async (keyId?: string): Promise<void> => {
+    const res = await send(`/api/admin/backups/encryption/kit${keyId ? `?key=${encodeURIComponent(keyId)}` : ''}`)
+    const url = URL.createObjectURL(await res.blob())
+    triggerDownload(url, 'famlin-emergency-kit.txt')
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  },
+
+  // Public: the restore signs everyone out, the admin who started it too.
+  getRestoreStatus: () => request<RestoreStatus>('/api/auth/restore-status'),
+
+  // `passphrase`: encrypt the export with it (.zip.age). Sent with the token
+  // request, never in the download URL.
+  downloadExport: async (includeMedia = true, passphrase?: string): Promise<void> => {
+    const { token } = await request<{ token: string }>('/api/admin/export/token', {
+      method: 'POST',
+      body: passphrase ? { passphrase } : undefined,
+    })
+    triggerDownload(
+      `/api/admin/export?${new URLSearchParams({ includeMedia: String(includeMedia), downloadToken: token })}`
+    )
   },
 }

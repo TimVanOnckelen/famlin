@@ -9,6 +9,7 @@ const LANGUAGE_KEY = 'famlin_language'
 const PUSH_TOKEN_KEY = 'famlin_push_token'
 const DEVICE_INSTALL_ID_KEY = 'famlin_device_install_id'
 const DEVICE_REPORT_KEY = 'famlin_device_report'
+const CACHED_USER_KEY = 'famlin_cached_user'
 
 export async function getItem(key: string): Promise<string | null> {
   if (Platform.OS === 'web') {
@@ -97,6 +98,32 @@ export async function setDeviceReport(value: string): Promise<void> {
 
 export async function deleteDeviceReport(): Promise<void> {
   return deleteItem(DEVICE_REPORT_KEY)
+}
+
+// The signed-in profile as last fetched, so a launch without a connection
+// can open the app on the cached feed instead of the login screen (see
+// App.tsx's bootstrap). Bound to the server it came from. In AsyncStorage,
+// not SecureStore: it holds no credential, and SecureStore warns past 2 KB.
+export interface CachedUser<T> {
+  serverUrl: string
+  user: T
+}
+
+export async function getCachedUser<T>(): Promise<CachedUser<T> | null> {
+  try {
+    const raw = await AsyncStorage.getItem(CACHED_USER_KEY)
+    return raw ? (JSON.parse(raw) as CachedUser<T>) : null
+  } catch {
+    return null
+  }
+}
+
+export async function setCachedUser<T>(value: CachedUser<T>): Promise<void> {
+  await AsyncStorage.setItem(CACHED_USER_KEY, JSON.stringify(value)).catch(() => {})
+}
+
+export async function deleteCachedUser(): Promise<void> {
+  await AsyncStorage.removeItem(CACHED_USER_KEY).catch(() => {})
 }
 
 // Adapts these primitives to @famlin/api-client's StorageAdapter port, so the

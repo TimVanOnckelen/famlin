@@ -44,6 +44,7 @@ export interface PostTypeInfo {
 // A user as returned by the group-members endpoint, carrying the join date.
 export interface GroupMember extends User {
   joinedAt: string
+  role: 'MEMBER' | 'ADMIN'
 }
 
 export interface GroupWithMembers extends Group {
@@ -59,20 +60,37 @@ export interface ServerSettings {
   oidcName: string
   oidcIssuer: string
   oidcClientId: string
-  oidcClientSecret: string
+  // The secrets are write-only: the server always returns '' plus a
+  // `…Set` flag. On save, '' keeps the stored value and null removes it.
+  oidcClientSecret: string | null
+  oidcClientSecretSet: boolean
   oidcScopes: string
   appleBundleIds: string
   smtpHost: string
   smtpPort: number
   smtpUser: string
-  smtpPass: string
+  smtpPass: string | null
+  smtpPassSet: boolean
   smtpFrom: string
   pushNotificationsEnabled: boolean
   emailNotificationsEnabled: boolean
   immichServerUrl: string
-  immichApiKey: string
+  immichApiKey: string | null
+  immichApiKeySet: boolean
+  // Optional write key used only by the upload mirror (issue #420).
+  immichMirrorApiKey: string | null
+  immichMirrorApiKeySet: boolean
   localMediaPath: string
   updateCheckEnabled: boolean
+  // Maps for post locations: OpenStreetMap (default), an own tile server, or off.
+  mapProvider: 'openstreetmap' | 'custom' | 'off'
+  mapTileUrl: string
+  mapAttribution: string
+  mapGeocodingUrl: string
+  // Upload limits (issue #436), sent to the apps via /server-info.
+  maxAttachments: number
+  maxVideoDurationSeconds: number
+  maxUploadSizeMb: number
   backupIncludeMedia: boolean
   backupEnabled: boolean
   backupSchedule: BackupSchedule
@@ -83,7 +101,8 @@ export interface ServerSettings {
 export type BackupSchedule = 'daily' | 'weekly'
 
 // GET /api/admin/status (backend/src/services/systemStatus.ts).
-export type AlertCondition = 'backup_failed' | 'backup_stale' | 'disk_low_uploads' | 'disk_low_backups'
+export type AlertCondition =
+  'backup_failed' | 'backup_stale' | 'disk_low_uploads' | 'disk_low_backups' | 'webhook_disabled'
 
 export interface ActiveAlert {
   condition: AlertCondition
@@ -99,7 +118,19 @@ export interface UpdateNotice {
   updateAvailable: boolean
 }
 
-export type JobId = 'onThisDay' | 'newAssets' | 'expireStories' | 'backup' | 'systemAlerts' | 'updateCheck'
+export type JobId =
+  | 'onThisDay'
+  | 'newAssets'
+  | 'expireStories'
+  | 'backup'
+  | 'systemAlerts'
+  | 'updateCheck'
+  | 'pruneDiagnosticReports'
+  | 'pruneWebhookDeliveries'
+  | 'pruneNotifications'
+  | 'mediaMirror'
+  | 'themeCatalogCheck'
+  | 'uploadScopeBackfill'
 
 export interface JobStatus {
   job: JobId
@@ -114,6 +145,45 @@ export interface JobStatus {
   running: boolean
 }
 
+// GET /api/admin/integrations (backend/src/services/integrations.ts).
+export type IntegrationId = 'immich' | 'local' | 'sso' | 'apple' | 'email' | 'push' | 'storage'
+export type IntegrationState = 'off' | 'ok' | 'attention' | 'failing'
+export type IntegrationIssue =
+  | 'checkFailed'
+  | 'jobFailed'
+  | 'mirrorFailures'
+  | 'mirrorKeyMissing'
+  | 'publicUrlMissing'
+  | 'pushUnhealthy'
+  | 'storageFallback'
+
+export interface IntegrationSummary {
+  id: IntegrationId
+  state: IntegrationState
+  configured: boolean
+  issues: IntegrationIssue[]
+  check: IntegrationStatus | null
+  // Status rows of the jobs that act on this integration.
+  jobs: JobStatus[]
+  usage: Record<string, string | number | boolean | null>
+  // Photo sources: every family and what it uses.
+  families?: IntegrationFamily[]
+  // Push only.
+  push?: SystemStatus['push']
+}
+
+export interface IntegrationFamily {
+  groupId: string
+  name: string
+  albums: string[]
+  mirror: { albumName: string; enabled: boolean; mirrored: number; failed: number } | null
+}
+
+export interface IntegrationsOverview {
+  checkedAt: string | null
+  integrations: IntegrationSummary[]
+}
+
 export interface AdminDevice {
   id: string
   installId: string
@@ -122,6 +192,24 @@ export interface AdminDevice {
   appVersion: string
   appBuild: string
   pushPermission: 'granted' | 'denied' | 'undetermined'
+  user: Pick<User, 'id' | 'name' | 'email' | 'avatarUrl'>
+}
+
+// A performance report a member sent from the app (GET /api/admin/diagnostics).
+// `data` is kind-specific; only feed_scroll exists today.
+export interface DiagnosticReport {
+  id: string
+  kind: 'feed_scroll' | (string & {})
+  platform: 'ios' | 'android'
+  appVersion: string
+  text: string
+  data: {
+    device?: string
+    os?: string
+    ui?: { hitchMsPerSecond: number }
+    js?: { hitchMsPerSecond: number }
+  }
+  createdAt: string
   user: Pick<User, 'id' | 'name' | 'email' | 'avatarUrl'>
 }
 
@@ -156,6 +244,8 @@ export interface SystemStatus {
     running: boolean
     dir: string
     dirIsMount: boolean | null
+    // New backups are encrypted.
+    encrypted?: boolean
     dumps: { file: string; bytes: number; createdAt: string }[]
   }
   disk: { uploadsDriver: 'local' | 's3'; uploads: DiskUsage | null; backups: DiskUsage | null; sameVolume: boolean }
@@ -172,13 +262,6 @@ export interface IntegrationStatus {
   configured: boolean
   ok: boolean | null
   error?: IntegrationError
-}
-
-export interface IntegrationsStatus {
-  smtp: IntegrationStatus
-  oidc: IntegrationStatus
-  immich: IntegrationStatus
-  localMedia: IntegrationStatus
 }
 
 // A media source members can pick photos from — mirrors the backend's
@@ -202,6 +285,31 @@ export interface MediaAlbumLink {
   createdAt: string
   newAssetMode: NewAssetMode
 }
+
+// GET /api/admin/groups/:id/media-mirror (backend/src/routes/adminMediaMirror.ts).
+export interface MediaMirrorTarget {
+  id: string
+  groupId: string
+  provider: 'immich'
+  externalAlbumId: string
+  albumName: string
+  enabled: boolean
+  mirrorSince: string
+  createdAt: string
+  lastSyncedAt: string | null
+}
+
+export interface MediaMirrorOverview {
+  // Whether the Immich URL and upload key are saved.
+  configured: boolean
+  maxAttempts: number
+  target: MediaMirrorTarget | null
+  counts: { mirrored: number; failed: number }
+  failures: { assetKey: string; attempts: number; lastError: string | null; updatedAt: string }[]
+}
+
+export type MediaMirrorAlbumChoice =
+  { mode: 'create' } | { mode: 'existing'; externalAlbumId: string; albumName: string }
 
 export interface MediaPerson {
   id: string
@@ -227,6 +335,7 @@ export interface Invite {
   expiresAt: string | null
   usedAt: string | null
   usedBy: Pick<User, 'id' | 'name' | 'avatarUrl'> | null
+  createdBy: Pick<User, 'id' | 'name'> | null
   createdAt: string
 }
 
@@ -310,7 +419,9 @@ export interface DashboardStats {
   postsByDay: { date: string; count: number }[]
   recentPosts: {
     id: string
-    type: 'UPDATE' | 'MILESTONE'
+    // Open discriminator, like Post.type itself — the dashboard labels every
+    // registered type, not just UPDATE/MILESTONE.
+    type: string
     createdAt: string
     authorName: string
     authorAvatarUrl: string | null
@@ -397,4 +508,35 @@ export interface Circle {
   // unreadable to an admin outside the circle.
   postCount: number
   members?: GroupMember[]
+}
+
+export interface Webhook {
+  id: string
+  groupId: string
+  groupName: string
+  // Host (and port) only; the full URL is write-only so a path token stays secret.
+  urlHost: string
+  events: string[]
+  enabled: boolean
+  consecutiveFailures: number
+  // 'auto' = switched off after repeated failures.
+  disabledReason: 'auto' | null
+  createdAt: string
+  updatedAt: string
+  lastDelivery: { status: 'success' | 'failed'; httpStatus: number | null; at: string } | null
+}
+
+export interface WebhookDelivery {
+  id: string
+  deliveryId: string
+  event: string
+  attempt: number
+  status: 'pending' | 'success' | 'failed'
+  willRetry: boolean
+  httpStatus: number | null
+  durationMs: number | null
+  errorCode: string | null
+  payload: Record<string, unknown>
+  createdAt: string
+  nextAttemptAt: string | null
 }

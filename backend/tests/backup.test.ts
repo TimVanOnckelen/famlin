@@ -81,6 +81,17 @@ describe('mirrorUploads', () => {
     expect(second).toMatchObject({ fileCount: 3, copied: 1, copiedBytes: 2 })
   })
 
+  it('skips theme catalog screenshots by path prefix', async () => {
+    const src = path.join(tmp, 'uploads')
+    const dest = path.join(tmp, 'mirror')
+    await write(path.join(src, 'themes', 'sunset', '1.0.0', 'f.woff2'), 'font')
+    await write(path.join(src, 'themes', '_catalogs', 'c1', 'sunset', '1.0.0', '0.webp'), 'shot')
+    const result = await mirrorUploads(src, dest, new Date())
+    expect(result.fileCount).toBe(1)
+    expect(await exists(path.join(dest, 'themes', 'sunset', '1.0.0', 'f.woff2'))).toBe(true)
+    expect(await exists(path.join(dest, 'themes', '_catalogs'))).toBe(false)
+  })
+
   it('moves vanished files to .deleted/<date> and prunes them after 30 days', async () => {
     const src = path.join(tmp, 'uploads')
     const dest = path.join(tmp, 'mirror')

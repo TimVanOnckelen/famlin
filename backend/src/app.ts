@@ -10,24 +10,36 @@ import staticPlugin from '@fastify/static'
 import path from 'path'
 import fs from 'fs/promises'
 import { createReadStream } from 'fs'
+import { BackupEncryptionError } from './services/backup/encryption.js'
+import { ManagementError } from './services/familyManagement.js'
+import { TooManyAttachmentsError } from './services/settings.js'
 import { ZodError } from 'zod'
 import { DERIVED_DIR_NAME, resolveStoredHeicRendition } from './services/uploadVariants.js'
-import { canReadUpload } from './services/uploads.js'
+import { canReadUpload, isUploadSettled } from './services/uploads.js'
 import { resolveMissingThumbnail } from './services/thumbnailBackfill.js'
 import { uploadSourceKey } from './services/uploadSources.js'
 import { BRANDING_DIR_NAME, BRANDING_FILE_RE, brandingDir, getBranding } from './services/branding/index.js'
 import { injectBrandingIntoHtml } from './services/branding/css.js'
+import { getRegistry, getThemeConfig, injectThemeIntoHtml } from './services/themes.js'
+import { THEMES_DIR_NAME } from './services/themeCatalogs/index.js'
+import themeRoutes from './routes/themes.js'
+import navLinkRoutes from './routes/navLinks.js'
+import mapRoutes from './routes/maps.js'
 import authPlugin, { authenticateMediaRequest } from './plugins/auth.js'
 import readOnlyPlugin from './plugins/readOnly.js'
+import restoreMaintenancePlugin from './plugins/restoreMaintenance.js'
 import { requestPathname } from './utils/requestPath.js'
+import { requestLogSerializer } from './utils/logRedaction.js'
 import { config, uploadsDir } from './config.js'
 import { prisma } from './db.js'
 import { getT } from './i18n/index.js'
 import { registerNotificationSubscriber } from './subscribers/notifications.js'
+import { registerWebhookSubscriber } from './subscribers/webhooks.js'
 
 import authRoutes from './routes/auth.js'
 import adminRoutes from './routes/admin.js'
 import groupRoutes from './routes/groups.js'
+import familyAdminRoutes from './routes/familyAdmin.js'
 import circleRoutes from './routes/circles.js'
 import giftListRoutes from './routes/giftLists.js'
 import wikiRoutes from './routes/wiki.js'
@@ -39,7 +51,9 @@ import chatRoutes from './routes/chat.js'
 import storyRoutes from './routes/stories.js'
 import pushTokenRoutes from './routes/push-tokens.js'
 import deviceRoutes from './routes/devices.js'
+import diagnosticsRoutes from './routes/diagnostics.js'
 import apiTokenRoutes from './routes/api-tokens.js'
+import calendarRoutes from './routes/calendar.js'
 import notificationRoutes from './routes/notifications.js'
 import uploadRoutes from './routes/uploads.js'
 import immichRoutes from './routes/immich.js'
@@ -47,6 +61,7 @@ import mediaRoutes from './routes/media.js'
 import inviteRoutes from './routes/invites.js'
 import inviteLandingRoutes from './routes/invite-landing.js'
 import connectLandingRoutes from './routes/connect-landing.js'
+import themeAssetRoutes from './routes/themeAssets.js'
 import landingRoutes from './routes/landing.js'
 
 // Builds and registers everything on a Fastify instance without starting the
@@ -57,11 +72,15 @@ export async function buildApp() {
   // exercising routes via buildApp() get the same event->notification wiring
   // production has. Registration is idempotent — see the guard inside.
   registerNotificationSubscriber()
+  registerWebhookSubscriber()
 
   const fastify = Fastify({
     trustProxy: config.TRUST_PROXY,
     logger: {
       level: config.NODE_ENV === 'test' ? 'silent' : config.NODE_ENV === 'development' ? 'debug' : 'info',
+      // Fastify's default request serializer, but with secret path segments
+      // (the calendar feed token) redacted from the logged URL.
+      serializers: { req: requestLogSerializer },
     },
   })
 
@@ -115,6 +134,22 @@ export async function buildApp() {
 
     if (error instanceof ZodError) {
       return reply.status(400).send({ error: t('errors.validationFailed'), details: error.flatten() })
+    }
+
+    // Backup encryption (issue #495): the code is the i18n key and what
+    // clients branch on (e.g. ask for the emergency kit on backupKeyRequired).
+    if (error instanceof BackupEncryptionError) {
+      return reply.status(error.httpStatus).send({ error: t(`errors.${error.code}`), code: error.code })
+    }
+
+    if (error instanceof ManagementError) {
+      return reply.status(error.status).send({ error: t(`errors.${error.key}`), ...error.extra })
+    }
+
+    if (error instanceof TooManyAttachmentsError) {
+      return reply
+        .status(400)
+        .send({ error: t('errors.tooManyAttachments', { max: error.max }), code: 'tooManyAttachments' })
     }
 
     // Client errors raised by Fastify itself or plugins (bad JSON, payload too
@@ -223,7 +258,8 @@ export async function buildApp() {
     if (
       pathname.startsWith('/uploads/originals/') ||
       pathname.startsWith(`/uploads/${DERIVED_DIR_NAME}/`) ||
-      pathname.startsWith(`/uploads/${BRANDING_DIR_NAME}/`)
+      pathname.startsWith(`/uploads/${BRANDING_DIR_NAME}/`) ||
+      pathname.startsWith(`/uploads/${THEMES_DIR_NAME}/`)
     ) {
       return reply.status(404).send({ error: getT(request)('errors.notFound') })
     }
@@ -252,6 +288,8 @@ export async function buildApp() {
     }
   })
 
+  const UPLOAD_CACHE_CONTROL = 'private, max-age=86400'
+
   fastify.route({
     method: ['GET', 'HEAD'],
     url: '/uploads/*',
@@ -260,7 +298,16 @@ export async function buildApp() {
     // authenticates and authorizes them. POST /api/uploads keeps its limit.
     config: { rateLimit: false },
     async handler(request, reply) {
-      const requestedFile = requestPathname(request.raw.url).slice('/uploads/'.length)
+      // The router matched the RAW url, which it doesn't normalize, while the
+      // access hook above decides from the normalized path. A raw
+      // `/uploads/../xxxxxxx/<file>` matches this route but normalizes to a
+      // path outside /uploads/, so the hook never ran for it: refuse here
+      // rather than slice a storage key out of a path nobody authorized.
+      const pathname = requestPathname(request.raw.url)
+      if (!pathname.startsWith('/uploads/')) {
+        return reply.status(404).send({ error: getT(request)('errors.notFound') })
+      }
+      const requestedFile = pathname.slice('/uploads/'.length)
       try {
         const storage = getStorage()
         const canonical = /^([0-9a-f-]{36})\.(jpg|mp4)$/i.exec(requestedFile)
@@ -326,7 +373,16 @@ export async function buildApp() {
             contentType: rendition
               ? 'image/jpeg'
               : (types[path.extname(requestedFile).toLowerCase()] ?? 'application/octet-stream'),
-            cacheControl: 'private, max-age=0',
+            // A stored upload never changes under its URL once its
+            // conversion is done (isUploadSettled), so from then on the
+            // viewer's own cache may reuse it for a
+            // day instead of asking again on every view: with max-age=0
+            // each image in a feed or gallery cost a request, an
+            // authorization query and a storage round trip per render.
+            // `private` keeps it out of shared caches; a member removed from
+            // a family loses access here at once and to what their own
+            // device already holds within the day.
+            cacheControl: (await isUploadSettled(requestedFile)) ? UPLOAD_CACHE_CONTROL : 'private, max-age=0',
           })
         )
           return
@@ -365,12 +421,15 @@ export async function buildApp() {
   // all mutating requests (except the login/session allow-list) before they
   // reach their handlers.
   await fastify.register(readOnlyPlugin)
+  // While a backup is restored onto this running server, the API answers 503.
+  await fastify.register(restoreMaintenancePlugin)
 
   await fastify.register(authPlugin)
 
   await fastify.register(authRoutes, { prefix: '/api/auth' })
   await fastify.register(adminRoutes, { prefix: '/api/admin' })
   await fastify.register(groupRoutes, { prefix: '/api/groups' })
+  await fastify.register(familyAdminRoutes, { prefix: '/api/groups' })
   await fastify.register(circleRoutes, { prefix: '/api/circles' })
   await fastify.register(postRoutes, { prefix: '/api/posts' })
   await fastify.register(giftListRoutes, { prefix: '/api/gift-lists' })
@@ -380,9 +439,14 @@ export async function buildApp() {
   await fastify.register(favoriteRoutes, { prefix: '/api' })
   await fastify.register(chatRoutes, { prefix: '/api/chat' })
   await fastify.register(storyRoutes, { prefix: '/api/stories' })
+  await fastify.register(themeRoutes, { prefix: '/api/themes' })
+  await fastify.register(navLinkRoutes, { prefix: '/api/nav-links' })
+  await fastify.register(mapRoutes, { prefix: '/api/maps' })
   await fastify.register(pushTokenRoutes, { prefix: '/api/push-tokens' })
   await fastify.register(deviceRoutes, { prefix: '/api/devices' })
+  await fastify.register(diagnosticsRoutes, { prefix: '/api/diagnostics' })
   await fastify.register(apiTokenRoutes, { prefix: '/api/api-tokens' })
+  await fastify.register(calendarRoutes, { prefix: '/api/calendar' })
   await fastify.register(notificationRoutes, { prefix: '/api/notifications' })
   await fastify.register(uploadRoutes, { prefix: '/api/uploads' })
   await fastify.register(immichRoutes, { prefix: '/api/immich' })
@@ -390,6 +454,8 @@ export async function buildApp() {
   await fastify.register(inviteRoutes, { prefix: '/api/invites' })
   await fastify.register(inviteLandingRoutes)
   await fastify.register(connectLandingRoutes)
+  // Installed themes' stylesheet and fonts (public, like /branding/*).
+  await fastify.register(themeAssetRoutes)
 
   // Serve admin web UI static build (if present)
   const adminDir = path.join(process.cwd(), 'dist', 'admin')
@@ -433,10 +499,13 @@ export async function buildApp() {
   // request (it's small) so `vite build --watch` rebuilds are picked up.
   const sendWebIndex = async (reply: import('fastify').FastifyReply) => {
     const html = await fs.readFile(path.join(webDir, 'index.html'), 'utf8')
+    const registry = await getRegistry()
     return reply
       .type('text/html; charset=utf-8')
       .header('cache-control', 'no-cache')
-      .send(injectBrandingIntoHtml(html, await getBranding()))
+      .send(
+        injectThemeIntoHtml(injectBrandingIntoHtml(html, await getBranding()), await getThemeConfig(registry), registry)
+      )
   }
   try {
     // Check for index.html, not just the directory: the dev compose overlay

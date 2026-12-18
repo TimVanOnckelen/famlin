@@ -1,0 +1,1 @@
+{"schema":{"type":"string","enum":["MEMBER","ADMIN"],"description":"`ADMIN` marks a family admin. Absent on servers without the\n`familyAdmins` feature.\n","title":"GroupMemberRole"},"schemaType":"response"}

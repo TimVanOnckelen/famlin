@@ -19,6 +19,7 @@
     "appName": "Famlin",
     "error": "Error",
     "edited": "Edited",
+    "clear": "Clear",
     "delete": "Delete",
     "edit": "Edit",
     "close": "Close"
@@ -148,13 +149,25 @@
       "contributedBy_other": "Added by {{name}} +{{others}} more",
       "addPhotosCta": "Add photos",
       "openCta": "Open album →"
-    }
+    },
+    "love": "Love",
+    "commentAction": "Comment",
+    "composerPrompt": "What's new with the family?",
+    "addPhoto": "Add photo"
   },
   "search": {
     "title": "Search {{group}}",
     "placeholder": "Search posts...",
     "emptyTitle": "No results",
-    "emptySubtitle": "Try a different search term."
+    "emptySubtitle": "Try a different search term.",
+    "tabPosts": "Posts",
+    "tabPhotos": "Photos",
+    "photosPlaceholder": "Search photos...",
+    "photosHint": "Searches what's in your family's linked photo albums.",
+    "photosEmptyTitle": "No photos match “{{query}}”",
+    "photosErrorTitle": "Couldn't search photos",
+    "photosErrorSubtitle": "Something went wrong. Please try again in a moment.",
+    "photosUnavailable": "This family has no linked photo albums to search."
   },
   "groupMembers": {
     "count_one": "{{count}} member",
@@ -181,6 +194,7 @@
       "update": "Update",
       "milestone": "Milestone",
       "poll": "Poll",
+      "event": "Event",
       "trip": "Trip",
       "album": "Album",
       "gift_list": "Gift list"
@@ -189,6 +203,7 @@
       "update": "Share a moment, photo or video",
       "milestone": "Birthday, birth, anniversary",
       "poll": "Ask the family a question",
+      "event": "Plan a get-together and see who's coming",
       "trip": "Track a journey with check-ins",
       "album": "A photo album the whole family adds to",
       "gift_list": "Wishlists, with an optional Secret Santa draw"
@@ -207,7 +222,9 @@
       "postFailed": "The message could not be posted",
       "permissionRequiredTitle": "Permission required",
       "permissionRequiredMessage": "We need access to your photo and video library.",
-      "uploadFailed": "Upload failed"
+      "uploadFailed": "Upload failed",
+      "videoTooLarge_one": "{{count}} video is larger than {{max}} MB and wasn't added.",
+      "videoTooLarge_other": "{{count}} videos are larger than {{max}} MB and weren't added."
     },
     "milestoneTags": {
       "birthday": "Birthday",
@@ -223,7 +240,10 @@
       "pickerTitle": "Choose location",
       "nameLabel": "Location name",
       "namePlaceholder": "E.g. Grandma's house",
-      "tapHint": "Tap the map to place the pin"
+      "tapHint": "Tap the map to place the pin",
+      "mapsOff": "Maps are turned off on this server. Use your current location and give the place a name.",
+      "useCurrentLocation": "Use current location",
+      "coordinates": "Location: {{coordinates}}"
     },
     "trip": {
       "helper": "You'll track the trip afterwards via check-ins on the trip detail page",
@@ -243,6 +263,19 @@
       "travelersSubtitle": "Optional — they can check in too",
       "travelersSelected_one": "{{count}} travel companion",
       "travelersSelected_other": "{{count}} travel companions"
+    },
+    "event": {
+      "titlePlaceholder": "What's the occasion?",
+      "startsAtLabel": "Starts",
+      "endsAtLabel": "Ends",
+      "locationLabel": "Location",
+      "locationPlaceholder": "E.g. Grandma's garden",
+      "rsvpDeadlineLabel": "Reply by",
+      "rsvpDeadlineHint": "Optional. If you leave it empty, replies close when the event starts.",
+      "datePlaceholder": "Pick a date and time",
+      "optional": "optional",
+      "clearEndsAt": "Clear end time",
+      "clearRsvpDeadline": "Clear reply-by date"
     },
     "audience": "Who can see this?",
     "audienceHint": "Circles let you share with part of the family. Only people in the circle will see this post.",
@@ -273,6 +306,15 @@
     "totalVotes_other": "{{count}} votes total",
     "closed": "Poll closed"
   },
+  "event": {
+    "rsvpLabel": "Are you coming?",
+    "yes": "Going",
+    "maybe": "Maybe",
+    "no": "Can't go",
+    "rsvpBy": "Reply by {{date}}",
+    "closed": "Replies closed",
+    "rsvpFailed": "Couldn't save your reply. Try again."
+  },
   "mediaPicker": {
     "title": "Choose photos",
     "addCount_one": "Add {{count}}",
@@ -287,6 +329,7 @@
     "postedInGroup": "in {{group}} · {{time}}",
     "milestoneBadge": "MILESTONE",
     "commentsHeader": "Comments · {{count}}",
+    "loadOlderComments": "Load older comments",
     "commentPlaceholder": "Write a comment...",
     "replyPlaceholder": "Write a reply...",
     "comments_one": "{{count}} comment",
@@ -342,7 +385,32 @@
     "replyingTo": "Replying to {{name}}",
     "cancelReply": "Cancel reply",
     "attachmentPhoto": "Photo",
-    "attachmentVideo": "Video"
+    "attachmentVideo": "Video",
+    "inboxTitle": "Chat",
+    "familyChats": "Family chats",
+    "privateMessages": "Private messages",
+    "newMessage": "New message",
+    "searchChats": "Search chats",
+    "previewPhoto": "Photo or video",
+    "previewEmpty": "No messages yet",
+    "unsupportedEncryption": "This message uses an unsupported format",
+    "inboxError": "Couldn't load chats",
+    "inboxErrorSubtitle": "Check your connection and pull to try again.",
+    "inboxEmptyTitle": "No conversations yet",
+    "inboxEmptySubtitle": "Start a private message or wait for a family chat.",
+    "choosePerson": "New message",
+    "searchPeople": "Search family members",
+    "peopleError": "Couldn't load people",
+    "peopleErrorSubtitle": "Check your connection and try again.",
+    "peopleNoMatch": "No matching people",
+    "peopleEmpty": "No one is available to message",
+    "conversationUnavailable": "Conversation unavailable",
+    "conversationUnavailableSubtitle": "It may have been removed, or you may no longer share a family.",
+    "send": "Send message",
+    "deleteMessageTitle": "Delete message?",
+    "deleteMessageConfirm": "This permanently removes the message for everyone in this conversation.",
+    "delete": "Delete",
+    "deleteMessage": "Delete message"
   },
   "photos": {
     "title": "Photos",
@@ -363,6 +431,7 @@
     "notifyNewPost": "New posts",
     "notifyNewComment": "New comments",
     "notifyNewLike": "Likes",
+    "notifyDirectMessage": "Chat messages",
     "language": "Language",
     "languageDescription": "Choose your preferred language",
     "security": "Password",
@@ -376,6 +445,7 @@
     "server": "Server",
     "connectedTo": "Connected to",
     "serverVersion": "Server version {{version}}",
+    "advanced": "Advanced",
     "app": "App",
     "version": "Version {{version}}",
     "logout": "Log out",
@@ -398,7 +468,9 @@
       "nl": "Nederlands",
       "zh": "简体中文",
       "pt-PT": "Português (Portugal)",
-      "fr": "Français"
+      "pt-BR": "Português (Brasil)",
+      "fr": "Français",
+      "es": "Español"
     },
     "notifyNewStory": "Stories",
     "myGiftLists": "My gift lists",
@@ -420,13 +492,49 @@
         "denied": "Denied",
         "undetermined": "Not decided"
       }
-    }
+    },
+    "calendarFeed": {
+      "title": "Calendar subscription",
+      "description": "Subscribe to a private link and the events from all your families show up in your own calendar app, with your RSVP. It updates automatically.",
+      "create": "Create subscription link",
+      "shownOnce": "Your private link is shown only this once. Anyone with it can see your family events, so don't share it.",
+      "addToCalendar": "Add to calendar",
+      "copy": "Copy or share link",
+      "instructions": "Apple Calendar and Outlook: tap \"Add to calendar\", or add the link as a calendar subscription. Google Calendar: the app can't add links, so open calendar.google.com on a computer and use Other calendars → From URL. Calendar apps refresh every few hours.",
+      "createdAt": "Created {{date}}",
+      "lastUsedAt": "Last fetched by a calendar app {{date}}",
+      "neverUsed": "Not fetched by a calendar app yet",
+      "lostLink": "Lost the link? Regenerate it to get a new one.",
+      "regenerate": "Regenerate link",
+      "regenerateTitle": "Regenerate link?",
+      "regenerateMessage": "Your current link stops working. Calendars subscribed to it need the new link.",
+      "revoke": "Turn off",
+      "revokeTitle": "Turn off calendar subscription?",
+      "revokeMessage": "Your link stops working and subscribed calendars stop updating.",
+      "openFailedTitle": "No calendar app found",
+      "openFailedMessage": "Copy the link and add it to your calendar app as a subscription.",
+      "error": "Something went wrong. Please try again.",
+      "loadFailed": "Couldn't load your calendar subscription."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "appliesNextTime": "Applies the next time you open Famlin.",
+      "fellBack": "Your chosen theme isn't available on this device, so the server default is used.",
+      "saveFailed": "Couldn't save your choice. Try again.",
+      "currentTheme": "Theme: {{name}}",
+      "change": "Change"
+    },
+    "account": "Account",
+    "about": "About",
+    "devicesShort": "Devices"
   },
   "tabs": {
     "feed": "Feed",
     "photos": "Photos",
     "profile": "Profile",
-    "chat": "Chat"
+    "chat": "Chat",
+    "notifications": "Notifications",
+    "search": "Search"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Photo {{index}} of {{total}}",
@@ -454,6 +562,7 @@
       "addCheckinButton": "+ Check-in",
       "timelineLabelActive": "Timeline · newest first",
       "timelineLabelClosed": "Diary · oldest first",
+      "loadEarlierDays": "Load earlier days",
       "dayTimeLabel": "Day {{day}} · {{time}}",
       "dayDateLabel": "Day {{day}} · {{date}}",
       "likesLabel": "{{count}}",
@@ -514,7 +623,8 @@
       "commentsSectionTitle": "Comments",
       "emptyTitle": "No photos yet",
       "emptyDescription": "Be the first to add photos to this album.",
-      "emptyClosedDescription": "This album was closed before any photos were added."
+      "emptyClosedDescription": "This album was closed before any photos were added.",
+      "loadMorePhotos": "Load more photos"
     },
     "addPhotos": {
       "headerTitle": "Add photos",
@@ -653,7 +763,18 @@
     "saveSettings": "Save settings",
     "exclusionsHintMobile": "Tap one person, then another, to keep them from drawing each other (e.g. partners).",
     "continue": "Continue",
-    "notAvailable": "This gift list is not available."
+    "notAvailable": "This gift list is not available.",
+    "addGuest": "Add a wishlist for someone without an account",
+    "addGuestSubmit": "Add wishlist",
+    "guestNamePlaceholder": "Name, e.g. a child",
+    "guestHint": "For children or anyone not on Famlin. You keep their wishlist up; they're not part of the draw.",
+    "guestBadge": "No account",
+    "guestManagedBy": "Kept up by {{name}}",
+    "guestManagedByYou": "Kept up by you",
+    "renameGuest": "Rename",
+    "renameGuestPrompt": "New name",
+    "removeGuest": "Remove wishlist",
+    "removeGuestConfirm": "Remove {{name}}'s wishlist and all its wishes?"
   },
   "serverVersion": {
     "title": "Your server is out of date",
@@ -731,5 +852,107 @@
     "saveFailed": "Couldn't save the page.",
     "save": "Save",
     "saving": "Saving…"
+  },
+  "scrollDiagnostics": {
+    "title": "Scroll diagnostics",
+    "hint": "Press Start, then scroll the feed.",
+    "recording": "Recording… scroll the feed, then press Stop.",
+    "uiResult": "Screen: {{hitches}} ms/s stutter, {{dropped}} dropped frames",
+    "jsResult": "App: {{hitches}} ms/s stutter, {{dropped}} dropped frames",
+    "start": "Start",
+    "stop": "Stop",
+    "share": "Share",
+    "settingLabel": "Report scrolling performance",
+    "settingDescription": "Shows a bar above the feed that measures how smoothly it scrolls. You can send the result to your server's admin or share it yourself; nothing is sent automatically. Turns off when you close the app.",
+    "sendToAdmin": "Send to admin",
+    "sending": "Sending…",
+    "sent": "Sent to admin",
+    "sendFailed": "Not sent, try again",
+    "close": "Close scroll diagnostics"
+  },
+  "familyAdmin": {
+    "manage": "Manage",
+    "actions": "Actions",
+    "roleAdmin": "Family admin",
+    "appoint": "Make family admin",
+    "demote": "Remove as family admin",
+    "removeMember": "Remove from family",
+    "removeMemberConfirm": "Remove {{name}} from this family?",
+    "lastAdminWarning": "You are the last family admin. Without one, only server admins can manage this family.",
+    "confirm": "Confirm",
+    "actionFailed": "That didn't work. You may not have permission.",
+    "settings": "Family settings",
+    "name": "Name",
+    "description": "Description",
+    "chat": "Family chat",
+    "stories": "Stories",
+    "postTypes": "Allowed post types",
+    "settingsSaved": "Settings saved",
+    "invites": "Invites",
+    "inviteLink": "Invite link",
+    "inviteUsed": "Used by {{name}}",
+    "inviteExpires": "Expires {{date}}",
+    "inviteNoExpiry": "Never expires",
+    "expiryDays_one": "{{count}} day",
+    "expiryDays_other": "{{count}} days",
+    "share": "Share",
+    "revoke": "Revoke",
+    "createInvite": "Create invite link",
+    "circles": "Circles",
+    "circleMembers_one": "{{count}} member",
+    "circleMembers_other": "{{count}} members",
+    "rename": "Rename",
+    "newCircle": "New circle name",
+    "createCircle": "Create circle",
+    "deleteCircle": "Delete circle",
+    "deleteCircleConfirm": "Delete the circle {{name}}?",
+    "circleNotEmptyTitle": "Circle has content",
+    "circleNotEmpty_one": "This circle still has {{count}} post or wiki page. Deleting it deletes them too.",
+    "circleNotEmpty_other": "This circle still has {{count}} posts or wiki pages. Deleting it deletes them too.",
+    "deleteWithContent": "Delete with content"
+  },
+  "themeStore": {
+    "title": "Themes",
+    "subtitle": "Change how Famlin looks on this phone. Your posts and families stay the same.",
+    "thumbLabel": "Preview of the {{name}} theme",
+    "sheetTitle": "Use the {{name}} theme",
+    "sheetBody": "Famlin needs to restart to change its look. Anything you were writing is saved.",
+    "restartAndApply": "Restart and apply",
+    "nextTime": "Next time I open Famlin",
+    "savedTitle": "Theme saved",
+    "closeAndReopen": "Close Famlin and open it again to see your new look.",
+    "done": "Done",
+    "useServerDefault": "Use the server default ({{theme}})",
+    "footer": "Your family's colours are kept in every theme. Your server admin chooses which themes are offered here.",
+    "community": "Community",
+    "by": "by {{name}}",
+    "screenshots": "Screenshots of {{name}}",
+    "screenshotOpen": "Enlarge screenshot: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} of {{total}})",
+    "screenshotPrevious": "Previous",
+    "screenshotNext": "Next",
+    "screenshotDevice": {
+      "desktop": "Desktop",
+      "mobile": "Phone"
+    }
+  },
+  "navLinks": {
+    "title": "Family links"
+  },
+  "outbox": {
+    "queuedTitle": "Saved for later",
+    "queuedMessage": "You're offline. Your post will be shared as soon as there's a connection again.",
+    "pending_one": "{{count}} post waiting to be shared",
+    "pending_other": "{{count}} posts waiting to be shared",
+    "sendNow": "Send now",
+    "failed": "A post couldn't be shared: {{error}}",
+    "retry": "Try again",
+    "discard": "Discard",
+    "uploadsLater": "Uploads later",
+    "removePhoto": "Remove photo",
+    "logoutTitle": "Posts not shared yet",
+    "logoutMessage_one": "{{count}} post you wrote offline hasn't been shared yet. Signing out deletes it.",
+    "logoutMessage_other": "{{count}} posts you wrote offline haven't been shared yet. Signing out deletes them.",
+    "typeNeedsConnection": "This kind of post needs a connection. Remove the photos marked “Uploads later”, or choose an update."
   }
 }

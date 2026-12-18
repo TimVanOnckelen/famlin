@@ -29,3 +29,6 @@ design/
 
 # Generated design-token TS; formatting is owned by its deterministic generator.
 packages/design-tokens/src/generated.ts
+
+# Vendored Leaflet, written verbatim by mobile/scripts/vendor-leaflet.mjs.
+mobile/src/vendor/leaflet.generated.ts

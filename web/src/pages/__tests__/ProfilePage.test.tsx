@@ -3,7 +3,15 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { makeUser, renderWithQueryClient } from '@/test/fixtures'
-import { downloadMyExport, fetchNotificationConfig, fetchServerInfo, updateMe, uploadFiles } from '@famlin/api-client'
+import {
+  downloadMyExport,
+  fetchCalendarFeed,
+  fetchNotificationConfig,
+  fetchServerInfo,
+  fetchThemes,
+  updateMe,
+  uploadFiles,
+} from '@famlin/api-client'
 
 vi.mock('@famlin/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@famlin/api-client')>()),
@@ -12,6 +20,8 @@ vi.mock('@famlin/api-client', async (importOriginal) => ({
   updateMe: vi.fn(),
   downloadMyExport: vi.fn(),
   uploadFiles: vi.fn(),
+  fetchCalendarFeed: vi.fn(),
+  fetchThemes: vi.fn(),
 }))
 
 vi.mock('@/utils/avatar-image', async (original) => ({
@@ -54,6 +64,20 @@ describe('ProfilePage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('try again in an hour')
   })
 
+  it('shows the calendar subscription section only on servers that support it', async () => {
+    const { unmount } = renderWithQueryClient(<ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} />)
+    expect(await screen.findByText('Server version 1.2.3')).toBeInTheDocument()
+    expect(screen.queryByText('Calendar subscription')).not.toBeInTheDocument()
+    expect(fetchCalendarFeed).not.toHaveBeenCalled()
+    unmount()
+
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features: ['calendarFeed'] })
+    vi.mocked(fetchCalendarFeed).mockResolvedValue({ enabled: false, createdAt: null, lastUsedAt: null })
+    renderWithQueryClient(<ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} />)
+    expect(await screen.findByText('Calendar subscription')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Create subscription link' })).toBeInTheDocument()
+  })
+
   it('shows the user identity and server version', async () => {
     const { container } = renderWithQueryClient(<ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} />)
     // "Grandpa John" also appears in AppShell's sidebar user menu now, so
@@ -83,6 +107,16 @@ describe('ProfilePage', () => {
 
     await user.click(await screen.findByRole('switch', { name: 'New posts — Push' }))
     await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ pushOnNewPost: true }))
+  })
+
+  it('uses the shared chat push preference for family chats and direct messages on capable servers', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.0.0', features: ['directMessages'] })
+    renderWithQueryClient(
+      <ProfilePage user={makeUser({ pushOnChitchat: false })} onBack={() => {}} onLogout={() => {}} />
+    )
+
+    await userEvent.click(await screen.findByRole('switch', { name: 'Chat messages — Push' }))
+    await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ pushOnChitchat: true }))
   })
 
   it('hides the push column when the server has no push configured', async () => {
@@ -130,4 +164,78 @@ it('uploads only the compressed crop after confirmation and allows choosing the 
   await user.click(screen.getByRole('button', { name: 'Save' }))
   await waitFor(() => expect(uploadFiles).toHaveBeenCalledWith([compressed]))
   await waitFor(() => expect(updateMe).toHaveBeenCalledWith({ avatarUrl: '/uploads/avatar.jpg' }))
+})
+
+describe('ProfilePage appearance', () => {
+  const opt = (id: string, web = 1) => ({
+    id,
+    style: 'flat',
+    hasDark: false,
+    minClient: { web, mobile: 1 },
+  })
+  const themes = { default: 'famlin', offered: [opt('famlin'), opt('social')] }
+  const summary = (id: string, name: string, web = 1) => ({
+    ...opt(id, web),
+    version: 1,
+    name: { en: name },
+    description: { en: `${name} look` },
+    tags: [],
+  })
+  const catalog = { default: 'famlin', offered: [summary('famlin', 'Famlin'), summary('social', 'Social')] }
+
+  function setup(user = makeUser(), features = ['uiThemes'], info = themes) {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features, themes: info })
+    vi.mocked(fetchThemes).mockResolvedValue(catalog)
+    return renderWithQueryClient(
+      <ProfilePage user={user} onBack={() => {}} onLogout={() => {}} onOpenThemes={() => {}} />
+    )
+  }
+
+  it('is hidden without the uiThemes feature', async () => {
+    setup(makeUser(), [])
+    expect(await screen.findByText('Server version 1.2.3')).toBeInTheDocument()
+    expect(screen.queryByText('Appearance')).not.toBeInTheDocument()
+    expect(fetchThemes).not.toHaveBeenCalled()
+  })
+
+  it('shows the current theme and opens the theme store', async () => {
+    const user = userEvent.setup()
+    const onOpenThemes = vi.fn()
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features: ['uiThemes'], themes })
+    vi.mocked(fetchThemes).mockResolvedValue(catalog)
+    renderWithQueryClient(
+      <ProfilePage
+        user={makeUser({ uiTheme: 'social' })}
+        onBack={() => {}}
+        onLogout={() => {}}
+        onOpenThemes={onOpenThemes}
+      />
+    )
+    expect(await screen.findByText('Theme: Social')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Change' }))
+    expect(onOpenThemes).toHaveBeenCalled()
+  })
+
+  it('shows the server default theme when the member has no own pick', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features: ['uiThemes'], themes })
+    vi.mocked(fetchThemes).mockResolvedValue(catalog)
+    renderWithQueryClient(
+      <ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} onOpenThemes={() => {}} />
+    )
+    expect(await screen.findByText('Theme: Famlin')).toBeInTheDocument()
+  })
+
+  it('hides themes this client cannot draw, and the section when none are left to choose', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.2.3', features: ['uiThemes'], themes })
+    vi.mocked(fetchThemes).mockResolvedValue({
+      default: 'famlin',
+      offered: [summary('famlin', 'Famlin'), summary('social', 'Social', 99)],
+    })
+    renderWithQueryClient(
+      <ProfilePage user={makeUser()} onBack={() => {}} onLogout={() => {}} onOpenThemes={() => {}} />
+    )
+    expect(await screen.findByText('Server version 1.2.3')).toBeInTheDocument()
+    await waitFor(() => expect(fetchThemes).toHaveBeenCalled())
+    expect(screen.queryByText('Appearance')).not.toBeInTheDocument()
+  })
 })

@@ -1,0 +1,434 @@
+/* Theme store thumbnails (design "ThemeThumb"). Each mock depicts a theme other
+   than the active one, so it must not follow the active theme's colours: the
+   famlin mock uses literals, and every other mock (drawn per *style*) takes its
+   colours from --tt-* variables. ThemeThumb gives those the theme's own tokens
+   (.theme-thumb-tokens on an element carrying data-theme=<id>, which the
+   theme's stylesheet scopes its --fam-* tokens to); the literal fallbacks are
+   the colours the official catalog's themes use. */
+.theme-thumb-tokens {
+  --tt-bg: var(--fam-bg);
+  --tt-surface: var(--fam-surface);
+  --tt-text: var(--fam-text-title);
+  --tt-muted: var(--fam-text-muted);
+  --tt-border: var(--fam-border);
+  --tt-primary: var(--fam-primary);
+  --tt-primary-dark: var(--fam-primary-dark);
+  --tt-primary-light: var(--fam-primary-light);
+  --tt-bevel-light: var(--fam-bevel-light, #fff);
+  --tt-bevel-shadow: var(--fam-bevel-shadow, #808080);
+  --tt-bevel-dark: var(--fam-bevel-dark, #404040);
+  --tt-glass-from: var(--fam-glass-from, #dbe7ff);
+  --tt-glass-to: var(--fam-glass-to, #f3e3ff);
+  --tt-glass-border: var(--fam-glass-border, rgba(255, 255, 255, 0.75));
+}
+.theme-thumb {
+  position: relative;
+  width: 100%;
+  height: var(--theme-thumb-h, 128px);
+  overflow: hidden;
+  border-radius: 12px;
+  font-family: sans-serif;
+}
+.theme-thumb i,
+.theme-thumb span {
+  display: block;
+}
+.theme-thumb-generic {
+  display: flex;
+  align-items: stretch;
+}
+.theme-thumb-generic .theme-preview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 0;
+}
+
+/* famlin */
+.tt-famlin {
+  position: absolute;
+  inset: 0;
+  background: #edf7fb;
+  display: flex;
+  gap: 8%;
+  padding: 8%;
+  box-sizing: border-box;
+}
+.tt-famlin-side {
+  width: 22%;
+  display: flex;
+  flex-direction: column;
+  gap: 8%;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6%;
+  box-sizing: border-box;
+}
+.tt-famlin-side i {
+  height: 10%;
+  border-radius: 4px;
+}
+.tt-famlin-on {
+  background: #006e94;
+}
+.tt-famlin-tint {
+  background: #daf3fe;
+}
+.tt-famlin-grey {
+  background: #e8eef0;
+}
+.tt-famlin-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8%;
+}
+.tt-famlin-post {
+  flex: 3;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  padding: 6%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10%;
+}
+.tt-famlin-title {
+  width: 45%;
+  height: 12%;
+  border-radius: 4px;
+  background: #233036;
+}
+.tt-famlin-photo {
+  flex: 1;
+  border-radius: 6px;
+  background: linear-gradient(150deg, #318ea2, #005480);
+}
+.tt-famlin-note {
+  flex: 1;
+  border-radius: 10px;
+  background: #fff3dd;
+}
+
+/* social */
+.tt-social {
+  position: absolute;
+  inset: 0;
+  background: var(--tt-bg, #f0f2f5);
+  display: flex;
+  flex-direction: column;
+}
+.tt-social-bar {
+  height: 14%;
+  background: var(--tt-surface, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  padding: 0 5%;
+}
+.tt-social-bar span {
+  flex: 1;
+}
+.tt-social-logo {
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tt-primary, #1a6fe8);
+}
+.tt-social-search {
+  width: 22%;
+  height: 40%;
+  border-radius: 999px;
+  background: var(--tt-bg, #f0f2f5);
+}
+.tt-social-dot {
+  width: 6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tt-border, #e4e6eb);
+}
+.tt-social-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6%;
+  padding: 6% 22%;
+}
+.tt-social-stories {
+  display: flex;
+  gap: 4%;
+  height: 34%;
+}
+.tt-social-stories i {
+  flex: 1;
+  border-radius: 4px;
+}
+.tt-social-s1 {
+  background: linear-gradient(var(--tt-primary-light, #3d8ff0), var(--tt-primary, #7ed957));
+}
+.tt-social-s2 {
+  background: linear-gradient(var(--tt-primary, #ff9a62), var(--tt-primary-dark, #5b3f7a));
+}
+.tt-social-s3 {
+  background: linear-gradient(var(--tt-primary-light, #f7b928), var(--tt-border, #e9710f));
+}
+.tt-social-s4 {
+  background: linear-gradient(var(--tt-border, #5ac8fa), var(--tt-primary, #1a6fe8));
+}
+.tt-social-post {
+  flex: 1;
+  border-radius: 4px;
+  background: var(--tt-surface, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  padding: 4%;
+  box-sizing: border-box;
+}
+.tt-social-post i {
+  width: 40%;
+  height: 18%;
+  border-radius: 3px;
+  background: var(--tt-primary, #1a6fe8);
+}
+
+/* glass */
+.tt-glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--tt-glass-from, #2f6fe0), var(--tt-glass-to, #5a3d82));
+}
+.tt-glass i {
+  position: absolute;
+  background: var(--tt-surface, rgba(255, 255, 255, 0.55));
+  border: 1px solid var(--tt-glass-border, rgba(255, 255, 255, 0.8));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+.tt-glass-card {
+  left: 10%;
+  right: 10%;
+  top: 12%;
+  height: 42%;
+  border-radius: 16px;
+}
+.tt-glass-pill {
+  left: 14%;
+  right: 26%;
+  bottom: 10%;
+  height: 18%;
+  border-radius: 999px;
+}
+.tt-glass-round {
+  right: 10%;
+  bottom: 10%;
+  height: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tt-primary, rgba(255, 255, 255, 0.55));
+  border-color: transparent;
+}
+
+/* glossy */
+.tt-glossy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--tt-bg, #c5ccd4);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--tt-bg, #c5ccd4) 0,
+    var(--tt-bg, #c5ccd4) 3px,
+    color-mix(in srgb, var(--tt-bg, #cbd2d8) 88%, white) 3px,
+    color-mix(in srgb, var(--tt-bg, #cbd2d8) 88%, white) 5px
+  );
+}
+.tt-glossy-nav {
+  height: 17%;
+  background: linear-gradient(
+    color-mix(in srgb, var(--tt-primary-light, #b0bccd) 60%, white) 0%,
+    var(--tt-primary-light, #889bb3) 50%,
+    var(--tt-primary, #8195af) 50%,
+    var(--tt-primary-dark, #6d84a2) 100%
+  );
+  border-bottom: 1px solid var(--tt-primary-dark, #2d3642);
+}
+.tt-glossy-body {
+  flex: 1;
+  padding: 6% 8%;
+  box-sizing: border-box;
+}
+.tt-glossy-list {
+  height: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--tt-border, #a9abae);
+  background: var(--tt-surface, #fff);
+  display: flex;
+  flex-direction: column;
+}
+.tt-glossy-row {
+  flex: 1;
+  border-bottom: 1px solid #e0e0e0;
+}
+.tt-glossy-row:last-child {
+  border-bottom: 0;
+}
+.tt-glossy-row-on {
+  background: linear-gradient(var(--tt-primary-light, #058cf5), var(--tt-primary, #015fe6));
+  border-radius: 7px 7px 0 0;
+}
+.tt-glossy-tabs {
+  height: 17%;
+  background: linear-gradient(#3e3e3e 0%, #262626 50%, #0f0f0f 50%, #000 100%);
+}
+
+/* classic 95 */
+.tt-win {
+  position: absolute;
+  inset: 0;
+  background: var(--tt-bg, #008080);
+}
+.tt-win-main {
+  position: absolute;
+  left: 12%;
+  top: 10%;
+  width: 62%;
+  height: 64%;
+  background: var(--tt-surface, #c0c0c0);
+  box-shadow:
+    inset -1px -1px var(--tt-bevel-dark, #0a0a0a),
+    inset 1px 1px var(--tt-bevel-light, #fff),
+    inset -2px -2px var(--tt-bevel-shadow, #808080);
+  padding: 2px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tt-win-title {
+  height: 14%;
+  background: linear-gradient(90deg, var(--tt-primary, #000080), var(--tt-primary-light, #1084d0));
+}
+.tt-win-well {
+  flex: 1;
+  background: #fff;
+  box-shadow: inset 1px 1px var(--tt-bevel-shadow, #808080);
+}
+.tt-win-aside {
+  position: absolute;
+  left: 60%;
+  top: 28%;
+  width: 32%;
+  height: 40%;
+  background: var(--tt-surface, #c0c0c0);
+  box-shadow:
+    inset -1px -1px var(--tt-bevel-dark, #0a0a0a),
+    inset 1px 1px var(--tt-bevel-light, #fff);
+  padding: 2px;
+  box-sizing: border-box;
+}
+.tt-win-aside i {
+  height: 18%;
+  background: var(--tt-bevel-shadow, #808080);
+}
+.tt-win-task {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14%;
+  background: var(--tt-surface, #c0c0c0);
+  box-shadow: inset 0 1px var(--tt-bevel-light, #fff);
+  display: flex;
+  align-items: center;
+  padding: 0 2%;
+  gap: 2%;
+}
+.tt-win-start {
+  width: 16%;
+  height: 70%;
+  background: var(--tt-surface, #c0c0c0);
+  box-shadow:
+    inset -1px -1px var(--tt-bevel-dark, #0a0a0a),
+    inset 1px 1px var(--tt-bevel-light, #fff);
+}
+.tt-win-item {
+  width: 26%;
+  height: 70%;
+  background: var(--tt-bg, #dfdfdf);
+  box-shadow:
+    inset 1px 1px var(--tt-bevel-dark, #0a0a0a),
+    inset -1px -1px var(--tt-bevel-light, #fff);
+}
+
+/* generic swatch, drawn with the previewed theme's own tokens */
+.theme-preview {
+  display: block;
+  padding: 10px;
+  background: var(--fam-bg);
+  border-radius: var(--r-sm);
+}
+.theme-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--fam-surface);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-card);
+}
+.theme-preview-title {
+  height: 6px;
+  width: 55%;
+  border-radius: var(--r-pill);
+  background: var(--fam-text-title);
+}
+.theme-preview-line {
+  height: 5px;
+  width: 85%;
+  border-radius: var(--r-pill);
+  background: var(--fam-text-muted);
+}
+.theme-preview-button {
+  height: 12px;
+  width: 40%;
+  border-radius: var(--r-input);
+  background: var(--fam-primary);
+}
+
+/* Layout: a theme's navigation placement overrides its style's mock. A top
+   bar is a strip over any mock; the Social mock (a top bar by default) turns
+   its bar into a left column when the theme asks for the sidebar. */
+.tt-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 11%;
+  z-index: 2;
+  background: var(--tt-surface, #fff);
+  border-bottom: 1px solid var(--tt-border, #d9e3e7);
+}
+.theme-thumb-nav-sidebar .tt-social {
+  flex-direction: row;
+}
+.theme-thumb-nav-sidebar .tt-social-bar {
+  width: 16%;
+  height: auto;
+  flex-direction: column;
+  padding: 6% 0;
+  box-shadow: 1px 0 2px rgba(0, 0, 0, 0.15);
+}
+.theme-thumb-nav-sidebar .tt-social-logo {
+  width: 40%;
+}
+.theme-thumb-nav-sidebar .tt-social-search {
+  display: none;
+}
+.theme-thumb-nav-sidebar .tt-social-dot {
+  width: 40%;
+}
+.theme-thumb-nav-sidebar .tt-social-body {
+  padding: 6% 12%;
+}

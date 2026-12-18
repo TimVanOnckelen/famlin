@@ -15,6 +15,19 @@ export type ServerFeature =
   | 'livePhotos' // 0.8.7
   | 'deviceDiagnostics' // after 0.8.7
   | 'wiki' // after 0.8.7
+  | 'diagnosticReports' // after 0.8.7
+  | 'giftListGuests' // after 0.8.7
+  | 'paginatedComments' // after 0.8.7
+  | 'configurableLimits' // after 0.8.7
+  | 'calendarFeed' // after 0.8.7
+  | 'directMessages' // after 0.10.0
+  | 'familyAdmins' // after 0.10.1
+  | 'uiThemes' // after 0.10.1
+  | 'themeCatalogs' // after 0.10.1
+  | 'customNavLinks' // after 0.11.0
+  | 'smartPhotoSearch' // after 0.11.0
+  | 'commentKindFilter' // after 0.11.0
+  | 'mapSettings' // after 0.12.0
 
 // What a server that sends no `features` array is known to support.
 // Servers started advertising features after 0.8.7, so one without the

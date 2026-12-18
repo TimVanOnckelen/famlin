@@ -19,6 +19,7 @@
     "appName": "Famlin",
     "error": "Erreur",
     "edited": "Modifié",
+    "clear": "Effacer",
     "delete": "Supprimer",
     "edit": "Modifier",
     "close": "Fermer"
@@ -148,13 +149,25 @@
       "contributedBy_other": "Ajouté par {{name}} et {{others}} autres",
       "addPhotosCta": "Ajouter des photos",
       "openCta": "Ouvrir l'album →"
-    }
+    },
+    "love": "Adorer",
+    "commentAction": "Commenter",
+    "composerPrompt": "Quoi de neuf dans la famille ?",
+    "addPhoto": "Ajouter une photo"
   },
   "search": {
     "title": "Rechercher dans {{group}}",
     "placeholder": "Rechercher dans les publications...",
     "emptyTitle": "Aucun résultat",
-    "emptySubtitle": "Essaie un autre terme."
+    "emptySubtitle": "Essaie un autre terme.",
+    "tabPosts": "Publications",
+    "tabPhotos": "Photos",
+    "photosPlaceholder": "Rechercher des photos...",
+    "photosHint": "Recherche dans le contenu des albums photo liés de votre famille.",
+    "photosEmptyTitle": "Aucune photo ne correspond à « {{query}} »",
+    "photosErrorTitle": "Impossible de rechercher des photos",
+    "photosErrorSubtitle": "Un problème est survenu. Réessayez dans un instant.",
+    "photosUnavailable": "Cette famille n'a aucun album photo lié dans lequel rechercher."
   },
   "groupMembers": {
     "count_one": "{{count}} membre",
@@ -181,6 +194,7 @@
       "update": "Nouvelle",
       "milestone": "Grand moment",
       "poll": "Sondage",
+      "event": "Événement",
       "trip": "Voyage",
       "album": "Album",
       "gift_list": "Liste de cadeaux"
@@ -189,6 +203,7 @@
       "update": "Partage un moment, une photo ou une vidéo",
       "milestone": "Anniversaire, naissance, fête",
       "poll": "Pose une question à la famille",
+      "event": "Organise une rencontre et vois qui vient",
       "trip": "Suis un voyage étape par étape",
       "album": "Un album photo que toute la famille complète",
       "gift_list": "Des listes d'envies, avec tirage au sort du Père Noël secret en option"
@@ -207,7 +222,9 @@
       "postFailed": "Le message n'a pas pu être publié",
       "permissionRequiredTitle": "Autorisation nécessaire",
       "permissionRequiredMessage": "Nous avons besoin d'accéder à ta bibliothèque de photos et de vidéos.",
-      "uploadFailed": "L'envoi a échoué"
+      "uploadFailed": "L'envoi a échoué",
+      "videoTooLarge_one": "{{count}} vidéo dépasse {{max}} Mo et n'a pas été ajoutée.",
+      "videoTooLarge_other": "{{count}} vidéos dépassent {{max}} Mo et n'ont pas été ajoutées."
     },
     "milestoneTags": {
       "birthday": "Anniversaire",
@@ -223,7 +240,10 @@
       "pickerTitle": "Choisir un lieu",
       "nameLabel": "Nom du lieu",
       "namePlaceholder": "Ex. : Chez grand-mère",
-      "tapHint": "Touche la carte pour placer l'épingle"
+      "tapHint": "Touche la carte pour placer l'épingle",
+      "mapsOff": "Les cartes sont désactivées sur ce serveur. Utilise ta position actuelle et donne un nom au lieu.",
+      "useCurrentLocation": "Utiliser ma position actuelle",
+      "coordinates": "Position : {{coordinates}}"
     },
     "trip": {
       "helper": "Tu suivras ensuite le voyage avec des étapes depuis la page du voyage",
@@ -243,6 +263,19 @@
       "travelersSubtitle": "Facultatif, eux aussi pourront signaler des étapes",
       "travelersSelected_one": "{{count}} compagnon de voyage",
       "travelersSelected_other": "{{count}} compagnons de voyage"
+    },
+    "event": {
+      "titlePlaceholder": "Quelle est l'occasion ?",
+      "startsAtLabel": "Début",
+      "endsAtLabel": "Fin",
+      "locationLabel": "Lieu",
+      "locationPlaceholder": "Ex. : le jardin de mamie",
+      "rsvpDeadlineLabel": "Répondre avant le",
+      "rsvpDeadlineHint": "Facultatif. Si tu laisses ce champ vide, les réponses se ferment au début de l'événement.",
+      "datePlaceholder": "Choisis la date et l'heure",
+      "optional": "facultatif",
+      "clearEndsAt": "Effacer l'heure de fin",
+      "clearRsvpDeadline": "Effacer la date limite de réponse"
     },
     "audience": "Qui peut voir ça ?",
     "audienceHint": "Les cercles permettent de partager avec une partie de la famille. Seules les personnes du cercle verront cette publication.",
@@ -273,6 +306,15 @@
     "totalVotes_other": "{{count}} votes au total",
     "closed": "Sondage clos"
   },
+  "event": {
+    "rsvpLabel": "Tu viens ?",
+    "yes": "Je viens",
+    "maybe": "Peut-être",
+    "no": "Je ne peux pas",
+    "rsvpBy": "Réponds avant le {{date}}",
+    "closed": "Réponses fermées",
+    "rsvpFailed": "Impossible d'enregistrer ta réponse. Réessaie."
+  },
   "mediaPicker": {
     "title": "Choisir des photos",
     "addCount_one": "Ajouter {{count}}",
@@ -287,6 +329,7 @@
     "postedInGroup": "dans {{group}} · {{time}}",
     "milestoneBadge": "GRAND MOMENT",
     "commentsHeader": "Commentaires · {{count}}",
+    "loadOlderComments": "Charger les commentaires précédents",
     "commentPlaceholder": "Écrire un commentaire...",
     "replyPlaceholder": "Écrire une réponse...",
     "comments_one": "{{count}} commentaire",
@@ -342,7 +385,32 @@
     "replyingTo": "En réponse à {{name}}",
     "cancelReply": "Annuler la réponse",
     "attachmentPhoto": "Photo",
-    "attachmentVideo": "Vidéo"
+    "attachmentVideo": "Vidéo",
+    "inboxTitle": "Discussions",
+    "familyChats": "Discussions familiales",
+    "privateMessages": "Messages privés",
+    "newMessage": "Nouveau message",
+    "searchChats": "Rechercher des discussions",
+    "previewPhoto": "Photo ou vidéo",
+    "previewEmpty": "Pas encore de message",
+    "unsupportedEncryption": "Ce message utilise un format non pris en charge",
+    "inboxError": "Impossible de charger les discussions",
+    "inboxErrorSubtitle": "Vérifie ta connexion puis tire pour réessayer.",
+    "inboxEmptyTitle": "Pas encore de conversation",
+    "inboxEmptySubtitle": "Commence un message privé ou attends une discussion familiale.",
+    "choosePerson": "Nouveau message",
+    "searchPeople": "Rechercher un membre",
+    "peopleError": "Impossible de charger les membres",
+    "peopleErrorSubtitle": "Vérifie ta connexion puis réessaie.",
+    "peopleNoMatch": "Aucune personne trouvée",
+    "peopleEmpty": "Personne n'est disponible pour recevoir un message",
+    "conversationUnavailable": "Conversation indisponible",
+    "conversationUnavailableSubtitle": "Elle a peut-être été supprimée ou vous ne partagez plus de famille.",
+    "send": "Envoyer le message",
+    "deleteMessageTitle": "Supprimer le message ?",
+    "deleteMessageConfirm": "Le message sera définitivement supprimé pour tous les membres de cette conversation.",
+    "delete": "Supprimer",
+    "deleteMessage": "Supprimer le message"
   },
   "photos": {
     "title": "Photos",
@@ -363,6 +431,7 @@
     "notifyNewPost": "Nouvelles publications",
     "notifyNewComment": "Nouveaux commentaires",
     "notifyNewLike": "Réactions",
+    "notifyDirectMessage": "Messages de chat",
     "language": "Langue",
     "languageDescription": "Choisis ta langue",
     "security": "Mot de passe",
@@ -376,6 +445,7 @@
     "server": "Serveur",
     "connectedTo": "Connecté à",
     "serverVersion": "Version du serveur {{version}}",
+    "advanced": "Avancé",
     "app": "App",
     "version": "Version {{version}}",
     "logout": "Se déconnecter",
@@ -398,7 +468,9 @@
       "nl": "Nederlands",
       "zh": "简体中文",
       "pt-PT": "Português (Portugal)",
-      "fr": "Français"
+      "pt-BR": "Português (Brasil)",
+      "fr": "Français",
+      "es": "Español"
     },
     "notifyNewStory": "Stories",
     "myGiftLists": "Mes listes de cadeaux",
@@ -420,13 +492,49 @@
         "denied": "Refusé",
         "undetermined": "Pas encore choisi"
       }
-    }
+    },
+    "calendarFeed": {
+      "title": "Abonnement au calendrier",
+      "description": "Abonnez-vous à un lien privé et les événements de toutes vos familles apparaissent dans votre propre application de calendrier, avec votre réponse. Il se met à jour automatiquement.",
+      "create": "Créer un lien d'abonnement",
+      "shownOnce": "Votre lien privé n'est affiché qu'une seule fois. Toute personne qui le possède peut voir vos événements familiaux, ne le partagez donc pas.",
+      "addToCalendar": "Ajouter au calendrier",
+      "copy": "Copier ou partager le lien",
+      "instructions": "Calendrier Apple et Outlook : touchez « Ajouter au calendrier » ou ajoutez le lien comme abonnement de calendrier. Google Agenda : l'application ne peut pas ajouter de liens, ouvrez donc calendar.google.com sur un ordinateur et utilisez Autres agendas → À partir de l'URL. Les applications de calendrier s'actualisent toutes les quelques heures.",
+      "createdAt": "Créé {{date}}",
+      "lastUsedAt": "Dernière récupération par une application de calendrier {{date}}",
+      "neverUsed": "Pas encore récupéré par une application de calendrier",
+      "lostLink": "Lien perdu ? Régénérez-le pour en obtenir un nouveau.",
+      "regenerate": "Régénérer le lien",
+      "regenerateTitle": "Régénérer le lien ?",
+      "regenerateMessage": "Votre lien actuel cessera de fonctionner. Les calendriers abonnés auront besoin du nouveau lien.",
+      "revoke": "Désactiver",
+      "revokeTitle": "Désactiver l'abonnement au calendrier ?",
+      "revokeMessage": "Votre lien cessera de fonctionner et les calendriers abonnés ne seront plus mis à jour.",
+      "openFailedTitle": "Aucune application de calendrier trouvée",
+      "openFailedMessage": "Copiez le lien et ajoutez-le comme abonnement dans votre application de calendrier.",
+      "error": "Une erreur s'est produite. Veuillez réessayer.",
+      "loadFailed": "Impossible de charger ton abonnement au calendrier."
+    },
+    "appearance": {
+      "title": "Apparence",
+      "appliesNextTime": "S'applique à la prochaine ouverture de Famlin.",
+      "fellBack": "Le thème choisi n'est pas disponible sur cet appareil ; le thème par défaut du serveur est utilisé.",
+      "saveFailed": "Impossible d'enregistrer votre choix. Réessayez.",
+      "currentTheme": "Thème : {{name}}",
+      "change": "Modifier"
+    },
+    "account": "Compte",
+    "about": "À propos",
+    "devicesShort": "Appareils"
   },
   "tabs": {
     "feed": "Fil",
     "photos": "Photos",
     "profile": "Profil",
-    "chat": "Discussion"
+    "chat": "Discussion",
+    "notifications": "Notifications",
+    "search": "Rechercher"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Photo {{index}} sur {{total}}",
@@ -454,6 +562,7 @@
       "addCheckinButton": "+ Étape",
       "timelineLabelActive": "Chronologie · plus récent d'abord",
       "timelineLabelClosed": "Carnet de route · plus ancien d'abord",
+      "loadEarlierDays": "Charger les jours précédents",
       "dayTimeLabel": "Jour {{day}} · {{time}}",
       "dayDateLabel": "Jour {{day}} · {{date}}",
       "likesLabel": "{{count}}",
@@ -514,7 +623,8 @@
       "commentsSectionTitle": "Commentaires",
       "emptyTitle": "Pas encore de photos",
       "emptyDescription": "Sois le premier à ajouter des photos à cet album.",
-      "emptyClosedDescription": "Cet album a été clos avant que des photos y soient ajoutées."
+      "emptyClosedDescription": "Cet album a été clos avant que des photos y soient ajoutées.",
+      "loadMorePhotos": "Charger plus de photos"
     },
     "addPhotos": {
       "headerTitle": "Ajouter des photos",
@@ -653,7 +763,18 @@
     "saveSettings": "Enregistrer les réglages",
     "exclusionsHintMobile": "Touche une personne, puis une autre, pour qu'elles ne se tirent pas mutuellement (par ex. un couple).",
     "continue": "Continuer",
-    "notAvailable": "Cette liste de cadeaux n'est pas disponible."
+    "notAvailable": "Cette liste de cadeaux n'est pas disponible.",
+    "addGuest": "Ajouter une liste pour quelqu'un sans compte",
+    "addGuestSubmit": "Ajouter la liste",
+    "guestNamePlaceholder": "Nom, p. ex. un enfant",
+    "guestHint": "Pour les enfants ou toute personne absente de Famlin. Vous tenez sa liste à jour ; elle ne participe pas au tirage.",
+    "guestBadge": "Sans compte",
+    "guestManagedBy": "Tenue par {{name}}",
+    "guestManagedByYou": "Tenue par vous",
+    "renameGuest": "Renommer",
+    "renameGuestPrompt": "Nouveau nom",
+    "removeGuest": "Supprimer la liste",
+    "removeGuestConfirm": "Supprimer la liste de {{name}} et tous ses souhaits ?"
   },
   "serverVersion": {
     "title": "Ton serveur n'est pas à jour",
@@ -731,5 +852,107 @@
     "saveFailed": "Impossible d'enregistrer la page.",
     "save": "Enregistrer",
     "saving": "Enregistrement…"
+  },
+  "scrollDiagnostics": {
+    "title": "Diagnostic de défilement",
+    "hint": "Appuyez sur Démarrer, puis faites défiler le fil.",
+    "recording": "Enregistrement… faites défiler le fil, puis appuyez sur Arrêter.",
+    "uiResult": "Écran : {{hitches}} ms/s de saccades, {{dropped}} images perdues",
+    "jsResult": "App : {{hitches}} ms/s de saccades, {{dropped}} images perdues",
+    "start": "Démarrer",
+    "stop": "Arrêter",
+    "share": "Partager",
+    "settingLabel": "Signaler les performances de défilement",
+    "settingDescription": "Affiche une barre au-dessus du fil qui mesure la fluidité du défilement. Vous pouvez envoyer le résultat à l'administrateur de votre serveur ou le partager vous-même ; rien n'est envoyé automatiquement. Se désactive à la fermeture de l'app.",
+    "sendToAdmin": "Envoyer à l'admin",
+    "sending": "Envoi…",
+    "sent": "Envoyé à l'admin",
+    "sendFailed": "Non envoyé, réessayez",
+    "close": "Fermer le diagnostic de défilement"
+  },
+  "familyAdmin": {
+    "manage": "Gérer",
+    "actions": "Actions",
+    "roleAdmin": "Admin de la famille",
+    "appoint": "Nommer admin de la famille",
+    "demote": "Retirer comme admin de la famille",
+    "removeMember": "Retirer de la famille",
+    "removeMemberConfirm": "Retirer {{name}} de cette famille ?",
+    "lastAdminWarning": "Vous êtes le dernier admin de la famille. Sans admin, seuls les admins du serveur peuvent gérer cette famille.",
+    "confirm": "Confirmer",
+    "actionFailed": "Cela n'a pas fonctionné. Vous n'avez peut-être pas l'autorisation.",
+    "settings": "Paramètres de la famille",
+    "name": "Nom",
+    "description": "Description",
+    "chat": "Chat familial",
+    "stories": "Stories",
+    "postTypes": "Types de publication autorisés",
+    "settingsSaved": "Paramètres enregistrés",
+    "invites": "Invitations",
+    "inviteLink": "Lien d'invitation",
+    "inviteUsed": "Utilisée par {{name}}",
+    "inviteExpires": "Expire le {{date}}",
+    "inviteNoExpiry": "N'expire jamais",
+    "expiryDays_one": "{{count}} jour",
+    "expiryDays_other": "{{count}} jours",
+    "share": "Partager",
+    "revoke": "Révoquer",
+    "createInvite": "Créer un lien d'invitation",
+    "circles": "Cercles",
+    "circleMembers_one": "{{count}} membre",
+    "circleMembers_other": "{{count}} membres",
+    "rename": "Renommer",
+    "newCircle": "Nom du nouveau cercle",
+    "createCircle": "Créer un cercle",
+    "deleteCircle": "Supprimer le cercle",
+    "deleteCircleConfirm": "Supprimer le cercle {{name}} ?",
+    "circleNotEmptyTitle": "Le cercle a du contenu",
+    "circleNotEmpty_one": "Ce cercle contient encore {{count}} publication ou page wiki. La suppression les supprime aussi.",
+    "circleNotEmpty_other": "Ce cercle contient encore {{count}} publications ou pages wiki. La suppression les supprime aussi.",
+    "deleteWithContent": "Supprimer avec le contenu"
+  },
+  "themeStore": {
+    "title": "Thèmes",
+    "subtitle": "Changez l'apparence de Famlin sur ce téléphone. Vos publications et vos familles restent les mêmes.",
+    "thumbLabel": "Aperçu du thème {{name}}",
+    "sheetTitle": "Utiliser le thème {{name}}",
+    "sheetBody": "Famlin doit redémarrer pour changer d'apparence. Tout ce que vous étiez en train d'écrire est enregistré.",
+    "restartAndApply": "Redémarrer et appliquer",
+    "nextTime": "La prochaine fois que j'ouvre Famlin",
+    "savedTitle": "Thème enregistré",
+    "closeAndReopen": "Fermez Famlin et rouvrez-le pour voir sa nouvelle apparence.",
+    "done": "Terminé",
+    "useServerDefault": "Utiliser le thème par défaut du serveur ({{theme}})",
+    "footer": "Les couleurs de votre famille sont conservées dans chaque thème. L'administrateur du serveur choisit les thèmes proposés ici.",
+    "community": "Communauté",
+    "by": "par {{name}}",
+    "screenshots": "Captures d'écran de {{name}}",
+    "screenshotOpen": "Agrandir la capture d'écran : {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} sur {{total}})",
+    "screenshotPrevious": "Précédent",
+    "screenshotNext": "Suivant",
+    "screenshotDevice": {
+      "desktop": "Ordinateur",
+      "mobile": "Téléphone"
+    }
+  },
+  "navLinks": {
+    "title": "Liens de la famille"
+  },
+  "outbox": {
+    "queuedTitle": "Enregistré pour plus tard",
+    "queuedMessage": "Vous êtes hors ligne. Votre publication sera partagée dès que la connexion sera rétablie.",
+    "pending_one": "{{count}} publication en attente de partage",
+    "pending_other": "{{count}} publications en attente de partage",
+    "sendNow": "Envoyer maintenant",
+    "failed": "Une publication n'a pas pu être partagée : {{error}}",
+    "retry": "Réessayer",
+    "discard": "Supprimer",
+    "uploadsLater": "Envoi plus tard",
+    "removePhoto": "Retirer la photo",
+    "logoutTitle": "Publications pas encore partagées",
+    "logoutMessage_one": "{{count}} publication écrite hors ligne n'a pas encore été partagée. La déconnexion la supprime.",
+    "logoutMessage_other": "{{count}} publications écrites hors ligne n'ont pas encore été partagées. La déconnexion les supprime.",
+    "typeNeedsConnection": "Ce type de publication nécessite une connexion. Retirez les photos marquées « Envoi plus tard » ou choisissez une actualité."
   }
 }

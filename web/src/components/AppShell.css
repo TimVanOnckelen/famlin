@@ -120,6 +120,17 @@
     color 0.15s ease;
 }
 
+.sidebar-links {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fam-border);
+}
+
+a.sidebar-item {
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
 .sidebar-item:hover {
   background: var(--fam-primary-tint);
   color: var(--fam-primary);

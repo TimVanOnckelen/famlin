@@ -11,10 +11,14 @@ import { MediaThumbnail } from '@/components/MediaThumbnail'
 import { AddAlbumPhotosModal } from '@/components/AddAlbumPhotosModal'
 import { Post } from '@/types'
 import { addAlbumPhotos } from '@famlin/api-client'
-import { getUploadUrl } from '@/api/uploads'
+import { mediaTileProps } from '@/utils/media'
 import { patchPostInCaches } from '@/utils/postCache'
 import { useReactToPost } from '@/hooks/usePostMutations'
 import { CircleTag } from './CircleTag'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
+import { Surface } from '@/components/style/Surface'
 
 // The feed card for an ALBUM post — a collaborative photo album any group
 // member adds photos to. Like TripCard it's a wholesale-different card
@@ -32,8 +36,11 @@ export function AlbumCard({ post, showGroup = false }: { post: Post; showGroup?:
   const contributeMutation = useMutation({
     mutationFn: (data: { photoUrls: string[]; caption?: string }) => addAlbumPhotos(post.id, data),
     onSuccess: (updatedPost) => {
+      // The response is the full shaped + enriched post — patching it into
+      // every cache covers the feed card completely. No ['posts']
+      // invalidation: that would refetch every mounted feed page (and
+      // re-render its cells) for a change this response already describes.
       patchPostInCaches(queryClient, post.id, () => updatedPost)
-      queryClient.invalidateQueries({ queryKey: ['posts'] })
       queryClient.invalidateQueries({ queryKey: ['comments', post.id] })
       setContributeOpen(false)
     },
@@ -69,7 +76,7 @@ export function AlbumCard({ post, showGroup = false }: { post: Post; showGroup?:
   )
 
   return (
-    <View style={styles.card}>
+    <Surface variant="card" style={styles.card}>
       <TouchableOpacity activeOpacity={0.95} onPress={openDetail}>
         <AlbumCollage
           collagePhotoUrls={album.collagePhotoUrls}
@@ -139,7 +146,7 @@ export function AlbumCard({ post, showGroup = false }: { post: Post; showGroup?:
         onCancel={() => setContributeOpen(false)}
         onSubmit={(data) => contributeMutation.mutate(data)}
       />
-    </View>
+    </Surface>
   )
 }
 
@@ -168,13 +175,13 @@ function AlbumCollage({
   return (
     <View style={styles.collageRow}>
       <View style={styles.collageMainTile}>
-        <MediaThumbnail url={getUploadUrl(urls[0])} style={styles.collageImage} />
+        <MediaThumbnail {...mediaTileProps(urls[0])} style={styles.collageImage} />
       </View>
       {stackUrls.length > 0 && (
         <View style={styles.collageStack}>
           {stackUrls.map((url, i) => (
             <View key={url} style={styles.collageStackTile}>
-              <MediaThumbnail url={getUploadUrl(url)} style={styles.collageImage} />
+              <MediaThumbnail {...mediaTileProps(url)} style={styles.collageImage} />
               {i === stackUrls.length - 1 && extraCount > 0 && (
                 <View style={styles.collageMoreOverlay} pointerEvents="none">
                   <Text style={styles.collageMoreText}>+{extraCount}</Text>
@@ -190,16 +197,12 @@ function AlbumCollage({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 22,
+    borderRadius: radii.xxl,
     overflow: 'hidden',
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.primaryTint,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    ...elevation.feature,
   },
   heroPlaceholder: {
     backgroundColor: colors.primaryTint,
@@ -232,7 +235,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   collageMoreText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.white,
   },
@@ -251,12 +254,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: colors.primary,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 3,
   },
   badgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.white,
   },
@@ -266,36 +269,36 @@ const styles = StyleSheet.create({
     gap: 5,
     borderWidth: 1.5,
     borderColor: colors.primaryTint,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 3,
   },
   closedBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.primaryDark,
   },
   groupTag: {
     backgroundColor: colors.primaryTint,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
     maxWidth: 130,
   },
   groupTagText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.primaryDark,
   },
   title: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 18,
     color: colors.textTitle,
     letterSpacing: -0.3,
     marginTop: 8,
   },
   subtitleMuted: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -318,7 +321,7 @@ const styles = StyleSheet.create({
     marginLeft: -8,
   },
   contributorText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     flexShrink: 1,
@@ -339,10 +342,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryTint,
     paddingHorizontal: 15,
     paddingVertical: 7,
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   likeButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.primaryDark,
   },
@@ -354,15 +357,15 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     paddingHorizontal: 13,
     paddingVertical: 6,
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   addButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primaryDark,
   },
   ctaText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.primaryDark,
     marginLeft: 'auto',

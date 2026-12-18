@@ -13,7 +13,12 @@
     "playLivePhoto": "播放实况照片",
     "playVideo": "播放视频",
     "processing": "媒体正在处理中…",
-    "processingFailed": "媒体处理失败"
+    "processingFailed": "媒体处理失败",
+    "limits": {
+      "tooMany": "最多可添加 {{max}} 张照片或视频，其余已跳过。",
+      "fileTooLarge": "已跳过“{{name}}”：文件不能超过 {{max}} MB。",
+      "videoTooLong": "已跳过“{{name}}”：视频时长不能超过 {{max}}。"
+    }
   },
   "common": {
     "appName": "Famlin",
@@ -60,6 +65,7 @@
     "loadMore": "加载更多",
     "loadFailed": "动态加载失败。",
     "sharedWith": "分享给 {{names}}",
+    "openLocation": "在 OpenStreetMap 中打开",
     "circleFilterLabel": "按圈子筛选",
     "sharedWithCircle": "分享给 {{circle}}",
     "postCardLabel": "{{author}} 发布的动态，{{time}}",
@@ -99,6 +105,7 @@
   },
   "comments": {
     "placeholder": "写下评论…",
+    "loadOlder": "加载更早的评论",
     "send": "发送",
     "sendFailed": "评论发布失败，请重试。",
     "like": "赞",
@@ -198,6 +205,8 @@
     "detailsSaved": "你的信息已保存",
     "detailsFailed": "无法保存你的信息",
     "emailInUse": "此电子邮箱地址已被使用",
+    "emailChangePassword": "请输入当前密码以更改电子邮箱地址",
+    "emailChangePasswordWrong": "当前密码不正确",
     "title": "我的",
     "changePhoto": "更换头像",
     "photoUploadFailed": "头像上传失败，请重试。",
@@ -241,23 +250,37 @@
       "nl": "Nederlands",
       "zh": "简体中文",
       "pt-PT": "Português (Portugal)",
-      "fr": "Français"
+      "pt-BR": "Português (Brasil)",
+      "fr": "Français",
+      "es": "Español"
     },
     "notifyNewStory": "限时动态（仅推送）",
     "myGiftLists": "我的礼物清单",
     "notifyGiftList": "礼物清单",
+    "notifyDirectMessage": "聊天消息",
     "cropTitle": "裁剪头像",
     "cropHint": "拖动照片调整位置。使用 + 和 − 缩放。",
     "cropPreview": "头像预览",
     "cropZoomIn": "放大",
     "cropZoomOut": "缩小",
-    "cropSave": "保存"
+    "cropSave": "保存",
+    "appearance": {
+      "title": "外观",
+      "description": "选择 Famlin 对你的显示方式。",
+      "fellBack": "你选择的主题已不可用，因此显示默认主题。",
+      "saveError": "无法保存你的主题，请重试。",
+      "currentTheme": "主题：{{name}}",
+      "change": "更改"
+    }
   },
   "apiTokens": {
     "menuItem": "API 令牌",
     "title": "API 令牌",
-    "intro": "个人访问令牌可供脚本和集成调用 Famlin API。它拥有与你账号相同的权限，请像密码一样妥善保管。",
+    "intro": "个人访问令牌可供脚本和集成调用 Famlin API。它以你的账号对家庭的访问权限行事，请像密码一样妥善保管。除非创建时允许，否则它无法使用管理员权限。",
     "docsLink": "阅读 API 文档",
+    "adminAccessLabel": "允许管理员访问",
+    "adminAccessHint": "允许此令牌更改服务器设置、管理用户并导出全部内容。除非脚本确实需要，否则请保持关闭。",
+    "adminAccessBadge": "管理员",
     "nameLabel": "名称",
     "namePlaceholder": "例如数码相框脚本",
     "expiryLabel": "有效期",
@@ -297,13 +320,13 @@
   "photos": {
     "title": "照片",
     "filterLabel": "按家庭筛选",
-    "allFamilies": "全部家庭",
     "filterByPerson": "按人物筛选",
     "allPeople": "所有人物",
     "empty": "暂无照片",
     "loadFailed": "照片加载失败。",
     "shareToFeed": "分享到动态",
     "viewPost": "查看动态",
+    "openPhoto": "打开照片",
     "albumsTitle": "共享相册",
     "allPhotosTitle": "全部照片"
   },
@@ -326,6 +349,32 @@
   },
   "chat": {
     "title": "聊天",
+    "directMessages": "私信",
+    "familyChats": "家庭聊天",
+    "encryptedPreview": "加密消息",
+    "attachmentPreview": "照片或视频",
+    "unreadCount_one": "{{count}} 条未读消息",
+    "unreadCount_other": "{{count}} 条未读消息",
+    "inboxLoadFailed": "无法加载会话。",
+    "backToInbox": "返回收件箱",
+    "directMessage": "私信",
+    "familyChat": "家庭聊天",
+    "unavailable": "无法使用此会话。",
+    "noConversationSelected": "未选择会话。",
+    "emptyInbox": "还没有会话。请使用右上角的“新消息”按钮开始聊天。",
+    "encryptedMessage": "加密消息",
+    "newMessage": "新消息",
+    "searchPeople": "搜索联系人",
+    "peopleLoadFailed": "无法加载联系人。",
+    "noPeople": "未找到联系人。",
+    "conversationCreateFailed": "无法打开会话，请重试。",
+    "messageLabel": "消息",
+    "uploadFailed": "无法上传附件。",
+    "deleteMessage": "删除消息",
+    "deleteConfirm": "删除这条消息？",
+    "replyTo": "回复{{name}}",
+    "replyingTo": "正在回复{{name}}",
+    "cancelReply": "取消回复",
     "groupListLabel": "会话",
     "noChatGroups": "你的家庭尚未开启群聊。",
     "empty": "还没有消息，打个招呼吧！",
@@ -385,7 +434,8 @@
       "commentsCountButton_other": "{{count}} 条回复",
       "closingLine": "{{author}} 于 {{date}} 结束旅程",
       "emptyTitle": "旅程开始了…",
-      "emptyDescription": "暂无打卡，{{name}} 出发后将在这里分享沿途足迹。"
+      "emptyDescription": "暂无打卡，{{name}} 出发后将在这里分享沿途足迹。",
+      "loadEarlierDays": "加载更早的日子"
     },
     "checkin": {
       "headerTitle": "打卡",
@@ -420,7 +470,8 @@
       "commentsSectionTitle": "评论",
       "emptyTitle": "暂无照片",
       "emptyDescription": "来为这个相册添加第一张照片吧。",
-      "emptyClosedDescription": "该相册关闭前尚未添加照片。"
+      "emptyClosedDescription": "该相册关闭前尚未添加照片。",
+      "loadMorePhotos": "加载更多照片"
     }
   },
   "circles": {
@@ -486,7 +537,9 @@
     "deleteFailed": "无法删除帖子，请重试。"
   },
   "a11y": {
-    "skipToContent": "跳转到主要内容"
+    "skipToContent": "跳转到主要内容",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单"
   },
   "shortcuts": {
     "title": "键盘快捷键",
@@ -525,7 +578,15 @@
     "empty": "未找到动态，请尝试其他关键词。",
     "noGroups": "加入家庭后即可搜索动态。",
     "loadFailed": "无法加载搜索结果。",
-    "loadMore": "加载更多"
+    "loadMore": "加载更多",
+    "resultsType": "结果类型",
+    "tabPosts": "帖子",
+    "tabPhotos": "照片",
+    "photosPlaceholder": "搜索照片…",
+    "photosHint": "搜索家庭关联相册中照片的内容，例如“海滩”或“生日蛋糕”。",
+    "photosPrompt": "描述照片中的内容，在此家庭的关联相册中查找照片。",
+    "photosNotSearchable": "此家庭没有可搜索的关联相册。",
+    "photosEmpty": "没有与“{{query}}”匹配的照片。"
   },
   "join": {
     "title": "加入你的家庭",
@@ -553,6 +614,9 @@
   "members": {
     "title": "成员",
     "description": "你加入的所有家庭及私密圈子。",
+    "searchPlaceholder": "搜索成员…",
+    "adminsOnly": "仅管理员",
+    "noResults": "没有符合筛选条件的成员。",
     "yourCircles": "你的圈子",
     "noCircles": "你尚未加入此家庭中的任何圈子。",
     "noFamilies": "你尚未加入任何家庭。请联系家庭管理员添加你。",
@@ -562,7 +626,21 @@
     "circlesFailed": "无法加载你在此家庭中的圈子。",
     "circleMembersFailed": "无法加载此圈子的成员。",
     "count_one": "{{count}} 位成员",
-    "count_other": "{{count}} 位成员"
+    "count_other": "{{count}} 位成员",
+    "familyAdminBadge": "家庭管理员",
+    "appoint": "将 {{name}} 设为家庭管理员",
+    "appointShort": "设为管理员",
+    "demote": "取消 {{name}} 的家庭管理员身份",
+    "demoteShort": "取消管理员",
+    "remove": "将 {{name}} 移出此家庭",
+    "removeShort": "移除",
+    "removeConfirm": "将 {{name}} 移出 {{family}}？对方也会退出此家庭的所有圈子。",
+    "lastAdminConfirm": "你是最后一位家庭管理员。如果你卸任，只有服务器管理员才能管理此家庭。要继续吗？",
+    "manage": {
+      "invites": "邀请",
+      "settings": "家庭设置",
+      "circles": "管理圈子"
+    }
   },
   "giftList": {
     "badge": "礼物清单",
@@ -615,7 +693,18 @@
     "exclusionPerson": "第 {{number}} 人",
     "addExclusion": "添加排除规则",
     "saveSettings": "保存设置",
-    "photoUploadFailed": "照片无法上传，请换一张试试。"
+    "photoUploadFailed": "照片无法上传，请换一张试试。",
+    "addGuest": "为没有账户的人添加愿望清单",
+    "addGuestSubmit": "添加清单",
+    "guestNamePlaceholder": "名字，例如孩子",
+    "guestHint": "适用于孩子或不在 Famlin 上的人。由你维护他们的清单；他们不参与抽签。",
+    "guestBadge": "无账户",
+    "guestManagedBy": "由 {{name}} 维护",
+    "guestManagedByYou": "由你维护",
+    "renameGuest": "重命名",
+    "renameGuestPrompt": "新名字",
+    "removeGuest": "删除清单",
+    "removeGuestConfirm": "删除 {{name}} 的清单及其所有愿望？"
   },
   "wiki": {
     "title": "家庭百科",
@@ -686,5 +775,149 @@
     "saveFailed": "无法保存页面。",
     "save": "保存",
     "saving": "正在保存…"
+  },
+  "calendarFeed": {
+    "title": "日历订阅",
+    "description": "在 Google 日历、Apple 日历或 Outlook 中订阅你的家庭活动。订阅内容包含你所有家庭的活动（过去 3 个月及所有即将到来的活动），并显示你是否参加。",
+    "create": "创建订阅链接",
+    "urlLabel": "你的订阅链接",
+    "copy": "复制",
+    "copied": "已复制",
+    "shownOnce": "此链接只显示一次，请立即复制。请妥善保管：任何拥有该链接的人都能看到你的家庭活动。",
+    "openInApp": "在日历应用中打开",
+    "createdAt": "创建于 {{date}}",
+    "lastUsed": "上次使用于 {{date}}",
+    "neverUsed": "尚未被日历应用使用",
+    "regenerate": "重新生成链接",
+    "regenerateConfirm": "要创建新链接吗？旧链接将失效，已订阅它的日历将停止更新。",
+    "revoke": "关闭",
+    "revokeConfirm": "要关闭日历订阅吗？链接将失效，已订阅的日历将停止更新。",
+    "createFailed": "无法创建订阅链接，请重试。",
+    "revokeFailed": "无法关闭订阅，请重试。",
+    "loadFailed": "无法加载你的日历订阅。",
+    "howTo": "如何订阅",
+    "howToGoogle": "Google 日历：其他日历 → + → 通过网址添加，然后粘贴链接。",
+    "howToApple": "Apple 日历：文件 → 新建日历订阅，然后粘贴链接。",
+    "howToOutlook": "Outlook：添加日历 → 从 Web 订阅，然后粘贴链接。",
+    "howToNote": "日历应用会按自己的频率刷新订阅，因此更改可能需要几个小时才会显示。"
+  },
+  "familyAdmin": {
+    "actionFailed": "操作未成功，请重试。",
+    "invites": {
+      "title": "邀请",
+      "emailLabel": "电子邮件（可选）",
+      "emailPlaceholder": "name@example.com",
+      "expiryLabel": "有效期",
+      "expiryNever": "永不",
+      "expiryDays_one": "{{count}} 天",
+      "expiryDays_other": "{{count}} 天",
+      "create": "创建邀请",
+      "loadFailed": "无法加载邀请。",
+      "empty": "还没有邀请。",
+      "anyone": "公开邀请",
+      "usedBy": "已被 {{name}} 使用",
+      "expired": "已过期",
+      "pending": "等待中",
+      "createdBy": "由 {{name}} 创建",
+      "copy": "复制链接",
+      "copied": "已复制",
+      "revoke": "撤销",
+      "revokeConfirm": "撤销此邀请？链接将失效。"
+    },
+    "settings": {
+      "title": "家庭设置",
+      "loadFailed": "无法加载家庭设置。",
+      "nameLabel": "名称",
+      "descriptionLabel": "描述",
+      "chitchat": "家庭聊天",
+      "stories": "快拍",
+      "postTypes": "成员可以创建的帖子类型",
+      "save": "保存",
+      "postType": {
+        "UPDATE": "动态",
+        "MILESTONE": "里程碑",
+        "POLL": "投票",
+        "EVENT": "活动",
+        "TRIP": "旅行",
+        "ALBUM": "相册",
+        "GIFT_LIST": "礼物清单"
+      }
+    },
+    "circles": {
+      "title": "管理圈子",
+      "hint": "圈子是此家庭内的私密小组。管理员可以管理成员，但无法阅读圈子里的帖子。",
+      "nameLabel": "圈子名称",
+      "descriptionLabel": "描述",
+      "namePlaceholder": "新圈子名称",
+      "create": "创建",
+      "loadFailed": "无法加载圈子。",
+      "empty": "还没有圈子。",
+      "edit": "编辑",
+      "delete": "删除",
+      "deleteConfirm": "删除圈子“{{name}}”？",
+      "deleteContentConfirm": "“{{name}}”中仍有 {{postCount}} 条帖子和 {{wikiPageCount}} 个维基页面。删除圈子会将它们一并永久删除。全部删除？",
+      "removeMember": "将 {{name}} 移出圈子",
+      "addMember": "添加成员",
+      "add": "添加"
+    }
+  },
+  "social": {
+    "nav": {
+      "label": "栏目",
+      "members": "成员",
+      "onThisDay": "往年今日",
+      "wiki": "家庭百科",
+      "giftLists": "礼物清单",
+      "families": "你的家庭"
+    },
+    "composer": {
+      "label": "分享动态",
+      "prompt": "{{name}},家里有什么新鲜事?",
+      "photo": "照片",
+      "milestone": "里程碑",
+      "poll": "投票"
+    },
+    "search": {
+      "placeholder": "搜索 {{name}}"
+    }
+  },
+  "themeStore": {
+    "title": "主题",
+    "breadcrumb": "个人资料 / 外观",
+    "back": "返回个人资料",
+    "subtitle": "更改 Famlin 对你显示的外观。你的帖子、家庭和设置保持不变。",
+    "filterLabel": "筛选主题",
+    "thumbLabel": "{{name}}主题预览",
+    "inUse": "使用中",
+    "apply": "应用",
+    "applyNamed": "应用{{name}}",
+    "preview": "预览",
+    "previewNamed": "预览{{name}}",
+    "previewing": "正在预览{{name}}",
+    "cancel": "取消",
+    "useServerDefault": "使用服务器默认主题（{{theme}}）",
+    "followingServerDefault": "你正在使用服务器默认主题（{{theme}}）。",
+    "none": "没有其他可选的主题。",
+    "footer": "每个主题都会保留你家庭的配色。此处提供哪些主题由服务器管理员决定。",
+    "tags": {
+      "all": "全部",
+      "modern": "现代",
+      "retro": "复古",
+      "default": "默认"
+    },
+    "community": "社区",
+    "by": "作者：{{name}}",
+    "screenshots": "{{name}} 的截图",
+    "screenshotOpen": "放大截图：{{alt}}",
+    "screenshotCaption": "{{alt}}（第 {{n}} 张，共 {{total}} 张）",
+    "screenshotPrevious": "上一张",
+    "screenshotNext": "下一张",
+    "screenshotDevice": {
+      "desktop": "电脑",
+      "mobile": "手机"
+    }
+  },
+  "navLinks": {
+    "title": "家庭链接"
   }
 }

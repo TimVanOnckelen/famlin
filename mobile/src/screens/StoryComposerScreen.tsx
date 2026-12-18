@@ -26,6 +26,8 @@ import { captureRef } from 'react-native-view-shot'
 import { Group, createStory, fetchGroups, fetchMyCircles } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
@@ -486,7 +488,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   title: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 17,
     color: colors.white,
   },
@@ -518,16 +520,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 16,
+    borderRadius: radii.card,
     padding: 18,
   },
   pickText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.white,
   },
   hint: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: 'rgba(255,255,255,0.7)',
     textAlign: 'center',
@@ -559,7 +561,7 @@ const styles = StyleSheet.create({
     height: '100%',
     aspectRatio: 9 / 16,
     maxWidth: '100%',
-    borderRadius: 16,
+    borderRadius: radii.card,
     overflow: 'hidden',
     backgroundColor: '#111',
   },
@@ -567,7 +569,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   overlayText: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 30,
     textAlign: 'center',
     textShadowColor: 'rgba(0,0,0,0.45)',
@@ -595,7 +597,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: 'rgba(255,255,255,0.14)',
   },
   chipActive: {
@@ -608,7 +610,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.circle,
   },
   chipText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.white,
   },
@@ -621,7 +623,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: colors.primary,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 18,
     paddingVertical: 12,
     minWidth: 110,
@@ -630,7 +632,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   shareText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
     color: colors.white,
   },
@@ -644,7 +646,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     width: '100%',
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 30,
     textAlign: 'center',
   },
@@ -657,8 +659,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: '#1b1b1b',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
     padding: 18,
     paddingBottom: 36,
   },

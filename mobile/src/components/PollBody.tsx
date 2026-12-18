@@ -8,6 +8,8 @@ import { Avatar } from '@/components/Avatar'
 import { Post } from '@/types'
 import { votePoll } from '@famlin/api-client'
 import { patchPostInCaches } from '@/utils/postCache'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 const MAX_VOTER_AVATARS = 3
 
@@ -29,11 +31,10 @@ export function PollBody({ post }: { post: Post }) {
       // simplest correct thing is to just replace the cached post with it
       // (no optimistic patch: computing the new voter list/order client-side
       // isn't worth the duplicated aggregation logic the server already does).
+      // No invalidation afterwards: the patch already covers every cache
+      // holding this post, and a blanket ['posts'] refetch would re-render
+      // every mounted feed cell for a change fully described by the response.
       patchPostInCaches(queryClient, post.id, () => updatedPost)
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['posts'] })
-      queryClient.invalidateQueries({ queryKey: ['post', post.id] })
     },
   })
 
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
   optionRow: {
     position: 'relative',
     overflow: 'hidden',
-    borderRadius: 12,
+    borderRadius: radii.input,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.bg,
@@ -137,7 +138,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },
@@ -145,13 +146,13 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
   myVoteBadge: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 10,
     color: colors.white,
     backgroundColor: colors.primary,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     letterSpacing: 0.3,
     textTransform: 'uppercase',
   },
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   optionCount: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
   },
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
     marginLeft: -6,
   },
   totalVotes: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 2,

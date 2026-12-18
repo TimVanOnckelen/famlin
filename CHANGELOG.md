@@ -1,5 +1,323 @@
 # Changelog
 
+## [0.13.0](https://github.com/TimVanOnckelen/famlin/compare/v0.12.0...v0.13.0) (2026-12-15)
+
+
+### Features
+
+* **admin:** invite admins to star Famlin and join Discussions ([14f1c21](https://github.com/TimVanOnckelen/famlin/commit/14f1c21d9f873fcbc4748d70ece90a5822bb132f))
+* **admin:** search, filters and tabs for long theme lists ([985c865](https://github.com/TimVanOnckelen/famlin/commit/985c86552dc5e95e869b2c52ece7ceec835be1f6))
+* **api-client:** kind-filtered comment pages for trip and album threads ([aa92f41](https://github.com/TimVanOnckelen/famlin/commit/aa92f41d11081b43f68a1e1674248519f673ebb5))
+* **api-client:** smart photo search contract (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([c21730d](https://github.com/TimVanOnckelen/famlin/commit/c21730d39157e38463c257ef27b99ed619f0a653))
+* **backend:** filter comment threads by kind for trip and album pages ([a1badb6](https://github.com/TimVanOnckelen/famlin/commit/a1badb6ad7d3a220b1d2263a71a3a9b2a52010a2))
+* **backend:** smart photo search across linked Immich albums (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([95a4369](https://github.com/TimVanOnckelen/famlin/commit/95a43697ba011f51d383b5aceb180cd708593f4d))
+* **mobile:** page trip and album threads by comment kind ([58106dd](https://github.com/TimVanOnckelen/famlin/commit/58106ddd8c86b81b092d407ac9e086b0e5a473f6))
+* **mobile:** Photos toggle in search for smart photo search (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([7d5db76](https://github.com/TimVanOnckelen/famlin/commit/7d5db761baecbbba9160861125549e93449875cc))
+* page the trip and album pages' comment threads ([d74de1f](https://github.com/TimVanOnckelen/famlin/commit/d74de1fdefc9e3ff9f8128eb9bd3f38a4c098f03))
+* server setting to turn maps off or use an own tile server ([2ad7b91](https://github.com/TimVanOnckelen/famlin/commit/2ad7b91f1274b5e072bd29354a7218f90774d0e0))
+* show theme screenshots in the members' theme store ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([4a37c7c](https://github.com/TimVanOnckelen/famlin/commit/4a37c7c214ec415c798c8fc827be598aea6119ef))
+* smart photo search across linked Immich albums ([9706308](https://github.com/TimVanOnckelen/famlin/commit/9706308af441b02e65e93e8d943e7da9be4eff0a))
+* **themes:** dock, rail, header and drawer web menus for theme layouts ([88c1e01](https://github.com/TimVanOnckelen/famlin/commit/88c1e01bcf471796e9cf075f2b2dbf51630e1d66))
+* **themes:** dock, rail, header and drawer web menus for theme layouts ([95c5aab](https://github.com/TimVanOnckelen/famlin/commit/95c5aaba41825cea93f16fe85b466ffdb4b6b05f))
+* **web:** page trip and album threads by comment kind ([e49012e](https://github.com/TimVanOnckelen/famlin/commit/e49012eb7b7073c27b4b8eb6595a076dfa796085))
+* **web:** Photos tab in search for smart photo search (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([984c7d6](https://github.com/TimVanOnckelen/famlin/commit/984c7d6b746802e5d08c096368c449b4d4040d82))
+* **web:** show a post's location as an OpenStreetMap link ([d269831](https://github.com/TimVanOnckelen/famlin/commit/d269831bb5045dbf76610f16dcfdc3c84d116e5e))
+* **website:** redesign the landing page around the demo and a clickable tour ([60e4e30](https://github.com/TimVanOnckelen/famlin/commit/60e4e30bfbc827c8ecb0019c38caf624756217d5))
+
+
+### Bug Fixes
+
+* **api-client:** mark searchGroupPhotos as requiring smartPhotoSearch ([e7cad00](https://github.com/TimVanOnckelen/famlin/commit/e7cad0014702218401cb46268d97fd5adbf0ff5d))
+* **api-client:** match the server's plain-comment rule exactly ([3046d95](https://github.com/TimVanOnckelen/famlin/commit/3046d954961cecb8e4222b2b2739f95f6866f8a2))
+* **auth:** guard self-service email changes ([e5b5f87](https://github.com/TimVanOnckelen/famlin/commit/e5b5f87161507753fe987afed10555b6221e25a2))
+* **backend:** album-confined smart search on Immich 3.2+, review fixes (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([2b072c4](https://github.com/TimVanOnckelen/famlin/commit/2b072c4d00a3df6cf5e4f27c9b24af8d65bb84de))
+* **backend:** smart search nits from re-review (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([b22edc4](https://github.com/TimVanOnckelen/famlin/commit/b22edc481fb405db7ae9973079a69da6ef174633))
+* **deps:** bump node-gyp to 13.2.0 to pull in patched tar 8 ([2e4a19c](https://github.com/TimVanOnckelen/famlin/commit/2e4a19c3150d2bd4d3c415e1cfa58cb2a2863b60))
+* **deps:** patch mobile minimatch, bump @tanstack/react-query to 5.108.7, drop stale admin Dependabot entry ([62b50ee](https://github.com/TimVanOnckelen/famlin/commit/62b50eef094b260728c731b0b5be36e2c76ba286))
+* **deps:** resolve mobile minimatch overrides to 11.0.12 ([06df9fc](https://github.com/TimVanOnckelen/famlin/commit/06df9fcf3edfd22d7082184f2dbb1030f960ebec))
+* **i18n:** add the missing pt-BR translations ([e8ba51f](https://github.com/TimVanOnckelen/famlin/commit/e8ba51fb107a8e3ac5b3d8f7f4cb41b4b524f4dc))
+* **media:** give post-upload videos a poster thumbnail in the photo timeline ([be011a1](https://github.com/TimVanOnckelen/famlin/commit/be011a1c7972d654c48bdd722ea3834fb9313d0b))
+* **media:** give post-upload videos a poster thumbnail in the photo timeline ([42b467b](https://github.com/TimVanOnckelen/famlin/commit/42b467bde06dce5b25504139696819a4d7ee90bf)), closes [#604](https://github.com/TimVanOnckelen/famlin/issues/604)
+* **mobile:** bundle Leaflet and tidy up the location map ([bce6359](https://github.com/TimVanOnckelen/famlin/commit/bce63590246e7c6e0c080a412e4b4c40aae32444))
+* **mobile:** load keyless OpenStreetMap tiles for location maps ([7e1f900](https://github.com/TimVanOnckelen/famlin/commit/7e1f9002dfa189d3e46c717a3bf7be3c0d1783b0))
+* **mobile:** refresh chat and post data when a notification is opened ([2ea752e](https://github.com/TimVanOnckelen/famlin/commit/2ea752edd9fc19eebfe76b8aa5c38d6d4a7d0cfb))
+* **mobile:** refresh chat and post data when a notification is opened ([bde135c](https://github.com/TimVanOnckelen/famlin/commit/bde135ca41fca50323368d4b2498a8ca41211328)), closes [#606](https://github.com/TimVanOnckelen/famlin/issues/606)
+* **themes:** add pt-BR name and description to the built-in famlin theme ([a905b33](https://github.com/TimVanOnckelen/famlin/commit/a905b3379b441de469ee707df9de5b8e15ef6a74))
+* **trip:** number trip days by the viewer's local date, not UTC ([5f12eb6](https://github.com/TimVanOnckelen/famlin/commit/5f12eb6eaf721e1011b7ac9fd786207048a14fb9)), closes [#629](https://github.com/TimVanOnckelen/famlin/issues/629)
+* **uploads:** refuse /uploads paths that normalize outside /uploads/ ([f1a91fb](https://github.com/TimVanOnckelen/famlin/commit/f1a91fb271820591f04cf2778e2aeef898e793fe))
+* **web,mobile:** address review of smart photo search UI (issue [#421](https://github.com/TimVanOnckelen/famlin/issues/421)) ([25ef6e1](https://github.com/TimVanOnckelen/famlin/commit/25ef6e1b3b2e369da7431012efc3069583b2b2b7))
+* **web:** keep loaded trip/album pages when a later page fails ([3e8bb18](https://github.com/TimVanOnckelen/famlin/commit/3e8bb18851ae1d9baf1be841175180a14b2ddf8e))
+
+
+### Performance Improvements
+
+* **backend:** separate storage lock pool, FK indexes, job claims and notification pruning ([3e9dde3](https://github.com/TimVanOnckelen/famlin/commit/3e9dde3b184d70062ceba642a393fe2635b06967))
+* **export:** build backups from one snapshot without loading tables in memory ([7a504cd](https://github.com/TimVanOnckelen/famlin/commit/7a504cd6600e162ef05cc84befae98ebd06081d0))
+* **media:** page the photo timeline, read Immich albums completely, cache uploads ([c0b763a](https://github.com/TimVanOnckelen/famlin/commit/c0b763ac42a0d76aa3638e696bc574d975a4a58b))
+* **mobile:** draw post location maps from plain tiles ([6aae046](https://github.com/TimVanOnckelen/famlin/commit/6aae046ebd4379ed06ed59b1de9b2c4a92ce867d))
+* **mobile:** keep story and Live Photo images in the disk cache ([0e5f59f](https://github.com/TimVanOnckelen/famlin/commit/0e5f59fb5e74d953a53dca5a1e9f844a65c08417))
+* **mobile:** mount only nearby pages in the fullscreen viewer ([e112610](https://github.com/TimVanOnckelen/famlin/commit/e112610866670e95262b6c52aa04004ebc4db473))
+* virtualize the web feed and move the mobile feed to FlashList ([8018e80](https://github.com/TimVanOnckelen/famlin/commit/8018e80ef670f93ebdde4a3ea68faaa21a93def3))
+
+## [0.12.0](https://github.com/TimVanOnckelen/famlin/compare/v0.11.0...v0.12.0) (2026-12-09)
+
+
+### Features
+
+* add ProfileSettings and ProfileSectionScreen components ([d13fc4c](https://github.com/TimVanOnckelen/famlin/commit/d13fc4c32e3cd9d7f97f38defbe64f6bf5d61814))
+* admin-configurable navigation links to other family services ([37fac1b](https://github.com/TimVanOnckelen/famlin/commit/37fac1bf0bebccda6acfcd71fe93a485f693a0d3)), closes [#582](https://github.com/TimVanOnckelen/famlin/issues/582)
+* **admin:** show icon previews in the navigation link icon picker ([e7fc5e2](https://github.com/TimVanOnckelen/famlin/commit/e7fc5e276fd4e74833cb5ed2da9592a64ba199fd)), closes [#582](https://github.com/TimVanOnckelen/famlin/issues/582)
+* **api-client:** theme layouts, resolved per style ([d77f6b5](https://github.com/TimVanOnckelen/famlin/commit/d77f6b548c856392a866e4300fc45a0dd5092fb1))
+* community theme catalogs from GitHub ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([cb71960](https://github.com/TimVanOnckelen/famlin/commit/cb719600434f189b9738de04204da19b1634927c))
+* **mobile:** draw Classic 95 and Glass themes ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([b873cd4](https://github.com/TimVanOnckelen/famlin/commit/b873cd465f1b1c0b1ce6cde16a9c656e891901d2))
+* **mobile:** Social, Classic 95 and Glass phone layouts ([f0bc9a1](https://github.com/TimVanOnckelen/famlin/commit/f0bc9a18fa70651c278c01948f7f585654f97934))
+* **mobile:** tab bar placement follows the theme layout ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([754221e](https://github.com/TimVanOnckelen/famlin/commit/754221eb419c198a962534aa71795157b7fc708b))
+* move Social, Classic 95, Glass and Glossy '07 to the official theme catalog ([6b7c6e7](https://github.com/TimVanOnckelen/famlin/commit/6b7c6e7334af7495af72bfb75f4305f467f41843))
+* optimized the splash ([b5566c7](https://github.com/TimVanOnckelen/famlin/commit/b5566c785d377322829582703cf641b830f24cf3))
+* show catalog theme screenshots in the admin ([d677be9](https://github.com/TimVanOnckelen/famlin/commit/d677be9d7d244dea64460969d914b8097eb8e833))
+* theme catalogs from GitHub releases ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([3d312d7](https://github.com/TimVanOnckelen/famlin/commit/3d312d78df2807de06ffccd6e91e4b05ce106edb))
+* theme packages can set the menu layout ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([7fb4a1b](https://github.com/TimVanOnckelen/famlin/commit/7fb4a1bcc6b0b650ad649ccebefc60abc4162122))
+* theme store with the Social theme ([#542](https://github.com/TimVanOnckelen/famlin/issues/542) phases 1–4) ([8481935](https://github.com/TimVanOnckelen/famlin/commit/84819355a182f3fb49ecde00e3368f74ad9f754b))
+* theme store with the Social theme ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([356fede](https://github.com/TimVanOnckelen/famlin/commit/356fede9aae0595d88f188c80c2aec4c4da3933d))
+* **themes:** Classic 95 and Glass theme tokens ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([898de6c](https://github.com/TimVanOnckelen/famlin/commit/898de6c31880c07e0b499c5080062da3dba5f74d))
+* **themes:** Social theme follows the design ([8a9e321](https://github.com/TimVanOnckelen/famlin/commit/8a9e3219d1169b1ae335b30ed04854278ecf8cca))
+* **themes:** theme store and the Glossy '07 theme ([3120ca5](https://github.com/TimVanOnckelen/famlin/commit/3120ca59318eb26826b544116a80e0a58af2836f))
+* **web:** Classic 95 window and Glass floating layouts ([851fda3](https://github.com/TimVanOnckelen/famlin/commit/851fda32eca01c642c833372a9040c6351094b0b))
+* **web:** draw Classic 95 and Glass themes ([70e10ee](https://github.com/TimVanOnckelen/famlin/commit/70e10eef8c2df067d1a4dfe7fd21d930a405e110))
+* **web:** menu layout follows the theme layout ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([a854576](https://github.com/TimVanOnckelen/famlin/commit/a854576c797f9567667767c54e226374088300e5))
+* **website:** give the native apps more prominence on the landing page ([612057d](https://github.com/TimVanOnckelen/famlin/commit/612057df0661ee6ddc7960412d2b3d6d0c6591f0))
+* **website:** give the native apps more prominence on the landing page ([718c6da](https://github.com/TimVanOnckelen/famlin/commit/718c6da2c927245a5699662bc5abe2f8dd97d0d6))
+* **web:** Social theme nav column, composer card and search pill ([8deb98c](https://github.com/TimVanOnckelen/famlin/commit/8deb98ca9c2004ce7212db5c08252283e11336b2))
+
+
+### Bug Fixes
+
+* **admin:** call the link "Opens in" options New tab / Same tab ([468bb33](https://github.com/TimVanOnckelen/famlin/commit/468bb33e12efc72c49f4514e49803ce82399fbda)), closes [#582](https://github.com/TimVanOnckelen/famlin/issues/582)
+* align theme catalog validation with the catalog repo, redirect stale theme URLs ([83eecf9](https://github.com/TimVanOnckelen/famlin/commit/83eecf956753e871a47c03d5b59060d8b343956a))
+* catalog screenshots fail soft, stay out of backups, sync in the background ([5d29949](https://github.com/TimVanOnckelen/famlin/commit/5d29949dcb579d608847d4a9a471ff75c199bd93))
+* docs link, bevel face from the theme's surface on phones, author rules ([564d6fb](https://github.com/TimVanOnckelen/famlin/commit/564d6fb076388dfde9c3597da82ce54eba67f1ca))
+* keep theme version an integer, add packageVersion for installed themes ([64c52e6](https://github.com/TimVanOnckelen/famlin/commit/64c52e6ff885c9b91a60994bebfdb6b942dd8935))
+* **mobile:** keep react-native at 0.88.1 ([c6c0460](https://github.com/TimVanOnckelen/famlin/commit/c6c0460050d8fb9ba049d8ac73411d65b30e6dff))
+* **mobile:** pin react-native exactly again ([f4960bd](https://github.com/TimVanOnckelen/famlin/commit/f4960bdbffb9dccd641bc89bdd7e71a72ad43734))
+* optimized theme styling for custom themes ([ae1656f](https://github.com/TimVanOnckelen/famlin/commit/ae1656f462b01eba12e38ffd0bc2ec0298015c79))
+* pin the layout defaults without importing the HTTP client ([466c19b](https://github.com/TimVanOnckelen/famlin/commit/466c19b381cf3257d7c791fdc2ed62f5703c17b1))
+* **themes:** brand name in Classic 95 title bar, reset feed filter on logout ([40e8d3c](https://github.com/TimVanOnckelen/famlin/commit/40e8d3c52c6406fbb0c509038c9423e74a9e956a))
+* **themes:** keep generated Social CSS stable under Prettier ([82241d4](https://github.com/TimVanOnckelen/famlin/commit/82241d4e67e23dfe2ded7f558675c18246e98fcc))
+* update react-native to version 0.88.2 ([223a937](https://github.com/TimVanOnckelen/famlin/commit/223a9371ab92d8c2e12905746e2e4147d71eb45f))
+* **web:** first paint uses the stored theme layout ([b90a7c7](https://github.com/TimVanOnckelen/famlin/commit/b90a7c7656b53eacf37b07fed611d5742aab4fc7))
+* **web:** show navigation links as a compact group in the top bar layout ([a9675a3](https://github.com/TimVanOnckelen/famlin/commit/a9675a36151d3cf0421f2244632832be797a2404))
+* **web:** theme picker errors, keyboard and brand previews ([#542](https://github.com/TimVanOnckelen/famlin/issues/542)) ([5e1fa65](https://github.com/TimVanOnckelen/famlin/commit/5e1fa65afa15424fd583fbc2afe40ea79a34e261))
+* **web:** update theme store ref in an effect, not during render ([cdfa5e3](https://github.com/TimVanOnckelen/famlin/commit/cdfa5e32126f6c1ddab812188af3c5c33d983630))
+
+## [0.11.0](https://github.com/TimVanOnckelen/famlin/compare/v0.10.1...v0.11.0) (2026-12-04)
+
+
+### Features
+
+* **admin:** webhooks management page ([#500](https://github.com/TimVanOnckelen/famlin/issues/500)) ([3f9e4ac](https://github.com/TimVanOnckelen/famlin/commit/3f9e4aca2c4b208a545a0aea60d58ac1db0d2d4c))
+* **backend:** family admin role and member-facing management routes ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([f5be3ea](https://github.com/TimVanOnckelen/famlin/commit/f5be3ea83678d3a5fb68e18fda32e5092dd5cdc2))
+* family admins — per-family management role ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([e1c8104](https://github.com/TimVanOnckelen/famlin/commit/e1c8104c72fd33be4f88bf02ae1bfd6592d8389c))
+* **mobile:** add direct message experience ([bdc9c57](https://github.com/TimVanOnckelen/famlin/commit/bdc9c57ac12c8f6497d9b43c157700a1508abdb9))
+* **mobile:** family admin management ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([a9a2dd3](https://github.com/TimVanOnckelen/famlin/commit/a9a2dd3da2b564087174d0be8833451e79bc173d))
+* **mobile:** search chat conversations ([1cf7980](https://github.com/TimVanOnckelen/famlin/commit/1cf79809bece151a63fb31212fa8e0f07d477789))
+* **mobile:** update chat description and instructions ([5d1898a](https://github.com/TimVanOnckelen/famlin/commit/5d1898aa7a3df5883291838f146b021b93bd55ab))
+* outbound webhooks per family ([3766e5f](https://github.com/TimVanOnckelen/famlin/commit/3766e5f77dc1674eede2d40782be2022372e3123))
+* outbound webhooks per family ([#500](https://github.com/TimVanOnckelen/famlin/issues/500)) ([6e023a2](https://github.com/TimVanOnckelen/famlin/commit/6e023a2e0f9bbc50759acfa22a6dfde69d15caf3))
+* **web:** family admin management on the Members page ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([b192135](https://github.com/TimVanOnckelen/famlin/commit/b1921355840acaa62e91737f583d7cc34756656b))
+
+
+### Bug Fixes
+
+* **api-client:** use literal paths in family-admin calls ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([e4dd57d](https://github.com/TimVanOnckelen/famlin/commit/e4dd57deed6228126b75085e361f6e536310267d))
+* **chat:** accept empty optional reply ids ([3170dcb](https://github.com/TimVanOnckelen/famlin/commit/3170dcb28af40ad7bae26900c6aed909f555a7fe))
+* **chat:** increase conversation access cache TTL to improve performance ([daf0295](https://github.com/TimVanOnckelen/famlin/commit/daf0295c654850b7fae956bde50d0f97cfca1aca))
+* **chat:** preserve unread state for inactive clients ([e2bde28](https://github.com/TimVanOnckelen/famlin/commit/e2bde28e109fdd08c0980d062bda255d7a5a13c1))
+* **chat:** unify conversation message sends ([670b8c9](https://github.com/TimVanOnckelen/famlin/commit/670b8c93fb251d7cf63c979a2174f886abdf2d56))
+* **deps:** patch high-severity transitive vulnerabilities ([fa9d042](https://github.com/TimVanOnckelen/famlin/commit/fa9d0428aeb66cad7da90db2fc71fa28e18067cb))
+* **deps:** patch high-severity transitive vulnerabilities ([4811121](https://github.com/TimVanOnckelen/famlin/commit/481112182cbc11a741792e8cf005afaa23c461d2))
+* **docs:** align direct message documentation ([7836f45](https://github.com/TimVanOnckelen/famlin/commit/7836f4508f034faaccf740f86287cb579380602f))
+* **i18n:** clarify chat notification scope ([ceee158](https://github.com/TimVanOnckelen/famlin/commit/ceee158e4027869402b2db74c24681cd4881c133))
+* **i18n:** simplify chat notification wording ([28c457c](https://github.com/TimVanOnckelen/famlin/commit/28c457c77e1022e40320a2e6def37d672fa9b214))
+* **i18n:** sync chat setting wording ([331e306](https://github.com/TimVanOnckelen/famlin/commit/331e3063505f6513920926216b9fe6474075e47b))
+* **mobile:** align chat compose action ([4409fbe](https://github.com/TimVanOnckelen/famlin/commit/4409fbe41cebc6d560c49b21413a53ca6e6bf8ef))
+* **mobile:** align Expo modules with SDK 58.1.1 and mock family settings screen ([d826a46](https://github.com/TimVanOnckelen/famlin/commit/d826a4645074dabeb053eb1c7dd4fffdddd4c628))
+* **mobile:** counter Android chat list rotation ([cc1edb3](https://github.com/TimVanOnckelen/famlin/commit/cc1edb3038cd6acef17338ee8f5bf190006540eb))
+* **mobile:** forward inverted list styles to empty state ([7467337](https://github.com/TimVanOnckelen/famlin/commit/746733734341a485e1fe59d2d784457c2f7d82c8))
+* **mobile:** guard chat polling without ids ([3d732d9](https://github.com/TimVanOnckelen/famlin/commit/3d732d944aed503204bc19434de4c2e393a31d28))
+* **mobile:** keep chat composer flush with keyboard ([fb4ce25](https://github.com/TimVanOnckelen/famlin/commit/fb4ce2505edfd7b9b2bb2fce290173fb5c79a1e4))
+* **mobile:** keep empty chat state upright ([4c85e3c](https://github.com/TimVanOnckelen/famlin/commit/4c85e3cef843ee900e237ce5d7e6ec12cf8d0f22))
+* **mobile:** label the family role as "Family admin", not "Admin" ([#514](https://github.com/TimVanOnckelen/famlin/issues/514)) ([151fd6f](https://github.com/TimVanOnckelen/famlin/commit/151fd6f419ef990491772dd648eb8cc34380ce91))
+* **mobile:** pin chat composer to screen bottom ([f9fc0d6](https://github.com/TimVanOnckelen/famlin/commit/f9fc0d654ea4496bc21a305c6d700a5348b694a4))
+* **mobile:** prevent iOS chat draft clipping ([681e92f](https://github.com/TimVanOnckelen/famlin/commit/681e92f289bd9b2b6cd0cb3452ff3a4fe11de71e))
+* **mobile:** refresh visible chat inbox ([5b9a5b0](https://github.com/TimVanOnckelen/famlin/commit/5b9a5b03d1665e8e73c6dfb5d29b2b26634a4ab1))
+* **mobile:** scroll new chat messages into view ([2932cef](https://github.com/TimVanOnckelen/famlin/commit/2932cef0b421b7f00c6f2760ec080862a583168f))
+* **mobile:** size chat replies from quoted text ([e6d63c0](https://github.com/TimVanOnckelen/famlin/commit/e6d63c08b8392c29a87039c4d9f8c1452b752d2e))
+* **mobile:** stabilize direct message CI test ([f267c25](https://github.com/TimVanOnckelen/famlin/commit/f267c25d409f33c9392e71fd7e8a7527ea7cf8f3))
+* **web:** conditionally render inbox sections based on conversation availability ([cb7f479](https://github.com/TimVanOnckelen/famlin/commit/cb7f4792ec6637d799f2f6877be86113dc0cdd74))
+* **webhooks:** address review findings ([#500](https://github.com/TimVanOnckelen/famlin/issues/500)) ([660b2c4](https://github.com/TimVanOnckelen/famlin/commit/660b2c43ecad7aad2e7b3bd553fbb8f890168bd2))
+* **webhooks:** satisfy prefer-const in sender ([#500](https://github.com/TimVanOnckelen/famlin/issues/500)) ([553657a](https://github.com/TimVanOnckelen/famlin/commit/553657ac71d3038f47d54e1844d6e4bbaf8d3d53))
+* **web:** improve accessibility and styling for new message button and modal header ([5dc1b8e](https://github.com/TimVanOnckelen/famlin/commit/5dc1b8e5381637a02e99f0fa12098b99291af04b))
+* **web:** refresh chat inbox while open ([2fbcd6b](https://github.com/TimVanOnckelen/famlin/commit/2fbcd6bb498445e5fe71bf89c89b5385013a87f6))
+* **web:** select a usable chat destination ([101c084](https://github.com/TimVanOnckelen/famlin/commit/101c0843dd27068c24df8cf5bb93e61f3c231ced))
+* **web:** simple fix for reply-to and delete-message action buttons ([a243ca0](https://github.com/TimVanOnckelen/famlin/commit/a243ca02f8f5f85521146d6ae4de430035fdf152))
+* **web:** simplify conversation selection logic in DirectMessagesChatPage ([2d06f47](https://github.com/TimVanOnckelen/famlin/commit/2d06f472ebce8e35139650b3fd7dc7f42866fb49))
+* **web:** update recipient picker styles and add close button ([eecd4f5](https://github.com/TimVanOnckelen/famlin/commit/eecd4f59886e3483a6a0a9ab76bc77d5e3e9641e))
+
+
+### Performance Improvements
+
+* **chat:** cache upload conversation access ([472f9c6](https://github.com/TimVanOnckelen/famlin/commit/472f9c60c78b0bb3c082833458ed4c04f343551c))
+* **chat:** narrow conversation summary queries ([d233edf](https://github.com/TimVanOnckelen/famlin/commit/d233edf062bae5cbbcb794fb80d6c927c54b6efb))
+
+## [0.10.1](https://github.com/TimVanOnckelen/famlin/compare/v0.10.0...v0.10.1) (2026-11-28)
+
+
+### Features
+
+* **api-client:** calendar feed client and calendarFeed feature id ([#499](https://github.com/TimVanOnckelen/famlin/issues/499)) ([77cfb65](https://github.com/TimVanOnckelen/famlin/commit/77cfb65aebece4dea0be8f2d6f654ee5fb848b52))
+* **backend:** personal iCal feed of family events ([#499](https://github.com/TimVanOnckelen/famlin/issues/499)) ([9a9fed0](https://github.com/TimVanOnckelen/famlin/commit/9a9fed00ebd57497ed71bec3c2c001a82eebadc3))
+* **media:** face tags on uploaded photos via the Immich upload mirror ([418e49d](https://github.com/TimVanOnckelen/famlin/commit/418e49dbeffb59694811f88a398f31a79df5396b))
+* **media:** face tags on uploaded photos via the Immich upload mirror ([82b0284](https://github.com/TimVanOnckelen/famlin/commit/82b02846cb1f5e54574d7bc02811d0a404372d0a))
+* **mobile:** calendar subscription section on the profile screen ([#499](https://github.com/TimVanOnckelen/famlin/issues/499)) ([75f093e](https://github.com/TimVanOnckelen/famlin/commit/75f093e18d37ab1632ee61d72ef5a4a5b3206122))
+* personal iCal feed of family events ([44da1c3](https://github.com/TimVanOnckelen/famlin/commit/44da1c32538d0d2f8c222751dc1c67c7895e2515))
+* **web:** calendar subscription section on the profile page ([#499](https://github.com/TimVanOnckelen/famlin/issues/499)) ([cb9a512](https://github.com/TimVanOnckelen/famlin/commit/cb9a512005bd937d4f229eaae9ac8ea3f81219d9))
+
+
+### Bug Fixes
+
+* **api-client:** mark calendar feed calls as requiring the calendarFeed feature ([1fb9b97](https://github.com/TimVanOnckelen/famlin/commit/1fb9b9789333a82dbaddd2c0acc6c4779fe4cb4e))
+* **calendar-feed:** address review findings ([#499](https://github.com/TimVanOnckelen/famlin/issues/499)) ([0b68542](https://github.com/TimVanOnckelen/famlin/commit/0b68542c3550b9d68a7336d7adf775423632e03f))
+* derive seed database URL from Docker secrets ([a530152](https://github.com/TimVanOnckelen/famlin/commit/a530152da181dabb552bfbf32620e226c23e8ac4))
+* **i18n:** add missing Spanish translations ([f6d7ceb](https://github.com/TimVanOnckelen/famlin/commit/f6d7ceb3a0dffffcae46ac49d937587ad102dcad))
+* **mobile:** align @tanstack/react-query with the root workspace (5.108.2) ([1a1c20b](https://github.com/TimVanOnckelen/famlin/commit/1a1c20b3e066b985f317699ecb746cbfe5fe1675))
+* **mobile:** align @tanstack/react-query with the root workspace (5.108.2) ([44fdac6](https://github.com/TimVanOnckelen/famlin/commit/44fdac6d9caf30ecf3b6367a281ccbbc249bde02))
+* **mobile:** align Expo SDK packages with expo 58.1 and restore @babel/core 7 ([182799f](https://github.com/TimVanOnckelen/famlin/commit/182799f063f2f9e719eb5d1e8b0fafbd0931ee4c))
+* **mobile:** align Expo SDK packages with expo 58.1 and restore @babel/core 7 ([af1fa40](https://github.com/TimVanOnckelen/famlin/commit/af1fa40b40d985ebed7ca595980cd6207fdf4146))
+* **mobile:** more accurate scroll diagnostics on 120 Hz iPhones, stop clipping feed cards on iOS ([11aee21](https://github.com/TimVanOnckelen/famlin/commit/11aee21e90ba019f902c5a8ee1abac6a1e0158be))
+* **mobile:** stop counting a still feed in scroll diagnostics and break down late frames ([9744993](https://github.com/TimVanOnckelen/famlin/commit/974499372a430da771609e672d331d6aadc8e34a))
+
+
+### Performance Improvements
+
+* **mobile:** only clip off-screen feed cards on Android ([2b51084](https://github.com/TimVanOnckelen/famlin/commit/2b510845e81036a153d66da2acf3ce63b3e955ab))
+
+## [0.10.0](https://github.com/TimVanOnckelen/famlin/compare/v0.9.2...v0.10.0) (2026-11-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **backend:** posts now accept at most maxAttachments (default 10) photos/videos instead of 20; raise maxAttachments in the admin settings to allow more.
+
+### Features
+
+* add server-side filtering for user list with search, group, and role options; update documentation ([0120f8a](https://github.com/TimVanOnckelen/famlin/commit/0120f8a9431e9a36598633b336c7ef66d958e754))
+* **admin:** integrations section (work in progress, awaiting review) ([df141af](https://github.com/TimVanOnckelen/famlin/commit/df141af8fdfc62f4ae39a07fd7b35f3ea7115704))
+* **admin:** translate and document the integrations section ([d7c53d8](https://github.com/TimVanOnckelen/famlin/commit/d7c53d838a3e46413e583143891671223d168107)), closes [#459](https://github.com/TimVanOnckelen/famlin/issues/459)
+* **backend:** admin-configurable attachment, video duration and upload size limits ([#436](https://github.com/TimVanOnckelen/famlin/issues/436)) ([d96337e](https://github.com/TimVanOnckelen/famlin/commit/d96337eafe2e293af5b946021875e8293587ad59))
+* encrypted backups with a generated key and emergency kit ([#495](https://github.com/TimVanOnckelen/famlin/issues/495)) ([ce2a424](https://github.com/TimVanOnckelen/famlin/commit/ce2a4247827842df27b27e189036f648d239831f))
+* encrypted backups with a generated key and emergency kit ([#495](https://github.com/TimVanOnckelen/famlin/issues/495)) ([665a94f](https://github.com/TimVanOnckelen/famlin/commit/665a94fa0ca912cfdd9a3add9863ba7daa3e22fc))
+* enhance admin UI with tabs for groups, circles, and invites; add feature chips and update translations ([077c774](https://github.com/TimVanOnckelen/famlin/commit/077c774df55637b1d36f8f6fefa5454f42a6e6f4))
+* enhance members page with search and filter functionality ([ca0d366](https://github.com/TimVanOnckelen/famlin/commit/ca0d36653a5da8dd962f9aca11390508d26aff6d))
+* **mobile:** add Spanish translation ([186e6ee](https://github.com/TimVanOnckelen/famlin/commit/186e6ee65a19a0abd74322db681dee8a4feda1bb))
+* **mobile:** create and RSVP to event posts ([0117dcd](https://github.com/TimVanOnckelen/famlin/commit/0117dcdba5b7c9b300bdf908934fb361ffb9fa9f))
+* **mobile:** create and RSVP to event posts ([d93d30c](https://github.com/TimVanOnckelen/famlin/commit/d93d30ccd3b4449f9a3bb8c8d82abb9e9fdefc7c))
+* **mobile:** follow the server's attachment, video length and upload size limits ([#436](https://github.com/TimVanOnckelen/famlin/issues/436)) ([fdcce60](https://github.com/TimVanOnckelen/famlin/commit/fdcce60c937a2118934250a9446e9f2ac16fb421))
+* opt-in per-family mirror of Famlin uploads into Immich ([16d012e](https://github.com/TimVanOnckelen/famlin/commit/16d012e90705193b40886872ae6471904ae6d9e7))
+* opt-in per-family mirror of Famlin uploads into Immich ([f1ac5c6](https://github.com/TimVanOnckelen/famlin/commit/f1ac5c6bb10fb8f28517c000b1f4a320e40bf250))
+* optimize admin UI components and enhance documentation clarity ([dee7a9f](https://github.com/TimVanOnckelen/famlin/commit/dee7a9fff2b63ebf03aac08fe5b68a485da3d06d))
+* optimize admin UI with dropdown menu and system alerts integration ([98c2503](https://github.com/TimVanOnckelen/famlin/commit/98c2503f0b7802798326329fe6d3aa9886b7710f))
+* paginate a post's comment thread, opt-in ([#130](https://github.com/TimVanOnckelen/famlin/issues/130)) ([3187880](https://github.com/TimVanOnckelen/famlin/commit/31878806cfac902d59b7b1939dbe644d7759147f))
+* paginate a post's comment thread, opt-in ([#130](https://github.com/TimVanOnckelen/famlin/issues/130)) ([6692435](https://github.com/TimVanOnckelen/famlin/commit/66924351bce51aad35f34640976cbc765c47dfb3))
+* translate web, admin and backend to Spanish ([bff30f1](https://github.com/TimVanOnckelen/famlin/commit/bff30f1b97b6d61cbcaaec61bb4259afe62da865))
+* **web,admin:** configurable upload limits in the composer and admin settings ([#436](https://github.com/TimVanOnckelen/famlin/issues/436)) ([594a17d](https://github.com/TimVanOnckelen/famlin/commit/594a17d7b3be6c6123aa588ce6bf3b691b84f8bb))
+
+
+### Bug Fixes
+
+* **admin:** address review of the integrations section ([675ea89](https://github.com/TimVanOnckelen/famlin/commit/675ea89f1987144a9d8d6443cefbcd5c843bc4e3))
+* **admin:** refine Spanish translation terms ([68d48be](https://github.com/TimVanOnckelen/famlin/commit/68d48be75c7b722bdd45282b2dd1ff1d292f226f))
+* **backend:** type Apple token payload via jwtVerify generic for jose 6.2.17 ([f495b4d](https://github.com/TimVanOnckelen/famlin/commit/f495b4d36d82d9221d673a8fa2b92e30075fca6d))
+* batch uploads above 10 files, allow edits of over-limit posts, align docs ([#436](https://github.com/TimVanOnckelen/famlin/issues/436)) ([75c9e58](https://github.com/TimVanOnckelen/famlin/commit/75c9e5870bfffb0a49daf894662567f48b7b4b51))
+* confirm the kit before a new backup key is used, and review fixes ([#495](https://github.com/TimVanOnckelen/famlin/issues/495)) ([146f83d](https://github.com/TimVanOnckelen/famlin/commit/146f83dbb782eddb041f6e7fdcc035fcb43a0f88))
+* **deps:** keep docs' nested picomatch at the version main already ships ([3f8e332](https://github.com/TimVanOnckelen/famlin/commit/3f8e33220c1ff7ea8c17a1d10c507b88c21031a7))
+* **deps:** keep mobile lockfile installable with npm ci ([1dbf2c1](https://github.com/TimVanOnckelen/famlin/commit/1dbf2c1257aa36c0d3191126da8324c7769b5bb1))
+* **deps:** narrow the docs change to serialize-javascript ([3cf8926](https://github.com/TimVanOnckelen/famlin/commit/3cf89261db0f7d10098615ed959fb1a9ddc73a97))
+* **deps:** resolve fixable Dependabot security alerts ([a180ebb](https://github.com/TimVanOnckelen/famlin/commit/a180ebbe322150e4ecf150595a50d7f15a9a1923))
+* **deps:** resolve fixable Dependabot security alerts ([72d5fe5](https://github.com/TimVanOnckelen/famlin/commit/72d5fe59e15b39f2cffe8afe1bd81d8c4ac5d6d6))
+* harden the Immich upload mirror after review ([a4b3453](https://github.com/TimVanOnckelen/famlin/commit/a4b3453702903a20e0af4eba2a610d796754efb8))
+* **i18n:** refine Spanish translations for trip and check-in sections ([035f3be](https://github.com/TimVanOnckelen/famlin/commit/035f3be917e30780ea3544d669ccfe9095f06bd9))
+* **mobile:** judge the JS thread's scroll frames against its own tick rate ([312f3f4](https://github.com/TimVanOnckelen/famlin/commit/312f3f43c5fc80a5ae0de8168fa7c78cbb13bd1e))
+* optimize query structure for admin user search functionality ([2c1212f](https://github.com/TimVanOnckelen/famlin/commit/2c1212f9c6b551e1c0dc88323ecc04f8a5b89612))
+
+
+### Performance Improvements
+
+* **mobile:** fix JS-thread scroll diagnostics on 120 Hz phones, widen feed window ([5e52a40](https://github.com/TimVanOnckelen/famlin/commit/5e52a40e4a8d56feb49255c4e82c4c207d0d837c))
+* **mobile:** keep more feed cards mounted around the viewport ([0dac349](https://github.com/TimVanOnckelen/famlin/commit/0dac34988aeec51693b0ccf75e23b1ae9c42f603))
+
+## [0.9.2](https://github.com/TimVanOnckelen/famlin/compare/v0.9.1...v0.9.2) (2026-11-16)
+
+
+### Features
+
+* **admin:** Backups page with restore onto a running server ([4190968](https://github.com/TimVanOnckelen/famlin/commit/41909683ec7f7ca5c4bfda519dc5a0ae5b5def7b))
+* **backend:** stream Immich videos via Immich's transcoded playback ([4f8fe26](https://github.com/TimVanOnckelen/famlin/commit/4f8fe263b034abcd039326485b24c8a46e8a100b)), closes [#419](https://github.com/TimVanOnckelen/famlin/issues/419)
+* **backup:** one Famlin backup format with restore from the setup screen ([9affbf4](https://github.com/TimVanOnckelen/famlin/commit/9affbf4af5e85bb506190ff5c63f4081a933b386))
+* **mobile:** add hidden feed scroll diagnostics for test builds ([7ebd332](https://github.com/TimVanOnckelen/famlin/commit/7ebd3328be39fbbe110a4f43e5e84796cf2b3c65))
+* **mobile:** local development app variant that installs next to the store app ([025c41d](https://github.com/TimVanOnckelen/famlin/commit/025c41de80dce333279c8d39b12d058899fa7d08)), closes [#352](https://github.com/TimVanOnckelen/famlin/issues/352)
+* send feed scroll diagnostics to the server admin from every build ([d395026](https://github.com/TimVanOnckelen/famlin/commit/d3950266809c7beea0ca64985b4143328d492ae1))
+* **web:** self-host Nunito and make the web app installable ([05076be](https://github.com/TimVanOnckelen/famlin/commit/05076be7e779c04a44547dbdcfdf5d3574901163))
+* **web:** self-host Nunito and make the web app installable ([ad92d4d](https://github.com/TimVanOnckelen/famlin/commit/ad92d4d1ec0413026ccc86f97336e9a44ad0fda1)), closes [#132](https://github.com/TimVanOnckelen/famlin/issues/132)
+
+
+### Bug Fixes
+
+* **backend:** bound the email notification fan-out ([7570ced](https://github.com/TimVanOnckelen/famlin/commit/7570ced71301e4dd02a703353033b44bd8727abb))
+* **backend:** bound the email notification fan-out ([9c43adf](https://github.com/TimVanOnckelen/famlin/commit/9c43adf52afd49cad59b8f8c61bc745fa1292af4)), closes [#134](https://github.com/TimVanOnckelen/famlin/issues/134)
+* build libvips from source so sharp can move to 0.35.5 ([07e120b](https://github.com/TimVanOnckelen/famlin/commit/07e120b7e71c4baa3aca95a768f6ff9f49aafef4))
+* make secret settings write-only and API tokens non-admin by default ([b67d155](https://github.com/TimVanOnckelen/famlin/commit/b67d155bd091573dfd08f51f22410942b97c2da0))
+* make secret settings write-only and API tokens non-admin by default ([f76fb66](https://github.com/TimVanOnckelen/famlin/commit/f76fb6691b5307e9ffe7aba152041be784e433d5))
+* **mobile:** align Expo packages with the SDK's expected versions ([9542b40](https://github.com/TimVanOnckelen/famlin/commit/9542b4052f549b8f72db352656c4436118e4b84c))
+* **mobile:** align Expo packages with the SDK's expected versions ([c77322a](https://github.com/TimVanOnckelen/famlin/commit/c77322a0d855867ca9619c3b1ebdf15e3d694f67))
+* **mobile:** align Expo packages with the SDK's expected versions ([20917cd](https://github.com/TimVanOnckelen/famlin/commit/20917cd29a160399fc7d2676735b563f9cceedf3))
+* **web:** add border to incoming chat bubbles ([b2902f2](https://github.com/TimVanOnckelen/famlin/commit/b2902f2cb18622238a3a12e444a596f7be16d490))
+* **web:** Photos tab 'All families' chip showed only the first family ([200ed5a](https://github.com/TimVanOnckelen/famlin/commit/200ed5ac794e2ee816444ce57dafc65ce987c7e7))
+* **web:** Photos tab 'All families' chip showed only the first family ([79e4d65](https://github.com/TimVanOnckelen/famlin/commit/79e4d65d2476dec3118e24c22b00ffa90dd6aa1b))
+
+
+### Performance Improvements
+
+* **mobile:** cut iOS feed scroll jank from image decode and refetches ([2505f1c](https://github.com/TimVanOnckelen/famlin/commit/2505f1c648937342163420d62ebbd8471fdb9d36))
+* **mobile:** cut iOS feed scroll jank from image decode and refetches ([dc45db0](https://github.com/TimVanOnckelen/famlin/commit/dc45db0c19b3c9338aceede6717de0deacff37cd))
+
+## [0.9.1](https://github.com/TimVanOnckelen/famlin/compare/v0.9.0...v0.9.1) (2026-11-10)
+
+
+### Features
+
+* **backup:** restore a scheduled-backup dump from the setup screen ([5142c44](https://github.com/TimVanOnckelen/famlin/commit/5142c4489478b9b9597e0d8bb620a955648d073e))
+* **ci:** auto-deploy the Cloud Run demo after each dev image build ([84b7ed9](https://github.com/TimVanOnckelen/famlin/commit/84b7ed90c6951eefcbaf07d5e81b09c1e1264eb4))
+* explain the read-only demo on login screens and blocked actions ([1e8103b](https://github.com/TimVanOnckelen/famlin/commit/1e8103b5ce9a8087eb5797f2950f72f14e83f6a3))
+* gift-list wishlists for people without an account ([71d0908](https://github.com/TimVanOnckelen/famlin/commit/71d0908c79b96d51b1530c898f662dce2625b11d))
+* make the read-only demo explain itself (login notices, blocked actions, English sample data) ([c4baada](https://github.com/TimVanOnckelen/famlin/commit/c4baada117353158d39beb3a25b53c7eef480dd6))
+* richer demo data with photos, and auto-deploy the Cloud Run demo ([00b95b0](https://github.com/TimVanOnckelen/famlin/commit/00b95b0fffca6a56acdbb9462408c83fa53bed71))
+* seed the demo with content for every feature, including photos ([b47ed43](https://github.com/TimVanOnckelen/famlin/commit/b47ed435f318e426f73d2cd2551cc081eec35c67))
+* seed the demo with English sample content ([cedbe6d](https://github.com/TimVanOnckelen/famlin/commit/cedbe6d777bc0d5484bd20c26ccfa2dd14101929))
+* **web:** create and RSVP to event posts ([9ec9287](https://github.com/TimVanOnckelen/famlin/commit/9ec9287a46061c550540a7209c76223b327ce4ab))
+* **web:** create and RSVP to event posts ([41d28a9](https://github.com/TimVanOnckelen/famlin/commit/41d28a9282aa7df2bfc724351766d966d3aaf41e))
+
+
+### Bug Fixes
+
+* **backup:** restore dumps only from the server's backups volume ([fe2934b](https://github.com/TimVanOnckelen/famlin/commit/fe2934b0aeb9133c3c758539b3f2e27b99fd03eb))
+* **deps:** align workspace TanStack Query versions with mobile ([fad6a44](https://github.com/TimVanOnckelen/famlin/commit/fad6a449a79d4b17fbe1bb793a6f7999ac7ccaf2))
+* **export:** don't crash on missing media and close streams on any disconnect ([96336e6](https://github.com/TimVanOnckelen/famlin/commit/96336e63cd86fc3a9ec79f88cd763b9dcc989f70))
+* **export:** stream the data export as a native browser download ([d2492dc](https://github.com/TimVanOnckelen/famlin/commit/d2492dc3dadd9e58a6ab72a9a57c508ae387cedb))
+* **i18n:** add the French event strings missing from the backend and admin ([985b8ce](https://github.com/TimVanOnckelen/famlin/commit/985b8ce50768b0e326c9619f1426ea3b07be6420))
+* **i18n:** use Tim's Dutch wording for the event type description ([84228a5](https://github.com/TimVanOnckelen/famlin/commit/84228a57054e846e867c07f8e5c5cc3d49b8094f))
+* updated architecure docs to be less clumsy and over detailed ([9750cc8](https://github.com/TimVanOnckelen/famlin/commit/9750cc89f5b52a08cece33fd46a53922da4db175))
+* warnings and tips now render correctly ([40325b0](https://github.com/TimVanOnckelen/famlin/commit/40325b004d3fc0b5336bca91352a914519bcb7ac))
+
 ## [0.9.0](https://github.com/TimVanOnckelen/famlin/compare/v0.8.7...v0.9.0) (2026-11-08)
 
 

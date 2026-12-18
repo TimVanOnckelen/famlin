@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { getUploadUrl } from '@/api/uploads'
 import { colors } from '@/constants/colors'
+import { fonts } from '../constants/fonts'
 
 interface AvatarProps {
   name: string
@@ -32,7 +33,10 @@ function getAvatarColor(name: string) {
 export function Avatar({ name, avatarUrl, size = 44 }: AvatarProps) {
   // Retried without the variant if the thumbnail 404s — for avatar uploads
   // that predate server-side thumbnail generation.
-  const [fellBack, setFellBack] = useState(false)
+  // Keyed on the URL, not a plain flag: a recycled FlashList cell (the feed)
+  // reuses this component for another person without remounting it.
+  const [fellBackFor, setFellBackFor] = useState<string | null>(null)
+  const fellBack = !!avatarUrl && fellBackFor === avatarUrl
   const dimensionStyle = { width: size, height: size, borderRadius: size / 2 }
 
   if (avatarUrl) {
@@ -49,7 +53,7 @@ export function Avatar({ name, avatarUrl, size = 44 }: AvatarProps) {
         cachePolicy="memory-disk"
         recyclingKey={avatarUrl}
         onError={() => {
-          if (!isExternal && !fellBack) setFellBack(true)
+          if (!isExternal && !fellBack) setFellBackFor(avatarUrl)
         }}
       />
     )
@@ -71,7 +75,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     color: colors.white,
   },
 })

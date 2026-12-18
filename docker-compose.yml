@@ -89,6 +89,8 @@ services:
       # sets (and overwrites) X-Forwarded-*, e.g. nginx/Caddy/Traefik in front
       # of it — see backend/.env.example.
       TRUST_PROXY: ${TRUST_PROXY:-false}
+      DB_POOL_MAX: ${DB_POOL_MAX:-20}
+      DB_STORAGE_POOL_MAX: ${DB_STORAGE_POOL_MAX:-8}
       # Media backend and optional previous storage for online migration.
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       S3_BUCKET: ${S3_BUCKET:-}

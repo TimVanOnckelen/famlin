@@ -13,17 +13,83 @@ Choose which activity you want to hear about in **Profile → Notifications**. P
 
 ## Update your profile
 
-From **Profile**, you can change your profile photo, choose the app's display language, review your gift lists, and manage account settings. Famlin's interface is available in English, Dutch, Simplified Chinese, European Portuguese, and French.
+From **Profile**, you can change your profile photo, choose the app's display language, review your gift lists, and manage account settings. Famlin's interface is available in English, Dutch, Simplified Chinese, European Portuguese, French, and Spanish.
+
+In the mobile app the profile is a short settings menu. At the top are your photo, name and email, your gift lists and your family links. Below them are rows that each open their own screen:
+
+- **Notifications**, **Appearance** (opens the theme store) and **Language**, which also show your current theme and language.
+- **Account** (change your password and delete your account), **Calendar subscription**, **Your data** (download an export) and **Devices** (what the app shares with your server).
+- **About**: the server you're connected to, the app version and the **Advanced** settings.
+
+**Log out** sits at the bottom. A row only appears when your server supports that feature.
 
 On web, the **Personal details** section lets you edit your name and email address. Select **Save details** to apply both changes. The email must be valid and cannot already belong to another account; if it is taken, neither field is changed. For password sign-in, use the new email address next time you log in.
 
-If your account uses password sign-in, you can change your password from your profile. You can also request a downloadable export of your Famlin data or delete your account. Account deletion is permanent; review the confirmation carefully before proceeding.
+If your account uses password sign-in, you can change your password from your profile (on mobile, under **Profile → Account**). You can also request a downloadable export of your Famlin data or delete your account. Account deletion is permanent; review the confirmation carefully before proceeding.
 
 In the web app, the **Connect your phone** section of your profile shows a QR code for this server. Scan it with your phone's camera to open the Famlin app pointed at the right server; see [Connecting the mobile app with a QR code](./inviting-family.md#connecting-the-mobile-app-with-a-qr-code).
 
+## Appearance and themes
+
+A **theme** changes how Famlin looks: colours, corners and shadows, but not what the app does. In **Profile → Appearance** you see which theme you use and a **Change** button that opens the **theme store**: a page of cards, each with a small drawing of the theme, its name, a short description, who made it ("by *name*", linked to the author's GitHub page on the web when they gave one) and a **Modern** or **Retro** label. Use the **All / Modern / Retro** chips at the top to narrow the list, **Apply** to switch, or **Preview** to try a theme on this page first (a bar at the bottom shows **Previewing …** with **Apply** and **Cancel**; leaving the page also cancels it). Until you pick something yourself you follow the **server default**, which is whatever theme your server administrator has chosen; once you have picked one, **Use the server default** under the cards takes you back.
+
+- **Famlin** is the standard look: calm teal and soft, rounded cards. It is the only theme built into Famlin; the others below come from the **official Famlin theme catalog**, which your administrator adds to the server (see [Themes](./admin-configuration.md#themes)).
+- **Social** is a familiar social-network look: a cool grey background, white cards and blue accents. On a wide screen the navigation moves to a bar along the top, with a search field next to the logo, and on screens wide enough the feed gets a left column of links (Members, Photos, Favorites, Family Wiki and your families, which filter the feed), a "What's new with the family?" box at the top for starting a post, and the side panel on the right; on a phone the tabs sit at the top and posts run edge to edge.
+- **Glossy '07** is a shiny retro look with pinstripes, glossy bars and a black tab bar.
+- **Classic 95** is a retro desktop look: the app is one grey bevelled window with a navy title bar (showing your family's name) and a text menu tree on the web, and on a phone a Windows-style taskbar along the bottom, window title bars on every screen and sunken white wells around the feed.
+- **Glass** is a frosted, translucent look over a soft colour gradient. On a phone the tab bar and the new-post and notification buttons float over the feed, which scrolls underneath them. It has a dark variant that follows your device's light or dark setting.
+
+Themes that come from a catalog show a small **Community** label in the store, and your administrator can add other catalogs besides the official one. When the theme's author supplied **screenshots**, they are shown too: on the web as small pictures under the description (click one to enlarge it and step through the others, screenshots of the desktop layout first), and on a phone in the sheet that opens when you tap the theme (phone screenshots first). Each is marked **Desktop** or **Phone** when the author said which it shows.
+
+A theme your app is too old to draw is not listed; update the app to see it.
+
+![The theme store on the web, with the Famlin theme in use](./img/profile-appearance.png)
+
+![The feed in the Social theme](./img/theme-social-feed.png)
+
+![The feed in the Classic 95 theme](./img/theme-classic95-feed.png)
+
+![The feed in the Glass theme](./img/theme-glass-feed.png)
+
+![The feed in the Glossy '07 theme](./img/theme-glossy07-feed.png)
+
+On the web a theme applies the moment you apply it. On mobile, the **Appearance** row on your profile opens the **Themes** screen with the same cards; tapping one opens a sheet that offers **Restart and apply** or **Next time I open Famlin**. A theme only changes when the app starts, so either way you need to close Famlin completely and open it again to see it (the app tells you so, and your choice is already saved); it never changes while you are using it. Your choice belongs to your account, so it follows you to every device you sign in on. The Appearance section (on mobile, the Appearance row) only shows up when your server offers more than one theme.
+
+If your administrator stops offering a theme you picked, you see the server default instead, and your choice comes back if the theme is offered again. If your family has its own [brand colour](./admin-configuration.md#branding), it stays the accent colour in every theme; the theme only changes the neutrals (backgrounds, cards, text and borders), the shapes and the layout.
+
+## Family links
+
+Your server administrator can add links to your family's other services, such as webmail or a family tree. You'll find them under **Family links** on your profile, and on a wide screen also at the bottom of the web app's sidebar. Some links may only be shown to members of certain families.
+
+![Family links in the web app's sidebar and on the profile page](./img/family-links-web.png)
+
+## Report a slow feed (mobile)
+
+If scrolling through the feed stutters on your phone, you can measure it and send the result to whoever runs your Famlin server:
+
+1. Open **Profile → About** and, under **Advanced**, switch on **Report scrolling performance**.
+2. Go to the feed. A bar appears above it; press **Start**, scroll the way you normally would for about 20 seconds, then press **Stop**.
+3. Press **Send to admin** to send the result to your server's admin, or **Share** to send it yourself (for example by message or email). Press **✕** on the bar to switch it off; it also switches off when you close the app.
+
+Nothing is sent until you press one of those buttons, and the report goes only to your own Famlin server, never to the Famlin developers. It contains your phone model, system and app version and numbers about the scroll (how many frames were late, how many posts and photos you scrolled past), but no posts, photos, names or the server address. The admin sees who sent it; reports are deleted after 30 days.
+
 ## Family members and server administration
 
-Open a family's member list to see who belongs to it. In the web app, **Members** in your avatar menu (or the `g` then `m` keyboard shortcut) opens a page listing every family you belong to, plus the circles you're in. Inviting someone new and configuring groups, enabled features, notifications, or storage are administrator tasks; see [Inviting family members](./inviting-family.md) and [Admin configuration](./admin-configuration.md).
+Open a family's member list to see who belongs to it. In the web app, **Members** in your avatar menu (or the `g` then `m` keyboard shortcut) opens a page listing every family you belong to, plus the circles you're in. You can filter the page: type in the search box to find people by name across your families and circles, use the family chips to show only certain families, or turn on **Admins only** to see just the server administrators, who carry an **Admin** badge (circles have no roles, so they're hidden while that filter is on). Every family member can see who the server administrators are. Family admins carry a **Family admin** badge and can invite people, remove ordinary members, manage circles and change their family's settings from the app (see [Managing users and content](./managing-users-and-content.md#groups)). Configuring other groups, enabled features, notifications, or storage are administrator tasks; see [Inviting family members](./inviting-family.md) and [Admin configuration](./admin-configuration.md).
+
+### Managing your family as a family admin
+
+If you're a family admin, that family's section on the web **Members** page shows **Invites**, **Family settings** and **Manage circles**, plus **Make admin** / **Remove admin** and **Remove** next to each member. On mobile, open the family's member list: **Actions** next to a member offers the same choices, and **Manage** in the header opens the family's settings, invites and circles. You can't remove server admins or other family admins, and when you step down as the last family admin the app asks you to confirm first.
+
+![A family's section on the Members page, seen by a family admin](./img/web-members-family-admin.png)
+
+- **Invites**: create a link (optionally for one email address, and optionally expiring after a number of days), copy it, or revoke it. Each invite shows who created it and whether it has been used.
+- **Family settings**: the family's name and description, whether chat and stories are on, and which post types members may create.
+- **Manage circles**: create, rename and delete circles and choose who is in them. As with server admins, you manage who is in a circle but can't read its posts unless you're a member. Deleting a circle that still has posts or wiki pages asks again and tells you how many will be deleted.
+
+<img src={require('./img/web-family-invites.png').default} alt="The Invites dialog" width="360" />
+<img src={require('./img/web-family-settings.png').default} alt="The Family settings dialog" width="360" />
+<img src={require('./img/web-family-circles.png').default} alt="The Manage circles dialog" width="360" />
 
 ## Crop your profile photo on web
 

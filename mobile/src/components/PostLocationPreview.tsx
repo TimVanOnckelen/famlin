@@ -3,7 +3,12 @@ import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native'
 
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
-import { LeafletMap } from '@/components/LeafletMap'
+import { StaticMap } from '@/components/StaticMap'
+import { openStreetMapLink } from '@famlin/api-client'
+import { mapsEnabled, useMapConfig } from '@/hooks/useMapConfig'
+import { mapAttributionText } from '@/utils/mapConfig'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 interface PostLocationPreviewProps {
   latitude: number
@@ -12,22 +17,47 @@ interface PostLocationPreviewProps {
   mapHeight?: number
 }
 
+// The post's location: a small, non-interactive map when the server draws
+// maps (its own tile server or OpenStreetMap), otherwise just the place name.
+// StaticMap draws plain tiles rather than a Leaflet WebView, which is cheap
+// enough for a scrolling feed. Only an OpenStreetMap server makes it a link to
+// openstreetmap.org; with maps off or a custom tile server nothing here
+// contacts OpenStreetMap.
 export function PostLocationPreview({ latitude, longitude, locationName, mapHeight = 140 }: PostLocationPreviewProps) {
-  function openInBrowser() {
-    Linking.openURL(`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`)
-  }
+  const config = useMapConfig()
+  const link = config ? openStreetMapLink(config, latitude, longitude) : null
 
-  return (
-    <TouchableOpacity style={styles.container} activeOpacity={0.85} onPress={openInBrowser}>
-      <View style={[styles.map, { height: mapHeight }]} pointerEvents="none">
-        <LeafletMap latitude={latitude} longitude={longitude} style={styles.map} />
-      </View>
+  const content = (
+    <>
+      {mapsEnabled(config) && (
+        <View style={[styles.map, { height: mapHeight }]} pointerEvents="none" testID="post-location-map">
+          <StaticMap
+            tileUrl={config.tileUrl}
+            attribution={mapAttributionText(config)}
+            latitude={latitude}
+            longitude={longitude}
+            style={[styles.map, { height: mapHeight }]}
+          />
+        </View>
+      )}
       <View style={styles.labelRow}>
         <Icon name="map-pin" size={14} color={colors.primary} />
         <Text style={styles.labelText} numberOfLines={1}>
           {locationName || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`}
         </Text>
       </View>
+    </>
+  )
+
+  if (!link) return <View style={styles.container}>{content}</View>
+  return (
+    <TouchableOpacity
+      style={styles.container}
+      activeOpacity={0.85}
+      onPress={() => Linking.openURL(link).catch(() => {})}
+      accessibilityRole="link"
+    >
+      {content}
     </TouchableOpacity>
   )
 }
@@ -35,7 +65,7 @@ export function PostLocationPreview({ latitude, longitude, locationName, mapHeig
 const styles = StyleSheet.create({
   container: {
     marginBottom: 12,
-    borderRadius: 12,
+    borderRadius: radii.input,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: colors.border,
@@ -53,7 +83,7 @@ const styles = StyleSheet.create({
   },
   labelText: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textTitle,
   },

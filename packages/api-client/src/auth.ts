@@ -1,3 +1,4 @@
+import type { ServerThemes } from './themes'
 import { api, getCurrentServerUrl } from './client'
 import { getStorageAdapter, TOKEN_KEY } from './storage'
 import { User, Group } from './types'
@@ -93,6 +94,7 @@ export interface NotificationPrefs {
   pushOnNewPost?: boolean
   pushOnNewComment?: boolean
   pushOnNewLike?: boolean
+  pushOnChitchat?: boolean
   pushOnStory?: boolean
   pushOnGiftList?: boolean
 }
@@ -100,7 +102,14 @@ export interface NotificationPrefs {
 export interface UpdateMeBody extends NotificationPrefs {
   name?: string
   email?: string
+  // Needed to change `email` when the account has a password
+  // (`user.hasPassword`); the server answers 403 with `code`
+  // `currentPasswordRequired`/`currentPasswordIncorrect` otherwise.
+  currentPassword?: string
   avatarUrl?: string | null
+  // A theme id the server currently offers, or null for the server default
+  // (feature `uiThemes`).
+  uiTheme?: string | null
 }
 
 export async function updateMe(data: UpdateMeBody): Promise<User> {
@@ -131,6 +140,30 @@ export interface ServerInfo {
   // with serverFeatureSupport()/serverSupports() (./features) rather than
   // reading it directly.
   features?: string[]
+  // Admin-configured upload limits (issue #436, feature `configurableLimits`),
+  // absent on older servers. Read via resolveServerLimits().
+  limits?: ServerLimits
+  // Offered themes and the server default (issue #542, feature `uiThemes`),
+  // absent on older servers. Read via resolveUiTheme() (./themes).
+  themes?: ServerThemes
+}
+
+export interface ServerLimits {
+  // Max photos/videos in one post, comment, album contribution or check-in.
+  maxAttachments: number
+  // Longest video clients should accept (enforced client-side only).
+  maxVideoDurationSeconds: number
+  // Largest single file POST /api/uploads accepts.
+  maxUploadSizeMb: number
+}
+
+// The server's defaults — and what a server without `limits` enforces in
+// practice for attachments (10 on comments/albums/check-ins; posts allowed
+// 20 there, but 10 is the safe cap) and uploads (200 MB).
+const DEFAULT_LIMITS: ServerLimits = { maxAttachments: 10, maxVideoDurationSeconds: 120, maxUploadSizeMb: 200 }
+
+export function resolveServerLimits(serverInfo: ServerInfo | null | undefined): ServerLimits {
+  return { ...DEFAULT_LIMITS, ...serverInfo?.limits }
 }
 
 // The family's derived palette — computed server-side (one implementation

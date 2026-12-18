@@ -24,6 +24,7 @@ export type {
   NotificationPrefs,
   UpdateMeBody,
   ServerInfo,
+  ServerLimits,
   Branding,
   BrandPalette,
   BrandSemantic,
@@ -39,6 +40,7 @@ export {
   updateMe,
   fetchNotificationConfig,
   fetchServerInfo,
+  resolveServerLimits,
   getBrandingAssetUrl,
   changePassword,
   deleteAccount,
@@ -65,8 +67,14 @@ export {
   clearBrowserOidcLogin,
 } from './oidcBrowser'
 
-export type { MediaGroupAlbum, MediaAsset, MediaPerson, PhotoItem, PhotoTimelinePage } from './media'
-export { getGroupMediaAlbums, getGroupMediaPeople, getMediaAlbumAssets, getGroupPhotoTimeline } from './media'
+export type { MediaGroupAlbum, MediaAsset, MediaPerson, PhotoItem, PhotoTimelinePage, PhotoSearchPage } from './media'
+export {
+  getGroupMediaAlbums,
+  getGroupMediaPeople,
+  getMediaAlbumAssets,
+  getGroupPhotoTimeline,
+  searchGroupPhotos,
+} from './media'
 
 // Legacy Immich-only equivalents of ./media — see the note in ./immich.ts.
 export type { ImmichGroupAlbum, ImmichAsset } from './immich'
@@ -90,6 +98,7 @@ export type {
   ReactionType,
   User,
   Group,
+  GroupMemberRole,
   Post,
   PostPerson,
   PostReactor,
@@ -112,6 +121,7 @@ export type {
   AlbumPhotoMetadata,
   GiftListTypeData,
   GiftListParticipant,
+  GiftListGuest,
   GiftListEnrichment,
   GiftListItem,
   Comment,
@@ -123,6 +133,23 @@ export { patchPostInCaches } from './postCache'
 
 export type { GroupMember } from './groups'
 export { fetchGroups, fetchGroupMembers } from './groups'
+
+export type { FamilyCircle, FamilyCircleInput, FamilyInvite, FamilySettings, FamilySettingsUpdate } from './familyAdmin'
+export {
+  addFamilyCircleMember,
+  createFamilyCircle,
+  createFamilyInvite,
+  deleteFamilyCircle,
+  fetchFamilyCircles,
+  fetchFamilyInvites,
+  fetchFamilySettings,
+  removeFamilyCircleMember,
+  removeFamilyMember,
+  revokeFamilyInvite,
+  setMemberRole,
+  updateFamilyCircle,
+  updateFamilySettings,
+} from './familyAdmin'
 
 export type {
   FetchPostsParams,
@@ -157,7 +184,7 @@ export {
   closeAlbum,
 } from './posts'
 
-export type { GiftListItemBody, GiftListSettingsBody } from './giftLists'
+export type { GiftListItemBody, CreateGiftListItemBody, GiftListSettingsBody } from './giftLists'
 export {
   fetchMyGiftLists,
   fetchGiftListItems,
@@ -165,6 +192,9 @@ export {
   updateGiftListItem,
   deleteGiftListItem,
   reorderGiftListItems,
+  addGiftListGuest,
+  renameGiftListGuest,
+  removeGiftListGuest,
   updateGiftListSettings,
   setGiftListParticipants,
   drawGiftList,
@@ -201,14 +231,66 @@ export {
   wikiPostLinkMarkdown,
 } from './wikiMarkdown'
 
-export type { CreateCommentBody, UpdateCommentBody } from './comments'
-export { fetchComments, createComment, updateComment, deleteComment, reactToComment } from './comments'
+export type { CreateCommentBody, UpdateCommentBody, CommentsPage, CommentKind } from './comments'
+export {
+  fetchComments,
+  fetchCommentsPage,
+  flattenCommentPages,
+  patchCommentInCaches,
+  addCommentToCaches,
+  pagedCommentsQueryKey,
+  commentMatchesKind,
+  COMMENTS_PAGE_SIZE,
+  createComment,
+  updateComment,
+  deleteComment,
+  reactToComment,
+} from './comments'
 
 export type { CommentGroup } from './commentGroups'
-export { MAX_COMMENT_ATTACHMENTS, commentAttachments, groupCommentAttachments } from './commentGroups'
+export { commentAttachments, groupCommentAttachments } from './commentGroups'
 
-export type { ChatMessage, ChatMessagesPage, CreateChatMessageBody, ChatMessageKind } from './chat'
-export { fetchChatMessages, sendChatMessage, deleteChatMessage, markChatRead, fetchChatUnreadCounts } from './chat'
+export type {
+  ChatMessage,
+  ChatMessagesPage,
+  CreateChatMessageBody,
+  ChatMessageKind,
+  ChatMessageReply,
+  SendChatMessageBody,
+  ChatEligiblePerson,
+  ChatPeoplePage,
+  ChatConversationKind,
+  ChatConversationParticipant,
+  ChatConversationLastMessage,
+  ChatConversation,
+  ChatConversationInboxItem,
+  ChatConversationsPage,
+  ChatConversationList,
+  CreateChatConversationBody,
+  ChatConversationMessage,
+  ChatConversationMessagesPage,
+  FetchChatConversationMessagesParams,
+  ChatConversationUnreadCounts,
+} from './chat'
+export {
+  fetchChatMessages,
+  sendChatMessage,
+  deleteChatMessage,
+  markChatRead,
+  fetchChatUnreadCounts,
+  fetchChatPeople,
+  fetchChatConversations,
+  createChatConversation,
+  fetchChatConversationMessages,
+  sendChatConversationMessage,
+  markChatConversationRead,
+  fetchChatConversationUnreadCounts,
+  isChatEncryptionSupported,
+  chatConversationsQueryKey,
+  chatPeopleQueryKey,
+  chatMessagesQueryKey,
+  chatUnreadConversationsQueryKey,
+} from './chat'
 
 export {
   fetchNotifications,
@@ -221,9 +303,19 @@ export { registerPushToken, unregisterPushToken } from './pushTokens'
 
 export type { DevicePlatform, PushPermission, DevicePayload, MemberDevice } from './devices'
 export { reportDevice, unregisterDevice, fetchMyDevices } from './devices'
+export type {
+  DiagnosticFrameStats,
+  FeedScrollReportData,
+  FeedScrollDiagnosticReport,
+  DiagnosticReportPayload,
+} from './diagnostics'
+export { sendDiagnosticReport } from './diagnostics'
 
 export type { ApiToken, CreatedApiToken } from './apiTokens'
 export { fetchApiTokens, createApiToken, revokeApiToken } from './apiTokens'
+
+export type { CalendarFeedStatus, CreatedCalendarFeed } from './calendarFeed'
+export { fetchCalendarFeed, createCalendarFeed, revokeCalendarFeed } from './calendarFeed'
 
 export type {
   Story,
@@ -259,3 +351,38 @@ export { fetchMyCircles, fetchCircleMembers, leaveCircle } from './circles'
 export type { UploadProcessing } from './uploads'
 
 export type { UploadResult, UploadSessionMedia } from './uploads'
+
+// Opt-in member themes (issue #542).
+export type {
+  ThemePlatform,
+  ThemeMinClient,
+  ThemeAuthor,
+  ThemeOption,
+  ServerThemes,
+  ThemeSummary,
+  ThemeScreenshot,
+  ThemeTokens,
+  ThemeCatalog,
+  ResolvedTheme,
+  ThemeLayout,
+  WebNav,
+} from './themes'
+export {
+  DEFAULT_UI_THEME,
+  fetchThemes,
+  resolveUiTheme,
+  localizedThemeText,
+  isCommunityTheme,
+  themeAuthorUrl,
+  themeScreenshotUrl,
+  screenshotsFor,
+  resolveThemeLayout,
+  STYLE_LAYOUT_DEFAULTS,
+  THEME_LAYOUT_KEYS,
+  WEB_NAV_VALUES,
+} from './themes'
+// Admin-configured navigation links (issue #582).
+export type { NavLink } from './navLinks'
+export { fetchNavLinks } from './navLinks'
+export type { MapConfig, MapProvider } from './maps'
+export { DEFAULT_MAP_CONFIG, fetchMapConfig, openStreetMapLink } from './maps'

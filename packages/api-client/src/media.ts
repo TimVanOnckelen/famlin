@@ -88,3 +88,27 @@ export async function getGroupPhotoTimeline(
   })
   return response.data
 }
+
+// Smart photo search (issue #421, server feature `smartPhotoSearch`): Immich's
+// CLIP search ("beach", "birthday cake") over the group's linked Immich albums
+// only. Items are in relevance order (best match first), not by date, in the
+// same shape as the photo timeline so the same viewer works on them.
+// `searchable` is false when the group has no linked Immich album — nothing
+// can be searched, and clients show that rather than "no results".
+export interface PhotoSearchPage {
+  items: PhotoItem[]
+  nextCursor: string | null
+  searchable: boolean
+}
+
+export async function searchGroupPhotos(
+  groupId: string,
+  q: string,
+  opts?: { cursor?: string; take?: number; personId?: string }
+): Promise<PhotoSearchPage> {
+  // requires-feature: smartPhotoSearch
+  const response = await api.get<PhotoSearchPage>(`/media/groups/${groupId}/search`, {
+    params: { q, cursor: opts?.cursor, take: opts?.take, personId: opts?.personId },
+  })
+  return response.data
+}

@@ -1,5 +1,7 @@
+import { MAP_PROVIDERS, MAX_MAP_ATTRIBUTION_LENGTH, isValidGeocodingUrl, isValidTileUrl } from './services/maps.js'
 import { z } from 'zod'
 import { SUPPORTED_LANGUAGES } from './i18n/index.js'
+import { MAX_NAV_LINKS, navLinkSchema } from './services/navLinks.js'
 
 // Matches exactly what routes/uploads.ts writes: /uploads/<uuid>.<allowed-ext>.
 // Rejects arbitrary external URLs so a post/comment can't point at a
@@ -14,6 +16,10 @@ export const EMBEDDED_UPLOAD_PATH_REGEX = new RegExp(UPLOAD_PATH_SOURCE, 'g')
 // reuse the exact same "must be a /uploads/ path" check without re-deriving
 // the regex.
 export const uploadPathSchema = z.string().regex(UPLOAD_PATH_REGEX, 'Must be an uploaded asset path')
+// Static upper bound for every photo/video list (post, comment, album, trip
+// check-in) — the top of the maxAttachments setting's range. The configured
+// value is enforced per request by assertAttachmentLimit (services/settings.ts).
+export const MAX_ATTACHMENTS_CEILING = 50
 
 // Matches exactly what routes/immich.ts's legacy proxy route serves:
 // /api/immich/assets/<MediaAlbumLink cuid>/<Immich asset uuid>/<variant>.<ext>.
@@ -122,6 +128,10 @@ export const groupMemberBodySchema = z.object({
   userId: z.string(),
 })
 
+export const groupMemberRoleSchema = z.enum(['MEMBER', 'ADMIN'])
+
+export const groupMemberRoleBodySchema = z.object({ role: groupMemberRoleSchema })
+
 const locationFieldsSchema = z.object({
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
@@ -151,7 +161,7 @@ export const createPostBodySchema = z
     // routes/posts.ts, not here (this schema can't know which shape a given
     // type expects).
     typeData: z.unknown().optional(),
-    uploadedAssetUrls: z.array(assetPathSchema).max(20).optional(),
+    uploadedAssetUrls: z.array(assetPathSchema).max(MAX_ATTACHMENTS_CEILING).optional(),
     // Narrows the audience from the whole group to one Circle within it
     // (see services/circles.ts). Omitted or null = everyone in the target
     // group, which is what every client built before Circles sends.
@@ -172,10 +182,6 @@ export const createPostBodySchema = z
     path: ['circleId'],
   })
 
-// Upper bound on photos/videos in one comment. Deliberately lower than a
-// post's 20 — a comment is a reply, not an album.
-export const MAX_COMMENT_ATTACHMENTS = 10
-
 export const createCommentBodySchema = z
   .object({
     // Optional so a comment can be photo/video-only — the refine below still
@@ -189,7 +195,7 @@ export const createCommentBodySchema = z
     // attachmentUrl is the legacy single-attachment field older clients still
     // send; attachmentUrls wins when both are present (see routes/comments.ts).
     attachmentUrl: uploadPathSchema.optional(),
-    attachmentUrls: z.array(uploadPathSchema).max(MAX_COMMENT_ATTACHMENTS).optional(),
+    attachmentUrls: z.array(uploadPathSchema).max(MAX_ATTACHMENTS_CEILING).optional(),
     // IDs the client resolved from the group member list while typing "@name" —
     // the server only trusts these as a set of candidate ids and still
     // re-validates each one is a current member of the post's group.
@@ -214,13 +220,32 @@ export function normalizeCommentAttachments(body: { attachmentUrl?: string; atta
 // POST /api/chat/groups/:groupId/messages — mirrors createCommentBodySchema's
 // "at least one of content/attachmentUrl" shape (a chat message can be
 // photo/video-only too).
+const chatMessageContentShape = {
+  content: z.string().max(2000).optional(),
+  attachmentUrl: uploadPathSchema.optional(),
+}
+const requireChatMessageContent = (data: z.infer<z.ZodObject<typeof chatMessageContentShape>>) =>
+  !!data.content?.trim() || !!data.attachmentUrl
+const optionalReplyToMessageId = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined)
+
 export const createChatMessageBodySchema = z
-  .object({
-    content: z.string().max(2000).optional(),
-    attachmentUrl: uploadPathSchema.optional(),
-    replyToMessageId: z.string().optional(),
+  .object({ ...chatMessageContentShape, replyToMessageId: optionalReplyToMessageId })
+  .refine(requireChatMessageContent, {
+    message: 'content or attachmentUrl is required',
+    path: ['content'],
   })
-  .refine((data) => !!data.content?.trim() || !!data.attachmentUrl, {
+
+export const createConversationBodySchema = z.object({
+  kind: z.literal('PRIVATE'),
+  participantIds: z.array(z.string()).length(1),
+})
+
+export const createConversationMessageBodySchema = z
+  .object({ ...chatMessageContentShape, replyToMessageId: optionalReplyToMessageId })
+  .refine(requireChatMessageContent, {
     message: 'content or attachmentUrl is required',
     path: ['content'],
   })
@@ -251,7 +276,7 @@ export const updatePostBodySchema = z
     // replaces the stored one wholesale (that's how a client both adds and
     // removes). Omitted leaves the post's existing assets untouched, so a
     // text-only edit never has to resend them.
-    uploadedAssetUrls: z.array(assetPathSchema).max(20).optional(),
+    uploadedAssetUrls: z.array(assetPathSchema).max(MAX_ATTACHMENTS_CEILING).optional(),
   })
   .refine((data) => (data.latitude == null) === (data.longitude == null), {
     message: 'latitude and longitude must be provided together',
@@ -270,7 +295,7 @@ export const updateCommentBodySchema = z.object({
   // attachmentUrl is the legacy single-attachment field, same precedence as
   // createCommentBodySchema — see normalizeCommentAttachments.
   attachmentUrl: uploadPathSchema.optional(),
-  attachmentUrls: z.array(uploadPathSchema).max(MAX_COMMENT_ATTACHMENTS).optional(),
+  attachmentUrls: z.array(uploadPathSchema).max(MAX_ATTACHMENTS_CEILING).optional(),
 })
 
 export const pushTokenBodySchema = z.object({
@@ -286,6 +311,51 @@ export const devicePayloadSchema = z.object({
   pushPermission: z.enum(['granted', 'denied', 'undetermined']),
 })
 
+// A diagnostic report a member sends to their server's admin (issue #357).
+// The structured `data` is kind-specific; only feed_scroll exists today, and a
+// new kind joins the discriminated union below. Every number and string is
+// bounded so the endpoint can't be used to park arbitrary data on the server.
+const boundedCount = z.number().int().min(0).max(1_000_000)
+const boundedMs = z.number().min(0).max(10_000_000)
+const diagnosticFrameStatsSchema = z.object({
+  frames: boundedCount,
+  durationMs: boundedMs,
+  droppedFrames: boundedCount,
+  hitchMsPerSecond: z.number().min(0).max(1000),
+  worstFrameMs: boundedMs,
+  p95FrameMs: boundedMs,
+})
+export const feedScrollReportDataSchema = z.object({
+  device: z.string().max(100),
+  os: z.string().max(100),
+  app: z.string().max(100),
+  server: z.string().max(100),
+  refreshHz: z.number().min(0).max(1000),
+  ui: diagnosticFrameStatsSchema,
+  js: diagnosticFrameStatsSchema,
+  content: z.object({
+    posts: boundedCount,
+    postsWithMedia: boundedCount,
+    multiMediaPosts: boundedCount,
+    mediaItems: boundedCount,
+    videos: boundedCount,
+    byType: z
+      .record(z.string().max(40), boundedCount)
+      .refine((byType) => Object.keys(byType).length <= 30, { message: 'Too many post types' }),
+  }),
+  imageLoads: z.object({ network: boundedCount, disk: boundedCount, memory: boundedCount }),
+})
+
+export const diagnosticReportBodySchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('feed_scroll'),
+    platform: z.enum(['ios', 'android']),
+    appVersion: z.string().min(1).max(100),
+    text: z.string().min(1).max(4000),
+    data: feedScrollReportDataSchema,
+  }),
+])
+
 export const devicePathParamsSchema = z.object({
   installId: z.string().uuid(),
 })
@@ -295,6 +365,9 @@ export const createApiTokenBodySchema = z.object({
   // Omitted = the token never expires (revocable any time); capped at ten
   // years so a typo can't create an effectively-immortal "temporary" token.
   expiresInDays: z.number().int().positive().max(3650).optional(),
+  // Lets the token use its owner's admin rights. Off by default, and only an
+  // admin may turn it on — see ApiToken.adminAccess in schema.prisma.
+  adminAccess: z.boolean().optional(),
 })
 
 export const updateNotificationBodySchema = z.object({
@@ -322,7 +395,13 @@ export const notificationPrefsSchema = z.object({
 export const updateUserBodySchema = notificationPrefsSchema.extend({
   name: z.string().trim().min(1).max(100).optional(),
   email: z.string().trim().email().max(254).toLowerCase().optional(),
+  // Required to change `email` on an account that has a password (see the
+  // PATCH /me route); never stored.
+  currentPassword: z.string().max(200).optional(),
   avatarUrl: uploadPathSchema.optional().nullable(),
+  // A theme id the server offers (checked in the route), or null for the
+  // server default (issue #542).
+  uiTheme: z.string().min(1).max(100).nullable().optional(),
 })
 
 export const adminUpdateUserBodySchema = notificationPrefsSchema.extend({
@@ -364,6 +443,20 @@ export const setupBodySchema = z.object({
 // checked by restoreDump() (services/backup/restoreDump.ts).
 export const restoreDumpBodySchema = z.object({
   name: z.string().min(1).max(200),
+})
+
+// A backup in the backups volume — a Famlin backup zip or a legacy .dump; the
+// exact name patterns are checked by the route. `admin` is only needed for an
+// archive without credentials (an export from before issue #461).
+// An encrypted backup's key (issue #495): the emergency kit's text (or a
+// bare AGE-SECRET-KEY-1… line), or a passphrase-protected export's
+// passphrase. Not needed when this server already holds the key.
+export const backupKeyInputSchema = z.string().max(10_000)
+
+export const restoreBackupBodySchema = z.object({
+  file: z.string().min(1).max(200),
+  admin: setupBodySchema.optional(),
+  key: backupKeyInputSchema.optional(),
 })
 
 export const changePasswordBodySchema = z.object({
@@ -409,7 +502,9 @@ export const updateServerSettingsBodySchema = z.object({
   oidcName: z.string().max(50).optional(),
   oidcIssuer: z.string().optional(),
   oidcClientId: z.string().optional(),
-  oidcClientSecret: z.string().optional(),
+  // The credentials below are write-only: '' or omitted keeps the stored
+  // value, null removes it (see applySecretWriteRules in services/settings.ts).
+  oidcClientSecret: z.string().nullable().optional(),
   oidcScopes: z.string().optional(),
   // Comma-separated extra iOS bundle identifiers accepted as the audience of
   // a Sign in with Apple identity token, for self-hosters shipping their own
@@ -418,13 +513,14 @@ export const updateServerSettingsBodySchema = z.object({
   smtpHost: z.string().optional(),
   smtpPort: z.number().optional(),
   smtpUser: z.string().optional(),
-  smtpPass: z.string().optional(),
+  smtpPass: z.string().nullable().optional(),
   // Allows both a bare address and the "Name <email>" display-name format.
   smtpFrom: z.string().max(200).optional(),
   pushNotificationsEnabled: z.boolean().optional(),
   emailNotificationsEnabled: z.boolean().optional(),
   immichServerUrl: z.union([z.literal(''), z.string().url()]).optional(),
-  immichApiKey: z.string().optional(),
+  immichApiKey: z.string().nullable().optional(),
+  immichMirrorApiKey: z.string().nullable().optional(),
   // Absolute container-side path for the local-folder media source; empty
   // string = not configured.
   localMediaPath: z.union([z.literal(''), z.string().regex(/^\//, 'Must be an absolute path').max(500)]).optional(),
@@ -434,6 +530,33 @@ export const updateServerSettingsBodySchema = z.object({
   backupHour: z.number().int().min(0).max(23).optional(),
   backupIncludeMedia: z.boolean().optional(),
   backupRetention: z.number().int().min(1).max(365).optional(),
+  // Same ranges as LIMIT_RANGES in services/settings.ts.
+  maxAttachments: z.number().int().min(10).max(MAX_ATTACHMENTS_CEILING).optional(),
+  maxVideoDurationSeconds: z.number().int().min(10).max(1800).optional(),
+  maxUploadSizeMb: z.number().int().min(10).max(2048).optional(),
+  // Location maps (services/maps.ts). The URLs are checked here; whether a
+  // `custom` provider has a usable tile URL is decided at read time
+  // (resolveMapConfig), which shows no map rather than OpenStreetMap's.
+  mapProvider: z.enum(MAP_PROVIDERS).optional(),
+  mapTileUrl: z
+    .union([z.literal(''), z.string().trim().refine(isValidTileUrl, 'Must be an https URL with {z}, {x} and {y}')])
+    .optional(),
+  mapAttribution: z.string().trim().max(MAX_MAP_ATTRIBUTION_LENGTH).optional(),
+  mapGeocodingUrl: z
+    .union([z.literal(''), z.string().trim().refine(isValidGeocodingUrl, 'Must be an https URL without a query')])
+    .optional(),
+})
+
+// Opt-in member themes (issue #542). Ids are checked against the registry
+// in the route; famlin is always offered whether or not it's listed.
+export const updateThemesBodySchema = z.object({
+  offered: z.array(z.string().min(1).max(100)).max(100),
+  default: z.string().min(1).max(100),
+})
+
+// Custom navigation links (issue #582), in display order.
+export const updateNavLinksBodySchema = z.object({
+  links: z.array(navLinkSchema).max(MAX_NAV_LINKS),
 })
 
 // Per-family branding (issue #164, services/branding/). `color` is only
@@ -456,7 +579,9 @@ export const updateBrandingBodySchema = brandingPaletteBodySchema
 
 export const testImmichConnectionBodySchema = z.object({
   serverUrl: z.string().url(),
-  apiKey: z.string().min(1),
+  // Omitted or empty = test with the saved key, which the admin UI can no
+  // longer read back (GET /settings redacts it).
+  apiKey: z.string().optional(),
 })
 
 export const linkMediaAlbumBodySchema = z.object({
@@ -495,6 +620,20 @@ export const createInviteBodySchema = z.object({
 export const paginationQuerySchema = z.object({
   cursor: z.string().optional(),
   take: z.coerce.number().int().min(1).max(100).default(30),
+})
+
+// GET /api/posts/:postId/comments (issue #130). Pagination is opt-in: a
+// request carrying `take` or `cursor` gets `{ items, nextCursor }` (see
+// services/comments.ts's paginatedPostComments), one without either the
+// legacy bare array every pre-pagination client parses. `kind` (issue #494,
+// feature `commentKindFilter`) keeps only threads whose top-level comment is
+// of that kind, on either shape (see services/comments.ts's
+// filterThreadByKind).
+export const listCommentsQuerySchema = z.object({
+  assetUrl: z.string().optional(),
+  cursor: z.string().optional(),
+  take: z.coerce.number().int().min(1).max(100).optional(),
+  kind: z.enum(['trip_checkin', 'album_photo', 'plain']).optional(),
 })
 
 // A story is one PHOTO (video is out of scope for v1) — the same /uploads/
@@ -548,6 +687,14 @@ export const searchPostsQuerySchema = paginationQuerySchema.extend({
 export const photoTimelineQuerySchema = z.object({
   cursor: z.string().optional(),
   take: z.coerce.number().int().min(1).max(200).default(60),
+  personId: z.string().optional(),
+})
+
+// GET /api/media/groups/:groupId/search (smart photo search, issue #421).
+export const photoSearchQuerySchema = z.object({
+  q: z.string().trim().min(1).max(200),
+  cursor: z.string().optional(),
+  take: z.coerce.number().int().min(1).max(100).default(30),
   personId: z.string().optional(),
 })
 

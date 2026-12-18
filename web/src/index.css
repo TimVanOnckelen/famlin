@@ -1,4 +1,10 @@
 /* Design tokens — from design/Famlin Styleguide.dc.html (Deep Teal palette).
+   These values ARE the default `famlin` theme (issue #542). A member's theme
+   sets data-theme / data-style / data-scheme on <html> (public/theme-boot.js,
+   utils/theme.ts) and overrides tokens under those selectors only, so a page
+   without the attributes renders exactly these values. Shape, elevation and
+   type therefore go through variables too (radii, shadows, fonts): style
+   new rules with them rather than with literal px/rgba/font names.
    Keep values in sync with that file; it is the source of truth.
    Per-family branding (issue #164) overrides the brand + semantic tokens
    below (see utils/branding.ts) — so outside this file, use these variables
@@ -54,6 +60,8 @@
   --fam-danger-bg: #fdecea;
 
   --r-sm: 10px;
+  /* Text fields, selects and media thumbnails in composers. */
+  --r-input: 12px;
   --r-md: 14px;
   --r-lg: 18px;
   --r-pill: 100px;
@@ -61,6 +69,15 @@
   --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.06);
   --shadow-raised: 0 2px 12px rgba(0, 0, 0, 0.07);
   --shadow-primary: 0 4px 14px rgba(var(--fam-primary-rgb), 0.32);
+  /* The mobile-width floating "+" button. */
+  --shadow-fab: 0 4px 14px rgba(var(--fam-primary-rgb), 0.4);
+  /* A switch's knob. */
+  --shadow-knob: 0 1px 3px rgba(0, 0, 0, 0.2);
+  /* The ring a focused text field or chip draws. */
+  --fam-focus-ring: 0 0 0 3px var(--fam-primary-tint);
+
+  --fam-font-body: 'Nunito', system-ui, sans-serif;
+  --fam-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -70,7 +87,7 @@
 body {
   margin: 0;
   background: var(--fam-bg);
-  font-family: 'Nunito', system-ui, sans-serif;
+  font-family: var(--fam-font-body);
   color: var(--fam-text-body);
   font-size: 17px;
   line-height: 1.55;
@@ -180,5 +197,5 @@ input {
 .field-input:focus {
   outline: none;
   border-color: var(--fam-primary);
-  box-shadow: 0 0 0 3px var(--fam-primary-tint);
+  box-shadow: var(--fam-focus-ring);
 }

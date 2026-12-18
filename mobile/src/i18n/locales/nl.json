@@ -19,6 +19,7 @@
     "appName": "Famlin",
     "error": "Fout",
     "edited": "Bewerkt",
+    "clear": "Wissen",
     "delete": "Verwijderen",
     "edit": "Bewerken",
     "close": "Sluiten"
@@ -148,13 +149,25 @@
       "contributedBy_other": "Toegevoegd door {{name}} +{{others}} meer",
       "addPhotosCta": "Foto's toevoegen",
       "openCta": "Album openen →"
-    }
+    },
+    "love": "Liefde",
+    "commentAction": "Reageer",
+    "composerPrompt": "Wat is er nieuw in de familie?",
+    "addPhoto": "Foto toevoegen"
   },
   "search": {
     "title": "Zoeken in {{group}}",
     "placeholder": "Zoek berichten...",
     "emptyTitle": "Geen resultaten",
-    "emptySubtitle": "Probeer een andere zoekterm."
+    "emptySubtitle": "Probeer een andere zoekterm.",
+    "tabPosts": "Berichten",
+    "tabPhotos": "Foto's",
+    "photosPlaceholder": "Foto's zoeken...",
+    "photosHint": "Zoekt in wat er op de gekoppelde fotoalbums van je familie staat.",
+    "photosEmptyTitle": "Geen foto's gevonden voor “{{query}}”",
+    "photosErrorTitle": "Foto's zoeken is mislukt",
+    "photosErrorSubtitle": "Er ging iets mis. Probeer het zo meteen opnieuw.",
+    "photosUnavailable": "Deze familie heeft geen gekoppelde fotoalbums om in te zoeken."
   },
   "groupMembers": {
     "count_one": "{{count}} lid",
@@ -181,6 +194,7 @@
       "update": "Update",
       "milestone": "Mijlpaal",
       "poll": "Poll",
+      "event": "Evenement",
       "trip": "Reis",
       "album": "Album",
       "gift_list": "Cadeaulijst"
@@ -189,6 +203,7 @@
       "update": "Deel een moment, foto of video",
       "milestone": "Verjaardag, geboorte, jubileum",
       "poll": "Stel de familie een vraag",
+      "event": "Plan een bijeenkomst en vraag wie er komt",
       "trip": "Volg een reis met check-ins",
       "album": "Een fotoalbum waar de hele familie aan toevoegt",
       "gift_list": "Verlanglijstjes, eventueel met lootjes trekken"
@@ -207,7 +222,9 @@
       "postFailed": "Bericht kon niet worden geplaatst",
       "permissionRequiredTitle": "Toegang nodig",
       "permissionRequiredMessage": "We hebben toegang nodig tot je foto- en videobibliotheek.",
-      "uploadFailed": "Upload mislukt"
+      "uploadFailed": "Upload mislukt",
+      "videoTooLarge_one": "{{count}} video is groter dan {{max}} MB en werd niet toegevoegd.",
+      "videoTooLarge_other": "{{count}} video's zijn groter dan {{max}} MB en werden niet toegevoegd."
     },
     "milestoneTags": {
       "birthday": "Verjaardag",
@@ -223,7 +240,10 @@
       "pickerTitle": "Kies locatie",
       "nameLabel": "Locatienaam",
       "namePlaceholder": "Bijv. huis van oma",
-      "tapHint": "Tik op de kaart om de pin te plaatsen"
+      "tapHint": "Tik op de kaart om de pin te plaatsen",
+      "mapsOff": "Kaarten staan uit op deze server. Gebruik je huidige locatie en geef de plek een naam.",
+      "useCurrentLocation": "Huidige locatie gebruiken",
+      "coordinates": "Locatie: {{coordinates}}"
     },
     "trip": {
       "helper": "Je houdt de reis daarna bij via check-ins op de reisdetailpagina",
@@ -243,6 +263,19 @@
       "travelersSubtitle": "Optioneel — zij kunnen ook inchecken",
       "travelersSelected_one": "{{count}} reisgenoot",
       "travelersSelected_other": "{{count}} reisgenoten"
+    },
+    "event": {
+      "titlePlaceholder": "Wat is de gelegenheid?",
+      "startsAtLabel": "Begint",
+      "endsAtLabel": "Eindigt",
+      "locationLabel": "Locatie",
+      "locationPlaceholder": "Bijv. de tuin van oma",
+      "rsvpDeadlineLabel": "Reageren vóór",
+      "rsvpDeadlineHint": "Optioneel. Laat je dit leeg, dan sluiten de reacties wanneer het evenement begint.",
+      "datePlaceholder": "Kies datum en tijd",
+      "optional": "optioneel",
+      "clearEndsAt": "Eindtijd wissen",
+      "clearRsvpDeadline": "Reageerdatum wissen"
     },
     "audience": "Wie kan dit zien?",
     "audienceHint": "Met kringen deel je met een deel van de familie. Alleen mensen in de kring zien dit bericht.",
@@ -273,6 +306,15 @@
     "totalVotes_other": "{{count}} stemmen in totaal",
     "closed": "Poll gesloten"
   },
+  "event": {
+    "rsvpLabel": "Kom je?",
+    "yes": "Ik kom",
+    "maybe": "Misschien",
+    "no": "Kan niet",
+    "rsvpBy": "Reageer vóór {{date}}",
+    "closed": "Reacties gesloten",
+    "rsvpFailed": "Je reactie kon niet worden opgeslagen. Probeer het opnieuw."
+  },
   "mediaPicker": {
     "title": "Foto's kiezen",
     "addCount_one": "{{count}} toevoegen",
@@ -287,6 +329,7 @@
     "postedInGroup": "in {{group}} · {{time}}",
     "milestoneBadge": "MIJLPAAL",
     "commentsHeader": "Reacties · {{count}}",
+    "loadOlderComments": "Oudere reacties laden",
     "commentPlaceholder": "Schrijf een reactie...",
     "replyPlaceholder": "Schrijf een antwoord...",
     "comments_one": "{{count}} reactie",
@@ -342,7 +385,32 @@
     "replyingTo": "Aan het antwoorden op {{name}}",
     "cancelReply": "Antwoord annuleren",
     "attachmentPhoto": "Foto",
-    "attachmentVideo": "Video"
+    "attachmentVideo": "Video",
+    "inboxTitle": "Chat",
+    "familyChats": "Familiegesprekken",
+    "privateMessages": "Privéberichten",
+    "newMessage": "Nieuw bericht",
+    "searchChats": "Gesprekken zoeken",
+    "previewPhoto": "Foto of video",
+    "previewEmpty": "Nog geen berichten",
+    "unsupportedEncryption": "Dit bericht gebruikt een niet-ondersteund formaat",
+    "inboxError": "Chats konden niet worden geladen",
+    "inboxErrorSubtitle": "Controleer je verbinding en trek omlaag om opnieuw te proberen.",
+    "inboxEmptyTitle": "Nog geen gesprekken",
+    "inboxEmptySubtitle": "Start een privébericht of wacht op een groepschat.",
+    "choosePerson": "Nieuw bericht",
+    "searchPeople": "Familieleden zoeken",
+    "peopleError": "Personen konden niet worden geladen",
+    "peopleErrorSubtitle": "Controleer je verbinding en probeer opnieuw.",
+    "peopleNoMatch": "Geen overeenkomende personen",
+    "peopleEmpty": "Er is niemand beschikbaar om te bericht",
+    "conversationUnavailable": "Gesprek niet beschikbaar",
+    "conversationUnavailableSubtitle": "Het is mogelijk verwijderd of jullie delen geen familie meer.",
+    "send": "Bericht verzenden",
+    "deleteMessageTitle": "Bericht verwijderen?",
+    "deleteMessageConfirm": "Hiermee verwijder je het bericht definitief voor iedereen in dit gesprek.",
+    "delete": "Verwijderen",
+    "deleteMessage": "Bericht verwijderen"
   },
   "photos": {
     "title": "Foto's",
@@ -363,6 +431,7 @@
     "notifyNewPost": "Nieuwe berichten",
     "notifyNewComment": "Nieuwe reacties",
     "notifyNewLike": "Likes",
+    "notifyDirectMessage": "Chatberichten",
     "language": "Taal",
     "languageDescription": "Kies je voorkeurstaal",
     "security": "Wachtwoord",
@@ -376,6 +445,7 @@
     "server": "Server",
     "connectedTo": "Verbonden met",
     "serverVersion": "Serverversie {{version}}",
+    "advanced": "Geavanceerd",
     "app": "App",
     "version": "Versie {{version}}",
     "logout": "Uitloggen",
@@ -398,7 +468,9 @@
       "nl": "Nederlands",
       "zh": "简体中文",
       "pt-PT": "Português (Portugal)",
-      "fr": "Français"
+      "pt-BR": "Português (Brasil)",
+      "fr": "Français",
+      "es": "Español"
     },
     "notifyNewStory": "Verhalen",
     "myGiftLists": "Mijn cadeaulijsten",
@@ -420,13 +492,49 @@
         "denied": "Geweigerd",
         "undetermined": "Nog niet gekozen"
       }
-    }
+    },
+    "calendarFeed": {
+      "title": "Agenda-abonnement",
+      "description": "Abonneer je op een privélink en de activiteiten van al je families verschijnen in je eigen agenda-app, met je antwoord. Het werkt zichzelf bij.",
+      "create": "Abonnementslink maken",
+      "shownOnce": "Je privélink wordt alleen nu getoond. Iedereen met deze link kan je familie-activiteiten zien, dus deel hem niet.",
+      "addToCalendar": "Toevoegen aan agenda",
+      "copy": "Link kopiëren of delen",
+      "instructions": "Apple Agenda en Outlook: tik op \"Toevoegen aan agenda\" of voeg de link toe als agenda-abonnement. Google Agenda: de app kan geen links toevoegen, dus open calendar.google.com op een computer en kies Andere agenda's → Via URL. Agenda-apps verversen om de paar uur.",
+      "createdAt": "Gemaakt {{date}}",
+      "lastUsedAt": "Laatst opgehaald door een agenda-app {{date}}",
+      "neverUsed": "Nog niet opgehaald door een agenda-app",
+      "lostLink": "Link kwijt? Maak een nieuwe aan.",
+      "regenerate": "Nieuwe link maken",
+      "regenerateTitle": "Nieuwe link maken?",
+      "regenerateMessage": "Je huidige link werkt dan niet meer. Agenda's die erop geabonneerd zijn, hebben de nieuwe link nodig.",
+      "revoke": "Uitschakelen",
+      "revokeTitle": "Agenda-abonnement uitschakelen?",
+      "revokeMessage": "Je link werkt dan niet meer en geabonneerde agenda's worden niet meer bijgewerkt.",
+      "openFailedTitle": "Geen agenda-app gevonden",
+      "openFailedMessage": "Kopieer de link en voeg hem als abonnement toe aan je agenda-app.",
+      "error": "Er ging iets mis. Probeer het opnieuw.",
+      "loadFailed": "Je agenda-abonnement kon niet worden geladen."
+    },
+    "appearance": {
+      "title": "Weergave",
+      "appliesNextTime": "Wordt toegepast de volgende keer dat je Famlin opent.",
+      "fellBack": "Je gekozen thema is niet beschikbaar op dit toestel, dus de serverstandaard wordt gebruikt.",
+      "saveFailed": "Je keuze kon niet worden opgeslagen. Probeer het opnieuw.",
+      "currentTheme": "Thema: {{name}}",
+      "change": "Wijzigen"
+    },
+    "account": "Account",
+    "about": "Over",
+    "devicesShort": "Apparaten"
   },
   "tabs": {
     "feed": "Feed",
     "photos": "Foto's",
     "profile": "Profiel",
-    "chat": "Chat"
+    "chat": "Chat",
+    "notifications": "Meldingen",
+    "search": "Zoeken"
   },
   "imageViewer": {
     "photoAccessibilityLabel": "Foto {{index}} van {{total}}",
@@ -454,6 +562,7 @@
       "addCheckinButton": "+ Check-in",
       "timelineLabelActive": "Tijdlijn · nieuwste eerst",
       "timelineLabelClosed": "Dagboek · oudste eerst",
+      "loadEarlierDays": "Eerdere dagen laden",
       "dayTimeLabel": "Dag {{day}} · {{time}}",
       "dayDateLabel": "Dag {{day}} · {{date}}",
       "likesLabel": "{{count}}",
@@ -514,7 +623,8 @@
       "commentsSectionTitle": "Reacties",
       "emptyTitle": "Nog geen foto's",
       "emptyDescription": "Voeg als eerste foto's toe aan dit album.",
-      "emptyClosedDescription": "Dit album werd afgesloten voordat er foto's werden toegevoegd."
+      "emptyClosedDescription": "Dit album werd afgesloten voordat er foto's werden toegevoegd.",
+      "loadMorePhotos": "Meer foto's laden"
     },
     "addPhotos": {
       "headerTitle": "Foto's toevoegen",
@@ -653,7 +763,18 @@
     "saveSettings": "Instellingen opslaan",
     "exclusionsHintMobile": "Tik op een persoon en daarna op een andere, zodat ze elkaar niet kunnen trekken (bv. partners).",
     "continue": "Doorgaan",
-    "notAvailable": "Deze cadeaulijst is niet beschikbaar."
+    "notAvailable": "Deze cadeaulijst is niet beschikbaar.",
+    "addGuest": "Lijstje toevoegen voor iemand zonder account",
+    "addGuestSubmit": "Lijstje toevoegen",
+    "guestNamePlaceholder": "Naam, bv. een kind",
+    "guestHint": "Voor kinderen of iemand die niet op Famlin zit. Jij houdt hun lijstje bij; ze doen niet mee aan de lottrekking.",
+    "guestBadge": "Geen account",
+    "guestManagedBy": "Bijgehouden door {{name}}",
+    "guestManagedByYou": "Bijgehouden door jou",
+    "renameGuest": "Naam wijzigen",
+    "renameGuestPrompt": "Nieuwe naam",
+    "removeGuest": "Lijstje verwijderen",
+    "removeGuestConfirm": "Het lijstje van {{name}} en alle wensen erop verwijderen?"
   },
   "serverVersion": {
     "title": "Je server is verouderd",
@@ -731,5 +852,107 @@
     "saveFailed": "De pagina kon niet worden opgeslagen.",
     "save": "Opslaan",
     "saving": "Opslaan…"
+  },
+  "scrollDiagnostics": {
+    "title": "Scrolldiagnose",
+    "hint": "Druk op Start en scrol dan door de feed.",
+    "recording": "Bezig met opnemen… scrol door de feed en druk dan op Stop.",
+    "uiResult": "Scherm: {{hitches}} ms/s haperingen, {{dropped}} gemiste frames",
+    "jsResult": "App: {{hitches}} ms/s haperingen, {{dropped}} gemiste frames",
+    "start": "Start",
+    "stop": "Stop",
+    "share": "Delen",
+    "settingLabel": "Scrollprestaties melden",
+    "settingDescription": "Toont een balk boven de feed die meet hoe vlot die scrolt. Het resultaat kun je naar de admin van je server sturen of zelf delen; er wordt niets automatisch verstuurd. Gaat uit als je de app sluit.",
+    "sendToAdmin": "Naar admin sturen",
+    "sending": "Versturen…",
+    "sent": "Naar admin gestuurd",
+    "sendFailed": "Niet verstuurd, probeer opnieuw",
+    "close": "Scrolldiagnose sluiten"
+  },
+  "familyAdmin": {
+    "manage": "Beheren",
+    "actions": "Acties",
+    "roleAdmin": "Gezinsbeheerder",
+    "appoint": "Maak familiebeheerder",
+    "demote": "Verwijder als familiebeheerder",
+    "removeMember": "Verwijderen uit familie",
+    "removeMemberConfirm": "{{name}} uit deze familie verwijderen?",
+    "lastAdminWarning": "Je bent de laatste familiebeheerder. Zonder beheerder kunnen alleen serverbeheerders deze familie beheren.",
+    "confirm": "Bevestigen",
+    "actionFailed": "Dat is niet gelukt. Mogelijk heb je geen toestemming.",
+    "settings": "Familie-instellingen",
+    "name": "Naam",
+    "description": "Beschrijving",
+    "chat": "Familiechat",
+    "stories": "Verhalen",
+    "postTypes": "Toegestane berichttypes",
+    "settingsSaved": "Instellingen opgeslagen",
+    "invites": "Uitnodigingen",
+    "inviteLink": "Uitnodigingslink",
+    "inviteUsed": "Gebruikt door {{name}}",
+    "inviteExpires": "Verloopt op {{date}}",
+    "inviteNoExpiry": "Verloopt nooit",
+    "expiryDays_one": "{{count}} dag",
+    "expiryDays_other": "{{count}} dagen",
+    "share": "Delen",
+    "revoke": "Intrekken",
+    "createInvite": "Uitnodigingslink maken",
+    "circles": "Kringen",
+    "circleMembers_one": "{{count}} lid",
+    "circleMembers_other": "{{count}} leden",
+    "rename": "Hernoemen",
+    "newCircle": "Naam van nieuwe kring",
+    "createCircle": "Kring maken",
+    "deleteCircle": "Kring verwijderen",
+    "deleteCircleConfirm": "De kring {{name}} verwijderen?",
+    "circleNotEmptyTitle": "Kring heeft inhoud",
+    "circleNotEmpty_one": "Deze kring bevat nog {{count}} bericht of wikipagina. Verwijderen verwijdert die ook.",
+    "circleNotEmpty_other": "Deze kring bevat nog {{count}} berichten of wikipagina's. Verwijderen verwijdert die ook.",
+    "deleteWithContent": "Verwijderen met inhoud"
+  },
+  "themeStore": {
+    "title": "Thema's",
+    "subtitle": "Wijzig hoe Famlin er op deze telefoon uitziet. Je berichten en families blijven hetzelfde.",
+    "thumbLabel": "Voorbeeld van het thema {{name}}",
+    "sheetTitle": "Het thema {{name}} gebruiken",
+    "sheetBody": "Famlin moet opnieuw starten om het uiterlijk te wijzigen. Alles wat je aan het schrijven was, is bewaard.",
+    "restartAndApply": "Herstarten en toepassen",
+    "nextTime": "Bij de volgende keer dat ik Famlin open",
+    "savedTitle": "Thema opgeslagen",
+    "closeAndReopen": "Sluit Famlin en open het opnieuw om je nieuwe uiterlijk te zien.",
+    "done": "Klaar",
+    "useServerDefault": "Standaard van de server gebruiken ({{theme}})",
+    "footer": "De kleuren van je familie blijven in elk thema behouden. Je serverbeheerder bepaalt welke thema's hier beschikbaar zijn.",
+    "community": "Community",
+    "by": "door {{name}}",
+    "screenshots": "Schermafbeeldingen van {{name}}",
+    "screenshotOpen": "Schermafbeelding vergroten: {{alt}}",
+    "screenshotCaption": "{{alt}} ({{n}} van {{total}})",
+    "screenshotPrevious": "Vorige",
+    "screenshotNext": "Volgende",
+    "screenshotDevice": {
+      "desktop": "Computer",
+      "mobile": "Telefoon"
+    }
+  },
+  "navLinks": {
+    "title": "Familielinks"
+  },
+  "outbox": {
+    "queuedTitle": "Bewaard voor later",
+    "queuedMessage": "Je bent offline. Je bericht wordt gedeeld zodra er weer verbinding is.",
+    "pending_one": "{{count}} bericht wacht om gedeeld te worden",
+    "pending_other": "{{count}} berichten wachten om gedeeld te worden",
+    "sendNow": "Nu versturen",
+    "failed": "Een bericht kon niet gedeeld worden: {{error}}",
+    "retry": "Opnieuw proberen",
+    "discard": "Verwijderen",
+    "uploadsLater": "Upload later",
+    "removePhoto": "Foto verwijderen",
+    "logoutTitle": "Berichten nog niet gedeeld",
+    "logoutMessage_one": "{{count}} bericht dat je offline schreef is nog niet gedeeld. Afmelden verwijdert het.",
+    "logoutMessage_other": "{{count}} berichten die je offline schreef zijn nog niet gedeeld. Afmelden verwijdert ze.",
+    "typeNeedsConnection": "Dit soort bericht heeft verbinding nodig. Verwijder de foto's met “Upload later”, of kies een update."
   }
 }

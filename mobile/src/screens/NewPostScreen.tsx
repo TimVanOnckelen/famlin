@@ -20,8 +20,11 @@ import { useVideoPlayer, VideoView } from 'expo-video'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon, IconName } from '@/components/Icon'
 import { DateField } from '@/components/DateField'
+import { DateTimeField } from '@/components/DateTimeField'
 import { Avatar } from '@/components/Avatar'
 import { Group, PostType } from '@/types'
 import { fetchGroups, fetchMyCircles, createPost, addAlbumPhotos, getGroupMediaAlbums } from '@famlin/api-client'
@@ -40,11 +43,15 @@ import {
   resolveOfferedPostTypes,
   reconcilePostTypeSelection,
 } from '@/utils/newPost'
+import { EMPTY_EVENT_DRAFT, EventDraft, buildEventTypeData, validEventDraft, withEventStart } from '@/utils/event'
 import { useGroupMembersIntersection } from '@/hooks/useGroupMembersIntersection'
-import { useServerFeatureSupport } from '@/hooks/useServerInfo'
+import { useServerFeatureSupport, useServerInfo, useServerLimits } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { usePendingShareStore, PendingShare } from '@/stores/pendingShareStore'
-import { MAX_POST_ATTACHMENTS, MAX_VIDEO_DURATION_SECONDS, fitSharedItems } from '@/utils/sharedMedia'
+import { canQueuePostType, isNetworkError, useOutboxStore } from '@/stores/outboxStore'
+import type { CreatePostBody } from '@famlin/api-client'
+import { fitSharedItems } from '@/utils/sharedMedia'
+import { Button } from '@/components/style/Button'
 
 const MILESTONE_TAG_KEYS = ['birthday', 'birth', 'anniversary', 'graduation'] as const
 // Feather names, not emoji — same reasoning as POST_TYPE_ICON below. The chip
@@ -57,7 +64,7 @@ const MILESTONE_TAG_ICON: Record<string, IconName> = {
   graduation: 'award',
   custom: 'edit-3',
 }
-const POST_TYPES = ['UPDATE', 'MILESTONE', 'POLL', 'TRIP', 'ALBUM', 'GIFT_LIST'] as const
+const POST_TYPES = ['UPDATE', 'MILESTONE', 'POLL', 'EVENT', 'TRIP', 'ALBUM', 'GIFT_LIST'] as const
 const MIN_POLL_OPTIONS = 2
 const MAX_POLL_OPTIONS = 10
 // 'YYYY-MM-DD' — matches the backend contract's typeData.startDate/endDate
@@ -71,6 +78,7 @@ const POST_TYPE_ICON: Record<string, IconName> = {
   UPDATE: 'edit-3',
   MILESTONE: 'gift',
   POLL: 'bar-chart-2',
+  EVENT: 'calendar',
   TRIP: 'briefcase',
   ALBUM: 'image',
   GIFT_LIST: 'gift',
@@ -79,6 +87,7 @@ const POST_TYPE_ICON_COLOR: Record<string, string> = {
   UPDATE: colors.accent,
   MILESTONE: colors.milestoneText,
   POLL: colors.primary,
+  EVENT: colors.primary,
   TRIP: colors.trip,
   ALBUM: colors.primary,
   GIFT_LIST: colors.primary,
@@ -87,6 +96,7 @@ const POST_TYPE_ICON_BG: Record<string, string> = {
   UPDATE: colors.updateBg,
   MILESTONE: colors.milestoneBg,
   POLL: colors.primaryTint,
+  EVENT: colors.primaryTint,
   TRIP: colors.tripTint,
   ALBUM: colors.primaryTint,
   GIFT_LIST: colors.primaryTint,
@@ -103,6 +113,7 @@ const POST_TYPE_CHIP_STYLE: Record<string, { bg: string; border: string; iconBg:
     text: colors.milestoneText,
   },
   POLL: { bg: colors.primaryTint, border: colors.primaryBorder, iconBg: colors.primary, text: colors.primaryDark },
+  EVENT: { bg: colors.primaryTint, border: colors.primaryBorder, iconBg: colors.primary, text: colors.primaryDark },
   TRIP: { bg: colors.tripTint, border: colors.tripBorder, iconBg: colors.trip, text: colors.tripDark },
   ALBUM: { bg: colors.primaryTint, border: colors.primaryBorder, iconBg: colors.primary, text: colors.primaryDark },
   GIFT_LIST: { bg: colors.primaryTint, border: colors.primaryBorder, iconBg: colors.primary, text: colors.primaryDark },
@@ -132,6 +143,9 @@ export function NewPostScreen() {
   // Poll composer state: option text inputs, starting at the minimum of 2.
   // Only non-empty ones are sent (see createPostMutation below).
   const [pollOptions, setPollOptions] = useState<string[]>(['', ''])
+  // Event composer state: the title is the post's content, the times are
+  // local wall-clock strings until the post is sent (see utils/event.ts).
+  const [eventDraft, setEventDraft] = useState<EventDraft>(EMPTY_EVENT_DRAFT)
   // Trip calendar dates use the API's YYYY-MM-DD format.
   const [tripTitle, setTripTitle] = useState('')
   const [tripDestination, setTripDestination] = useState('')
@@ -158,6 +172,10 @@ export function NewPostScreen() {
   const [selectedCircleId, setSelectedCircleId] = useState<string | null>(null)
   const [uploadedAssetUrls, setUploadedAssetUrls] = useState<string[]>([])
   const [pendingAssets, setPendingAssets] = useState<{ uri: string; isVideo: boolean; uploadIndex: number }[]>([])
+  // Photos/videos whose upload failed for lack of a connection: kept on the
+  // device and uploaded with the post once it's back (stores/outboxStore.ts).
+  const [offlineFiles, setOfflineFiles] = useState<{ uri: string; name: string; type: string }[]>([])
+  const serverUrl = useAuthStore((state) => state.serverUrl)
   const [location, setLocation] = useState<PickedLocation | null>(null)
   const [showLocationPicker, setShowLocationPicker] = useState(false)
   const [showMediaPicker, setShowMediaPicker] = useState(false)
@@ -177,6 +195,7 @@ export function NewPostScreen() {
   // narrowed to a circle.
   const canChooseCircle = selectedGroupIds.length === 1
   const circlesSupport = useServerFeatureSupport('circles')
+  const limits = useServerLimits()
   const { data: circlesData } = useQuery({
     queryKey: ['circles', primaryGroupId],
     queryFn: rememberNotFound('circles', () => fetchMyCircles(primaryGroupId!)),
@@ -227,6 +246,7 @@ export function NewPostScreen() {
   const isTrip = postType === 'TRIP'
   const isAlbum = postType === 'ALBUM'
   const isGiftList = postType === 'GIFT_LIST'
+  const isEvent = postType === 'EVENT'
   // GIFT_LIST (issue #307): title + settings in typeData; content stays an
   // optional description.
   const [giftTitle, setGiftTitle] = useState('')
@@ -262,6 +282,8 @@ export function NewPostScreen() {
   const createPostMutation = useMutation({
     mutationFn: async () => {
       if (selectedGroupIds.length === 0) throw new Error(t('newPost.alerts.noGroupSelected'))
+      // Photos kept for later only travel with post types the outbox can send.
+      if (offlineFiles.length > 0 && !canQueuePostType(postType)) throw new Error(t('outbox.typeNeedsConnection'))
 
       // ALBUM: create an empty album (title in typeData, first uploaded photo
       // as the cover), then seed the uploaded photos as the author's first
@@ -302,7 +324,7 @@ export function NewPostScreen() {
         })
       }
 
-      return createPost({
+      const payload: CreatePostBody = {
         ...buildGroupSelectionPayload(selectedGroupIds),
         // Omitted entirely for a whole-family post, so older servers that
         // don't know about circles behave identically.
@@ -325,14 +347,43 @@ export function NewPostScreen() {
             }
           : postType === 'POLL'
             ? { options: nonEmptyPollOptions.map((text) => ({ text })) }
-            : undefined,
+            : isEvent
+              ? buildEventTypeData(eventDraft)
+              : undefined,
         uploadedAssetUrls: isTrip ? [] : uploadedAssetUrls,
         latitude: isTrip ? undefined : location?.latitude,
         longitude: isTrip ? undefined : location?.longitude,
         locationName: isTrip ? undefined : location?.locationName,
-      })
+      }
+
+      // Offline (a photo that couldn't upload, or no connection now): keep
+      // the post in the outbox instead of failing it.
+      const queueable = canQueuePostType(postType) && !!serverUrl && !!user
+      const queue = async () => {
+        await useOutboxStore
+          .getState()
+          .enqueue({ serverUrl: serverUrl!, userId: user!.id, payload, files: offlineFiles })
+        return { queued: true as const }
+      }
+      if (queueable && offlineFiles.length > 0) return queue()
+      try {
+        return await createPost(payload)
+      } catch (err) {
+        if (queueable && isNetworkError(err)) return queue()
+        throw err
+      }
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
+      if (result && 'queued' in result) {
+        Alert.alert(t('outbox.queuedTitle'), t('outbox.queuedMessage'))
+        // Maybe the connection is already back.
+        useOutboxStore
+          .getState()
+          .drain({ serverUrl: serverUrl!, userId: user!.id })
+          .catch(() => {})
+        navigation.goBack()
+        return
+      }
       queryClient.invalidateQueries({ queryKey: ['posts'] })
       queryClient.invalidateQueries({ queryKey: ['gift-lists'] })
       navigation.goBack()
@@ -354,7 +405,9 @@ export function NewPostScreen() {
           ? giftTitle.trim().length > 0 && giftDateValid
           : postType === 'POLL'
             ? content.trim().length > 0 && nonEmptyPollOptions.length >= MIN_POLL_OPTIONS
-            : content.trim().length > 0 || uploadedAssetUrls.length > 0)
+            : isEvent
+              ? content.trim().length > 0 && validEventDraft(eventDraft)
+              : content.trim().length > 0 || uploadedAssetUrls.length > 0 || offlineFiles.length > 0)
 
   function addPollOption() {
     setPollOptions((prev) => (prev.length >= MAX_POLL_OPTIONS ? prev : [...prev, '']))
@@ -377,9 +430,8 @@ export function NewPostScreen() {
     pickerOptions: {
       mediaTypes: ImagePicker.MediaTypeOptions.All,
       allowsMultipleSelection: true,
-      selectionLimit: MAX_POST_ATTACHMENTS,
+      selectionLimit: Math.max(1, limits.maxAttachments - uploadedAssetUrls.length - offlineFiles.length),
       quality: 0.8,
-      videoMaxDuration: MAX_VIDEO_DURATION_SECONDS,
     },
     includeIndexInName: true,
     // Show the picked assets (with an uploading overlay) while the upload
@@ -388,6 +440,8 @@ export function NewPostScreen() {
     onUploaded: (url) => setUploadedAssetUrls((prev) => [...prev, url]),
     onSettled: (index) => setPendingAssets((prev) => prev.filter((asset) => asset.uploadIndex !== index)),
     onError: (err) => console.error('Upload error:', err),
+    // Only post types the outbox can send keep their photos for later.
+    onOffline: canQueuePostType(postType) ? (file) => setOfflineFiles((prev) => [...prev, file]) : undefined,
   })
 
   async function pickImagesFromDevice() {
@@ -398,13 +452,15 @@ export function NewPostScreen() {
   // Photos/videos shared in from the OS share sheet (issue #199) land in the
   // pending-share store; App opens this composer for them, or — when it's
   // already open — this effect simply appends them to the current draft.
-  // Waits for an in-flight upload so the cap counts what it adds.
+  // Waits for an in-flight upload so the cap counts what it adds, and for the
+  // server's limits on a cold start from a share.
   const pendingShare = usePendingShareStore((state) => state.share)
+  const serverInfoLoading = useServerInfo().isLoading
   React.useEffect(() => {
-    if (!pendingShare || uploading) return
+    if (!pendingShare || uploading || serverInfoLoading) return
     const share = usePendingShareStore.getState().takeShare()
     if (share) attachSharedMedia(share)
-  }, [pendingShare, uploading])
+  }, [pendingShare, uploading, serverInfoLoading])
 
   async function attachSharedMedia(share: PendingShare) {
     if (share.items.length > 0) {
@@ -416,12 +472,11 @@ export function NewPostScreen() {
       setComposerStep('compose')
     }
 
-    const { toAttach, skipped } = fitSharedItems(uploadedAssetUrls.length, share.items)
+    const { toAttach, skipped, tooLong } = fitSharedItems(uploadedAssetUrls.length, share.items, limits)
     const notices = [
-      skipped > 0 && t('newPost.share.skippedOverLimit', { count: skipped, max: MAX_POST_ATTACHMENTS }),
+      skipped > 0 && t('newPost.share.skippedOverLimit', { count: skipped, max: limits.maxAttachments }),
       share.unsupported > 0 && t('newPost.share.unsupported', { count: share.unsupported }),
-      share.tooLong > 0 &&
-        t('newPost.share.videoTooLong', { count: share.tooLong, seconds: MAX_VIDEO_DURATION_SECONDS }),
+      tooLong > 0 && t('newPost.share.videoTooLong', { count: tooLong, seconds: limits.maxVideoDurationSeconds }),
     ].filter(Boolean)
     if (notices.length > 0) Alert.alert(t('newPost.share.title'), notices.join('\n'))
 
@@ -545,9 +600,11 @@ export function NewPostScreen() {
   const contentPlaceholder =
     postType === 'POLL'
       ? t('poll.questionPlaceholder')
-      : isMilestone
-        ? t('newPost.milestoneContentPlaceholder')
-        : t('newPost.contentPlaceholder')
+      : isEvent
+        ? t('newPost.event.titlePlaceholder')
+        : isMilestone
+          ? t('newPost.milestoneContentPlaceholder')
+          : t('newPost.contentPlaceholder')
 
   return (
     <SafeAreaView style={styles.container}>
@@ -556,7 +613,8 @@ export function NewPostScreen() {
           <Text style={styles.cancelButton}>{t('common.cancel')}</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('newPost.title')}</Text>
-        <TouchableOpacity
+        <Button
+          variant="primary"
           style={[styles.postButton, postDisabled && styles.postButtonDisabled]}
           onPress={() => {
             if (!postDisabled) createPostMutation.mutate()
@@ -564,7 +622,7 @@ export function NewPostScreen() {
           disabled={postDisabled}
         >
           <Text style={styles.postButtonText}>{t('newPost.postButton')}</Text>
-        </TouchableOpacity>
+        </Button>
       </View>
 
       <KeyboardAwareScrollView style={styles.form} contentContainerStyle={styles.formContent}>
@@ -850,6 +908,54 @@ export function NewPostScreen() {
           </View>
         )}
 
+        {isEvent && offeredPostTypes.includes('EVENT') && (
+          <View style={styles.tripFields}>
+            <View>
+              <Text style={styles.sectionLabel}>{t('newPost.event.startsAtLabel')} *</Text>
+              <DateTimeField
+                label={t('newPost.event.startsAtLabel')}
+                placeholder={t('newPost.event.datePlaceholder')}
+                value={eventDraft.startsAt}
+                onChange={(startsAt) => setEventDraft((previous) => withEventStart(previous, startsAt))}
+              />
+            </View>
+            <View>
+              <Text style={styles.sectionLabel}>{t('newPost.event.endsAtLabel')}</Text>
+              <DateTimeField
+                label={t('newPost.event.endsAtLabel')}
+                placeholder={t('newPost.event.optional')}
+                clearLabel={t('newPost.event.clearEndsAt')}
+                value={eventDraft.endsAt}
+                minimum={eventDraft.startsAt || undefined}
+                onChange={(endsAt) => setEventDraft((previous) => ({ ...previous, endsAt }))}
+              />
+            </View>
+            <View>
+              <Text style={styles.sectionLabel}>{t('newPost.event.locationLabel')}</Text>
+              <TextInput
+                style={styles.tripInput}
+                placeholder={t('newPost.event.locationPlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                value={eventDraft.location}
+                onChangeText={(location) => setEventDraft((previous) => ({ ...previous, location }))}
+                maxLength={200}
+              />
+            </View>
+            <View>
+              <Text style={styles.sectionLabel}>{t('newPost.event.rsvpDeadlineLabel')}</Text>
+              <Text style={styles.tripHelperText}>{t('newPost.event.rsvpDeadlineHint')}</Text>
+              <DateTimeField
+                label={t('newPost.event.rsvpDeadlineLabel')}
+                placeholder={t('newPost.event.optional')}
+                clearLabel={t('newPost.event.clearRsvpDeadline')}
+                value={eventDraft.rsvpDeadline}
+                maximum={eventDraft.startsAt || undefined}
+                onChange={(rsvpDeadline) => setEventDraft((previous) => ({ ...previous, rsvpDeadline }))}
+              />
+            </View>
+          </View>
+        )}
+
         {postType === 'POLL' && offeredPostTypes.includes('POLL') && (
           <View style={styles.pollOptionsContainer}>
             {pollOptions.map((optionText, index) => (
@@ -948,7 +1054,7 @@ export function NewPostScreen() {
           <View style={styles.attachSection}>
             <Text style={styles.sectionLabel}>{t('newPost.attachLabel')}</Text>
 
-            {(allAssets.length > 0 || pendingAssets.length > 0) && (
+            {(allAssets.length > 0 || pendingAssets.length > 0 || offlineFiles.length > 0) && (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -980,11 +1086,37 @@ export function NewPostScreen() {
                     <UploadProgressOverlay progress={fileProgress[asset.uploadIndex]} style={styles.uploadingOverlay} />
                   </View>
                 ))}
+                {offlineFiles.map((file) => (
+                  <View key={`offline-${file.uri}`} style={styles.selectedAsset}>
+                    {file.type.startsWith('video') ? (
+                      <MutedVideoThumb uri={file.uri} style={styles.selectedAssetImage} />
+                    ) : (
+                      <Image source={{ uri: file.uri }} style={styles.selectedAssetImage} />
+                    )}
+                    <View style={styles.offlineBadge} pointerEvents="none">
+                      <Icon name="clock" size={11} color={colors.white} />
+                      <Text style={styles.offlineBadgeText} numberOfLines={1}>
+                        {t('outbox.uploadsLater')}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.removeAssetButton}
+                      onPress={() => setOfflineFiles((prev) => prev.filter((candidate) => candidate.uri !== file.uri))}
+                      accessibilityLabel={t('outbox.removePhoto')}
+                    >
+                      <Icon name="x" size={12} color={colors.white} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
               </ScrollView>
             )}
 
             <View style={styles.attachPillRow}>
-              <TouchableOpacity style={styles.attachPill} onPress={pickImagesFromDevice} disabled={uploading}>
+              <TouchableOpacity
+                style={styles.attachPill}
+                onPress={pickImagesFromDevice}
+                disabled={uploading || uploadedAssetUrls.length + offlineFiles.length >= limits.maxAttachments}
+              >
                 <View style={styles.attachPillIcon}>
                   <Icon name="smartphone" size={13} color={colors.white} />
                 </View>
@@ -1065,7 +1197,7 @@ export function NewPostScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   header: {
     paddingTop: 12,
@@ -1081,14 +1213,14 @@ const styles = StyleSheet.create({
     width: 76,
   },
   cancelButton: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 17,
     color: colors.primary,
     minHeight: 44,
     textAlignVertical: 'center',
   },
   headerTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -1097,13 +1229,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     minHeight: 44,
     justifyContent: 'center',
-    borderRadius: 100,
+    borderRadius: radii.pill,
   },
   postButtonDisabled: {
     backgroundColor: colors.border,
   },
   postButtonText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.white,
   },
@@ -1129,7 +1261,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   chooserSectionTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 18,
     color: colors.textTitle,
   },
@@ -1140,10 +1272,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: 18,
+    borderRadius: radii.lg,
     paddingHorizontal: 16,
     paddingVertical: 14,
     minHeight: 76,
@@ -1159,12 +1291,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   typeRowTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 16.5,
     color: colors.textTitle,
   },
   typeRowSubtitle: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13.5,
     color: colors.textMuted,
     marginTop: 2,
@@ -1175,12 +1307,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   authorName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
   groupName: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -1189,16 +1321,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
   },
   groupChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     // Matches the FeedScreen family-filter chips for a consistent look.
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     marginRight: 8,
@@ -1208,7 +1340,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   audienceHint: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 12,
     color: colors.textMuted,
     marginBottom: 8,
@@ -1224,7 +1356,7 @@ const styles = StyleSheet.create({
   circleChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.circleTint,
     borderWidth: 1,
     borderColor: colors.circleTint,
@@ -1235,7 +1367,7 @@ const styles = StyleSheet.create({
     borderColor: colors.circle,
   },
   circleChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.circleDark,
   },
@@ -1243,7 +1375,7 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   groupChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -1251,7 +1383,7 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   textInput: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 18,
     color: colors.textTitle,
     lineHeight: 28,
@@ -1268,7 +1400,7 @@ const styles = StyleSheet.create({
   selectedAsset: {
     width: 110,
     height: 110,
-    borderRadius: 12,
+    borderRadius: radii.input,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -1298,6 +1430,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  offlineBadge: {
+    position: 'absolute',
+    left: 6,
+    right: 6,
+    bottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 3,
+    paddingHorizontal: 6,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
+  offlineBadgeText: {
+    flex: 1,
+    fontFamily: fonts.bold,
+    fontSize: 10,
+    color: colors.white,
+  },
   uploadingOverlay: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.35)',
@@ -1310,7 +1461,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: 10,
     borderWidth: 1.5,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingVertical: 9,
     paddingHorizontal: 16,
     paddingLeft: 10,
@@ -1324,21 +1475,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   typeChipLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 15,
   },
   typeChipHint: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12.5,
     color: colors.textMuted,
     marginTop: 6,
   },
   noPostTypesNotice: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
     backgroundColor: colors.bg,
-    borderRadius: 12,
+    borderRadius: radii.input,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginTop: 10,
@@ -1362,7 +1513,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.bg,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingVertical: 10,
     paddingHorizontal: 16,
     paddingLeft: 10,
@@ -1377,7 +1528,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   attachPillLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.textTitle,
   },
@@ -1391,13 +1542,13 @@ const styles = StyleSheet.create({
   },
   pollOptionInput: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
     backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radii.input,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
@@ -1417,7 +1568,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   pollAddOptionText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 14,
     color: colors.primary,
   },
@@ -1435,7 +1586,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.bg,
@@ -1445,22 +1596,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.milestoneBg,
   },
   tagChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textMuted,
   },
   tagChipTextActive: {
     color: colors.textTitle,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
   },
   customTagInput: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textTitle,
     borderWidth: 1.5,
     borderColor: colors.milestone,
     backgroundColor: colors.milestoneBg,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
@@ -1471,18 +1622,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   locationChipText: {
     flex: 1,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
   locationChipAction: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
   },
@@ -1490,19 +1641,19 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   tripHelperText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12.5,
     color: colors.textMuted,
     marginTop: -6,
   },
   tripInput: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textTitle,
     backgroundColor: colors.bg,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingHorizontal: 15,
     paddingVertical: 12,
   },
@@ -1521,7 +1672,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: colors.tripBorder,
     backgroundColor: colors.tripBg,
-    borderRadius: 14,
+    borderRadius: radii.md,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
@@ -1537,12 +1688,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tripCoverButtonTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },
   tripCoverButtonSubtitle: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 1,
@@ -1550,7 +1701,7 @@ const styles = StyleSheet.create({
   tripCoverPreviewWrap: {
     width: 140,
     height: 100,
-    borderRadius: 14,
+    borderRadius: radii.md,
     overflow: 'hidden',
     position: 'relative',
   },

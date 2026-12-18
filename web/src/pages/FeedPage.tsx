@@ -1,12 +1,16 @@
-import { useState, type MouseEvent } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { defaultRangeExtractor, useWindowVirtualizer, type Range } from '@tanstack/react-virtual'
 import { fetchGroups, fetchMyCircles, fetchPosts, Post, User } from '@famlin/api-client'
 import { Icon } from '@/components/Icon'
 import { AppShell } from '@/components/AppShell'
 import { PostCard } from '@/components/PostCard'
 import { NewPostModal } from '@/components/NewPostModal'
 import { StoryTray } from '@/components/StoryTray'
+import { SocialNav } from '@/components/SocialNav'
+import { SocialComposer, type SocialComposerType } from '@/components/SocialComposer'
+import { useThemeLayout } from '@/hooks/useThemeLayout'
 import { FeedSidePanel } from '@/components/FeedSidePanel'
 import { useFeedKeyboardNav } from '@/hooks/useFeedKeyboardNav'
 import { useQuickPostActions } from '@/hooks/usePostMutations'
@@ -26,6 +30,14 @@ import './FeedPage.css'
 // the detail just like the rest of the card body, so it's excluded from the
 // skip list by class name.
 const CARD_INTERACTIVE_SELECTOR = 'button, a, input, textarea, select, video, [role="menu"], .shimmer-frame'
+
+// The feed is virtualized against the window scroll (only the cards near the
+// viewport are in the DOM), so a long infinite-scrolled feed doesn't keep
+// hundreds of photo cards mounted. Heights are measured per card; this is
+// only the first guess before a card has rendered.
+const ESTIMATED_CARD_HEIGHT = 480
+const CARD_GAP = 16
+const OVERSCAN = 4
 
 export function FeedPage({
   user,
@@ -67,6 +79,8 @@ export function FeedPage({
   // filters mean different things: groups widen the pool, circles narrow it.
   const [selectedCircleIds, setSelectedCircleIds] = useState<string[]>([])
   const [composerOpen, setComposerOpen] = useState(false)
+  const [composerType, setComposerType] = useState<SocialComposerType | undefined>()
+  const themeLayout = useThemeLayout()
 
   const openPostModal = useOpenPostModal()
   const { likeToggle, favoriteToggle } = useQuickPostActions()
@@ -92,6 +106,17 @@ export function FeedPage({
     // filter is meaningless under another — clear rather than send ids the
     // server would 403.
     setSelectedCircleIds([])
+  }
+
+  // The Social left nav picks one family at a time (again = all families).
+  function selectGroup(groupId: string) {
+    setSelectedGroupIds((prev) => (prev.length === 1 && prev[0] === groupId ? [] : [groupId]))
+    setSelectedCircleIds([])
+  }
+
+  function openComposer(type?: SocialComposerType) {
+    setComposerType(type)
+    setComposerOpen(true)
   }
 
   function toggleCircle(circleId: string) {
@@ -153,8 +178,31 @@ export function FeedPage({
     else openPostModal(post.id)
   }
 
-  const { registerCard } = useFeedKeyboardNav({
+  const hasPosts = posts.length > 0
+  const listRef = useRef<HTMLDivElement>(null)
+  // Distance from the top of the document to the list. Content above it (the
+  // filters, story tray, composer card) changes height as it loads, so it's
+  // re-measured whenever the column resizes.
+  const [scrollMargin, setScrollMargin] = useState(0)
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const measure = () => setScrollMargin(list.getBoundingClientRect().top + window.scrollY)
+    measure()
+    const column = list.parentElement
+    if (!column || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(column)
+    return () => observer.disconnect()
+  }, [hasPosts])
+
+  // The virtualizer is created below, after the keyboard hook whose focused
+  // card it keeps mounted; this ref lets the hook scroll it all the same.
+  const virtualizerRef = useRef<{ scrollToIndex: (index: number, options: { align: 'auto' }) => void } | null>(null)
+
+  const { registerCard, getFocusedIndex } = useFeedKeyboardNav({
     postIds: posts.map((p) => p.id),
+    ensureVisible: (index) => virtualizerRef.current?.scrollToIndex(index, { align: 'auto' }),
     onOpen: (id) => {
       const post = posts.find((p) => p.id === id)
       if (post) openPost(post)
@@ -167,6 +215,34 @@ export function FeedPage({
       const post = posts.find((p) => p.id === id)
       if (post) favoriteToggle(post)
     },
+  })
+
+  const rangeExtractor = useCallback(
+    (range: Range) => {
+      // Keep the keyboard-focused card mounted while it scrolls out of view, so
+      // focus isn't dropped to <body>.
+      const indexes = defaultRangeExtractor(range)
+      const focused = getFocusedIndex()
+      if (focused >= 0 && !indexes.includes(focused)) {
+        indexes.push(focused)
+        indexes.sort((a, b) => a - b)
+      }
+      return indexes
+    },
+    [getFocusedIndex]
+  )
+
+  const virtualizer = useWindowVirtualizer({
+    count: posts.length,
+    estimateSize: () => ESTIMATED_CARD_HEIGHT,
+    overscan: OVERSCAN,
+    gap: CARD_GAP,
+    scrollMargin,
+    getItemKey: (index) => posts[index]?.id ?? index,
+    rangeExtractor,
+  })
+  useLayoutEffect(() => {
+    virtualizerRef.current = virtualizer
   })
 
   function onCardClick(e: MouseEvent<HTMLDivElement>, post: Post) {
@@ -193,7 +269,21 @@ export function FeedPage({
       onNewPost={hasGroups ? () => setComposerOpen(true) : undefined}
       onLogout={onLogout}
     >
-      <div className="feed-layout">
+      <div className={`feed-layout${themeLayout.webShortcutsColumn && hasGroups ? ' feed-layout-with-nav' : ''}`}>
+        {themeLayout.webShortcutsColumn && hasGroups && (
+          <SocialNav
+            user={user}
+            groups={groups}
+            selectedGroupIds={selectedGroupIds}
+            onOpenProfile={onOpenProfile}
+            onOpenMembers={onOpenMembers ? () => onOpenMembers() : undefined}
+            onOpenPhotos={onOpenPhotos}
+            onOpenFavorites={onOpenFavorites}
+            onOpenWiki={onOpenWiki}
+            onOpenPost={openPostModal}
+            onSelectGroup={selectGroup}
+          />
+        )}
         <div className="feed-column">
           {hasGroups && onOpenMembers && (
             <div className="feed-heading">
@@ -254,6 +344,8 @@ export function FeedPage({
 
           <StoryTray groupIds={selectedGroupIds} enabled={storiesEnabled} />
 
+          {themeLayout.webComposerCard && hasGroups && <SocialComposer user={user} onOpen={openComposer} />}
+
           {postsQuery.isLoading && <div className="feed-hint">{t('common.loading')}</div>}
 
           {postsQuery.isError && (
@@ -284,29 +376,49 @@ export function FeedPage({
           )}
 
           {posts.length > 0 && (
-            <div className="feed-grid">
-              {posts.map((post) => (
-                <div
-                  key={post.id}
-                  ref={(el) => registerCard(post.id, el)}
-                  className="feed-card"
-                  tabIndex={0}
-                  role="article"
-                  aria-label={t('feed.postCardLabel', {
-                    author: post.author.name,
-                    time: formatRelativeDate(post.createdAt, i18n.language),
-                  })}
-                  onClick={(e) => onCardClick(e, post)}
-                >
-                  <PostCard
-                    post={post}
-                    showGroup={showGroupOnCards}
-                    onOpenTrip={onOpenTrip}
-                    onOpenAlbum={onOpenAlbum}
-                    onOpenGiftList={onOpenGiftList}
-                  />
-                </div>
-              ))}
+            <div
+              ref={listRef}
+              className="feed-grid"
+              style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
+            >
+              {virtualizer.getVirtualItems().map((item) => {
+                const post = posts[item.index]
+                return (
+                  <div
+                    key={item.key}
+                    data-index={item.index}
+                    ref={(el) => {
+                      registerCard(post.id, el)
+                      if (el) virtualizer.measureElement(el)
+                    }}
+                    className="feed-card"
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      transform: `translateY(${item.start - virtualizer.options.scrollMargin}px)`,
+                    }}
+                    tabIndex={0}
+                    role="article"
+                    aria-label={t('feed.postCardLabel', {
+                      author: post.author.name,
+                      time: formatRelativeDate(post.createdAt, i18n.language),
+                    })}
+                    aria-posinset={item.index + 1}
+                    aria-setsize={postsQuery.hasNextPage ? -1 : posts.length}
+                    onClick={(e) => onCardClick(e, post)}
+                  >
+                    <PostCard
+                      post={post}
+                      showGroup={showGroupOnCards}
+                      onOpenTrip={onOpenTrip}
+                      onOpenAlbum={onOpenAlbum}
+                      onOpenGiftList={onOpenGiftList}
+                    />
+                  </div>
+                )
+              })}
             </div>
           )}
 
@@ -334,7 +446,15 @@ export function FeedPage({
       </div>
 
       {composerOpen && (
-        <NewPostModal groups={groups} defaultGroupId={composerDefaultGroupId} onClose={() => setComposerOpen(false)} />
+        <NewPostModal
+          groups={groups}
+          defaultGroupId={composerDefaultGroupId}
+          initialType={composerType}
+          onClose={() => {
+            setComposerOpen(false)
+            setComposerType(undefined)
+          }}
+        />
       )}
     </AppShell>
   )

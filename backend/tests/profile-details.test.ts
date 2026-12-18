@@ -19,7 +19,11 @@ describe('self-service profile details', () => {
       method: 'PATCH',
       url: '/api/auth/me',
       headers: authHeader(user),
-      payload: { name: '  Updated Name  ', email: `  ${email.toUpperCase()}  ` },
+      payload: {
+        name: '  Updated Name  ',
+        email: `  ${email.toUpperCase()}  `,
+        currentPassword: 'profile-password-123',
+      },
     })
     expect(response.statusCode).toBe(200)
     expect(response.json()).toMatchObject({ id: user.id, name: 'Updated Name', email })
@@ -103,6 +107,68 @@ describe('self-service profile details', () => {
     )
     expect(responses.map((response) => response.statusCode).sort()).toEqual([200, 409])
     expect(await prisma.user.count({ where: { email } })).toBe(1)
+  })
+
+  // The email is the login identity: federated sign-in matches an account on
+  // it alone, so changing it hands the account to whoever owns the new
+  // address.
+  it('needs the current password to change the address of an account that has one', async () => {
+    const user = await createUser({ password: 'profile-password-123' })
+    const email = `guarded-${user.id}@example.com`
+    for (const [extra, code] of [
+      [{}, 'currentPasswordRequired'],
+      [{ currentPassword: 'not-the-password' }, 'currentPasswordIncorrect'],
+    ] as const) {
+      const response = await app.inject({
+        method: 'PATCH',
+        url: '/api/auth/me',
+        headers: authHeader(user),
+        payload: { name: 'Must not apply', email, ...extra },
+      })
+      expect(response.statusCode).toBe(403)
+      expect(response.json().code).toBe(code)
+    }
+    expect(await prisma.user.findUnique({ where: { id: user.id } })).toMatchObject({
+      name: user.name,
+      email: user.email,
+    })
+    // Sending the unchanged address along, as the web form does, isn't a change.
+    const sameAddress = await app.inject({
+      method: 'PATCH',
+      url: '/api/auth/me',
+      headers: authHeader(user),
+      payload: { name: 'Renamed', email: user.email },
+    })
+    expect(sameAddress.statusCode).toBe(200)
+  })
+
+  it('never lets an API token change the address', async () => {
+    const user = await createUser()
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/api-tokens',
+      headers: authHeader(user),
+      payload: { name: 'script' },
+    })
+    expect(created.statusCode).toBe(201)
+    const headers = { authorization: `Bearer ${created.json().token}` }
+    const denied = await app.inject({
+      method: 'PATCH',
+      url: '/api/auth/me',
+      headers,
+      payload: { email: `attacker-${user.id}@example.com` },
+    })
+    expect(denied.statusCode).toBe(403)
+    expect((await prisma.user.findUnique({ where: { id: user.id } }))!.email).toBe(user.email)
+    // Everything else on the profile stays available to a token.
+    const renamed = await app.inject({
+      method: 'PATCH',
+      url: '/api/auth/me',
+      headers,
+      payload: { name: 'Via token', email: user.email },
+    })
+    expect(renamed.statusCode).toBe(200)
+    expect(renamed.json().name).toBe('Via token')
   })
 
   it('requires authentication and does not allow privilege changes', async () => {

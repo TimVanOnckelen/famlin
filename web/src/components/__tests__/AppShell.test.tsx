@@ -4,6 +4,7 @@ import { AppShell } from '@/components/AppShell'
 import { createTestQueryClient, makeUser, renderWithQueryClient } from '@/test/fixtures'
 import {
   fetchChatUnreadCounts,
+  fetchChatConversationUnreadCounts,
   fetchGroups,
   fetchServerInfo,
   fetchUnreadNotificationCount,
@@ -13,6 +14,7 @@ import {
 vi.mock('@famlin/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@famlin/api-client')>()),
   fetchChatUnreadCounts: vi.fn(),
+  fetchChatConversationUnreadCounts: vi.fn(),
   fetchGroups: vi.fn(),
   fetchServerInfo: vi.fn(),
   fetchUnreadNotificationCount: vi.fn(),
@@ -23,6 +25,7 @@ beforeEach(() => {
   vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.0.0', readOnly: false, branding: null })
   vi.mocked(fetchUnreadNotificationCount).mockResolvedValue(0)
   vi.mocked(fetchChatUnreadCounts).mockResolvedValue({})
+  vi.mocked(fetchChatConversationUnreadCounts).mockResolvedValue({ total: 0, byConversation: {} })
   // Most tests don't care about family-scoped tab hiding — give the shell a
   // member of one family by default.
   vi.mocked(fetchGroups).mockResolvedValue([
@@ -63,6 +66,107 @@ function renderShell(overrides: Partial<Parameters<typeof AppShell>[0]> = {}, se
   return { ...utils, onFeed, onPhotos, onChat, onFavorites, onProfile, onNewPost, onLogout }
 }
 
+describe('AppShell search pill (top bar layout)', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-style')
+    document.documentElement.removeAttribute('data-nav')
+  })
+
+  it('renders only under the top bar layout and opens search', async () => {
+    const onSearch = vi.fn()
+    const first = renderShell({ onSearch })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    expect(document.querySelector('.social-search')).toBeNull()
+    first.unmount()
+
+    // What theme-boot.js draws for the social style: its default top bar.
+    document.documentElement.setAttribute('data-style', 'social')
+    document.documentElement.setAttribute('data-nav', 'topbar')
+    renderShell({ onSearch })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    await userEvent.click(document.querySelector('.social-search')!)
+    expect(onSearch).toHaveBeenCalled()
+  })
+
+  it('follows the layout, not the style', async () => {
+    // A flat theme that asks for the top bar gets the pill ...
+    document.documentElement.setAttribute('data-nav', 'topbar')
+    const first = renderShell({ onSearch: vi.fn() })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    expect(document.querySelector('.social-search')).not.toBeNull()
+    first.unmount()
+
+    // ... and another style without it does not.
+    document.documentElement.removeAttribute('data-nav')
+    document.documentElement.setAttribute('data-style', 'bevel')
+    renderShell({ onSearch: vi.fn() })
+    await screen.findAllByRole('button', { name: 'Photos' })
+    expect(document.querySelector('.social-search')).toBeNull()
+  })
+})
+
+describe('AppShell slide-out menu (header and drawer layouts)', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-nav')
+  })
+
+  it('has no menu button under the sidebar, top bar, dock or rail', async () => {
+    for (const nav of [null, 'topbar', 'dock', 'rail']) {
+      if (nav) document.documentElement.setAttribute('data-nav', nav)
+      const view = renderShell()
+      await screen.findAllByRole('button', { name: 'Photos' })
+      expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull()
+      view.unmount()
+    }
+  })
+
+  it('opens and closes the sidebar from the menu button, and with Escape', async () => {
+    document.documentElement.setAttribute('data-nav', 'drawer')
+    renderShell()
+    const button = await screen.findByRole('button', { name: 'Open menu' })
+    const sidebar = document.getElementById('app-sidebar')!
+    expect(button).toHaveAttribute('aria-controls', 'app-sidebar')
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(sidebar).not.toHaveClass('sidebar-open')
+
+    await userEvent.click(button)
+    expect(sidebar).toHaveClass('sidebar-open')
+    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
+
+    await userEvent.keyboard('{Escape}')
+    expect(sidebar).not.toHaveClass('sidebar-open')
+  })
+
+  it('closes when the backdrop is clicked or a new post is started', async () => {
+    document.documentElement.setAttribute('data-nav', 'drawer')
+    const { onNewPost } = renderShell()
+    const sidebar = document.getElementById('app-sidebar')!
+    await userEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
+    await userEvent.click(document.querySelector('.shell-menu-backdrop')!)
+    expect(sidebar).not.toHaveClass('sidebar-open')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    await userEvent.click(sidebar.querySelector('.sidebar-new-post')!)
+    expect(onNewPost).toHaveBeenCalled()
+    expect(sidebar).not.toHaveClass('sidebar-open')
+  })
+
+  it('shows the centred brand and a notifications button only in the header layout', async () => {
+    document.documentElement.setAttribute('data-nav', 'drawer')
+    const first = renderShell()
+    await screen.findByRole('button', { name: 'Open menu' })
+    expect(document.querySelector('.shell-header-brand')).toBeNull()
+    expect(document.querySelector('.shell-header-action')).toBeNull()
+    first.unmount()
+
+    document.documentElement.setAttribute('data-nav', 'header')
+    renderShell()
+    await screen.findByRole('button', { name: 'Open menu' })
+    expect(document.querySelector('.shell-header-brand')).not.toBeNull()
+    expect(document.querySelector('.shell-header-action')).toHaveAccessibleName('Notifications')
+  })
+})
+
 describe('AppShell navigation', () => {
   it('marks the active tab with aria-current and styles it active', async () => {
     renderShell({ active: 'photos' })
@@ -77,6 +181,23 @@ describe('AppShell navigation', () => {
     for (const button of feedButtons) {
       expect(button).not.toHaveAttribute('aria-current')
     }
+  })
+
+  it('uses only generalized unread totals on capable servers', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({
+      version: '1.0.0',
+      readOnly: false,
+      branding: null,
+      features: ['directMessages'],
+    })
+    vi.mocked(fetchChatUnreadCounts).mockResolvedValue({ 'group-1': 5 })
+    vi.mocked(fetchChatConversationUnreadCounts).mockResolvedValue({ total: 0, byConversation: {} })
+    const { container } = renderShell()
+
+    await waitFor(() => expect(fetchChatConversationUnreadCounts).toHaveBeenCalledOnce())
+    expect(fetchChatUnreadCounts).not.toHaveBeenCalled()
+    expect(container.querySelector('.sidebar-item-badge')).not.toBeInTheDocument()
+    expect(container.querySelector('.bottom-nav-badge')).not.toBeInTheDocument()
   })
 
   it('clicking a sidebar tab calls its callback', async () => {

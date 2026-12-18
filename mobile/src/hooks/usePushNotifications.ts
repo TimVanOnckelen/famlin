@@ -6,8 +6,16 @@ import * as Device from 'expo-device'
 import { fetchNotificationConfig, registerPushToken } from '@famlin/api-client'
 import { getPushToken, setPushToken } from '@/utils/storage'
 import { useAuthStore } from '@/stores/authStore'
-import { navigate } from '@/navigation/navigationRef'
+import { navigateWhenReady } from '@/navigation/navigationRef'
 import { getOrCreateDeviceInstallId, syncDeviceDiagnostics } from '@/utils/deviceDiagnostics'
+import { isIosFreeTeamBuild } from '@/utils/iosFreeTeam'
+import { queryClient } from '@/utils/queryClient'
+import {
+  notificationTarget,
+  notificationTargetRoute,
+  refreshNotificationTarget,
+  type NotificationTargetFields,
+} from '@/utils/notificationTarget'
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -42,13 +50,13 @@ export function usePushNotifications() {
     if (Platform.OS === 'web') return
 
     function handleResponse(response: Notifications.NotificationResponse) {
-      const data = response.notification.request.content.data as
-        { relatedPostId?: string | null; relatedStoryId?: string | null } | undefined
-      if (data?.relatedPostId) {
-        navigate('PostDetail', { postId: data.relatedPostId })
-      } else if (data?.relatedStoryId) {
-        navigate('StoryViewer', { storyId: data.relatedStoryId })
-      }
+      const target = notificationTarget(
+        response.notification.request.content.data as NotificationTargetFields | undefined
+      )
+      if (!target) return
+      refreshNotificationTarget(queryClient, target)
+      const route = notificationTargetRoute(target)
+      navigateWhenReady(route.name, route.params)
     }
 
     // Cold start: the app was launched by tapping a notification, so there's
@@ -76,6 +84,12 @@ async function registerPushTokenAsync(userId: string) {
 
   if (!Device.isDevice) {
     console.log('Push notifications require a physical device')
+    return
+  }
+
+  if (isIosFreeTeamBuild()) {
+    // No aps-environment entitlement: asking for a token can only fail.
+    console.log('Push notifications are not available in a free-team build')
     return
   }
 

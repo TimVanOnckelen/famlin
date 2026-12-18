@@ -1,0 +1,25 @@
+---
+id: family-admin
+title: "Family admin"
+description: "Family admin"
+custom_edit_url: null
+---
+
+
+
+Manage one family as one of its **family admins** (`myRole: ADMIN` on the
+group) or as a server admin: settings, member roles and removal, invite
+links and circles. Session-only — an API token is rejected with `403`,
+even one with admin access. Every route is scoped to the group in the
+path. Server feature `familyAdmins`.
+
+
+
+
+```mdx-code-block
+import DocCardList from '@theme/DocCardList';
+import {useCurrentSidebarCategory} from '@docusaurus/theme-common';
+
+<DocCardList items={useCurrentSidebarCategory().items}/>
+```
+      

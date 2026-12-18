@@ -20,11 +20,9 @@ import { Icon } from '@/components/Icon'
 import { getUploadUrl } from '@/api/uploads'
 import { isVideoUrl } from '@/utils/media'
 import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
-
-// Matches the server's cap on a check-in's photoUrls array (routes/posts.ts
-// interaction schema) — enforced here too so uploads never succeed only to
-// have the interaction request rejected afterwards.
-const MAX_CHECKIN_PHOTOS = 10
+import { useServerLimits } from '@/hooks/useServerInfo'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
 
 interface CheckInComposerModalProps {
   visible: boolean
@@ -60,7 +58,10 @@ export function CheckInComposerModal({
     }
   }, [visible])
 
-  const remainingPhotoSlots = MAX_CHECKIN_PHOTOS - photoUrls.length
+  // The server's attachment cap (issue #436), enforced here too so uploads
+  // never succeed only to have the interaction request rejected.
+  const { maxAttachments } = useServerLimits()
+  const remainingPhotoSlots = maxAttachments - photoUrls.length
 
   const { pick, uploading, progress } = usePickAndUploadMedia({
     pickerOptions: {
@@ -68,7 +69,6 @@ export function CheckInComposerModal({
       allowsMultipleSelection: true,
       selectionLimit: Math.max(1, Math.min(6, remainingPhotoSlots)),
       quality: 0.8,
-      videoMaxDuration: 120,
     },
     includeIndexInName: true,
     onPicked: (assets) => setPendingCount(assets.length),
@@ -80,7 +80,7 @@ export function CheckInComposerModal({
     setPendingCount(0)
     // Defensive slice: selectionLimit already caps a single pick at the
     // remaining slot count, but this guards against picks racing each other.
-    if (result) setPhotoUrls((prev) => [...prev, ...result.urls].slice(0, MAX_CHECKIN_PHOTOS))
+    if (result) setPhotoUrls((prev) => [...prev, ...result.urls].slice(0, maxAttachments))
   }
 
   function removePhoto(url: string) {
@@ -180,7 +180,7 @@ export function CheckInComposerModal({
                 )}
               </View>
             ))}
-            {photoUrls.length < MAX_CHECKIN_PHOTOS && (
+            {photoUrls.length < maxAttachments && (
               <TouchableOpacity style={styles.addPhotoTile} onPress={pickPhotos} disabled={uploading}>
                 <Icon name="plus" size={20} color={colors.trip} />
                 <Text style={styles.addPhotoLabel}>{t('trip.checkin.addPhotoLabel')}</Text>
@@ -196,7 +196,7 @@ export function CheckInComposerModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
   },
   header: {
     paddingTop: 12,
@@ -209,19 +209,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerButton: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.textMuted,
   },
   headerButtonPrimary: {
     color: colors.trip,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
   },
   headerButtonDisabled: {
     opacity: 0.4,
   },
   headerTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
@@ -230,12 +230,12 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   contextLine: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.tripDark,
   },
   label: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textMuted,
     marginBottom: 6,
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.tripBg,
     borderWidth: 1.5,
     borderColor: colors.tripBorder,
-    borderRadius: 16,
+    borderRadius: radii.card,
     paddingHorizontal: 16,
     paddingVertical: 13,
   },
@@ -256,12 +256,12 @@ const styles = StyleSheet.create({
   },
   placeInput: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 18,
     color: colors.textTitle,
   },
   textInput: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.textTitle,
     lineHeight: 24,
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   photoTile: {
     width: '48%',
     height: 100,
-    borderRadius: 14,
+    borderRadius: radii.md,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   },
   pendingProgressText: {
     marginTop: 4,
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.white,
   },
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   addPhotoTile: {
     width: '48%',
     height: 100,
-    borderRadius: 14,
+    borderRadius: radii.md,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.tripBorder,
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   addPhotoLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12.5,
     color: colors.tripDark,
   },

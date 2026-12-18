@@ -271,7 +271,7 @@
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--fam-bg);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--fam-font-mono);
   font-size: 0.9em;
 }
 .wiki-content pre {
@@ -382,7 +382,7 @@
   border-radius: var(--r-sm);
   background: var(--fam-surface);
   color: var(--fam-text-title);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--fam-font-mono);
   font-size: 15px;
   line-height: 1.55;
   resize: vertical;

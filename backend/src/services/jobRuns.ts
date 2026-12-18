@@ -4,7 +4,20 @@ import { config } from '../config.js'
 
 // Every background job the admin status panel reports on. The ids are
 // persisted as JobStatus primary keys — don't rename them.
-export const JOB_IDS = ['onThisDay', 'newAssets', 'expireStories', 'backup', 'systemAlerts', 'updateCheck'] as const
+export const JOB_IDS = [
+  'onThisDay',
+  'newAssets',
+  'expireStories',
+  'backup',
+  'systemAlerts',
+  'updateCheck',
+  'pruneDiagnosticReports',
+  'pruneWebhookDeliveries',
+  'pruneNotifications',
+  'themeCatalogCheck',
+  'mediaMirror',
+  'uploadScopeBackfill',
+] as const
 export type JobId = (typeof JOB_IDS)[number]
 
 const MAX_ERROR_LENGTH = 500
@@ -75,4 +88,41 @@ export async function recordJobRun<T>(
       .catch((e) => console.error(`Failed to record failure of job ${job}`, e))
     throw err
   }
+}
+
+// Lets a scheduled job run on exactly one replica. Every replica's cron fires
+// at the same moment; this atomically moves the job's `lastStartedAt` forward
+// and only the replica whose statement did so gets `true`. `minGapMs` is how
+// long after a start no other start is accepted (well under the schedule's
+// period, well over clock skew between replicas). With `staleAfterMs`, a run
+// that is still in progress (no `lastFinishedAt`) also blocks a new one until
+// it is that old — for jobs that can outlast their own schedule. Uses the
+// database clock, so replica clocks don't have to agree.
+export async function claimScheduledRun(job: JobId, minGapMs: number, staleAfterMs?: number): Promise<boolean> {
+  const gap = Math.round(minGapMs)
+  const stale = staleAfterMs === undefined ? null : Math.round(staleAfterMs)
+  const rows = await prisma.$queryRaw<{ job: string }[]>`
+    INSERT INTO "JobStatus" ("job", "lastStartedAt")
+    VALUES (${job}, now())
+    ON CONFLICT ("job") DO UPDATE SET "lastStartedAt" = now()
+    WHERE "JobStatus"."lastStartedAt" < now() - make_interval(secs => ${gap}::double precision / 1000)
+      AND (
+        ${stale}::double precision IS NULL
+        OR "JobStatus"."lastFinishedAt" IS NOT NULL
+        OR "JobStatus"."lastStartedAt" < now() - make_interval(secs => ${stale}::double precision / 1000)
+      )
+    RETURNING "job"`
+  return rows.length > 0
+}
+
+// One scheduled run of a job: skipped (resolving `null`) when another replica
+// already claimed this tick, recorded like any other run otherwise.
+export async function runScheduledJob<T>(
+  job: JobId,
+  schedule: { minGapMs: number; staleAfterMs?: number },
+  fn: () => Promise<T>,
+  details?: (result: T) => Prisma.InputJsonValue | undefined
+): Promise<T | null> {
+  if (!(await claimScheduledRun(job, schedule.minGapMs, schedule.staleAfterMs))) return null
+  return recordJobRun(job, fn, details)
 }

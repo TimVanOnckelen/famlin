@@ -5,6 +5,7 @@ import { withStorageKeys } from './storage/locks.js'
 import { uploadSourceKey, uploadLifecycleKey } from './uploadSources.js'
 import { isCircleMember } from './circles.js'
 import { DERIVED_DIR_NAME } from './uploadVariants.js'
+import { canReadChatConversationUpload } from './chatConversations.js'
 
 // Authorization for /uploads/* — see the Upload model in schema.prisma for
 // why a reverse index table is the only practical way to answer "who is
@@ -37,7 +38,11 @@ type UploadRow = {
   bound: boolean
   groupIds: string[]
   serverWide: boolean
+  chatConversationId: string | null
+  participantUserIds: string[]
   livePhoto?: { assetKey: string } | null
+  // Optional like livePhoto: callers building a row by hand needn't set it.
+  processingStatus?: string
 }
 
 // Who an upload is for, as set by the site that attaches it:
@@ -49,11 +54,17 @@ export type UploadScope = { groupIds: string[]; circleId?: string | null } | typ
 export const SERVER_WIDE = 'server-wide' as const
 
 // Every /uploads/ request pays this lookup, so the rows are cached and
-// invalidated on write (the getAllSettings pattern) rather than given a TTL:
-// a stale "unbound" row would make a freshly posted photo unreadable to
-// everyone else until it expired.
-const rowCache = new Map<string, UploadRow | null>()
+// invalidated on write (the getAllSettings pattern), which is what keeps a
+// freshly posted photo from staying "unbound" and unreadable to everyone
+// else. The short expiry below only covers writes this process can't see.
+const rowCache = new Map<string, { row: UploadRow | null; expiresAt: number }>()
 const ROW_CACHE_MAX = 5000
+// Writes in this process invalidate the entry at once (below). The expiry is
+// for a write made by another replica, which this process never hears about:
+// without it a row cached as "unbound" just before the post was published
+// elsewhere would stay unreadable to everyone but its uploader, and a
+// re-scoped one readable, until a restart.
+const ROW_CACHE_TTL_MS = 15_000
 
 function cacheRow(assetKey: string, row: UploadRow | null): void {
   // Cheap bound on memory: an LRU would be better, but this cache exists to
@@ -63,7 +74,7 @@ function cacheRow(assetKey: string, row: UploadRow | null): void {
     const oldest = rowCache.keys().next().value
     if (oldest !== undefined) rowCache.delete(oldest)
   }
-  rowCache.set(assetKey, row)
+  rowCache.set(assetKey, { row, expiresAt: Date.now() + ROW_CACHE_TTL_MS })
 }
 
 export function invalidateUploadCache(assetKeys?: string[]): void {
@@ -72,7 +83,11 @@ export function invalidateUploadCache(assetKeys?: string[]): void {
 }
 
 async function getUploadRow(assetKey: string): Promise<UploadRow | null> {
-  if (rowCache.has(assetKey)) return rowCache.get(assetKey) ?? null
+  const cached = rowCache.get(assetKey)
+  if (cached && cached.expiresAt > Date.now()) return cached.row
+  // Re-insert rather than overwrite, so the oldest-first eviction above keeps
+  // meaning "least recently loaded".
+  rowCache.delete(assetKey)
   const row = await prisma.upload.findUnique({
     where: { assetKey },
     select: {
@@ -82,19 +97,33 @@ async function getUploadRow(assetKey: string): Promise<UploadRow | null> {
       bound: true,
       groupIds: true,
       serverWide: true,
+      chatConversationId: true,
+      participantUserIds: true,
       livePhoto: { select: { assetKey: true } },
+      processingStatus: true,
     },
   })
   cacheRow(assetKey, row)
   return row
 }
 
+// Whether the files behind this /uploads/ path have reached their final
+// form. While a conversion is queued or running, the preview thumbnail made
+// at upload time is later replaced by the converted one under the same URL,
+// so only a settled upload may be cached by the viewer. An upload without a
+// row predates conversions and never changes.
+export async function isUploadSettled(pathOrFilename: string): Promise<boolean> {
+  const row = await getUploadRow(uploadAssetKey(pathOrFilename))
+  return !row || (row.processingStatus ?? 'ready') === 'ready'
+}
+
 // Can `userId` read the file at this /uploads/ path?
 //
-//   - no row at all -> yes. Uploads predating the Upload table have no row
-//     and keep serving unchanged until a backfill gives them one (#184
-//     step 5 — failing closed here is a separate release, so a reference
-//     the backfill misses can't break live media).
+//   - no row at all -> yes. Uploads predating the Upload table have no row;
+//     the uploadScopeBackfill job (services/uploadScopeBackfill.ts, #184
+//     step 5a) gives every referenced one a row. Failing closed here is a
+//     separate release (step 5b), so a reference the backfill misses can't
+//     break live media.
 //   - circle-scoped -> only members of that circle. A dangling circleId (the
 //     circle was deleted) matches nobody, which is the intended fail-closed
 //     behaviour: a deleted circle's media must not revert to family-wide.
@@ -106,13 +135,14 @@ async function getUploadRow(assetKey: string): Promise<UploadRow | null> {
 //     with their post access. Membership is checked live (like
 //     isCircleMember), not cached, so revocation is immediate.
 //   - otherwise     -> any authenticated user: a legacy row bound before
-//     group scoping existed, pending the same backfill as no-row uploads.
+//     group scoping existed, which the same backfill scopes.
 export async function canReadUpload(pathOrFilename: string, userId: string): Promise<boolean> {
   const row = await getUploadRow(uploadAssetKey(pathOrFilename))
   if (!row) return true
   if (row.livePhoto) return canReadUpload(`/uploads/${row.livePhoto.assetKey}.jpg`, userId)
   return isUploadRowReadable(row, userId, {
     inCircle: (circleId) => isCircleMember(circleId, userId),
+    inChatConversation: (conversationId) => canReadChatConversationUpload(conversationId, userId),
     inAnyGroup: async (groupIds) =>
       !!(await prisma.groupMember.findFirst({
         where: { userId, groupId: { in: groupIds } },
@@ -121,7 +151,10 @@ export async function canReadUpload(pathOrFilename: string, userId: string): Pro
   })
 }
 
-export type UploadScopeRow = Pick<UploadRow, 'uploaderId' | 'circleId' | 'bound' | 'groupIds' | 'serverWide'>
+export type UploadScopeRow = Pick<
+  UploadRow,
+  'uploaderId' | 'circleId' | 'bound' | 'groupIds' | 'serverWide' | 'chatConversationId' | 'participantUserIds'
+>
 
 // THE readability rule for one Upload row (see canReadUpload above), with
 // the membership lookups left to the caller: canReadUpload checks them live
@@ -132,9 +165,14 @@ export async function isUploadRowReadable(
   userId: string,
   viewer: {
     inCircle: (circleId: string) => boolean | Promise<boolean>
+    inChatConversation?: (conversationId: string) => boolean | Promise<boolean>
     inAnyGroup: (groupIds: string[]) => boolean | Promise<boolean>
   }
 ): Promise<boolean> {
+  if (row.chatConversationId) {
+    return (await viewer.inChatConversation?.(row.chatConversationId)) ?? false
+  }
+  if (row.participantUserIds.length > 0) return false
   if (row.circleId) return viewer.inCircle(row.circleId)
   if (!row.bound) return row.uploaderId === userId
   if (row.serverWide) return true
@@ -198,7 +236,13 @@ export async function bindAssetsToScope(
   }
 
   await tx.upload.updateMany({
-    where: { assetKey: { in: assetKeys }, uploaderId, bound: false },
+    where: {
+      assetKey: { in: assetKeys },
+      uploaderId,
+      bound: false,
+      chatConversationId: null,
+      participantUserIds: { isEmpty: true },
+    },
     data: scopeData(scope),
   })
 
@@ -213,6 +257,8 @@ export async function bindAssetsToScope(
           bound: true,
           circleId: null,
           serverWide: false,
+          chatConversationId: null,
+          participantUserIds: { isEmpty: true },
           NOT: [{ groupIds: { isEmpty: true } }, { groupIds: { has: groupId } }],
         },
         data: { groupIds: { push: groupId } },
@@ -224,14 +270,101 @@ export async function bindAssetsToScope(
 
 function scopeData(scope: UploadScope) {
   return scope === SERVER_WIDE
-    ? { bound: true, uploadSessionId: null, serverWide: true, circleId: null, groupIds: [] }
+    ? {
+        bound: true,
+        uploadSessionId: null,
+        serverWide: true,
+        circleId: null,
+        groupIds: [],
+        chatConversationId: null,
+        participantUserIds: [],
+      }
     : {
         bound: true,
         uploadSessionId: null,
         serverWide: false,
         circleId: scope.circleId ?? null,
         groupIds: [...new Set(scope.groupIds)],
+        chatConversationId: null,
+        participantUserIds: [],
       }
+}
+
+export async function claimConversationAttachment(
+  assetPath: string,
+  uploaderId: string,
+  conversationId: string,
+  participantUserIds: string[],
+  tx: {
+    upload: {
+      updateMany: typeof prisma.upload.updateMany
+      findUnique: typeof prisma.upload.findUnique
+    }
+  }
+): Promise<boolean> {
+  const assetKey = uploadAssetKey(assetPath)
+  const conversationScope = {
+    bound: true,
+    uploadSessionId: null,
+    serverWide: false,
+    circleId: null,
+    groupIds: [],
+    chatConversationId: conversationId,
+    participantUserIds: [...new Set(participantUserIds)].sort(),
+  }
+  const { count } = await tx.upload.updateMany({
+    where: { assetKey, uploaderId, bound: false, chatConversationId: null },
+    data: conversationScope,
+  })
+  if (count !== 1) return false
+
+  const photo = await tx.upload.findUnique({
+    where: { assetKey },
+    select: { motionAssetKey: true },
+  })
+  if (photo?.motionAssetKey) {
+    await tx.upload.updateMany({
+      where: { assetKey: photo.motionAssetKey, uploaderId, bound: false, chatConversationId: null },
+      data: conversationScope,
+    })
+    invalidateUploadCache([photo.motionAssetKey])
+  }
+  invalidateUploadCache([assetKey])
+  return true
+}
+
+export async function canBindOwnedUploadToFamily(
+  assetPath: string,
+  uploaderId: string,
+  tx: { upload: { findUnique: typeof prisma.upload.findUnique } }
+): Promise<boolean> {
+  const row = await tx.upload.findUnique({
+    where: { assetKey: uploadAssetKey(assetPath) },
+    select: {
+      uploaderId: true,
+      bound: true,
+      circleId: true,
+      groupIds: true,
+      serverWide: true,
+      chatConversationId: true,
+      participantUserIds: true,
+    },
+  })
+  if (!row || row.uploaderId !== uploaderId) return false
+  if (row.participantUserIds.length > 0) return false
+  if (!row.bound) return true
+  return !row.circleId && !row.chatConversationId
+}
+
+export async function isPrivateConversationUpload(
+  assetPath: string,
+  tx: { upload: { findUnique: typeof prisma.upload.findUnique } }
+): Promise<boolean> {
+  const row = await tx.upload.findUnique({
+    where: { assetKey: uploadAssetKey(assetPath) },
+    select: { chatConversationId: true, participantUserIds: true },
+  })
+  return !!row && (!!row.chatConversationId || row.participantUserIds.length > 0)
 }
 
 // Gives a file the server wrote itself (a cross-posted linked-album asset
@@ -259,9 +392,9 @@ export async function isUnboundUploadOwnedBy(assetPath: string, userId: string):
   return !!row && row.uploaderId === userId && !row.bound
 }
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // Every extension routes/uploads.ts can have written an original under.
-const ORIGINAL_EXTENSIONS = [
+export const ORIGINAL_EXTENSIONS = [
   '.jpg',
   '.jpeg',
   '.png',

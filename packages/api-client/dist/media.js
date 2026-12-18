@@ -4,6 +4,7 @@ exports.getGroupMediaAlbums = getGroupMediaAlbums;
 exports.getGroupMediaPeople = getGroupMediaPeople;
 exports.getMediaAlbumAssets = getMediaAlbumAssets;
 exports.getGroupPhotoTimeline = getGroupPhotoTimeline;
+exports.searchGroupPhotos = searchGroupPhotos;
 const client_1 = require("./client");
 async function getGroupMediaAlbums(groupId) {
     const response = await client_1.api.get(`/media/groups/${groupId}/albums`);
@@ -24,6 +25,13 @@ async function getMediaAlbumAssets(linkId, personId) {
 async function getGroupPhotoTimeline(groupId, opts) {
     const response = await client_1.api.get(`/media/groups/${groupId}/photos`, {
         params: opts ? { cursor: opts.cursor, take: opts.take, personId: opts.personId } : undefined,
+    });
+    return response.data;
+}
+async function searchGroupPhotos(groupId, q, opts) {
+    // requires-feature: smartPhotoSearch
+    const response = await client_1.api.get(`/media/groups/${groupId}/search`, {
+        params: { q, cursor: opts?.cursor, take: opts?.take, personId: opts?.personId },
     });
     return response.data;
 }

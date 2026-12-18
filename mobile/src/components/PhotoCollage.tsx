@@ -4,6 +4,8 @@ import { View, StyleSheet } from 'react-native'
 import { BrandLogo } from '@/components/Logo'
 import { Icon } from '@/components/Icon'
 import { colors } from '@/constants/colors'
+import { radii } from '../constants/radii'
+import { elevation } from '../constants/elevation'
 
 // "Photo-collage arrival" from the styleguide: three tilted polaroid frames
 // (−8° / −2° / +7°) over a soft primary-tint glow, instead of one static
@@ -49,14 +51,10 @@ const styles = StyleSheet.create({
   polaroid: {
     position: 'absolute',
     backgroundColor: colors.white,
-    borderRadius: 6,
+    borderRadius: radii.xsm,
     padding: 5,
     paddingBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 4,
+    ...elevation.overlay,
   },
   left: {
     left: '16%',

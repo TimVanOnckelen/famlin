@@ -10,8 +10,8 @@ vi.mock('@famlin/api-client', async (original) => ({
   updateMe: vi.fn(),
 }))
 beforeEach(() => vi.resetAllMocks())
-function Example() {
-  const [user, setUser] = useState<User>(makeUser())
+function Example({ hasPassword = false }: { hasPassword?: boolean }) {
+  const [user, setUser] = useState<User>(makeUser({ hasPassword }))
   return <ProfileDetailsForm user={user} onSaved={setUser} />
 }
 
@@ -60,4 +60,36 @@ it('rejects invalid email and whitespace-only names without submitting', async (
   await user.type(email, 'invalid-email')
   await user.click(screen.getByRole('button', { name: 'Save details' }))
   expect(updateMe).not.toHaveBeenCalled()
+})
+
+it('asks for the current password before changing the address of an account that has one', async () => {
+  const user = userEvent.setup()
+  vi.mocked(updateMe)
+    .mockRejectedValueOnce({
+      isAxiosError: true,
+      response: { status: 403, data: { code: 'currentPasswordIncorrect' } },
+    })
+    .mockImplementation(async (details) => ({ ...makeUser({ hasPassword: true }), ...details }))
+  renderWithQueryClient(<Example hasPassword />)
+  expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument()
+  const email = screen.getByRole('textbox', { name: 'Email address' })
+  await user.clear(email)
+  await user.type(email, 'new@example.com')
+  const save = screen.getByRole('button', { name: 'Save details' })
+  expect(save).toBeDisabled()
+  await user.type(screen.getByLabelText('Current password'), 'wrong')
+  await user.click(save)
+  expect(await screen.findByRole('alert')).toHaveTextContent('Current password is incorrect')
+  await user.clear(screen.getByLabelText('Current password'))
+  await user.type(screen.getByLabelText('Current password'), 'right-password')
+  await user.click(save)
+  await waitFor(() =>
+    expect(updateMe).toHaveBeenLastCalledWith({
+      name: makeUser().name,
+      email: 'new@example.com',
+      currentPassword: 'right-password',
+    })
+  )
+  expect(await screen.findByRole('status')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument()
 })

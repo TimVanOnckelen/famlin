@@ -7,59 +7,69 @@ datasource db {
 }
 
 model User {
-  id                String            @id @default(cuid())
-  email             String            @unique
-  name              String
-  avatarUrl         String?
-  passwordHash      String?
-  createdAt         DateTime          @default(now())
-  isAdmin           Boolean           @default(false)
+  id                           String                        @id @default(cuid())
+  email                        String                        @unique
+  name                         String
+  avatarUrl                    String?
+  passwordHash                 String?
+  createdAt                    DateTime                      @default(now())
+  isAdmin                      Boolean                       @default(false)
   // Bumped on password change/reset so previously issued JWTs (which embed
   // the version they were signed with) stop being accepted immediately,
   // instead of remaining valid for the rest of their 30-day lifetime.
-  tokenVersion      Int               @default(0)
-  emailOnNewPost    Boolean           @default(true)
-  emailOnNewComment Boolean           @default(true)
-  emailOnNewLike    Boolean           @default(true)
-  pushOnNewPost     Boolean           @default(true)
-  pushOnNewComment  Boolean           @default(true)
-  pushOnNewLike     Boolean           @default(true)
-  pushTokens        PushToken[]
-  devices           Device[]
-  groupMemberships  GroupMember[]
-  posts             Post[]
-  comments          Comment[]
-  likes             Like[]
-  favorites         Favorite[]
-  notifications     Notification[]
-  createdInvites    Invite[]          @relation("InviteCreatedBy")
-  usedInvites       Invite[]          @relation("InviteUsedBy")
-  apiTokens         ApiToken[]
-  mediaPersonLinks  MediaPersonLink[]
-  postInteractions  PostInteraction[]
-  triggeredPushLogs PushDeliveryLog[]
-  pushOnChitchat    Boolean           @default(true)
-  chatMessages      ChatMessage[]
-  chatReads         ChatRead[]
-  circleMemberships CircleMember[]
-  createdCircles    Circle[]          @relation("CircleCreatedBy")
-  uploads           Upload[]
+  tokenVersion                 Int                           @default(0)
+  emailOnNewPost               Boolean                       @default(true)
+  emailOnNewComment            Boolean                       @default(true)
+  emailOnNewLike               Boolean                       @default(true)
+  pushOnNewPost                Boolean                       @default(true)
+  pushOnNewComment             Boolean                       @default(true)
+  pushOnNewLike                Boolean                       @default(true)
+  pushTokens                   PushToken[]
+  devices                      Device[]
+  diagnosticReports            DiagnosticReport[]
+  groupMemberships             GroupMember[]
+  posts                        Post[]
+  comments                     Comment[]
+  likes                        Like[]
+  favorites                    Favorite[]
+  notifications                Notification[]
+  createdInvites               Invite[]                      @relation("InviteCreatedBy")
+  usedInvites                  Invite[]                      @relation("InviteUsedBy")
+  apiTokens                    ApiToken[]
+  calendarFeedToken            CalendarFeedToken?
+  mediaPersonLinks             MediaPersonLink[]
+  postInteractions             PostInteraction[]
+  triggeredPushLogs            PushDeliveryLog[]
+  pushOnChitchat               Boolean                       @default(true)
+  chatMessages                 ChatMessage[]
+  chatReads                    ChatRead[]
+  createdChatConversations     ChatConversation[]            @relation("ChatConversationCreatedBy")
+  chatConversationParticipants ChatConversationParticipant[]
+  circleMemberships            CircleMember[]
+  createdCircles               Circle[]                      @relation("CircleCreatedBy")
+  uploads                      Upload[]
   // Opt-in (default off) push for a new story from another member — at most
   // one push per author per group per day (see the story.created handler in
   // src/subscribers/notifications.ts). Push-only, no email counterpart.
-  pushOnStory       Boolean           @default(false)
+  pushOnStory                  Boolean                       @default(false)
   // Push for gift lists (issue #307): being added to one, the Secret Santa
   // draw happening, and the person you're buying for adding wishes.
-  pushOnGiftList    Boolean           @default(true)
-  giftListItems     GiftListItem[]
-  giftsToGive       GiftDrawAssignment[] @relation("GiftDrawGiver")
-  giftsToReceive    GiftDrawAssignment[] @relation("GiftDrawRecipient")
-  stories           Story[]
-  storyViews        StoryView[]
-  storyReactions    StoryReaction[]
-  storyReplies      StoryReply[]
-  createdWikiPages  WikiPage[]        @relation("WikiPageCreatedBy")
-  updatedWikiPages  WikiPage[]        @relation("WikiPageUpdatedBy")
+  pushOnGiftList               Boolean                       @default(true)
+  // Opt-in member theme (issue #542): a theme id from services/themes. null =
+  // the server default. Never rewritten when a theme stops being offered:
+  // clients fall back at read time instead.
+  uiTheme                      String?
+  giftListItems                GiftListItem[]
+  giftsToGive                  GiftDrawAssignment[]          @relation("GiftDrawGiver")
+  giftsToReceive               GiftDrawAssignment[]          @relation("GiftDrawRecipient")
+  giftListGuests               GiftListGuest[]
+  stories                      Story[]
+  storyViews                   StoryView[]
+  storyReactions               StoryReaction[]
+  storyReplies                 StoryReply[]
+  createdWikiPages             WikiPage[]                    @relation("WikiPageCreatedBy")
+  updatedWikiPages             WikiPage[]                    @relation("WikiPageUpdatedBy")
+  createdWebhooks              Webhook[]                     @relation("WebhookCreatedBy")
 }
 
 // A personal access token a member creates to call the API from their own
@@ -80,15 +90,39 @@ model ApiToken {
   tokenPreview String
   lastUsedAt   DateTime?
   expiresAt    DateTime?
+  // Whether the token may use its owner's admin rights. Without it the token
+  // acts as an ordinary member even when its owner is an admin (see
+  // verifyApiToken), so a leaked script token can't reach /api/admin or
+  // moderate content. Only an admin can create a token with it.
+  adminAccess  Boolean   @default(false)
   createdAt    DateTime  @default(now())
 
   @@index([userId])
 }
 
+// The secret behind a member's personal iCal subscription feed of family
+// events (issue #499, GET /api/calendar/<token>/famlin.ics). At most one per
+// user: regenerating replaces the row, so the previous URL stops working at
+// once. Only a SHA-256 hash of the `famlin_cal_...` secret is stored — the
+// URL is returned once at creation. It only ever reads that one feed (it is
+// no bearer credential anywhere else), and is independent of
+// User.tokenVersion like ApiToken: a password reset keeps calendar
+// subscriptions working. Deleting the user cascades. Never exported or
+// restored: a restored instance starts without feed URLs.
+model CalendarFeedToken {
+  id         String    @id @default(cuid())
+  userId     String    @unique
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  // Throttled like ApiToken.lastUsedAt (services/calendarFeed.ts).
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+}
+
 model Group {
-  id               String           @id @default(cuid())
-  name             String
-  description      String?
+  id                String             @id @default(cuid())
+  name              String
+  description       String?
   // Post types members may create in this group, by PostTypeHandler id
   // (services/postTypes/registry.ts). Empty = all registered types allowed
   // (same convention as the allowedEmails setting) — member-facing responses
@@ -96,27 +130,30 @@ model Group {
   // empty list; only admin responses expose the raw stored array. Enforced
   // at creation time only: existing posts of a later-disallowed type stay
   // visible.
-  allowedPostTypes String[]         @default([])
+  allowedPostTypes  String[]           @default([])
   // Whether this group's single central chat ("chitchat") is turned on —
   // off by default, an admin opt-in per group (see routes/admin.ts group
   // create/update). Member-facing chat routes 403 with
   // errors.chitchatDisabled while this is false.
-  chitchatEnabled  Boolean          @default(false)
+  chitchatEnabled   Boolean            @default(false)
   // Whether members may post Stories in this group — ON by default (unlike
   // chitchat), admin-controlled per group. Member-facing story routes 403
   // with errors.storiesDisabled while this is false, and a disabled group's
   // stories and highlights are hidden from members.
-  storiesEnabled   Boolean          @default(true)
-  createdAt        DateTime         @default(now())
-  members          GroupMember[]
-  posts            Post[]
-  invites          Invite[]
-  mediaAlbumLinks  MediaAlbumLink[]
-  chatMessages     ChatMessage[]
-  chatReads        ChatRead[]
-  circles          Circle[]
-  stories          Story[]
-  wikiPages        WikiPage[]
+  storiesEnabled    Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  members           GroupMember[]
+  posts             Post[]
+  invites           Invite[]
+  mediaAlbumLinks   MediaAlbumLink[]
+  chatMessages      ChatMessage[]
+  chatReads         ChatRead[]
+  chatConversation  ChatConversation?
+  circles           Circle[]
+  stories           Story[]
+  wikiPages         WikiPage[]
+  mediaMirrorTarget MediaMirrorTarget?
+  webhooks          Webhook[]
 }
 
 model GroupMember {
@@ -126,17 +163,20 @@ model GroupMember {
   userId   String
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   joinedAt DateTime @default(now())
+  // 'MEMBER' | 'ADMIN' — a family admin manages this group (issue #514).
+  // Open string like Post.type; the allowed values live in types.ts.
+  role     String   @default("MEMBER")
 
   @@unique([groupId, userId])
   @@index([userId])
 }
 
 model Post {
-  id                String            @id @default(cuid())
-  authorId          String
-  author            User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  groupId           String
-  group             Group             @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  id                  String               @id @default(cuid())
+  authorId            String
+  author              User                 @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  groupId             String
+  group               Group                @relation(fields: [groupId], references: [id], onDelete: Cascade)
   // Narrows this post's audience from the whole group to one Circle within
   // it (see the Circle model below). null = visible to every group member,
   // which is every post that existed before Circles and every post whose
@@ -148,54 +188,56 @@ model Post {
   // soft delete and no "promote to whole family" path, because silently
   // widening an audience is the exact failure this feature exists to
   // prevent. The admin delete endpoint reports the affected post count first.
-  circleId          String?
-  circle            Circle?           @relation(fields: [circleId], references: [id], onDelete: Cascade)
-  content           String?
+  circleId            String?
+  circle              Circle?              @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  content             String?
   // Open string discriminator (was the closed PostType enum: UPDATE /
   // MILESTONE) so new post types (POLL, and whatever comes after it) can be
   // added without a migration — see services/postTypes/registry.ts, the
   // PostTypeHandler registry that owns per-type validation. Never renamed
   // once a deployment has posts of that type.
-  type              String            @default("UPDATE")
+  type                String               @default("UPDATE")
   // Handler-owned, type-specific config (e.g. a poll's options/closesAt) —
   // null for UPDATE/MILESTONE. Validated/transformed by the type's
   // PostTypeHandler at create time, immutable afterward. `content` stays the
   // universal human-readable field (a poll's question), so search,
   // notification previews, and old clients keep working unmodified.
-  typeData          Json?
-  milestoneTag      String?
-  uploadedAssetUrls String[]
-  createdAt         DateTime          @default(now())
-  editedAt          DateTime?
-  latitude          Float?
-  longitude         Float?
-  locationName      String?
-  comments          Comment[]
-  likes             Like[]
-  favorites         Favorite[]
-  notifications     Notification[]
-  giftListItems     GiftListItem[]
+  typeData            Json?
+  milestoneTag        String?
+  uploadedAssetUrls   String[]
+  createdAt           DateTime             @default(now())
+  editedAt            DateTime?
+  latitude            Float?
+  longitude           Float?
+  locationName        String?
+  comments            Comment[]
+  likes               Like[]
+  favorites           Favorite[]
+  notifications       Notification[]
+  giftListItems       GiftListItem[]
   giftDrawAssignments GiftDrawAssignment[]
+  giftListGuests      GiftListGuest[]
   // System chat messages (kind: SYSTEM_MILESTONE) that deep-link back to this
   // post — see ChatMessage.refPostId below.
-  chatMessages      ChatMessage[]
+  chatMessages        ChatMessage[]
   // Shared by every sibling row of one cross-post (see the "cross-posting"
   // feature: one Post row per target group, all created together with this
   // same id) — null for an ordinary single-group post. Never exposed in any
   // API response (see shapePost in services/posts.ts): a non-author must
   // never be able to tell a post was cross-posted.
-  crossPostId       String?
+  crossPostId         String?
   // Per-user state for this post's type (poll votes today; RSVPs, etc.
   // later) — a generic, handler-owned table rather than one column per
   // feature. Never included in postInclude (routes/posts.ts) or serialized
   // directly; each PostTypeHandler owns reading/writing its own `key`
   // namespace (see services/postTypes/poll.ts).
-  interactions      PostInteraction[]
-  pushDeliveryLogs  PushDeliveryLog[]
+  interactions        PostInteraction[]
+  pushDeliveryLogs    PushDeliveryLog[]
 
   @@index([groupId, createdAt])
   @@index([crossPostId])
   @@index([circleId])
+  @@index([authorId])
 }
 
 // Generic per-user state against a post, owned by that post's
@@ -257,48 +299,90 @@ model Comment {
   likes          Like[]
 
   @@index([postId, createdAt])
+  @@index([parentId])
+  @@index([authorId])
 }
 
-// A message in a group's single central chat ("chitchat"). USER messages are
-// authored directly; SYSTEM_MILESTONE messages are auto-generated when a
-// milestone post is created in a group with chitchatEnabled — authorId is the
-// milestone post's author, refPostId links back to it so the client can
-// deep-link. kind is an open string discriminator, same convention as
-// Post.type — never rename a persisted value.
+model ChatConversation {
+  id             String                        @id @default(cuid())
+  kind           String
+  groupId        String?                       @unique
+  group          Group?                        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  participantKey String?                       @unique
+  title          String?
+  createdById    String?
+  createdBy      User?                         @relation("ChatConversationCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime                      @default(now())
+  updatedAt      DateTime                      @default(now())
+  participants   ChatConversationParticipant[]
+  messages       ChatMessage[]
+  reads          ChatRead[]
+  uploads        Upload[]
+  notifications  Notification[]
+
+  @@index([kind, updatedAt])
+}
+
+model ChatConversationParticipant {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt       DateTime         @default(now())
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+}
+
+// A message in a family conversation or private direct conversation. USER
+// messages are authored directly; SYSTEM_MILESTONE messages only belong to
+// family conversations. kind is an open string discriminator, same convention
+// as Post.type — never rename a persisted value.
 model ChatMessage {
-  id               String        @id @default(cuid())
-  groupId          String
-  group            Group         @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  id               String           @id @default(cuid())
+  conversationId   String
+  conversation     ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  groupId          String?
+  group            Group?           @relation(fields: [groupId], references: [id], onDelete: Cascade)
   authorId         String
-  author           User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  kind             String        @default("USER")
+  author           User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind             String           @default("USER")
   content          String?
   attachmentUrl    String?
+  encryption       String           @default("none")
+  encryptedPayload Json?
   refPostId        String?
-  refPost          Post?         @relation(fields: [refPostId], references: [id], onDelete: SetNull)
+  refPost          Post?            @relation(fields: [refPostId], references: [id], onDelete: SetNull)
   replyToMessageId String?
-  replyToMessage   ChatMessage?  @relation("ChatMessageReplies", fields: [replyToMessageId], references: [id], onDelete: SetNull)
-  replies          ChatMessage[] @relation("ChatMessageReplies")
-  createdAt        DateTime      @default(now())
+  replyToMessage   ChatMessage?     @relation("ChatMessageReplies", fields: [replyToMessageId], references: [id], onDelete: SetNull)
+  replies          ChatMessage[]    @relation("ChatMessageReplies")
+  createdAt        DateTime         @default(now())
   editedAt         DateTime?
 
   @@index([groupId, createdAt])
+  @@index([conversationId, createdAt])
   @@index([replyToMessageId])
+  @@index([authorId])
+  @@index([refPostId])
 }
 
-// One row per (group, user) — the timestamp of that user's last chat read.
+// One row per (conversation, user) — the timestamp of that user's last read.
 // Read-by / unread-count are computed from this rather than a per-message
 // receipt table: a message is "read by" every member whose lastReadAt is
 // >= that message's createdAt.
 model ChatRead {
-  id         String   @id @default(cuid())
-  groupId    String
-  group      Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lastReadAt DateTime @default(now())
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  groupId        String?
+  group          Group?           @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime         @default(now())
 
-  @@unique([groupId, userId])
+  @@unique([conversationId, userId])
+  @@index([groupId, userId])
 }
 
 // Reacts to a post or a comment (exactly one of postId/commentId is set).
@@ -370,24 +454,56 @@ model Device {
   @@index([userId])
 }
 
+// A performance report a member chose to send to their own server's admin
+// from the mobile app (Profile → Advanced; issue #357). Operational data, not
+// family content: never in the admin export/restore, only in the sender's own
+// member export, and deleted after DIAGNOSTIC_REPORT_RETENTION_DAYS by the
+// pruneDiagnosticReports job (services/diagnosticReports.ts). The admin
+// decides whether to pass one on (e.g. into a GitHub issue); the server never
+// sends it anywhere.
+model DiagnosticReport {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Open discriminator, like Post.type: 'feed_scroll' today.
+  kind       String
+  platform   String
+  appVersion String
+  // The plain-text report exactly as the app shows and shares it.
+  text       String
+  // The same report, structured (kind-specific shape, validated on receipt).
+  data       Json
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
 model Notification {
-  id             String    @id @default(cuid())
-  userId         String
-  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type           String
-  relatedPostId  String?
-  post           Post?     @relation(fields: [relatedPostId], references: [id], onDelete: SetNull)
+  id                        String            @id @default(cuid())
+  userId                    String
+  user                      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type                      String
+  relatedPostId             String?
+  post                      Post?             @relation(fields: [relatedPostId], references: [id], onDelete: SetNull)
   // Set for story notifications (new_story/story_reply/story_reaction)
   // instead of relatedPostId. SetNull: the history row outlives the story's
   // 24h expiry, it just stops deep-linking anywhere.
-  relatedStoryId String?
-  story          Story?    @relation(fields: [relatedStoryId], references: [id], onDelete: SetNull)
-  message        String
-  readAt         DateTime?
-  createdAt      DateTime  @default(now())
+  relatedStoryId            String?
+  story                     Story?            @relation(fields: [relatedStoryId], references: [id], onDelete: SetNull)
+  relatedChatConversationId String?
+  chatConversation          ChatConversation? @relation(fields: [relatedChatConversationId], references: [id], onDelete: SetNull)
+  message                   String
+  readAt                    DateTime?
+  createdAt                 DateTime          @default(now())
 
   @@index([userId, createdAt])
   @@index([userId, readAt])
+  @@index([relatedPostId])
+  @@index([relatedStoryId])
+  @@index([relatedChatConversationId])
+  // The daily pruneNotifications job deletes by age.
+  @@index([createdAt])
 }
 
 // Delivery telemetry for one push-notification send attempt (one Expo API
@@ -442,6 +558,57 @@ model MediaAlbumLink {
 
   @@unique([groupId, provider, externalAlbumId])
   @@index([groupId])
+}
+
+// Opt-in Famlin -> Immich mirror for one family (issue #420): the
+// family's whole-family photos/videos are uploaded into this external album
+// by services/mediaMirror.ts. A mirror, not a storage driver: Famlin keeps
+// serving and authorizing its own files. One target per group; several
+// groups may share one album.
+model MediaMirrorTarget {
+  id              String    @id @default(cuid())
+  groupId         String    @unique
+  group           Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  provider        String    @default("immich")
+  externalAlbumId String
+  // Cached label, like MediaAlbumLink.albumName.
+  albumName       String
+  // Off = syncing stops; the album keeps what it holds and the MediaMirror
+  // rows stay, so turning it back on picks up where it left off.
+  enabled         Boolean   @default(true)
+  // Only content created at or after this moment is mirrored. Defaults to
+  // when mirroring was turned on; an earlier date is a backfill.
+  mirrorSince     DateTime
+  createdAt       DateTime  @default(now())
+  lastSyncedAt    DateTime?
+}
+
+// One upload in one mirror album. Keyed by album rather than by target, so
+// a cross-post into two families sharing an album is uploaded once. The
+// upload is referenced by assetKey (no FK): a deleted upload leaves a stale
+// row the next sync removes from the album.
+model MediaMirror {
+  id              String   @id @default(cuid())
+  provider        String
+  externalAlbumId String
+  assetKey        String
+  // Set as soon as the provider accepted the file, before it's added to the
+  // album — the newAssets job and the photo timeline skip these ids, so a
+  // mirrored photo never comes back as a "new" album asset.
+  externalAssetId String?
+  // Whether Famlin put the asset into the album. Immich dedupes by checksum,
+  // so the album may already have held it (added by hand, phone backup);
+  // Famlin only ever removes assets it added itself.
+  addedByFamlin   Boolean  @default(false)
+  // 'pending' | 'mirrored' | 'failed'
+  status          String   @default("pending")
+  attempts        Int      @default(0)
+  lastError       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([provider, externalAlbumId, assetKey])
+  @@index([provider, externalAssetId])
 }
 
 enum NewAssetMode {
@@ -577,7 +744,9 @@ model CircleMember {
 //
 // Access rules (services/uploads.ts, resolveUploadAccess):
 //   - no row at all  -> allow. Uploads predating this table have no row and
-//     must keep working; enforcement is forward-looking, with no backfill.
+//     must keep working; the uploadScopeBackfill job
+//     (services/uploadScopeBackfill.ts) gives every referenced one a row
+//     with the audience of the content that uses it.
 //   - circleId set   -> allow only members of that circle.
 //   - unbound        -> allow only the uploader (a composer draft that was
 //     never attached to anything).
@@ -589,39 +758,43 @@ model CircleMember {
 // keeps the asset unreadable by everyone, which is the correct fail-closed
 // direction for a privacy boundary.
 model Upload {
-  id         String   @id @default(cuid())
-  assetKey   String   @unique
-  uploaderId String?
-  uploader   User?    @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
-  circleId   String?
+  id                  String            @id @default(cuid())
+  assetKey            String            @unique
+  uploaderId          String?
+  uploader            User?             @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  circleId            String?
   // Set once the upload is attached to a post, comment, chat message or
   // avatar. Until then only the uploader can read it.
-  bound      Boolean  @default(false)
+  bound               Boolean           @default(false)
   // The group(s) whose members may read a bound upload (cross-posted media
   // carries every target group). Like circleId, deliberately not a FK: a
   // deleted group's id dangles and matches nobody, so its media never
   // reverts to server-wide readable. Empty on a bound row = a legacy row
   // bound before group scoping existed (still readable by any signed-in
   // user until a backfill assigns its groups).
-  groupIds   String[] @default([])
+  groupIds            String[]          @default([])
   // Explicitly readable by any authenticated user — user avatars, which
   // appear across every group their owner belongs to.
-  serverWide Boolean  @default(false)
-  processingStatus String @default("ready")
-  sourceFilename String?
-  uploadSessionId String?
+  serverWide          Boolean           @default(false)
+  chatConversationId  String?
+  chatConversation    ChatConversation? @relation(fields: [chatConversationId], references: [id], onDelete: SetNull)
+  participantUserIds  String[]          @default([])
+  processingStatus    String            @default("ready")
+  sourceFilename      String?
+  uploadSessionId     String?
   livePhotoIdentifier String?
-  mediaKind String @default("image")
-  motionAssetKey String? @unique
-  motionUpload Upload? @relation("LivePhotoMotion", fields: [motionAssetKey], references: [assetKey], onDelete: SetNull)
-  livePhoto Upload? @relation("LivePhotoMotion")
-  mediaUrl String?
-  thumbnailUrl String?
+  mediaKind           String            @default("image")
+  motionAssetKey      String?           @unique
+  motionUpload        Upload?           @relation("LivePhotoMotion", fields: [motionAssetKey], references: [assetKey], onDelete: SetNull)
+  livePhoto           Upload?           @relation("LivePhotoMotion")
+  mediaUrl            String?
+  thumbnailUrl        String?
   processingStartedAt DateTime?
-  processingError String?
-  createdAt  DateTime @default(now())
+  processingError     String?
+  createdAt           DateTime          @default(now())
 
   @@index([circleId])
+  @@index([chatConversationId])
   @@index([uploaderId])
   @@index([processingStatus])
   @@index([uploaderId, uploadSessionId, bound])
@@ -667,6 +840,7 @@ model Story {
   @@index([expiresAt, pinnedAt])
   @@index([crossStoryId])
   @@index([circleId])
+  @@index([authorId])
 }
 
 // Per-viewer "seen by" receipt, visible only to the story's author. Only
@@ -740,26 +914,28 @@ model SystemAlert {
 
 // Operational journal. Deliberately excluded from portable family exports.
 model StorageMigration {
-  id          String @id @default(uuid())
+  id          String                 @id @default(uuid())
   source      String
   destination String
-  status      String @default("running")
+  status      String                 @default("running")
   error       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
   items       StorageMigrationItem[]
+
   @@unique([source, destination])
 }
 
 model StorageMigrationItem {
   migrationId String
   key         String
-  size        BigInt @default(0)
+  size        BigInt           @default(0)
   sha256      String?
   status      String
   error       String?
-  updatedAt   DateTime @updatedAt
+  updatedAt   DateTime         @updatedAt
   migration   StorageMigration @relation(fields: [migrationId], references: [id], onDelete: Cascade)
+
   @@id([migrationId, key])
 }
 
@@ -768,11 +944,11 @@ model StorageMigrationItem {
 // There is deliberately no "claimed"/"bought" state: the Secret Santa draw
 // prevents duplicate gifts instead.
 model GiftListItem {
-  id        String   @id @default(cuid())
+  id        String         @id @default(cuid())
   postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post      Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
   ownerId   String
-  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner     User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   title     String
   note      String?
   // http(s) only, validated in routes/giftLists.ts.
@@ -780,11 +956,36 @@ model GiftListItem {
   // An /uploads/ path, bound to the gift list's hidden circle.
   photoUrl  String?
   position  Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  // Set when this wish is on a guest's wishlist (someone without an account,
+  // e.g. a child); ownerId is then the participant who manages that guest.
+  guestId   String?
+  guest     GiftListGuest? @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
 
   @@index([postId, ownerId, position])
   @@index([ownerId])
+  @@index([guestId])
+}
+
+// A wishlist on a gift list for someone who has no Famlin account (a young
+// child, a grandparent without a phone). Added and kept up by one
+// participant — the manager — whose wishes on it are GiftListItem rows with
+// guestId set and ownerId = managedById, so every "this participant left"
+// cleanup that deletes by ownerId takes the guest's wishes along. Guests
+// never take part in the Secret Santa draw.
+model GiftListGuest {
+  id          String         @id @default(cuid())
+  postId      String
+  post        Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  name        String
+  managedById String
+  managedBy   User           @relation(fields: [managedById], references: [id], onDelete: Cascade)
+  items       GiftListItem[]
+  createdAt   DateTime       @default(now())
+
+  @@index([postId])
+  @@index([managedById])
 }
 
 // One Secret Santa pairing. SECRET: only ever returned to its own giver
@@ -840,4 +1041,104 @@ model WikiPage {
 
   @@index([groupId, updatedAt])
   @@index([circleId])
+}
+
+// An outbound webhook (issue #500): one admin-managed URL bound to a single
+// family, receiving ID-only JSON for the subscribed `events`. `url` and
+// `secret` are credentials — never returned by the admin API after creation
+// (the UI only sees the host), never exported. The secret is stored as
+// plaintext because signing needs it. Neither this table nor WebhookDelivery
+// is part of any export: they are credentials and operational state, like
+// PushToken/PushDeliveryLog. See services/webhooks/.
+model Webhook {
+  id                  String            @id @default(cuid())
+  groupId             String
+  group               Group             @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  url                 String
+  secret              String
+  events              String[]
+  enabled             Boolean           @default(true)
+  consecutiveFailures Int               @default(0)
+  // 'auto' once the failure threshold disabled it; null otherwise.
+  disabledReason      String?
+  createdById         String?
+  createdBy           User?             @relation("WebhookCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  deliveries          WebhookDelivery[]
+
+  @@index([groupId])
+}
+
+// One delivery ATTEMPT (retries share `deliveryId`, the id sent in the
+// payload). `pending` rows are the queue: the worker claims those whose
+// `nextAttemptAt` is due. A failed attempt stays as `failed` and the next
+// attempt is inserted as a new `pending` row.
+model WebhookDelivery {
+  id            String    @id @default(cuid())
+  webhookId     String
+  webhook       Webhook   @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  deliveryId    String
+  event         String
+  payload       Json
+  attempt       Int       @default(1)
+  // 'pending' | 'sending' | 'success' | 'failed'
+  status        String    @default("pending")
+  httpStatus    Int?
+  durationMs    Int?
+  errorCode     String?
+  nextAttemptAt DateTime?
+  // When the attempt finished (null while pending/sending).
+  attemptedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([webhookId, createdAt])
+  @@index([createdAt])
+}
+
+// A GitHub repo an admin follows for community themes (issue #542, theme
+// catalogs; services/themeCatalogs/). `token` is the optional read-only
+// credential for a private repo: write-only like SECRET_SETTING_KEYS, never
+// returned, never exported, only ever sent to api.github.com.
+model ThemeCatalog {
+  id            String           @id @default(cuid())
+  owner         String
+  repo          String
+  token         String?
+  lastCheckedAt DateTime?
+  // An error CODE (catalogNotFound, ...), never a message.
+  lastError     String?
+  // Tag of the latest release seen by the last successful check.
+  latestRelease String?
+  // The catalog.json entries of that release, kept so the admin list needs
+  // no network call.
+  themes        Json             @default("[]")
+  createdAt     DateTime         @default(now())
+  installed     InstalledTheme[]
+
+  @@unique([owner, repo])
+}
+
+// A theme an admin installed from a catalog. Tokens only (validated against
+// the same schema and contrast rules as the built-ins); font files live in
+// uploads/themes/<id>/<version>/. Keeps working when its catalog is removed.
+model InstalledTheme {
+  // The theme id (never a built-in id); stored on User.uiTheme.
+  id               String        @id
+  catalogId        String?
+  catalog          ThemeCatalog? @relation(fields: [catalogId], references: [id], onDelete: SetNull)
+  version          String
+  // Integer revision, bumped on every install/update: the `version` clients see.
+  revision         Int           @default(1)
+  // The catalog.json entry this version was installed from.
+  manifest         Json
+  // The validated package (tokens + fonts), as published.
+  package          Json
+  // A newer catalog version found by the daily check, or null.
+  availableVersion String?
+  installedAt      DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([catalogId])
 }

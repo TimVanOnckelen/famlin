@@ -1,22 +1,44 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, StatusBar } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
+import { FlashList } from '@shopify/flash-list'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { colors } from '@/constants/colors'
+import { uiLayout, uiStyle } from '@/constants/uiStyle'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { BrandLogo } from '@/components/Logo'
 import { getBranding } from '@/branding'
 import { Icon } from '@/components/Icon'
 import { PostCard } from '@/components/PostCard'
 import { EmptyState } from '@/components/EmptyState'
 import { StoryTray } from '@/components/StoryTray'
+import { Surface } from '@/components/style/Surface'
+import { FLOATING_BAR_CLEARANCE } from '@/components/style/FloatingTabBar'
+import {
+  BevelFeedHeader,
+  FilterChip,
+  GlossyFeedHeader,
+  GlassFloatingButtons,
+  GlassTitle,
+  QuickLinks,
+  SocialComposer,
+  type FeedTool,
+} from '@/components/style/FeedChrome'
+import { useFeedFilterStore } from '@/stores/feedFilterStore'
 import { OldServerBanner } from '@/components/OldServerBanner'
+import { OutboxBanner } from '@/components/OutboxBanner'
+import { ScrollDiagnosticsBar } from '@/components/ScrollDiagnosticsBar'
+import { useScrollDiagnosticsStore } from '@/stores/scrollDiagnosticsStore'
+import { scrollRecorderListProps } from '@/utils/scrollRecorder'
 import { useCursorPagination } from '@/hooks/useCursorPagination'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { Group, Post } from '@/types'
+import { getThemeScheme } from '@/themes'
 import {
   fetchGroups,
   fetchUnreadNotificationCount,
@@ -26,10 +48,31 @@ import {
 } from '@famlin/api-client'
 
 const postKeyExtractor = (item: Post) => item.id
+// Separators between feed cells (see `listGap` in FeedScreen). Module-level
+// so their identity is stable across renders.
+const Gap8 = () => <View style={{ height: 8 }} />
+const Gap10 = () => <View style={{ height: 10 }} />
+const Gap14 = () => <View style={{ height: 14 }} />
+
+// FlashList recycles a cell only into another cell of the same type, so a
+// trip card isn't rebuilt from a photo post's view tree (or vice versa).
+const postItemType = (item: Post) => item.type
 
 export function FeedScreen() {
   const { t } = useTranslation()
   const brandName = getBranding()?.name ?? null
+  // Where the tab bar sits is the theme's layout; how the feed looks is its
+  // style. Social's top tab row draws the feed header (SocialHeader) itself;
+  // the floating pill carries a search button.
+  const topBar = uiLayout.current.mobileTabBar === 'top'
+  const floatingBar = uiLayout.current.mobileTabBar === 'floating'
+  const social = uiStyle.current === 'social'
+  const bevel = uiStyle.current === 'bevel'
+  // Glass's feed chrome (title, floating buttons); the top row's header replaces it.
+  const glass = uiStyle.current === 'glass' && !topBar
+  const glossy = uiStyle.current === 'glossy'
+  const insets = useSafeAreaInsets()
+  const setFeedFilter = useFeedFilterStore((s) => s.setGroupIds)
   const navigation = useNavigation<any>()
   // The feed is a filter over the user's families: empty selection = all of
   // them (the backend scopes to memberships), one or more = just those.
@@ -38,6 +81,8 @@ export function FeedScreen() {
   // state from selectedGroupIds because the two mean opposite things: groups
   // widen the pool, circles narrow it.
   const [selectedCircleIds, setSelectedCircleIds] = useState<string[]>([])
+  // Hidden tester tool, switched on from the profile screen (issue #357).
+  const scrollDiagnostics = useScrollDiagnosticsStore((s) => s.enabled)
 
   const { data: groups } = useQuery({
     queryKey: ['groups'],
@@ -49,6 +94,12 @@ export function FeedScreen() {
     queryFn: fetchUnreadNotificationCount,
     refetchInterval: 30000,
   })
+
+  // Social's header and Glass's search button live outside this screen (the tab
+  // bar) and open search for the family the feed is narrowed to.
+  useEffect(() => {
+    if (topBar || floatingBar) setFeedFilter(selectedGroupIds)
+  }, [topBar, floatingBar, selectedGroupIds, setFeedFilter])
 
   const groupsLoaded = groups !== undefined
   const hasGroups = !!groups && groups.length > 0
@@ -138,83 +189,50 @@ export function FeedScreen() {
     })
   }
 
-  return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-      <View style={styles.header}>
-        <BrandLogo size={36} />
+  const memberTool: FeedTool | null = singleActiveGroup
+    ? { key: 'members', icon: 'users', label: t('feed.viewMembers'), onPress: openMembers }
+    : null
+  const searchTool: FeedTool | null = hasGroups
+    ? {
+        key: 'search',
+        icon: 'search',
+        label: t('search.title', { group: searchGroup?.name || '' }),
+        onPress: () => navigation.navigate('Search', { groupId: searchGroup?.id, groupName: searchGroup?.name }),
+      }
+    : null
+  const wikiTool: FeedTool | null =
+    hasGroups && wikiSupport !== 'unsupported'
+      ? {
+          key: 'wiki',
+          icon: 'book-open',
+          label: t('wiki.title'),
+          onPress: () => navigation.navigate('Wiki', { groupId: singleActiveGroup?.id }),
+        }
+      : null
+  const favoritesTool: FeedTool = {
+    key: 'favorites',
+    icon: 'bookmark',
+    label: t('feed.viewFavorites'),
+    onPress: () => navigation.navigate('Favorites'),
+  }
+  const notificationsTool: FeedTool = {
+    key: 'notifications',
+    icon: 'bell',
+    label: t('tabs.notifications'),
+    onPress: () => navigation.navigate('Notifications'),
+    badge: unreadCount || undefined,
+  }
+  const headerTools = [memberTool, searchTool, wikiTool, favoritesTool, notificationsTool].filter(
+    (tool): tool is FeedTool => !!tool
+  )
+  // Social and Glass headers have no room for these, so they get a quiet row.
+  const quickLinks = [favoritesTool, wikiTool, memberTool].filter((tool): tool is FeedTool => !!tool)
+  const styledChips = bevel || glass || glossy
 
-        {/* Single family: show its name so the context stays clear — the
-            filter row below only appears with more than one family. */}
-        <View style={styles.headerTitleWrapper}>
-          {hasGroups && groups!.length === 1 ? (
-            <Text style={styles.headerGroupName} numberOfLines={1}>
-              {groups![0].name}
-            </Text>
-          ) : (
-            // Otherwise the family's name from the server's branding, if set.
-            !!brandName && (
-              <Text style={styles.headerGroupName} numberOfLines={1}>
-                {brandName}
-              </Text>
-            )
-          )}
-        </View>
-
-        {!!singleActiveGroup && (
-          <TouchableOpacity
-            style={styles.membersButton}
-            onPress={openMembers}
-            accessibilityLabel={t('feed.viewMembers')}
-          >
-            <Icon name="users" size={18} color={colors.primary} />
-          </TouchableOpacity>
-        )}
-
-        {hasGroups && (
-          <TouchableOpacity
-            style={styles.favoritesButton}
-            onPress={() => navigation.navigate('Search', { groupId: searchGroup?.id, groupName: searchGroup?.name })}
-            accessibilityLabel={t('search.title', { group: searchGroup?.name || '' })}
-          >
-            <Icon name="search" size={20} color={colors.textTitle} />
-          </TouchableOpacity>
-        )}
-
-        {hasGroups && wikiSupport !== 'unsupported' && (
-          <TouchableOpacity
-            style={styles.favoritesButton}
-            onPress={() => navigation.navigate('Wiki', { groupId: singleActiveGroup?.id })}
-            accessibilityLabel={t('wiki.title')}
-          >
-            <Icon name="book-open" size={20} color={colors.textTitle} />
-          </TouchableOpacity>
-        )}
-
-        <TouchableOpacity
-          style={styles.favoritesButton}
-          onPress={() => navigation.navigate('Favorites')}
-          accessibilityLabel={t('feed.viewFavorites')}
-        >
-          <Icon name="bookmark" size={20} color={colors.textTitle} />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.notificationsButton}
-          onPress={() => navigation.navigate('Notifications')}
-          accessibilityLabel={t('tabs.notifications')}
-        >
-          <Icon name="bell" size={20} color={colors.textTitle} />
-          {!!unreadCount && (
-            <View style={styles.notificationsBadge}>
-              <Text style={styles.notificationsBadgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      </View>
-
+  const filterRows = (
+    <>
       {hasGroups && groups!.length > 1 && (
-        <View style={styles.filterRow}>
+        <View style={[styles.filterRow, bevel && styles.filterRowBevel, glass && styles.filterRowGlass]}>
           <FlatList
             horizontal
             data={[{ id: 'all', name: t('feed.allFamilies') } as Group, ...groups!]}
@@ -223,23 +241,25 @@ export function FeedScreen() {
             renderItem={({ item }) => {
               const isAll = item.id === 'all'
               const isActive = isAll ? selectedGroupIds.length === 0 : selectedGroupIds.includes(item.id)
+              const onPress = () => (isAll ? setSelectedGroupIds([]) : toggleGroup(item.id))
+              if (styledChips) return <FilterChip label={item.name} active={isActive} onPress={onPress} />
               return (
                 <TouchableOpacity
                   style={[styles.groupChip, isActive && styles.groupChipActive]}
-                  onPress={() => (isAll ? setSelectedGroupIds([]) : toggleGroup(item.id))}
+                  onPress={onPress}
                   accessibilityState={{ selected: isActive }}
                 >
                   <Text style={[styles.groupChipText, isActive && styles.groupChipTextActive]}>{item.name}</Text>
                 </TouchableOpacity>
               )
             }}
-            contentContainerStyle={styles.groupList}
+            contentContainerStyle={[styles.groupList, bevel && styles.groupListBevel]}
           />
         </View>
       )}
 
       {!!circles && circles.length > 0 && (
-        <View style={styles.filterRow}>
+        <View style={[styles.filterRow, bevel && styles.filterRowBevel, glass && styles.filterRowGlass]}>
           <FlatList
             horizontal
             data={circles}
@@ -247,6 +267,8 @@ export function FeedScreen() {
             showsHorizontalScrollIndicator={false}
             renderItem={({ item }) => {
               const isActive = selectedCircleIds.includes(item.id)
+              if (styledChips)
+                return <FilterChip circle label={item.name} active={isActive} onPress={() => toggleCircle(item.id)} />
               return (
                 <TouchableOpacity
                   style={[styles.circleChip, isActive && styles.circleChipActive]}
@@ -257,59 +279,211 @@ export function FeedScreen() {
                 </TouchableOpacity>
               )
             }}
-            contentContainerStyle={styles.groupList}
+            contentContainerStyle={[styles.groupList, bevel && styles.groupListBevel]}
           />
         </View>
       )}
+    </>
+  )
 
-      <FlatList
-        data={hasGroups ? posts : []}
-        keyExtractor={postKeyExtractor}
-        contentContainerStyle={styles.feedList}
-        refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.primary} />
-        }
-        renderItem={renderPost}
-        onEndReached={onEndReached}
-        onEndReachedThreshold={0.5}
-        // Post cards are heavy (hero image, potentially a map WebView or a
-        // video player) — keep far fewer off-screen items mounted than the
-        // default windowSize of 21 screens. Same tuning family as
-        // PhotosScreen's grid.
-        removeClippedSubviews
-        initialNumToRender={5}
-        maxToRenderPerBatch={4}
-        windowSize={7}
-        updateCellsBatchingPeriod={50}
-        ListHeaderComponent={
-          <>
-            <OldServerBanner />
-            <StoryTray groupIds={selectedGroupIds} enabled={hasGroups && storiesEnabled} />
-            {hasGroups && onThisDay && onThisDay.length > 0 ? (
+  // FlashList lays its cells out itself, so the content container's `gap`
+  // doesn't apply between them: the same spacing comes from a separator, and
+  // from a spacer under the header.
+  const listGap = social ? 8 : bevel ? 10 : glass ? 14 : 10
+
+  const list = (
+    <FlashList
+      // Remounted when the diagnostics toggle flips, so outside a diagnostics
+      // session the list carries none of the recorder's handlers.
+      key={scrollDiagnostics ? 'feed-diagnostics' : 'feed'}
+      {...(scrollDiagnostics ? scrollRecorderListProps : undefined)}
+      data={hasGroups ? posts : []}
+      keyExtractor={postKeyExtractor}
+      getItemType={postItemType}
+      contentContainerStyle={[
+        styles.feedList,
+        bevel && styles.feedListBevel,
+        glass && [styles.feedListGlass, { paddingTop: insets.top + 8 }],
+        floatingBar && { paddingBottom: FLOATING_BAR_CLEARANCE + insets.bottom },
+      ]}
+      ItemSeparatorComponent={listGap === 8 ? Gap8 : listGap === 14 ? Gap14 : Gap10}
+      refreshControl={
+        <RefreshControl
+          refreshing={isRefetching}
+          onRefresh={() => void refetch()}
+          tintColor={colors.primary}
+          progressViewOffset={glass ? insets.top + 8 : undefined}
+        />
+      }
+      renderItem={renderPost}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={0.5}
+      // Post cards are heavy (hero image, potentially a map WebView or a
+      // video player). FlashList recycles the cells that scroll out of view
+      // into the ones scrolling in instead of mounting new ones — the image
+      // re-mounting the FlatList tuning (windowSize 11, Android-only
+      // clipping) could only reduce. Components inside a card must therefore
+      // not keep per-post state in a plain useState flag: key it on the post
+      // or URL instead (see MediaThumbnail/Avatar).
+      ListHeaderComponent={
+        <>
+          {glass && (
+            <>
+              <GlassTitle title={t('tabs.feed')} />
+              {filterRows}
+            </>
+          )}
+          {social && hasGroups && (
+            <SocialComposer onCompose={() => navigation.navigate('NewPost')} links={topBar ? quickLinks : []} />
+          )}
+          {topBar && !social && hasGroups && <QuickLinks links={quickLinks} />}
+          {glass && hasGroups && <QuickLinks links={quickLinks} />}
+          {glossy && !topBar && hasGroups && <QuickLinks links={[...quickLinks, notificationsTool]} />}
+          <OldServerBanner />
+          <OutboxBanner />
+          <StoryTray groupIds={selectedGroupIds} enabled={hasGroups && storiesEnabled} />
+          {hasGroups && onThisDay && onThisDay.length > 0 ? (
+            <TouchableOpacity
+              style={styles.onThisDayBanner}
+              onPress={() => navigation.navigate('PostDetail', { postId: onThisDay[0].id })}
+            >
+              <View style={styles.onThisDayIcon}>
+                <Icon name="clock" size={20} color={colors.primary} />
+              </View>
+              <View style={styles.onThisDayText}>
+                <Text style={styles.onThisDayTitle}>{t('feed.onThisDayTitle')}</Text>
+                <Text style={styles.onThisDaySubtitle}>{t('feed.onThisDayCount', { count: onThisDay.length })}</Text>
+              </View>
+              <Icon name="chevron-right" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          ) : undefined}
+          {hasGroups && posts.length > 0 && <View style={{ height: listGap }} />}
+        </>
+      }
+      ListEmptyComponent={
+        !groupsLoaded || (isLoading && hasGroups) ? undefined : !hasGroups ? (
+          <EmptyState title={t('feed.noGroupsTitle')} subtitle={t('feed.noGroupsSubtitle')} />
+        ) : (
+          <EmptyState title={t('feed.emptyTitle')} subtitle={t('feed.emptySubtitle')} />
+        )
+      }
+    />
+  )
+
+  return (
+    <SafeAreaView
+      style={[styles.container, social && styles.containerSocial, bevel && styles.containerBevel]}
+      // The top row's header (and its safe-area inset) belongs to the tab bar,
+      // and Glass's list scrolls under the status bar, so neither takes the
+      // top inset here.
+      edges={topBar || glass ? ['left', 'right'] : undefined}
+    >
+      <StatusBar barStyle={getThemeScheme() === 'dark' ? 'light-content' : 'dark-content'} />
+      {topBar ? null : bevel ? (
+        <BevelFeedHeader title={brandName ?? 'Famlin'} tools={headerTools} />
+      ) : glossy ? (
+        <GlossyFeedHeader
+          title={brandName ?? 'Famlin'}
+          search={searchTool}
+          onNewPost={() => navigation.navigate('NewPost')}
+        />
+      ) : glass ? null : (
+        <>
+          <View style={styles.header}>
+            <BrandLogo size={36} />
+
+            {/* Single family: show its name so the context stays clear — the
+            filter row below only appears with more than one family. */}
+            <View style={styles.headerTitleWrapper}>
+              {hasGroups && groups!.length === 1 ? (
+                <Text style={styles.headerGroupName} numberOfLines={1}>
+                  {groups![0].name}
+                </Text>
+              ) : (
+                // Otherwise the family's name from the server's branding, if set.
+                !!brandName && (
+                  <Text style={styles.headerGroupName} numberOfLines={1}>
+                    {brandName}
+                  </Text>
+                )
+              )}
+            </View>
+
+            {!!singleActiveGroup && (
               <TouchableOpacity
-                style={styles.onThisDayBanner}
-                onPress={() => navigation.navigate('PostDetail', { postId: onThisDay[0].id })}
+                style={styles.membersButton}
+                onPress={openMembers}
+                accessibilityLabel={t('feed.viewMembers')}
               >
-                <View style={styles.onThisDayIcon}>
-                  <Icon name="clock" size={20} color={colors.primary} />
-                </View>
-                <View style={styles.onThisDayText}>
-                  <Text style={styles.onThisDayTitle}>{t('feed.onThisDayTitle')}</Text>
-                  <Text style={styles.onThisDaySubtitle}>{t('feed.onThisDayCount', { count: onThisDay.length })}</Text>
-                </View>
-                <Icon name="chevron-right" size={18} color={colors.textMuted} />
+                <Icon name="users" size={18} color={colors.primary} />
               </TouchableOpacity>
-            ) : undefined}
-          </>
-        }
-        ListEmptyComponent={
-          !groupsLoaded || (isLoading && hasGroups) ? undefined : !hasGroups ? (
-            <EmptyState title={t('feed.noGroupsTitle')} subtitle={t('feed.noGroupsSubtitle')} />
-          ) : (
-            <EmptyState title={t('feed.emptyTitle')} subtitle={t('feed.emptySubtitle')} />
-          )
-        }
-      />
+            )}
+
+            {hasGroups && (
+              <TouchableOpacity
+                style={styles.favoritesButton}
+                onPress={() =>
+                  navigation.navigate('Search', { groupId: searchGroup?.id, groupName: searchGroup?.name })
+                }
+                accessibilityLabel={t('search.title', { group: searchGroup?.name || '' })}
+              >
+                <Icon name="search" size={20} color={colors.textTitle} />
+              </TouchableOpacity>
+            )}
+
+            {hasGroups && wikiSupport !== 'unsupported' && (
+              <TouchableOpacity
+                style={styles.favoritesButton}
+                onPress={() => navigation.navigate('Wiki', { groupId: singleActiveGroup?.id })}
+                accessibilityLabel={t('wiki.title')}
+              >
+                <Icon name="book-open" size={20} color={colors.textTitle} />
+              </TouchableOpacity>
+            )}
+
+            <TouchableOpacity
+              style={styles.favoritesButton}
+              onPress={() => navigation.navigate('Favorites')}
+              accessibilityLabel={t('feed.viewFavorites')}
+            >
+              <Icon name="bookmark" size={20} color={colors.textTitle} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.notificationsButton}
+              onPress={() => navigation.navigate('Notifications')}
+              accessibilityLabel={t('tabs.notifications')}
+            >
+              <Icon name="bell" size={20} color={colors.textTitle} />
+              {!!unreadCount && (
+                <View style={styles.notificationsBadge}>
+                  <Text style={styles.notificationsBadgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
+
+      {!glass && filterRows}
+
+      {scrollDiagnostics && <ScrollDiagnosticsBar posts={posts} />}
+
+      {bevel ? (
+        <Surface bevel="sunken" style={styles.bevelWell}>
+          {list}
+        </Surface>
+      ) : (
+        list
+      )}
+
+      {glass && (
+        <GlassFloatingButtons
+          unreadCount={unreadCount || undefined}
+          onNotifications={() => navigation.navigate('Notifications')}
+          onNewPost={() => navigation.navigate('NewPost')}
+        />
+      )}
     </SafeAreaView>
   )
 }
@@ -320,7 +494,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   header: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingVertical: 10,
     paddingLeft: 16,
     borderBottomWidth: 1,
@@ -333,7 +507,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   headerGroupName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.textTitle,
   },
@@ -355,10 +529,31 @@ const styles = StyleSheet.create({
     marginRight: 8,
     marginLeft: 4,
   },
+  // Social: the header lives in the tab bar (SocialHeader); blocks run on the page colour.
+  containerSocial: {
+    backgroundColor: colors.feedGap,
+  },
+  // Famlin 95: the screen is a raised window; the feed sits in a sunken well.
+  containerBevel: {
+    backgroundColor: colors.bevelFace,
+    padding: 3,
+  },
+  bevelWell: {
+    flex: 1,
+    backgroundColor: colors.bevelWell,
+  },
+  filterRowBevel: { paddingVertical: 6 },
+  filterRowGlass: { paddingTop: 12, paddingBottom: 2 },
+  groupListBevel: { paddingHorizontal: 2, gap: 4 },
+  feedListBevel: { padding: 10, paddingBottom: 16 },
+  // Glass: everything scrolls under the floating buttons and tab bar; the
+  // top/bottom padding (insets, bar clearance) is added at render time.
+  feedListGlass: { padding: 12 },
   notificationsButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
+    backgroundColor: colors.iconButtonBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -376,17 +571,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   notificationsBadgeText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 11,
     color: colors.white,
   },
   groupChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     // The filter row sits on the feed background, so chips are white cards
     // (they used to be bg-tinted inside the white header).
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -400,7 +595,7 @@ const styles = StyleSheet.create({
   circleChip: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     backgroundColor: colors.circleTint,
     borderWidth: 1,
     borderColor: colors.circleTint,
@@ -410,7 +605,7 @@ const styles = StyleSheet.create({
     borderColor: colors.circle,
   },
   circleChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.circleDark,
   },
@@ -418,22 +613,26 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
   groupChipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 14,
     color: colors.textTitle,
   },
   groupChipTextActive: {
     color: colors.white,
   },
-  feedList: {
-    padding: 12,
-    paddingBottom: 110,
-    gap: 10,
-  },
+  // Social: blocks run edge to edge with an 8px gap of page colour between.
+  feedList:
+    uiStyle.current === 'social'
+      ? { paddingBottom: 40 }
+      : {
+          padding: 12,
+          paddingBottom: 110,
+        },
   favoritesButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
+    backgroundColor: colors.iconButtonBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -441,10 +640,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.white,
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderRadius: uiStyle.current === 'social' ? radii.feedBlock : radii.card,
     padding: 14,
-    marginBottom: 10,
+    marginBottom: uiStyle.current === 'social' ? 8 : 10,
     borderWidth: 1,
     borderColor: 'rgba(217, 106, 94, 0.2)',
   },
@@ -460,12 +659,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   onThisDayTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textTitle,
   },
   onThisDaySubtitle: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,

@@ -7,7 +7,7 @@ import {
   Comment,
   User,
   fetchPost,
-  fetchComments,
+  flattenCommentPages,
   createComment,
   reactToComment,
   patchPostInCaches,
@@ -22,7 +22,8 @@ import { CommentsSection } from '@/components/CommentsSection'
 import { Lightbox } from '@/components/Lightbox'
 import { UploadMedia } from '@/components/UploadMedia'
 import { formatDayMonth, formatTime } from '@/utils/time'
-import { splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
+import { usePagedComments } from '@/hooks/usePagedComments'
+import { currentTripDayNumber, splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
 import './TripDetailPage.css'
 
 // Trip journal, reactions and replies. Authors and companions can add
@@ -62,21 +63,21 @@ export function TripDetailPage({
   const [lightbox, setLightbox] = useState<{ urls: string[]; index: number } | null>(null)
 
   const postQuery = useQuery({ queryKey: ['post', postId], queryFn: () => fetchPost(postId) })
-  // Same ['comments', postId] key CommentsSection itself queries — sharing it
-  // means the "Reacties op de reis" section below reuses this fetch from the
-  // cache instead of firing a second request.
-  const commentsQuery = useQuery({ queryKey: ['comments', postId], queryFn: () => fetchComments(postId) })
+  // The timeline pages over check-ins only, newest first (issue #494); the
+  // header's aggregates come from post.trip, so it never needs every page.
+  const checkinsQuery = usePagedComments(postId, 'trip_checkin')
+  // Observes the query CommentsSection kind="plain" runs below (same key)
+  // without fetching it again — only its first page's totalCount is needed,
+  // for the section title.
+  const plainCommentsQuery = usePagedComments(postId, 'plain', { readOnly: true })
 
   const post = postQuery.data
   const trip = post?.trip
-  const comments = commentsQuery.data ?? []
+  const checkinPages = checkinsQuery.data?.pages
 
-  const { checkins, tripComments } = useMemo(
-    () =>
-      trip
-        ? splitTripComments(comments, trip.startDate)
-        : { checkins: [], tripComments: [], repliesByParent: new Map() },
-    [comments, trip]
+  const checkins = useMemo(
+    () => (trip && checkinPages ? splitTripComments(flattenCommentPages(checkinPages), trip.startDate).checkins : []),
+    [checkinPages, trip]
   )
   const sortedCheckins = useMemo(() => sortCheckins(checkins, !trip?.closed), [checkins, trip?.closed])
 
@@ -104,13 +105,29 @@ export function TripDetailPage({
     )
   }
 
-  if (postQuery.isLoading || commentsQuery.isLoading) {
+  if (postQuery.isLoading) {
     return shell(<div className="trip-detail-hint">{t('common.loading')}</div>)
   }
 
   if (!post || !trip) {
     return shell(<div className="trip-detail-hint">{t('feed.loadFailed')}</div>)
   }
+
+  // Older check-ins sit at the bottom while the timeline is newest-first and
+  // at the top once the closed trip reads oldest-first — the control goes
+  // where the entries it loads will appear.
+  const loadEarlier = checkinsQuery.hasNextPage ? (
+    <div className="trip-detail-load-earlier">
+      <button
+        type="button"
+        className="btn btn-secondary"
+        onClick={() => void checkinsQuery.fetchNextPage()}
+        disabled={checkinsQuery.isFetchingNextPage}
+      >
+        {checkinsQuery.isFetchingNextPage ? t('common.loading') : t('trip.detail.loadEarlierDays')}
+      </button>
+    </div>
+  ) : null
 
   const coverUrl = trip.coverPhotoUrl || trip.collagePhotoUrls[0] || null
   const travelers = trip.travelers ?? []
@@ -134,7 +151,9 @@ export function TripDetailPage({
       <section className="trip-detail-header">
         <Badge color="info" variant={trip.closed ? 'outline' : 'solid'}>
           <Icon name="briefcase" size={12} strokeWidth={2.2} />
-          {trip.closed ? t('trip.detail.closedBadge') : t('trip.detail.activeBadge', { day: trip.dayNumber ?? 1 })}
+          {trip.closed
+            ? t('trip.detail.closedBadge')
+            : t('trip.detail.activeBadge', { day: currentTripDayNumber(trip) ?? 1 })}
         </Badge>
         <h1 className="trip-detail-title">{trip.title}</h1>
         {trip.destination && <div className="trip-detail-destination">→ {trip.destination}</div>}
@@ -188,9 +207,9 @@ export function TripDetailPage({
       <section className="trip-detail-comments-section">
         <h2 className="trip-detail-section-title">
           <Icon name="message-square" size={16} />
-          {t('trip.detail.tripCommentsSectionTitle', { count: tripComments.length })}
+          {t('trip.detail.tripCommentsSectionTitle', { count: plainCommentsQuery.data?.pages[0]?.totalCount ?? 0 })}
         </h2>
-        <CommentsSection post={post} filterComments={(all) => all.filter((c) => c.metadata?.kind !== 'trip_checkin')} />
+        <CommentsSection post={post} kind="plain" />
       </section>
 
       {sortedCheckins.length > 0 && (
@@ -199,7 +218,11 @@ export function TripDetailPage({
         </div>
       )}
 
-      {sortedCheckins.length === 0 ? (
+      {checkinsQuery.isLoading ? (
+        <div className="trip-detail-hint">{t('common.loading')}</div>
+      ) : checkinsQuery.isError && !checkinsQuery.data ? (
+        <div className="trip-detail-hint">{t('comments.loadFailed')}</div>
+      ) : sortedCheckins.length === 0 && !checkinsQuery.hasNextPage ? (
         <div className="trip-detail-empty">
           <div className="trip-detail-empty-icon" aria-hidden>
             <Icon name="briefcase" size={28} strokeWidth={1.5} />
@@ -218,18 +241,22 @@ export function TripDetailPage({
           )}
         </div>
       ) : (
-        <ol className="trip-detail-timeline">
-          {sortedCheckins.map((entry, index) => (
-            <CheckinTimelineItem
-              key={entry.comment.id}
-              entry={entry}
-              tripAuthorId={post.authorId}
-              closed={trip.closed}
-              isLast={index === sortedCheckins.length - 1}
-              onOpenPhotos={(urls, i) => setLightbox({ urls, index: i })}
-            />
-          ))}
-        </ol>
+        <>
+          {trip.closed && loadEarlier}
+          <ol className="trip-detail-timeline">
+            {sortedCheckins.map((entry, index) => (
+              <CheckinTimelineItem
+                key={entry.comment.id}
+                entry={entry}
+                tripAuthorId={post.authorId}
+                closed={trip.closed}
+                isLast={index === sortedCheckins.length - 1}
+                onOpenPhotos={(urls, i) => setLightbox({ urls, index: i })}
+              />
+            ))}
+          </ol>
+          {!trip.closed && loadEarlier}
+        </>
       )}
 
       {trip.closed && (
@@ -246,7 +273,7 @@ export function TripDetailPage({
           key={postId}
           postId={postId}
           tripTitle={trip.title}
-          dayNumber={trip.dayNumber!}
+          dayNumber={currentTripDayNumber(trip)!}
           onClose={() => setCheckinOpen(false)}
         />
       )}

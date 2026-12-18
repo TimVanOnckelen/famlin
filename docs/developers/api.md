@@ -30,6 +30,7 @@ curl -H "Authorization: Bearer $FAMLIN_TOKEN" "$FAMLIN_URL/api/auth/me"
 Things to know:
 
 - A token **acts as you**: it can read and write exactly what your account can (your groups, your posts, your favorites). Treat it like a password.
+- A token has **no admin rights by default**, even when you are an admin: it then acts as an ordinary member, so `/api/admin` returns `403` and it cannot moderate other people's content. An admin can tick **Allow admin access** when creating a token (`adminAccess: true`) for a script that really needs it, such as a scheduled export. Tokens created before this option existed keep the rights they had.
 - Tokens are **revocable at any time** from the same web UI (or [`DELETE /api/api-tokens/:id`](./api-reference/revoke-api-token)); revocation takes effect immediately.
 - An optional expiry (set at creation) makes the token stop working after that date.
 - Changing your password does **not** invalidate personal access tokens — it signs out app sessions but deliberately keeps integrations running. Revoke tokens explicitly.
@@ -67,7 +68,7 @@ Media tokens are valid for 7 days, can only read media (they are not a session c
 
 **Requests and responses are JSON** (`Content-Type: application/json`), except file uploads (multipart) and media downloads. IDs are opaque strings (cuid). Timestamps are ISO 8601 in UTC, e.g. `"2026-07-08T09:00:00.000Z"`.
 
-**Errors** always have the shape `{ "error": "<message>" }`. Validation failures (400) add a `details` object describing the offending fields. Error messages are translated: send `Accept-Language: nl` for Dutch, `Accept-Language: zh` for Simplified Chinese `Accept-Language: pt-PT` for European Portuguese or `Accept-Language: fr` for French (default English; any other `pt` variant also gets European Portuguese).
+**Errors** always have the shape `{ "error": "<message>" }`. Validation failures (400) add a `details` object describing the offending fields. Error messages are translated: send `Accept-Language: nl` for Dutch, `Accept-Language: zh` for Simplified Chinese `Accept-Language: pt-PT` for European Portuguese `Accept-Language: fr` for French or `Accept-Language: es` for Spanish (default English; any other `pt` variant also gets European Portuguese).
 
 | Status | Meaning |
 | --- | --- |
@@ -80,7 +81,7 @@ Media tokens are valid for 7 days, can only read media (they are not a session c
 
 **Rate limits:** 300 requests/minute per IP overall; `POST /api/uploads` is additionally limited to 60 uploads per 10 minutes, login/setup/OIDC/password-change/invite-registration endpoints to 10 attempts per 15 minutes, and the invite-preview endpoint (`GET /api/invites/{token}`) to 30 attempts per 15 minutes. `429` responses include standard `retry-after` headers.
 
-**Pagination:** list endpoints that can grow large ([`GET /api/posts`](./api-reference/list-posts), [`/api/posts/search`](./api-reference/search-posts), [`/api/favorites`](./api-reference/list-favorites)) take `?cursor=` and `?take=` (default 30, max 100) and return:
+**Pagination:** list endpoints that can grow large ([`GET /api/posts`](./api-reference/list-posts), [`/api/posts/search`](./api-reference/search-posts), [`/api/favorites`](./api-reference/list-favorites), and the conversation history routes) take `?cursor=` and `?take=` (default 30, max 100) and return:
 
 ```json
 { "items": [ ... ], "nextCursor": "cmb1..." }
@@ -88,7 +89,9 @@ Media tokens are valid for 7 days, can only read media (they are not a session c
 
 Pass `nextCursor` back as `?cursor=` for the next page; `null` means you've reached the end.
 
-**Authorization model:** every piece of content belongs to exactly one group (family), and you can only see or touch content in groups you are a member of. There is no way to opt out of this per token — a request for a group you're not in is a `403`. Admin-only management endpoints live under `/api/admin` and require an admin account; they're not part of the documented API (see [Architecture](./architecture.md) for the full route map).
+**Authorization model:** family content belongs to one or more family boundaries, and you can only see or touch it through current membership. Private direct-message conversations are the deliberate exception to “one group”: each has exactly two explicit participants, and access additionally requires that pair to share at least one family **at the time of every request**. There is no stored creation-time grant. A private conversation, its history, its read position, and its uploads all return `404` once that shared-family relationship no longer exists; even an admin cannot bypass it. A plain group request you're not a member of is a `403`. Admin-only management endpoints live under `/api/admin` and require an admin account; they're not part of the documented API (see [Architecture](./architecture.md) for the full route map).
+
+**Server capabilities:** a newer client must check `GET /api/auth/server-info`'s `features` array before calling feature-only routes. Direct-message calls are gated by the stable `directMessages` id. On an older server, leave the original family-chat screen and `/api/chat/groups/...` calls in place instead of attempting the conversation routes.
 
 ## Recipe: post a photo update
 
@@ -104,6 +107,47 @@ curl -X POST "$FAMLIN_URL/api/posts" \
   -H "Content-Type: application/json" \
   -d "{\"groupId\": \"cmb1ghi...\", \"content\": \"Beach day ☀️\", \"uploadedAssetUrls\": [\"$URLS\"]}"
 ```
+
+## Recipe: start a direct message
+
+Servers that advertise `directMessages` expose a combined inbox while preserving the legacy family-chat routes. First find an eligible person, then create (or reopen) the canonical pair:
+
+```bash
+PEOPLE=$(curl -s -H "Authorization: Bearer $FAMLIN_TOKEN" \
+  "$FAMLIN_URL/api/chat/people")
+
+# The recipient must currently share at least one family with you.
+RECIPIENT_ID=$(printf '%s' "$PEOPLE" | jq -r '.items[] | select(.name == "Sophie") | .id' | head -1)
+
+CONVERSATION=$(curl -s -X POST "$FAMLIN_URL/api/chat/conversations" \
+  -H "Authorization: Bearer $FAMLIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"kind\":\"PRIVATE\",\"participantIds\":[\"$RECIPIENT_ID\"]}")
+CONVERSATION_ID=$(printf '%s' "$CONVERSATION" | jq -r '.id')
+
+# Upload first if you want to send a photo/video, then pass that /uploads/ path.
+curl -s -X POST "$FAMLIN_URL/api/chat/conversations/$CONVERSATION_ID/messages" \
+  -H "Authorization: Bearer $FAMLIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"content":"Are you joining Sunday lunch?"}'
+```
+
+History is newest-first and cursor-paginated:
+
+```bash
+curl -s -H "Authorization: Bearer $FAMLIN_TOKEN" \
+  "$FAMLIN_URL/api/chat/conversations/$CONVERSATION_ID/messages?take=30"
+```
+
+Call `POST /api/chat/conversations/{id}/read` after displaying the latest page, and poll `/api/chat/conversations/unread` for the aggregate and per-conversation badge. Direct-message uploads follow the same live shared-family authorization as the conversation.
+
+### Conversation response compatibility
+
+Generalized messages carry `encryption` and nullable `encryptedPayload` fields for future formats. Current servers write `encryption: "none"` and do not accept encryption input; this is **not** an end-to-end-encryption feature.
+
+Clients support only `none`. For any other marker, render a generic unsupported-message placeholder instead of inferring text or media content, including in inbox previews.
+
+The old-server path is additive: do not probe generalized conversation routes blindly. `directMessages` appears only on supporting servers; otherwise use the existing family inbox and `/api/chat/groups/...` endpoints. Their `ChatMessage` response schema and behavior remain the compatibility contract for installed clients.
 
 ## Recipe: create a poll and vote on it
 
@@ -195,10 +239,135 @@ ASSET=$(curl -s -H "Authorization: Bearer $FAMLIN_TOKEN" \
 curl -s -H "Authorization: Bearer $FAMLIN_TOKEN" -o latest.jpg "$FAMLIN_URL$ASSET"
 ```
 
+## Webhooks
+
+An admin can make Famlin call your server when something happens in a family (see [Webhooks](/managing-users-and-content#webhooks) in the admin guide). Webhooks are **per family**, deliberately carry **IDs only**, and are signed so you can check they came from your Famlin server. Fetch details with a [personal access token](#personal-access-tokens-recommended) and the normal API, so access rules stay in one place.
+
+Managing webhooks (`/api/admin/webhooks`) needs a signed-in admin session; an admin API token gets `403`.
+
+### Request
+
+Famlin sends `POST <your URL>` with `Content-Type: application/json` and `User-Agent: famlin-webhooks`. Any `2xx` response within 5 seconds counts as delivered; anything else (including a redirect, which is never followed) is a failure and is retried after 30 s, 2 min, 10 min, 1 h and 6 h, then given up. A message counts as failed once its retries are exhausted (about 7.5 hours later); a webhook with 5 failed messages in a row is switched off (`webhook.test` never counts, and any delivered message resets the count). Respond quickly and do the work afterwards. Deliveries can arrive more than once and out of order (a retry reuses the same `id`), so deduplicate on `id`.
+
+| Header | Value |
+| --- | --- |
+| `X-Famlin-Event` | the event name, e.g. `post.created` |
+| `X-Famlin-Delivery` | the delivery id, equal to the body's `id` and stable across retries |
+| `X-Famlin-Timestamp` | Unix time in seconds when this attempt was signed |
+| `X-Famlin-Signature` | `sha256=` + hex HMAC-SHA256 of `<timestamp>.<raw body>`, keyed with the webhook's secret (`whsec_...`) |
+
+Body:
+
+```json
+{
+  "id": "6c0f6f5e-0b6e-4f0a-9a43-6a2a3f1d2b7e",
+  "event": "post.created",
+  "occurredAt": "2026-11-18T10:00:00.000Z",
+  "groupId": "cmx4ibyou0002gw7dxc9hys0n",
+  "data": { "postId": "cmx4icddl0009gw7de52ibkf1", "postType": "MILESTONE", "actorId": "cmx4ibynd0000gw7dsx8gub8k" }
+}
+```
+
+`groupId` is the family the webhook belongs to. A post cross-posted to several families produces one delivery per family. Retries re-send the same body with a fresh `X-Famlin-Timestamp` and signature.
+
+### Events
+
+`postType` is the post's type (`UPDATE`, `MILESTONE`, `POLL`, `TRIP`, `ALBUM`, `EVENT`, ...), so you can filter without an API call. `actorId` is the user who did it.
+
+| Event | `data` |
+| --- | --- |
+| `post.created` | `postId`, `postType`, `actorId` (the author) |
+| `post.updated` | `postId`, `postType`, `actorId` (whoever edited: the author or an admin) |
+| `post.deleted` | `postId` only (the post is gone, so there is nothing to fetch) |
+| `comment.created` | `commentId`, `postId`, `postType`, `actorId`. A trip check-in is a comment and arrives here too |
+| `reaction.added` | `postId`, `commentId` (`null` for a reaction on the post itself), `postType`, `reactionType` (`LIKE`, `LOVE`, `HAHA`, `WOW`, `SAD` or `CARE`), `actorId`. Fires when a reaction is set or switched, not when it is removed |
+| `event.rsvp` | `postId`, `postType` (`EVENT`), `response` (`yes`, `maybe`, `no`, or `null` when the guest cleared their answer), `actorId` |
+| `member.joined` | `userId`. Fires when someone becomes a member of the family (invite, admin adding them), not if they already were |
+| `story.created` | `storyId`, `actorId` |
+| `webhook.test` | `{}`. Only sent by the admin's **Send test** button |
+
+Never sent: anything for a Family Circle's posts, comments, reactions, RSVPs or stories, and anything for gift lists.
+
+### Verifying the signature
+
+Compute the HMAC over the **raw request body bytes** (not a re-serialized JSON object), compare in constant time, and reject old timestamps to stop replays. Five minutes of tolerance is a good default.
+
+```js
+// Node.js (Express): keep the raw body for this route
+import crypto from 'node:crypto'
+import express from 'express'
+
+const SECRET = process.env.FAMLIN_WEBHOOK_SECRET // whsec_...
+const TOLERANCE_SECONDS = 5 * 60
+
+function verify(rawBody, headers) {
+  const timestamp = headers['x-famlin-timestamp']
+  const signature = headers['x-famlin-signature'] ?? ''
+  if (!timestamp || Math.abs(Date.now() / 1000 - Number(timestamp)) > TOLERANCE_SECONDS) return false
+  const expected = 'sha256=' + crypto.createHmac('sha256', SECRET).update(`${timestamp}.`).update(rawBody).digest('hex')
+  const a = Buffer.from(signature)
+  const b = Buffer.from(expected)
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
+const app = express()
+app.post('/famlin', express.raw({ type: 'application/json' }), (req, res) => {
+  if (!verify(req.body, req.headers)) return res.sendStatus(401)
+  const event = JSON.parse(req.body.toString('utf8'))
+  console.log(event.event, event.data)
+  res.sendStatus(204)
+})
+app.listen(8080)
+```
+
+```python
+# Python
+import hashlib, hmac, time
+
+def verify(secret: str, raw_body: bytes, headers) -> bool:
+    timestamp = headers.get("X-Famlin-Timestamp", "")
+    signature = headers.get("X-Famlin-Signature", "")
+    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > 300:
+        return False
+    expected = "sha256=" + hmac.new(
+        secret.encode(), timestamp.encode() + b"." + raw_body, hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(signature, expected)
+```
+
+### Example: Home Assistant
+
+Home Assistant's [webhook trigger](https://www.home-assistant.io/docs/automation/trigger/#webhook-trigger) receives the request at `/api/webhook/<webhook_id>`, so in Famlin the URL is `http://homeassistant.local:8123/api/webhook/<webhook_id>` (a LAN address is fine). This automation flashes a light whenever a milestone is posted:
+
+```yaml
+automation:
+  - alias: Famlin milestone
+    triggers:
+      - trigger: webhook
+        webhook_id: famlin-7f3c9a1e4b8d42a6b0c5e91d
+        allowed_methods: [POST]
+        local_only: true
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.json.event == 'post.created' and trigger.json.data.postType == 'MILESTONE' }}"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.kiosk
+        data:
+          flash: long
+          color_name: teal
+```
+
+Subscribe the webhook to **Post created** only. Two things to know:
+
+- Home Assistant's webhook trigger **can't verify the HMAC signature**. Instead, pick a long random `webhook_id` (it is the only secret in the URL, and Famlin stores and shows the URL as a secret too) and keep `local_only: true` so only devices on your network can call it. If you need real verification, put a small receiver like the one above in front of Home Assistant.
+- Home Assistant only gets IDs. To show *what* was posted (the text of a milestone, who wrote it), call the Famlin API from the automation with a personal access token, for example with a `rest_command` that does `GET /api/posts/{{ post_id }}` and `Authorization: Bearer <token>` (see [Personal access tokens](#personal-access-tokens-recommended)), and read the result with `response_variable`. The token can only see what its owner can see.
+
 ## Using the TypeScript client
 
-The repo's [`packages/api-client`](https://github.com/TimVanOnckelen/famlin/tree/main/packages/api-client) (`@famlin/api-client`) is the typed axios layer the official web and mobile apps use — auth, posts, comments, uploads, react-query cache helpers, and the `fetchApiTokens`/`createApiToken`/`revokeApiToken` functions behind the token UI. It isn't published to npm, but if you're building in TypeScript you can depend on it from a checkout (`file:` dependency) and get the full typed surface instead of hand-rolling requests.
+The repo's [`packages/api-client`](https://github.com/TimVanOnckelen/famlin/tree/main/packages/api-client) (`@famlin/api-client`) is the typed axios layer the official web and mobile apps use — auth, posts, comments, uploads, chat conversations, react-query cache helpers, and the `fetchApiTokens`/`createApiToken`/`revokeApiToken` functions behind the token UI. It gates direct-message calls by server capability and handles unknown message formats safely. It isn't published to npm, but if you're building in TypeScript you can depend on it from a checkout (`file:` dependency) and get the full typed surface instead of hand-rolling requests.
 
 ## Keeping the reference up to date
 
-The [API reference](./api-reference/famlin-api) is generated from [`docs/openapi/famlin.yaml`](https://github.com/TimVanOnckelen/famlin/blob/main/docs/openapi/famlin.yaml) by [docusaurus-plugin-openapi-docs](https://github.com/PaloAltoNetworks/docusaurus-openapi-docs). After editing the spec, run `npm run gen-api-docs` in `docs/` (the build does this automatically).
+The [API reference](./api-reference/famlin-api) is generated from [`docs/openapi/famlin.yaml`](https://github.com/TimVanOnckelen/famlin/blob/main/docs/openapi/famlin.yaml) by [docusaurus-plugin-openapi-docs](https://github.com/PaloAltoNetworks/docusaurus-openapi-docs). After editing the spec, run `npm run clean-api-docs` followed by `npm run gen-api-docs` in `docs/` (the build does both automatically). Never hand-edit generated reference files.

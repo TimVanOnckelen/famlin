@@ -1,4 +1,10 @@
-import { computeTripDayNumber, splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
+import {
+  computeTripDayNumber,
+  currentTripDayNumber,
+  splitTripComments,
+  sortCheckins,
+  TripCheckinEntry,
+} from '@/utils/trip'
 import { Comment } from '@/types'
 
 function makeComment(overrides: Partial<Comment> = {}): Comment {
@@ -18,25 +24,43 @@ function makeComment(overrides: Partial<Comment> = {}): Comment {
 }
 
 describe('computeTripDayNumber', () => {
+  // Timestamps are built from local date parts so these hold in any time zone.
+  const local = (d: number, h: number, m = 0) => new Date(2026, 6, d, h, m).toISOString()
+
   it('returns day 1 for the start date itself', () => {
-    expect(computeTripDayNumber('2026-07-03', '2026-07-03T09:00:00.000Z')).toBe(1)
+    expect(computeTripDayNumber('2026-07-03', local(3, 9))).toBe(1)
   })
 
-  it('counts whole UTC calendar days, not 24h periods', () => {
-    // Just after midnight UTC the next day is still day 2, even though less
-    // than 24h has elapsed since a late-evening check-in the day before.
-    expect(computeTripDayNumber('2026-07-03', '2026-07-04T00:05:00.000Z')).toBe(2)
+  it('keeps a late-evening check-in on the same day (issue #629)', () => {
+    // 17:00 and 21:00 on the start date are both day 1, whatever the UTC
+    // date of 21:00 is for a traveler west of UTC.
+    expect(computeTripDayNumber('2026-07-03', local(3, 17))).toBe(1)
+    expect(computeTripDayNumber('2026-07-03', local(3, 21))).toBe(1)
+    expect(computeTripDayNumber('2026-07-03', local(3, 23, 59))).toBe(1)
+  })
+
+  it('counts whole local calendar days, not 24h periods', () => {
+    expect(computeTripDayNumber('2026-07-03', local(4, 0, 5))).toBe(2)
   })
 
   it('handles a check-in several days after the start', () => {
-    expect(computeTripDayNumber('2026-07-03', '2026-07-14T14:20:00.000Z')).toBe(12)
+    expect(computeTripDayNumber('2026-07-03', local(14, 14, 20))).toBe(12)
   })
 
-  it("clamps to day 1 when the check-in's UTC date falls before startDate", () => {
-    // A check-in made at 00:30 local time in UTC+2 on the trip's start date
-    // is still 2026-07-02T22:30:00.000Z in UTC — one calendar day before
-    // startDate — which would otherwise compute to day 0.
-    expect(computeTripDayNumber('2026-07-03', '2026-07-02T22:30:00.000Z')).toBe(1)
+  it('clamps to day 1 for a check-in before startDate', () => {
+    expect(computeTripDayNumber('2026-07-03', local(2, 22, 30))).toBe(1)
+  })
+})
+
+describe('currentTripDayNumber', () => {
+  it('recomputes the running day against the local date', () => {
+    const now = new Date(2026, 6, 3, 21, 0)
+    expect(currentTripDayNumber({ startDate: '2026-07-03', dayNumber: 2 }, now)).toBe(1)
+    expect(currentTripDayNumber({ startDate: '2026-07-01', dayNumber: 3 }, now)).toBe(3)
+  })
+
+  it('stays null when the server reports the trip as not running', () => {
+    expect(currentTripDayNumber({ startDate: '2026-07-03', dayNumber: null }, new Date(2026, 6, 5))).toBeNull()
   })
 })
 
@@ -46,7 +70,7 @@ describe('splitTripComments', () => {
   it('buckets top-level check-ins into the timeline with a derived day number', () => {
     const checkin = makeComment({
       id: 'ci-1',
-      createdAt: '2026-07-06T14:20:00.000Z',
+      createdAt: new Date(2026, 6, 6, 14, 20).toISOString(),
       metadata: { kind: 'trip_checkin', checkinId: 'chk-1', place: 'Bologna', photoUrls: [] },
     })
     const { checkins, tripComments } = splitTripComments([checkin], startDate)
@@ -68,7 +92,7 @@ describe('splitTripComments', () => {
   it('attaches a reply to a check-in as part of that check-in entry, not the trip-level section', () => {
     const checkin = makeComment({
       id: 'ci-1',
-      createdAt: '2026-07-06T14:20:00.000Z',
+      createdAt: new Date(2026, 6, 6, 14, 20).toISOString(),
       metadata: { kind: 'trip_checkin', checkinId: 'chk-1', place: 'Bologna', photoUrls: [] },
     })
     const reply = makeComment({ id: 'reply-1', parentId: 'ci-1', content: 'Looks amazing!' })

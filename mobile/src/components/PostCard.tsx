@@ -20,9 +20,16 @@ import { AlbumCard } from '@/components/AlbumCard'
 import { Post, PostPerson, ReactionType } from '@/types'
 import { REACTION_EMOJI } from '@/constants/reactions'
 import { getUploadUrl } from '@/api/uploads'
+import { mediaTileProps, MediaTile } from '@/utils/media'
 import { formatRelativeDate } from '@/i18n/utils'
 import { useReactToPost, useToggleFavorite } from '@/hooks/usePostMutations'
 import { CircleTag } from './CircleTag'
+import { radii } from '../constants/radii'
+import { fonts } from '../constants/fonts'
+import { elevation } from '../constants/elevation'
+import { Surface } from '@/components/style/Surface'
+import { StyledPostActions } from '@/components/StyledPostActions'
+import { uiStyle } from '@/constants/uiStyle'
 
 const AVATAR_COLORS = [colors.primary, colors.primaryLight, '#4b8b5a', colors.primaryDark, colors.accent]
 
@@ -45,18 +52,18 @@ const COLLAGE_MAX_PHOTOS = 4
 // Multi-photo feed cards: one large tile + a stacked pair on the right (design 5a),
 // the stacked pair's second tile showing "+N" once more photos exist than fit.
 // Exactly two photos fall back to a plain 50/50 split since there's no third tile to stack.
-function PhotoCollage({ urls, onPressPhoto }: { urls: string[]; onPressPhoto: (index: number) => void }) {
-  if (urls.length === 2) {
+function PhotoCollage({ photos, onPressPhoto }: { photos: MediaTile[]; onPressPhoto: (index: number) => void }) {
+  if (photos.length === 2) {
     return (
       <View style={styles.collageRow}>
-        {urls.map((url, index) => (
+        {photos.map((photo, index) => (
           <TouchableOpacity
-            key={url}
+            key={photo.url}
             activeOpacity={0.95}
             style={styles.collageTileFlex}
             onPress={() => onPressPhoto(index)}
           >
-            <MediaThumbnail url={url} style={styles.collageImage} />
+            <MediaThumbnail {...photo} style={styles.collageImage} />
           </TouchableOpacity>
         ))}
       </View>
@@ -65,41 +72,41 @@ function PhotoCollage({ urls, onPressPhoto }: { urls: string[]; onPressPhoto: (i
 
   // More photos than the collage can show at once: scroll them sideways so
   // every one is reachable from the card instead of hiding behind a "+N".
-  if (urls.length > COLLAGE_MAX_PHOTOS) {
+  if (photos.length > COLLAGE_MAX_PHOTOS) {
     return (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.collageGallery}>
-        {urls.map((url, index) => (
+        {photos.map((photo, index) => (
           <TouchableOpacity
-            key={url}
+            key={photo.url}
             activeOpacity={0.95}
             style={styles.collageGalleryTile}
             onPress={() => onPressPhoto(index)}
           >
-            <MediaThumbnail url={url} style={styles.collageImage} />
+            <MediaThumbnail {...photo} style={styles.collageImage} />
           </TouchableOpacity>
         ))}
       </ScrollView>
     )
   }
 
-  const stackUrls = urls.slice(1, 3)
-  const extraCount = urls.length - 3
+  const stackPhotos = photos.slice(1, 3)
+  const extraCount = photos.length - 3
 
   return (
     <View style={styles.collageRow}>
       <TouchableOpacity activeOpacity={0.95} style={styles.collageMainTile} onPress={() => onPressPhoto(0)}>
-        <MediaThumbnail url={urls[0]} style={styles.collageImage} />
+        <MediaThumbnail {...photos[0]} style={styles.collageImage} />
       </TouchableOpacity>
       <View style={styles.collageStack}>
-        {stackUrls.map((url, i) => (
+        {stackPhotos.map((photo, i) => (
           <TouchableOpacity
-            key={url}
+            key={photo.url}
             activeOpacity={0.95}
             style={styles.collageStackTile}
             onPress={() => onPressPhoto(i + 1)}
           >
-            <MediaThumbnail url={url} style={styles.collageImage} />
-            {i === stackUrls.length - 1 && extraCount > 0 && (
+            <MediaThumbnail {...photo} style={styles.collageImage} />
+            {i === stackPhotos.length - 1 && extraCount > 0 && (
               <View style={styles.collageMoreOverlay} pointerEvents="none">
                 <Text style={styles.collageMoreText}>+{extraCount}</Text>
               </View>
@@ -196,6 +203,9 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
 
   const allPhotoUrls = post.uploadedAssetUrls.map((url) => getUploadUrl(url))
   const fullscreenUrls = allPhotoUrls
+  // Collage tiles load the 400px thumbnail variant (see mediaTileProps); the
+  // single-photo hero and the fullscreen viewer keep the display copy.
+  const tilePhotos = post.uploadedAssetUrls.map(mediaTileProps)
 
   const likeMutation = useReactToPost(post)
 
@@ -220,6 +230,13 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
   }
 
   const hasPhotos = allPhotoUrls.length > 0
+  // Social, Famlin 95 and Glass draw their own action row (see the phone designs).
+  const styledActions =
+    uiStyle.current === 'social' ||
+    uiStyle.current === 'bevel' ||
+    uiStyle.current === 'glass' ||
+    uiStyle.current === 'glossy'
+  const glassCard = uiStyle.current === 'glass'
   const reactors = post.recentReactors ?? []
   const TypeCardBody = postTypeRenderers[post.type]?.CardBody
   // Both context tags travel together: which family this post belongs to
@@ -240,11 +257,14 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
   )
 
   return (
-    <View style={[styles.postCard, isMilestone && !hasPhotos && styles.milestoneCard]}>
+    <Surface
+      variant="card"
+      style={[styles.postCard, isMilestone && !hasPhotos && styles.milestoneCard, glassCard && styles.postCardGlass]}
+    >
       {hasPhotos && (
-        <View>
+        <View style={glassCard ? styles.heroGlass : undefined}>
           {allPhotoUrls.length > 1 ? (
-            <PhotoCollage urls={allPhotoUrls} onPressPhoto={openFullscreen} />
+            <PhotoCollage photos={tilePhotos} onPressPhoto={openFullscreen} />
           ) : (
             <TouchableOpacity activeOpacity={0.95} onPress={() => openFullscreen(0)}>
               <MediaThumbnail url={allPhotoUrls[0]} style={styles.heroImage} />
@@ -284,20 +304,22 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
                 <Text style={styles.photoCountText}>{allPhotoUrls.length}</Text>
               </View>
             )}
-            <TouchableOpacity
-              style={styles.heroBookmark}
-              onPress={() => favoriteMutation.mutate()}
-              disabled={favoriteMutation.isPending}
-              accessibilityLabel={t('feed.favorite')}
-              accessibilityState={{ selected: !!post.favoritedByMe }}
-            >
-              <Icon
-                name="bookmark"
-                size={16}
-                filled={!!post.favoritedByMe}
-                color={post.favoritedByMe ? colors.primary : colors.textMuted}
-              />
-            </TouchableOpacity>
+            {!styledActions && (
+              <TouchableOpacity
+                style={styles.heroBookmark}
+                onPress={() => favoriteMutation.mutate()}
+                disabled={favoriteMutation.isPending}
+                accessibilityLabel={t('feed.favorite')}
+                accessibilityState={{ selected: !!post.favoritedByMe }}
+              >
+                <Icon
+                  name="bookmark"
+                  size={16}
+                  filled={!!post.favoritedByMe}
+                  color={post.favoritedByMe ? colors.primary : colors.textMuted}
+                />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       )}
@@ -394,30 +416,43 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
         )}
       </TouchableOpacity>
 
-      <View style={[styles.actionsRow, isMilestone && !hasPhotos && styles.actionsRowMilestone]}>
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => likeMutation.mutate(post.myReaction ?? 'LOVE')}
-          onLongPress={() => setReactionPickerOpen(true)}
-          disabled={likeMutation.isPending}
-        >
-          {post.myReaction ? (
-            <Text style={styles.reactionEmoji}>{REACTION_EMOJI[post.myReaction]}</Text>
-          ) : (
-            <Icon name="heart" size={18} color={colors.textMuted} />
+      {styledActions ? (
+        <StyledPostActions
+          post={post}
+          onLike={() => likeMutation.mutate(post.myReaction ?? 'LOVE')}
+          onLikeLong={() => setReactionPickerOpen(true)}
+          onComments={openDetail}
+          onFavorite={() => favoriteMutation.mutate()}
+          onShowReactors={() => setReactionsModalOpen(true)}
+          likeDisabled={likeMutation.isPending}
+          favoriteDisabled={favoriteMutation.isPending}
+        />
+      ) : (
+        <View style={[styles.actionsRow, isMilestone && !hasPhotos && styles.actionsRowMilestone]}>
+          <TouchableOpacity
+            style={styles.actionButton}
+            onPress={() => likeMutation.mutate(post.myReaction ?? 'LOVE')}
+            onLongPress={() => setReactionPickerOpen(true)}
+            disabled={likeMutation.isPending}
+          >
+            {post.myReaction ? (
+              <Text style={styles.reactionEmoji}>{REACTION_EMOJI[post.myReaction]}</Text>
+            ) : (
+              <Icon name="heart" size={18} color={colors.textMuted} />
+            )}
+            <Text style={[styles.actionText, post.myReaction && styles.actionTextActive]}>{post.likeCount}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionButton} onPress={openDetail}>
+            <Icon name="message-circle" size={18} color={colors.textMuted} />
+            <Text style={styles.actionText}>{t('feed.comments', { count: post.commentCount })}</Text>
+          </TouchableOpacity>
+          {reactors.length > 0 && (
+            <View style={styles.reactorArea}>
+              <ReactorStack reactors={reactors} onPress={() => setReactionsModalOpen(true)} />
+            </View>
           )}
-          <Text style={[styles.actionText, post.myReaction && styles.actionTextActive]}>{post.likeCount}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={openDetail}>
-          <Icon name="message-circle" size={18} color={colors.textMuted} />
-          <Text style={styles.actionText}>{t('feed.comments', { count: post.commentCount })}</Text>
-        </TouchableOpacity>
-        {reactors.length > 0 && (
-          <View style={styles.reactorArea}>
-            <ReactorStack reactors={reactors} onPress={() => setReactionsModalOpen(true)} />
-          </View>
-        )}
-      </View>
+        </View>
+      )}
 
       <ReactionPicker
         visible={reactionPickerOpen}
@@ -425,21 +460,20 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
         onClose={() => setReactionPickerOpen(false)}
       />
       <ReactionsModal postId={reactionsModalOpen ? post.id : null} onClose={() => setReactionsModalOpen(false)} />
-    </View>
+    </Surface>
   )
 }
 
 const styles = StyleSheet.create({
   postCard: {
-    backgroundColor: colors.white,
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: radii.feedBlock,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    ...elevation.card,
   },
+  // Glass: 6px of card around a 20px-rounded photo.
+  postCardGlass: { padding: 6 },
+  heroGlass: { borderRadius: 20, overflow: 'hidden' },
   milestoneCard: {
     backgroundColor: colors.milestoneBg,
     borderWidth: 1.5,
@@ -460,7 +494,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   heroMilestoneTitle: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 23,
     color: colors.white,
     letterSpacing: -0.3,
@@ -478,14 +512,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingVertical: 3,
     paddingLeft: 3,
     paddingRight: 10,
     maxWidth: 220,
   },
   authorChipName: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 13,
     color: colors.textTitle,
   },
@@ -509,12 +543,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: 'rgba(0,0,0,0.55)',
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 5,
   },
   photoCountText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 12.5,
     color: colors.white,
   },
@@ -555,7 +589,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   collageMoreText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 20,
     color: colors.white,
   },
@@ -576,11 +610,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.milestone,
     paddingHorizontal: 13,
     paddingVertical: 4,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     alignSelf: 'flex-start',
   },
   milestoneBadgeText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.milestoneText,
     letterSpacing: 0.3,
@@ -595,12 +629,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   authorName: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 17,
     color: colors.textTitle,
   },
   postTime: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
     marginTop: 2,
@@ -613,26 +647,26 @@ const styles = StyleSheet.create({
   },
   groupTag: {
     backgroundColor: colors.primaryTint,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
     maxWidth: 130,
     marginBottom: 6,
   },
   groupTagText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 11,
     color: colors.primaryDark,
   },
   postContent: {
-    fontFamily: 'Nunito_400Regular',
+    fontFamily: fonts.regular,
     fontSize: 17,
     color: colors.textBody,
     lineHeight: 26,
     marginBottom: 6,
   },
   milestoneTitle: {
-    fontFamily: 'Nunito_900Black',
+    fontFamily: fonts.black,
     fontSize: 23,
     color: colors.textTitle,
     marginBottom: 6,
@@ -645,7 +679,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   sharedWithText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 12,
     color: colors.textMuted,
     flexShrink: 1,
@@ -669,10 +703,10 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: radii.sm,
   },
   actionText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: fonts.bold,
     fontSize: 15,
     color: colors.textMuted,
   },
@@ -697,8 +731,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.white,
-    borderRadius: 100,
+    backgroundColor: colors.surface,
+    borderRadius: radii.pill,
     paddingVertical: 4,
     paddingLeft: 4,
     paddingRight: 10,
@@ -714,12 +748,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   personAvatarText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: fonts.extrabold,
     fontSize: 10,
     color: colors.white,
   },
   personLabel: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textTitle,
     maxWidth: 120,

@@ -330,6 +330,14 @@
   margin-top: 12px;
 }
 
+/* "Load earlier days" — below the newest-first timeline, above the closed
+   trip's oldest-first diary (issue #494). */
+.trip-detail-load-earlier {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0;
+}
+
 /* ── Closing line ───────────────────────────────────────────────────────── */
 
 .trip-detail-closing-line {

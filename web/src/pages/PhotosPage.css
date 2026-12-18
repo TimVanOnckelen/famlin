@@ -258,6 +258,17 @@
   justify-content: center;
   gap: 8px;
   z-index: 10;
+  /* Hidden but still focusable: revealed on hover and whenever keyboard focus
+     is inside the tile (the photo itself or one of these buttons). */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.photo-tile:hover .photo-tile-actions,
+.photo-tile:focus-within .photo-tile-actions {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .photo-tile-action {

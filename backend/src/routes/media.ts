@@ -13,7 +13,13 @@ import {
 } from '../services/media/routeHelpers.js'
 import { resolvePersonFilterForAlbum } from '../services/media/personFilter.js'
 import { getGroupPhotoTimeline } from '../services/media/photoTimeline.js'
-import { normalizeLegacyMediaVariant, parseMediaAssetPath, photoTimelineQuerySchema } from '../types.js'
+import { searchGroupPhotos } from '../services/media/photoSearch.js'
+import {
+  normalizeLegacyMediaVariant,
+  parseMediaAssetPath,
+  photoSearchQuerySchema,
+  photoTimelineQuerySchema,
+} from '../types.js'
 import { getT } from '../i18n/index.js'
 
 const MEDIA_ASSET_URL_PREFIX = '/api/media/assets'
@@ -62,6 +68,39 @@ export default async function mediaRoutes(fastify: FastifyInstance) {
 
     return { items: result.items, nextCursor: result.nextCursor }
   })
+
+  // Smart (semantic) photo search across the group's linked albums on
+  // providers that support it (Immich CLIP search, issue #421). Results are
+  // in relevance order and post-filtered to the group's linked albums — see
+  // services/media/photoSearch.ts. Rate-limited per user (a family behind one
+  // router shouldn't share a budget), hence a preHandler-hook limit after
+  // authenticate, like GET /api/auth/me/export.
+  fastify.get(
+    '/groups/:groupId/search',
+    {
+      preHandler: [fastify.authenticate],
+      config: {
+        rateLimit: {
+          max: 60,
+          timeWindow: '1 minute',
+          hook: 'preHandler',
+          keyGenerator: (request) => `photo-search:${request.user?.id ?? request.ip}`,
+        },
+      },
+    },
+    async (request, reply) => {
+      const t = getT(request)
+      const { groupId } = request.params as { groupId: string }
+      const { q, cursor, take, personId } = photoSearchQuerySchema.parse(request.query)
+
+      if (await requireGroupMember(request, reply, groupId)) return
+
+      const result = await searchGroupPhotos(groupId, request.user!.id, { q, cursor, take, personId })
+      if (!result.ok) return reply.status(result.status).send({ error: t(result.errorKey) })
+
+      return { items: result.items, nextCursor: result.nextCursor, searchable: result.searchable }
+    }
+  )
 
   fastify.get('/albums/:linkId/assets', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     const t = getT(request)

@@ -18,6 +18,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import * as ImagePicker from 'expo-image-picker'
 import {
+  addGiftListGuest,
   createGiftListItem,
   deleteGiftListItem,
   deletePost,
@@ -26,13 +27,17 @@ import {
   fetchPost,
   isGiftDrawResetConflict,
   leaveGiftList,
+  removeGiftListGuest,
+  renameGiftListGuest,
   reorderGiftListItems,
   setGiftListParticipants,
   updateGiftListItem,
   updateGiftListSettings,
 } from '@famlin/api-client'
-import type { GiftListItem, GiftListItemBody, GiftListSettingsBody, Post } from '@/types'
+import type { GiftListGuest, GiftListItem, GiftListItemBody, GiftListSettingsBody, Post } from '@/types'
 import { colors } from '@/constants/colors'
+import { radii } from '@/constants/radii'
+import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
@@ -208,20 +213,42 @@ export function GiftListScreen() {
           )}
 
           {participants.map((p) => (
-            <Wishlist
-              key={p.id}
-              postId={postId}
-              participant={p}
-              isMine={p.id === user.id}
-              isRecipient={p.id === recipient?.id}
-              items={items.filter((item) => item.ownerId === p.id)}
-              onLayout={(y) => (wishlistY.current[p.id] = y)}
-              onChanged={() => {
-                queryClient.invalidateQueries({ queryKey: ['post', postId] })
-                queryClient.invalidateQueries({ queryKey: ['gift-list-items', postId] })
-              }}
-            />
+            <React.Fragment key={p.id}>
+              <Wishlist
+                postId={postId}
+                participant={p}
+                isMine={p.id === user.id}
+                isRecipient={p.id === recipient?.id}
+                items={items.filter((item) => item.ownerId === p.id && !item.guestId)}
+                onLayout={(y) => (wishlistY.current[p.id] = y)}
+                onChanged={() => refresh()}
+              />
+              {/* Wishlists this participant keeps for people without an
+                  account follow their own. */}
+              {(giftList.guests ?? [])
+                .filter((guest) => guest.managedById === p.id)
+                .map((guest) => (
+                  <Wishlist
+                    key={guest.id}
+                    postId={postId}
+                    participant={{ id: guest.id, name: guest.name, avatarUrl: null }}
+                    guest={{
+                      ...guest,
+                      managerName: p.id === user.id ? null : p.name,
+                      canManage: guest.managedById === user.id || giftList.isManager,
+                    }}
+                    isMine={guest.managedById === user.id}
+                    isRecipient={false}
+                    items={items.filter((item) => item.guestId === guest.id)}
+                    onLayout={() => {}}
+                    onChanged={() => refresh()}
+                  />
+                ))}
+            </React.Fragment>
           ))}
+
+          {/* Missing on servers without guest wishlists (giftListGuests). */}
+          {giftList.guests && <AddGuest postId={postId} onAdded={refresh} />}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -250,9 +277,58 @@ function Button({
   )
 }
 
+// "Add a wishlist for someone without an account" — a child, a grandparent
+// without a phone. Whoever adds it keeps it up; it's never in the draw.
+function AddGuest({ postId, onAdded }: { postId: string; onAdded: (post: Post) => void }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('')
+  const mutation = useMutation({
+    mutationFn: () => addGiftListGuest(postId, name.trim()),
+    onSuccess: (post) => {
+      onAdded(post)
+      setName('')
+      setOpen(false)
+    },
+    onError: (err: any) => Alert.alert(t('common.error'), err.response?.data?.error || t('giftList.actionFailed')),
+  })
+
+  return (
+    <View style={styles.section}>
+      {open ? (
+        <View style={styles.form}>
+          <TextInput
+            style={styles.input}
+            value={name}
+            onChangeText={setName}
+            placeholder={t('giftList.guestNamePlaceholder')}
+            maxLength={80}
+            autoFocus
+          />
+          <View style={styles.row}>
+            <Button label={t('common.cancel')} onPress={() => setOpen(false)} />
+            <Button
+              primary
+              label={t('giftList.addGuestSubmit')}
+              disabled={mutation.isPending || !name.trim()}
+              onPress={() => mutation.mutate()}
+            />
+          </View>
+        </View>
+      ) : (
+        <Button label={t('giftList.addGuest')} onPress={() => setOpen(true)} />
+      )}
+      <Text style={styles.muted}>{t('giftList.guestHint')}</Text>
+    </View>
+  )
+}
+
+// One participant's wishlist — or, with `guest`, that of someone without an
+// account, kept up by one participant.
 function Wishlist({
   postId,
   participant,
+  guest,
   isMine,
   isRecipient,
   items,
@@ -261,6 +337,12 @@ function Wishlist({
 }: {
   postId: string
   participant: { id: string; name: string; avatarUrl: string | null }
+  guest?: GiftListGuest & {
+    // null = you keep it up yourself.
+    managerName: string | null
+    // Rename/remove: its manager or the list's starter.
+    canManage: boolean
+  }
   isMine: boolean
   isRecipient: boolean
   items: GiftListItem[]
@@ -269,10 +351,14 @@ function Wishlist({
 }) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState<string | 'new' | null>(null)
+  // Renaming a guest: the new name being typed, null when not renaming.
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const guestId = guest?.id ?? null
   const mutation = useMutation({
     mutationFn: (run: () => Promise<unknown>) => run(),
     onSuccess: () => {
       setEditing(null)
+      setRenaming(null)
       onChanged()
     },
     onError: (err: any) => Alert.alert(t('common.error'), err.response?.data?.error || t('giftList.actionFailed')),
@@ -282,7 +368,7 @@ function Wishlist({
     const ids = items.map((i) => i.id)
     const [moved] = ids.splice(index, 1)
     ids.splice(index + delta, 0, moved)
-    mutation.mutate(() => reorderGiftListItems(postId, ids))
+    mutation.mutate(() => reorderGiftListItems(postId, ids, guestId))
   }
 
   return (
@@ -292,14 +378,64 @@ function Wishlist({
     >
       <View style={styles.wishlistHeader}>
         <Avatar name={participant.name} avatarUrl={participant.avatarUrl} size={30} />
-        <Text style={styles.wishlistTitle}>
-          {isMine ? t('giftList.myWishlist') : t('giftList.wishlistOf', { name: participant.name })}
+        <Text style={[styles.wishlistTitle, guest && styles.flex]}>
+          {isMine && !guest ? t('giftList.myWishlist') : t('giftList.wishlistOf', { name: participant.name })}
         </Text>
+        {guest?.canManage && (
+          <View style={styles.itemActions}>
+            <IconButton name="edit-2" label={t('giftList.renameGuest')} onPress={() => setRenaming(guest.name)} />
+            <IconButton
+              name="trash-2"
+              label={t('giftList.removeGuest')}
+              onPress={() =>
+                Alert.alert(t('giftList.removeGuestConfirm', { name: guest.name }), undefined, [
+                  { text: t('common.cancel'), style: 'cancel' },
+                  {
+                    text: t('giftList.removeGuest'),
+                    style: 'destructive',
+                    onPress: () => mutation.mutate(() => removeGiftListGuest(postId, guest.id)),
+                  },
+                ])
+              }
+            />
+          </View>
+        )}
       </View>
       {isRecipient && <Text style={styles.recipientTag}>{t('giftList.recipientBadge')}</Text>}
+      {guest && (
+        <Text style={styles.muted}>
+          {t('giftList.guestBadge')} ·{' '}
+          {guest.managerName
+            ? t('giftList.guestManagedBy', { name: guest.managerName })
+            : t('giftList.guestManagedByYou')}
+        </Text>
+      )}
+      {guest && renaming !== null && (
+        <View style={styles.form}>
+          <TextInput
+            style={styles.input}
+            value={renaming}
+            onChangeText={setRenaming}
+            placeholder={t('giftList.renameGuestPrompt')}
+            maxLength={80}
+            autoFocus
+          />
+          <View style={styles.row}>
+            <Button label={t('common.cancel')} onPress={() => setRenaming(null)} />
+            <Button
+              primary
+              label={t('common.save')}
+              disabled={mutation.isPending || !renaming.trim()}
+              onPress={() => mutation.mutate(() => renameGiftListGuest(postId, guest.id, renaming.trim()))}
+            />
+          </View>
+        </View>
+      )}
 
       {items.length === 0 && editing !== 'new' && (
-        <Text style={styles.muted}>{isMine ? t('giftList.myWishlistEmpty') : t('giftList.wishlistEmpty')}</Text>
+        <Text style={styles.muted}>
+          {isMine && !guest ? t('giftList.myWishlistEmpty') : t('giftList.wishlistEmpty')}
+        </Text>
       )}
 
       {items.map((item, index) =>
@@ -365,7 +501,9 @@ function Wishlist({
           <ItemForm
             busy={mutation.isPending}
             onCancel={() => setEditing(null)}
-            onSave={(body) => mutation.mutate(() => createGiftListItem(postId, body as GiftListItemBody))}
+            onSave={(body) =>
+              mutation.mutate(() => createGiftListItem(postId, { ...(body as GiftListItemBody), guestId }))
+            }
           />
         ) : (
           <Button label={t('giftList.addItem')} onPress={() => setEditing('new')} />
@@ -600,7 +738,7 @@ const styles = StyleSheet.create({
   scroll: { padding: 16, gap: 14, paddingBottom: 48 },
   section: {
     backgroundColor: colors.surface,
-    borderRadius: 18,
+    borderRadius: radii.lg,
     padding: 16,
     gap: 10,
   },
@@ -611,43 +749,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: colors.primary,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     paddingHorizontal: 11,
     paddingVertical: 3,
   },
-  badgeText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 11, color: colors.white },
-  title: { fontFamily: 'Nunito_900Black', fontSize: 24, color: colors.textTitle },
-  body: { fontFamily: 'Nunito_600SemiBold', fontSize: 15, color: colors.textBody },
-  muted: { fontFamily: 'Nunito_600SemiBold', fontSize: 13, color: colors.textMuted },
-  label: { fontFamily: 'Nunito_700Bold', fontSize: 14, color: colors.textBody },
-  error: { fontFamily: 'Nunito_600SemiBold', fontSize: 13, color: colors.danger },
-  link: { fontFamily: 'Nunito_700Bold', fontSize: 13, color: colors.primary },
+  badgeText: { fontFamily: fonts.extrabold, fontSize: 11, color: colors.white },
+  title: { fontFamily: fonts.black, fontSize: 24, color: colors.textTitle },
+  body: { fontFamily: fonts.semibold, fontSize: 15, color: colors.textBody },
+  muted: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textMuted },
+  label: { fontFamily: fonts.bold, fontSize: 14, color: colors.textBody },
+  error: { fontFamily: fonts.semibold, fontSize: 13, color: colors.danger },
+  link: { fontFamily: fonts.bold, fontSize: 13, color: colors.primary },
   recipient: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: radii.md,
     backgroundColor: colors.primaryTint,
   },
-  recipientText: { flex: 1, fontFamily: 'Nunito_800ExtraBold', fontSize: 15, color: colors.primaryDark },
-  recipientTag: { fontFamily: 'Nunito_800ExtraBold', fontSize: 12, color: colors.primary },
+  recipientText: { flex: 1, fontFamily: fonts.extrabold, fontSize: 15, color: colors.primaryDark },
+  recipientTag: { fontFamily: fonts.extrabold, fontSize: 12, color: colors.primary },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   button: {
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   buttonPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  buttonText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 14, color: colors.primaryDark },
+  buttonText: { fontFamily: fonts.extrabold, fontSize: 14, color: colors.primaryDark },
   buttonTextPrimary: { color: colors.white },
   disabled: { opacity: 0.4 },
   wishlistHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  wishlistTitle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 17, color: colors.textTitle },
+  wishlistTitle: { fontFamily: fonts.extrabold, fontSize: 17, color: colors.textTitle },
   item: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -656,18 +794,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  itemPhoto: { width: 52, height: 52, borderRadius: 10 },
-  itemTitle: { fontFamily: 'Nunito_800ExtraBold', fontSize: 15, color: colors.textTitle },
+  itemPhoto: { width: 52, height: 52, borderRadius: radii.sm },
+  itemTitle: { fontFamily: fonts.extrabold, fontSize: 15, color: colors.textTitle },
   itemActions: { flexDirection: 'row' },
   iconButton: { padding: 6 },
   form: { gap: 8 },
   input: {
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radii.input,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: fonts.semibold,
     fontSize: 15,
     color: colors.textBody,
     backgroundColor: colors.surface,
@@ -675,10 +813,10 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 100,
+    borderRadius: radii.pill,
     borderWidth: 1.5,
     borderColor: colors.border,
   },
   chipActive: { borderColor: colors.primary, backgroundColor: colors.primaryTint },
-  chipText: { fontFamily: 'Nunito_700Bold', fontSize: 13, color: colors.textBody },
+  chipText: { fontFamily: fonts.bold, fontSize: 13, color: colors.textBody },
 })

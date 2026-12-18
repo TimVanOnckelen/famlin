@@ -38,10 +38,46 @@ tags:
       only as a SHA-256 hash. Creating a token requires an interactive login
       session — a request authenticated with another API token gets a `403`,
       so a leaked token can't mint replacements for itself.
+  - name: Navigation links
+    description: |
+      Admin-configured links to the family's other services (server feature
+      `customNavLinks`, issue #582), such as webmail or a family tree. Each
+      link may be limited to members of some families; members only ever
+      receive the links they may see. Only `http`/`https` addresses are
+      accepted.
+  - name: Maps
+    description: |
+      The server's map setting (server feature `mapSettings`): OpenStreetMap,
+      an own tile server, or no maps, for anyone who doesn't want clients to
+      contact OpenStreetMap.
+  - name: Themes
+    description: |
+      Opt-in member themes (server feature `uiThemes`). A member picks a
+      theme with `PATCH /api/auth/me` (`uiTheme`); `null` means the server
+      default. The admin decides which themes are offered and which is the
+      default; `famlin` (today's look) is always offered. Clients draw the
+      member's theme only if it is still offered and the client can draw it
+      (`minClient`), else the server default, else `famlin`. The server
+      never rewrites a member's choice when a theme stops being offered.
+  - name: Calendar
+    description: |
+      A personal iCalendar subscription URL with the events (`EVENT` posts)
+      of every family you belong to, for Google Calendar, Apple Calendar,
+      Outlook and other calendar apps. The URL carries its own secret
+      (`famlin_cal_...`), stored only as a SHA-256 hash; managing it requires
+      an interactive login session. Server feature `calendarFeed`.
   - name: Groups
     description: |
-      Read-only access to the groups (families) you belong to. Group management
-      is an admin capability and not part of this API.
+      Read access to the groups (families) you belong to. Creating and
+      deleting groups is a server-admin capability and not part of this API;
+      managing a family you administer is under *Family admin*.
+  - name: Family admin
+    description: |
+      Manage one family as one of its **family admins** (`myRole: ADMIN` on the
+      group) or as a server admin: settings, member roles and removal, invite
+      links and circles. Session-only — an API token is rejected with `403`,
+      even one with admin access. Every route is scoped to the group in the
+      path. Server feature `familyAdmins`.
   - name: Circles
     description: |
       Smaller, reusable audiences inside one family group ("Grandparents",
@@ -134,6 +170,10 @@ tags:
       older clients. New clients should use the Media endpoints instead.
   - name: Push tokens
     description: Expo push-notification device tokens (for client apps).
+  - name: Diagnostics
+    description: |
+      Performance reports a member chooses to send to their own server's
+      admin. Nothing is sent automatically or forwarded anywhere.
   - name: Invites
     description: |
       Public endpoints behind invite links. Invites are created by admins; a
@@ -323,7 +363,20 @@ paths:
                   type: string
                   format: email
                   maxLength: 254
-                  description: Sign-in email; trimmed and lowercased. Must not belong to another user (case-insensitive).
+                  description: |
+                    Sign-in email; trimmed and lowercased. Must not belong to
+                    another user (case-insensitive). Changing it to a
+                    different address is only possible from a normal login
+                    session (an API token gets a 403), and needs
+                    `currentPassword` when the account has a password.
+                    Sending the unchanged address is not a change.
+                currentPassword:
+                  type: string
+                  maxLength: 200
+                  description: |
+                    The account's current password. Required when `email`
+                    changes and the account has a password (`hasPassword`);
+                    ignored otherwise. At most 10 attempts per 15 minutes.
                 avatarUrl:
                   type: string
                   nullable: true
@@ -345,6 +398,16 @@ paths:
                 pushOnGiftList:
                   type: boolean
                   description: Push for gift lists — being added, the Secret Santa draw, and wishes added by the person you're buying for (push only, on by default).
+                uiTheme:
+                  type: string
+                  nullable: true
+                  maxLength: 100
+                  description: |
+                    A theme id this server currently offers (see `GET
+                    /api/themes`), or `null` for the server default. An id
+                    that isn't offered is a 400 with `code`
+                    `themeNotOffered`. Server feature `uiThemes`.
+                  example: famlin
       responses:
         '200':
           description: Updated user
@@ -358,6 +421,14 @@ paths:
           description: Email address is already in use by another user. No profile changes are applied.
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            The email change was refused and no profile changes are applied:
+            the request used an API token, or (with `code`
+            `currentPasswordRequired` / `currentPasswordIncorrect`) the
+            current password was missing or wrong.
+        '429':
+          description: Too many email-change attempts with a password; retry after the `Retry-After` header.
     delete:
       operationId: deleteMe
       tags: [Account]
@@ -437,6 +508,168 @@ paths:
                 format: binary
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/me/calendar-feed:
+    get:
+      operationId: getCalendarFeed
+      tags: [Calendar]
+      summary: Get the status of your calendar subscription
+      description: |
+        Whether you currently have a calendar subscription URL. The URL itself
+        is never returned here — the server stores only a SHA-256 hash of its
+        secret, so it can't be read back. Create a new one to get a URL again.
+
+        Session-authenticated requests only — a personal access token gets a
+        `403`.
+      responses:
+        '200':
+          description: Calendar subscription status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarFeedStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Authenticated with a personal access token instead of a login session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createCalendarFeed
+      tags: [Calendar]
+      summary: Create or regenerate your calendar subscription URL
+      description: |
+        Creates your personal calendar subscription URL, or replaces the one
+        you already have: each member has at most one, and the previous URL
+        stops working immediately. The URL is returned **exactly once** — the
+        server stores only a SHA-256 hash of its secret.
+
+        The URL's origin is the server's **Public address** setting when the
+        admin set one, otherwise the origin this request reached the server
+        at. `webcalUrl` is the same URL with the `webcal://` scheme, which
+        most operating systems hand to the default calendar app as a
+        subscription.
+
+        The URL is independent of your password: changing or resetting it
+        leaves the subscription working (like personal access tokens).
+        Session-authenticated requests only — a personal access token gets a
+        `403`, so a leaked token can't mint calendar URLs.
+      responses:
+        '201':
+          description: The new subscription URL (shown only here)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedCalendarFeed'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Authenticated with a personal access token instead of a login session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: revokeCalendarFeed
+      tags: [Calendar]
+      summary: Turn off your calendar subscription
+      description: |
+        Revokes your subscription URL with immediate effect: calendar apps
+        get a `404` on their next refresh.
+        Session-authenticated requests only — a personal access token gets a
+        `403`.
+      responses:
+        '200':
+          description: Turned off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Authenticated with a personal access token instead of a login session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/calendar/{token}/famlin.ics:
+    get:
+      operationId: getCalendarFeedIcs
+      tags: [Calendar]
+      summary: Download your events as an iCalendar feed
+      description: |
+        The URL calendar apps subscribe to. Public: there is no
+        `Authorization` header — the secret token in the path is the
+        credential, so treat the whole URL like a password.
+
+        Returns an iCalendar (RFC 5545) document with the token owner's
+        `EVENT` posts across every family they belong to: events that started
+        within the past 3 months plus every future event. It is recomputed on
+        every request from what the owner can see at that moment, so leaving a
+        family or circle removes its events on the next refresh. A
+        cross-posted event appears once, and each entry has a stable `UID`,
+        so an edited event updates the existing calendar entry.
+
+        The owner's own RSVP is reflected: `yes` → `STATUS:CONFIRMED`,
+        `maybe` → `STATUS:TENTATIVE`, `no` → still listed with "You declined"
+        in the description, no answer → a plain entry. The description holds
+        the family name, the author and the RSVP, plus a link to the post
+        only when the server's **Public address** setting is set. Comments
+        and photos are never included.
+
+        Responses carry `X-Robots-Tag: noindex` and `Cache-Control: private`.
+        Rate-limited per token. Server feature `calendarFeed`.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          description: The secret from your subscription URL.
+          schema:
+            type: string
+            pattern: '^famlin_cal_'
+          example: famlin_cal_q3Vx8mZt0LkR2pYwN7cHs4JdF6bA9eUi1oGv5TnKyQw
+      responses:
+        '200':
+          description: The calendar
+          headers:
+            X-Robots-Tag:
+              schema:
+                type: string
+              description: '`noindex`'
+            Cache-Control:
+              schema:
+                type: string
+              description: '`private`'
+          content:
+            text/calendar:
+              schema:
+                type: string
+              example: |
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID:-//Famlin//Family events//EN
+                BEGIN:VEVENT
+                UID:...@famlin
+                DTSTART:20261224T170000Z
+                SUMMARY:Christmas dinner
+                STATUS:CONFIRMED
+                END:VEVENT
+                END:VCALENDAR
+        '404':
+          description: Unknown or revoked token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '429':
           $ref: '#/components/responses/RateLimited'
 
@@ -563,8 +796,66 @@ paths:
                       `giftLists` (0.8.5), `uploadProcessing` (0.8.7, `GET
                       /api/uploads/status/{assetKey}`), `livePhotos` (0.8.7),
                       `deviceDiagnostics` (`/api/devices`), `wiki`
-                      (`/api/wiki`).
-                    example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki]
+                      (`/api/wiki`), `diagnosticReports` (`POST
+                      /api/diagnostics/reports`), `giftListGuests` (guest
+                      wishlists on gift lists), `paginatedComments`,
+                      `configurableLimits` (`limits` below),
+                      `calendarFeed` (`/api/auth/me/calendar-feed`),
+                      `directMessages`, `familyAdmins`, `uiThemes`
+                      (`themes` below, `/api/themes`), `themeCatalogs`
+                      (installed community themes: a `ThemeOption`'s
+                      `source`, `version` and `cssUrl`), `themeLayouts`
+                      (a `ThemeOption`'s `layout`), `customNavLinks`
+                      (`/api/nav-links`), `smartPhotoSearch` (`GET
+                      /api/media/groups/{groupId}/search`), `commentKindFilter` (`kind` and
+                      `totalCount` on `GET /api/posts/{postId}/comments`),
+                      `mapSettings` (`GET /api/maps/config`).
+                    example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
+                  themes:
+                    type: object
+                    description: >-
+                      The themes members may pick and the server default
+                      (server feature `uiThemes`), public so signed-out
+                      pages can draw the default. Absent on older servers;
+                      clients then draw `famlin`.
+                    required: [default, offered]
+                    properties:
+                      default:
+                        type: string
+                        description: Always one of `offered`.
+                        example: famlin
+                      offered:
+                        type: array
+                        description: Always includes `famlin`.
+                        items:
+                          $ref: '#/components/schemas/ThemeOption'
+                  limits:
+                    type: object
+                    description: >-
+                      Upload limits the admin configured (server feature
+                      `configurableLimits`). Absent on older servers; clients
+                      then assume the defaults shown here.
+                    properties:
+                      maxAttachments:
+                        type: integer
+                        minimum: 10
+                        maximum: 50
+                        description: >-
+                          Most photos/videos in one post, comment, album
+                          contribution or trip check-in.
+                        example: 10
+                      maxVideoDurationSeconds:
+                        type: integer
+                        minimum: 10
+                        maximum: 1800
+                        description: Longest video clients accept; enforced by the clients only.
+                        example: 120
+                      maxUploadSizeMb:
+                        type: integer
+                        minimum: 10
+                        maximum: 2048
+                        description: Largest single file `POST /api/uploads` accepts.
+                        example: 200
 
   /branding/{file}:
     get:
@@ -594,6 +885,90 @@ paths:
               schema:
                 type: string
                 format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /themes/{id}/{version}/theme.css:
+    get:
+      operationId: getInstalledThemeCss
+      tags: [Themes]
+      summary: Download an installed theme's stylesheet
+      description: >-
+        Public, no authentication — the web app links it before anyone has
+        signed in. Only for a theme an admin installed from a theme catalog
+        (server feature `themeCatalogs`; a `ThemeOption`'s `cssUrl` is this
+        path). The current version is `Cache-Control: immutable` and an update
+        is a new URL; a request for any other version of an installed theme
+        (a client that cached the old URL) gets a `302` to the current URL with
+        `Cache-Control: no-cache`. The output is what the design-tokens
+        generator writes for a theme package, plus `@font-face` rules for the
+        theme's fonts.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z][a-z0-9-]{1,30}$' }
+          example: sunset
+        - name: version
+          in: path
+          required: true
+          schema: { type: string }
+          example: 1.2.0
+      responses:
+        '200':
+          description: The stylesheet
+          content:
+            text/css:
+              schema: { type: string }
+        '302':
+          description: Another version of the installed theme was requested; redirects to the current one
+          headers:
+            Location:
+              schema: { type: string }
+              example: /themes/sunset/1.2.0/theme.css
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /themes/{id}/{version}/fonts/{file}:
+    get:
+      operationId: getInstalledThemeFont
+      tags: [Themes]
+      summary: Download a font of an installed theme
+      description: >-
+        Public. Only the `.woff2` files the installed theme's package
+        declares; same caching as the stylesheet, and the same `302` to the
+        current version's URL for another version of the theme when the current
+        version still declares that file name (else `404`). Never reachable
+        under `/uploads/`.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          example: sunset
+        - name: version
+          in: path
+          required: true
+          schema: { type: string }
+          example: 1.2.0
+        - name: file
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.woff2$' }
+          example: Sunset-Regular.woff2
+      responses:
+        '200':
+          description: The font file
+          content:
+            font/woff2:
+              schema: { type: string, format: binary }
+        '302':
+          description: Another version was requested; redirects to the current version's font
+          headers:
+            Location:
+              schema: { type: string }
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -663,6 +1038,13 @@ paths:
                   minimum: 1
                   maximum: 3650
                   description: Omit for a token that never expires.
+                adminAccess:
+                  type: boolean
+                  default: false
+                  description: |
+                    Let the token use its owner's admin rights. Only an admin
+                    may set this (`403` otherwise). Without it the token acts
+                    as an ordinary member, even when its owner is an admin.
       responses:
         '201':
           description: The created token, including its secret (shown only here)
@@ -746,6 +1128,44 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/NotGroupMember'
+    patch:
+      operationId: updateFamilySettings
+      tags: [Family admin]
+      summary: Update a family's settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string, nullable: true }
+                chitchatEnabled: { type: boolean }
+                storiesEnabled: { type: boolean }
+                allowedPostTypes: { type: array, items: { type: string }, description: Empty resets to all types; an unknown id is a 400. }
+      responses:
+        '200':
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilySettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/groups/{id}/members:
     get:
@@ -770,6 +1190,444 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/NotGroupMember'
+
+  /api/groups/{id}/settings:
+    get:
+      operationId: getFamilySettings
+      tags: [Family admin]
+      summary: Read a family's settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilySettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/members/{userId}/role:
+    put:
+      operationId: setFamilyMemberRole
+      tags: [Family admin]
+      summary: Appoint or demote a family admin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  $ref: '#/components/schemas/GroupMemberRole'
+      responses:
+        '200':
+          description: The member's new role
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userId: { type: string }
+                  role:
+                    $ref: '#/components/schemas/GroupMemberRole'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/members/{userId}:
+    delete:
+      operationId: removeFamilyMember
+      tags: [Family admin]
+      summary: Remove a member from the family
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Removed (also leaves every circle in this family)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin, an API token, or the target is a server admin or family admin (a family admin cannot remove either)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/invites:
+    get:
+      operationId: listFamilyInvites
+      tags: [Family admin]
+      summary: List a family's invites
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Invites, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyInvite'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createFamilyInvite
+      tags: [Family admin]
+      summary: Create an invite link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                expiresInDays: { type: integer, minimum: 1, maximum: 365 }
+      responses:
+        '200':
+          description: The new invite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyInvite'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/invites/{inviteId}:
+    delete:
+      operationId: revokeFamilyInvite
+      tags: [Family admin]
+      summary: Revoke an invite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: inviteId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/circles:
+    get:
+      operationId: listFamilyCircles
+      tags: [Family admin]
+      summary: List every circle in a family
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Circles, with members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FamilyCircle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createFamilyCircle
+      tags: [Family admin]
+      summary: Create a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                description: { type: string, nullable: true }
+                avatarUrl: { type: string, nullable: true }
+                userIds: { type: array, items: { type: string }, description: Members to seed; each must already be in the family. }
+      responses:
+        '200':
+          description: The new circle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyCircle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/circles/{circleId}:
+    patch:
+      operationId: updateFamilyCircle
+      tags: [Family admin]
+      summary: Edit a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: circleId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string, nullable: true }
+                avatarUrl: { type: string, nullable: true }
+      responses:
+        '200':
+          description: The circle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyCircle'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteFamilyCircle
+      tags: [Family admin]
+      summary: Delete a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: circleId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: deleteContent
+          in: query
+          schema: { type: boolean }
+          description: Required to delete a circle that still has posts or wiki pages; otherwise 409 with `postCount` and `wikiPageCount`.
+      responses:
+        '200':
+          description: Deleted, with the posts and wiki pages that went with it
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  deletedPostCount: { type: integer }
+                  deletedWikiPageCount: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The circle still has content (`postCount`, `wikiPageCount`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/groups/{id}/circles/{circleId}/members:
+    post:
+      operationId: addFamilyCircleMember
+      tags: [Family admin]
+      summary: Add a family member to a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: circleId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string }
+      responses:
+        '200':
+          description: Added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/groups/{id}/circles/{circleId}/members/{userId}:
+    delete:
+      operationId: removeFamilyCircleMember
+      tags: [Family admin]
+      summary: Remove a member from a circle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: circleId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Not a family admin of this group, or the request used an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/posts:
     get:
@@ -990,7 +1848,8 @@ paths:
                   example: First steps!
                 uploadedAssetUrls:
                   type: array
-                  maxItems: 20
+                  maxItems: 50
+                  description: At most the server's `maxAttachments` (default 10, see `limits` on `/api/auth/server-info`); more is a 400 with `code` `tooManyAttachments`.
                   items: { type: string }
                   example: ['/uploads/8d0f3c9a-1b2e-4f5a-9c8d-7e6f5a4b3c2d.jpg']
                 latitude:
@@ -1166,7 +2025,7 @@ paths:
                   nullable: true
                 uploadedAssetUrls:
                   type: array
-                  maxItems: 20
+                  maxItems: 50
                   items: { type: string }
                   description: |
                     The post's complete photo/video list after the edit — it
@@ -1174,6 +2033,8 @@ paths:
                     both adds and removes photos. Same path shapes as create
                     (`/uploads/...` from `POST /api/uploads`, or a linked
                     album's media path). Omit it to leave the photos alone.
+                    Capped at the server's `maxAttachments` like create,
+                    unless the list is no longer than the post's current one.
       responses:
         '200':
           description: The updated post
@@ -1347,11 +2208,32 @@ paths:
       tags: [Comments]
       summary: List a post's comments
       description: |
-        Oldest first. For a cross-posted post, the thread is merged across
-        every copy in a group the caller belongs to, with each comment
-        reported under the requested `postId` (see `POST /api/posts`). A
-        reply (`parentId`) to a comment from another copy is stored with that
-        copy's thread.
+        For a cross-posted post, the thread is merged across every copy in a
+        group the caller belongs to, with each comment reported under the
+        requested `postId` (see `POST /api/posts`). A reply (`parentId`) to a
+        comment from another copy is stored with that copy's thread.
+
+        **Pagination is opt-in** (server feature `paginatedComments`). Send
+        `take` and/or `cursor` and the response is a `CommentsPage`: the
+        `take` newest *top-level* comments older than the cursor, each with
+        every reply under it (at any depth), so a thread never splits across
+        pages. Items come newest first; reverse them for display and offer
+        "load older" at the top. Without either parameter the response is the
+        legacy bare array of the whole thread, oldest first — kept for
+        already-installed clients. A server without the feature ignores both
+        parameters and returns that array, so a client can treat a bare array
+        as one final page.
+
+        **Kind filter** (server feature `commentKindFilter`). `kind` keeps
+        only the threads whose *top-level* comment is of that kind:
+        `trip_checkin` (a trip's check-ins), `album_photo` (an album's photo
+        contributions) or `plain` (ordinary comments, with no handler
+        `metadata.kind`). Only the top-level comment is tested — its replies
+        always come with it. It applies to both response shapes: a page
+        counts and pages only matching threads, and the bare array holds the
+        matching top-level comments plus all their replies, oldest first.
+        A server without the feature ignores `kind` and returns every
+        thread, so check the feature before relying on it.
       parameters:
         - name: postId
           in: path
@@ -1360,16 +2242,40 @@ paths:
         - name: assetUrl
           in: query
           schema: { type: string }
-          description: Only comments pinned to this photo/video of the post.
+          description: Only comments pinned to this photo/video of the post. Works with or without paging.
+        - name: take
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100 }
+          description: Top-level comments per page (default 30 once paging is on). Switches the response to a `CommentsPage`.
+        - name: cursor
+          in: query
+          schema: { type: string }
+          description: |
+            Opaque `nextCursor` from the previous page. Switches the response
+            to a `CommentsPage`. An unparseable cursor restarts from the newest
+            page; deleting the comment it points at doesn't break it.
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [trip_checkin, album_photo, plain]
+          description: |
+            Only threads whose top-level comment is of this kind, replies
+            included (server feature `commentKindFilter`). Works with or
+            without paging; any other value is a 400.
       responses:
         '200':
-          description: Comments, oldest first
+          description: The whole thread oldest first, or one newest-first page when `take`/`cursor` is sent
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Comment'
+                oneOf:
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+                  - $ref: '#/components/schemas/CommentsPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1421,12 +2327,14 @@ paths:
                     existing asset already on the post. Ignored when `attachmentUrls` is sent.
                 attachmentUrls:
                   type: array
-                  maxItems: 10
+                  maxItems: 50
                   items: { type: string }
                   description: >-
                     Photo/video paths returned by `POST /api/uploads`, uploaded by the
                     commenter as part of this comment itself. Takes precedence over
-                    `attachmentUrl`.
+                    `attachmentUrl`. At most the server's `maxAttachments` (default
+                    10, see `limits` on `/api/auth/server-info`); more is a 400 with
+                    `code` `tooManyAttachments`.
                 mentionedUserIds:
                   type: array
                   maxItems: 20
@@ -1871,13 +2779,207 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /api/chat/people:
+    get:
+      operationId: listChatPeople
+      tags: [Chat]
+      summary: List people available for a direct message
+      description: |
+        Returns users who currently share at least one family with the caller.
+        Results exclude the caller, are deduplicated, and are ordered by name.
+      responses:
+        '200':
+          description: Eligible direct-message recipients
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/chat/conversations:
+    get:
+      operationId: listChatConversations
+      tags: [Chat]
+      summary: List visible family and private conversations
+      description: |
+        Includes enabled family chats for the caller and private conversations
+        whose participants currently share a family. Newest activity is first.
+      responses:
+        '200':
+          description: Visible conversations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatConversationsPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: createPrivateChatConversation
+      tags: [Chat]
+      summary: Create or reuse a private conversation
+      description: |
+        This release supports one-to-one `PRIVATE` conversations only. Repeated
+        or concurrent requests by either participant return the same
+        conversation. The recipient must currently share a family with the
+        caller and cannot be the caller.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, participantIds]
+              properties:
+                kind: { type: string, enum: [PRIVATE] }
+                participantIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 1
+                  items: { type: string }
+      responses:
+        '200':
+          description: The existing or newly created conversation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatConversation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/chat/conversations/unread:
+    get:
+      operationId: getConversationUnreadCounts
+      tags: [Chat]
+      summary: Get unread counts for visible conversations
+      responses:
+        '200':
+          description: Per-conversation and total unread counts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total: { type: integer }
+                  byConversation:
+                    type: object
+                    additionalProperties: { type: integer }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/chat/conversations/{conversationId}/messages:
+    get:
+      operationId: listConversationMessages
+      tags: [Chat]
+      summary: List messages in a visible conversation
+      description: |
+        Newest first, cursor-paginated. Private conversations require both
+        explicit participation and a currently shared family.
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/take'
+      responses:
+        '200':
+          description: A page of conversation-aware messages
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatConversationMessagesPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createConversationMessage
+      tags: [Chat]
+      summary: Send a conversation message
+      description: |
+        Text, an upload path, or both are required. Private attachments must
+        be fresh uploads owned by the sender and become conversation-scoped
+        atomically with the message. `replyToMessageId` may reference only an
+        existing message in this same conversation. Unknown or cross-conversation
+        ids are rejected with the same 404 response.
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content: { type: string, maxLength: 2000 }
+                attachmentUrl: { type: string }
+                replyToMessageId:
+                  type: string
+                  description: The id of an existing message in this conversation.
+      responses:
+        '200':
+          description: The created conversation-aware message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatConversationMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: |
+            The conversation is not accessible, or `replyToMessageId` does not
+            reference a message in this conversation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/chat/conversations/{conversationId}/read:
+    post:
+      operationId: markConversationRead
+      tags: [Chat]
+      summary: Mark one conversation read
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Read position updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Success'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /api/chat/messages/{id}:
     delete:
       operationId: deleteChatMessage
       tags: [Chat]
       summary: Delete a chat message
       description: |
-        Permanent. Only the author (or an admin) can delete.
+        Permanent. Family chat messages may be deleted by the author or an
+        admin. Private messages may be deleted only by their author while the
+        conversation remains accessible; admin status is not a bypass.
       parameters:
         - name: id
           in: path
@@ -2501,6 +3603,8 @@ paths:
       description: |
         Allowed: jpg, jpeg, png, gif, webp, heic, heif, mp4, mov, m4v, webm.
         Max 200 MB per file, 10 files per request, 60 uploads per 10 minutes.
+        Each file may be at most the server's `maxUploadSizeMb` (default 200,
+        see `limits` on `/api/auth/server-info`).
         Pass the returned paths into `uploadedAssetUrls` when creating a post,
         or into `avatarUrl` when updating your profile.
         Photos and videos return stable future JPEG/MP4 paths plus small previews.
@@ -2572,7 +3676,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '413':
-          description: File too large
+          description: A file is larger than the server's `maxUploadSizeMb`
           content:
             application/json:
               schema:
@@ -2704,8 +3808,10 @@ paths:
       summary: List a group's merged photo timeline
       description: |
         Photos across linked albums and direct post uploads, newest first,
-        cursor-paginated. With an optional `personId` filter, shows only assets
-        of a mapped person from linked albums, excluding post uploads.
+        cursor-paginated. With an optional `personId` filter, shows only photos
+        of a mapped person: linked-album assets, plus post uploads whose copy
+        in the family's Immich upload mirror shows that person (other post
+        uploads are left out).
       parameters:
         - name: groupId
           in: path
@@ -2740,6 +3846,104 @@ paths:
         '404':
           description: |
             Not found (e.g., the person isn't mapped).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/media/groups/{groupId}/search:
+    get:
+      operationId: searchGroupPhotos
+      tags: [Media]
+      summary: Search a group's linked-album photos by content
+      description: |
+        Smart (semantic) search over the group's linked albums on media
+        sources that support it — Immich's CLIP smart search today (server
+        feature `smartPhotoSearch`). "beach" or "birthday cake" finds matching
+        photos without captions. Results are in **relevance order**, not by
+        date, and are always restricted to assets in albums linked to this
+        group, even though the server's Immich account can read more.
+        Photos uploaded directly to posts are not searched. There is no
+        relevance cut-off (Immich returns no scores), so a vague or nonsense
+        query still returns the closest photos. Results are capped at 200 per
+        query and cached for a few minutes (about a minute when one of the
+        albums couldn't be searched); the cursor pages through that list.
+        Rate-limited to 60 requests per minute per user.
+
+        Immich requirements: 1.135 or newer (older servers report
+        `searchable: false`). On Immich 1.135 to 3.1, only photos owned by
+        the server's Immich user are found, so photos other Immich users
+        added to a shared, linked album are missing; Immich 3.2 or newer
+        searches every photo in the linked albums.
+      parameters:
+        - name: groupId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: The search text (trimmed; blank is rejected).
+        - name: personId
+          in: query
+          schema: { type: string }
+          description: |
+            Optional filter to show only photos of a mapped person
+            (use their `id` from `GET /api/media/people`).
+        - $ref: '#/components/parameters/cursor'
+        - name: take
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 30
+          description: Page size.
+      responses:
+        '200':
+          description: A page of matching photos, most relevant first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoSearchPage'
+        '400':
+          description: |
+            Invalid query (see `details`), or the media source isn't configured.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NotGroupMember'
+        '404':
+          description: |
+            Not found (e.g., the person isn't mapped).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: |
+            The media source couldn't be reached for any of the group's
+            searchable albums.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: |
+            Smart search is switched off on the Immich server (its machine
+            learning Smart Search setting). `error` is a translated message
+            (`errors.immichSmartSearchDisabled`); Immich's own text is never
+            returned.
           content:
             application/json:
               schema:
@@ -3222,7 +4426,9 @@ paths:
       description: |
         Appended at the end of your list (at most 100 wishes). While a draw is
         active, the person buying for you gets a `gift_list_updated`
-        notification (same-day additions are bundled).
+        notification (same-day additions are bundled). With `guestId`, the
+        wish goes on that guest's wishlist instead — only one you manage
+        (`404` otherwise), and nobody is notified.
       requestBody:
         required: true
         content:
@@ -3235,6 +4441,10 @@ paths:
                 note: { type: string, nullable: true, maxLength: 1000 }
                 url: { type: string, nullable: true, description: An `http(s)` link. }
                 photoUrl: { type: string, nullable: true, description: An `/uploads/...` path. }
+                guestId:
+                  type: string
+                  nullable: true
+                  description: A guest wishlist you manage (server feature `giftListGuests`).
       responses:
         '200':
           description: The new wish
@@ -3254,7 +4464,10 @@ paths:
       operationId: reorderGiftListItems
       tags: [Gift lists]
       summary: Reorder your wishes
-      description: '`itemIds` must list each of your own wishes exactly once, in the new order.'
+      description: |
+        `itemIds` must list each of your own wishes exactly once, in the new
+        order — or, with `guestId`, each wish on that guest's wishlist (one
+        you manage).
       parameters:
         - name: postId
           in: path
@@ -3271,6 +4484,10 @@ paths:
                 itemIds:
                   type: array
                   items: { type: string }
+                guestId:
+                  type: string
+                  nullable: true
+                  description: Reorder this guest's wishlist (server feature `giftListGuests`).
       responses:
         '200':
           description: Your wishes in their new order
@@ -3285,6 +4502,100 @@ paths:
                       $ref: '#/components/schemas/GiftListItem'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/gift-lists/{postId}/guests:
+    post:
+      operationId: addGiftListGuest
+      tags: [Gift lists]
+      summary: Add a wishlist for someone without an account
+      description: |
+        For a young child or anyone else who isn't on Famlin. Any participant
+        may add one (at most 30 per list) and becomes its manager — the only
+        one who adds, edits and reorders its wishes, via the item endpoints
+        with `guestId`. Guests never take part in the Secret Santa draw. When
+        the manager leaves or is removed, the guest's wishlist goes too.
+        Server feature `giftListGuests`.
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: The updated gift list post (see `giftList.guests`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/gift-lists/{postId}/guests/{guestId}:
+    parameters:
+      - name: postId
+        in: path
+        required: true
+        schema: { type: string }
+      - name: guestId
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      operationId: renameGiftListGuest
+      tags: [Gift lists]
+      summary: Rename a guest wishlist
+      description: Its manager or the list's starter; `404` for anyone else.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        '200':
+          description: The updated gift list post
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: removeGiftListGuest
+      tags: [Gift lists]
+      summary: Remove a guest wishlist and its wishes
+      description: Its manager or the list's starter; `404` for anyone else.
+      responses:
+        '200':
+          description: The updated gift list post
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -3480,6 +4791,48 @@ paths:
                 $ref: '#/components/schemas/Success'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /api/diagnostics/reports:
+    post:
+      operationId: sendDiagnosticReport
+      tags: [Diagnostics]
+      summary: Send a performance report to this server's admin
+      description: |
+        Stores a diagnostic report for this server's admins, who read it on
+        the admin UI's Diagnostics page. The mobile app sends one only when the
+        member records a feed scroll (Profile → About → Advanced) and taps "Send to
+        admin". The server never forwards a report anywhere, and deletes it
+        after 30 days. A member's own reports are part of their member export
+        and are deleted with their account.
+
+        `kind` selects the shape of `data`; only `feed_scroll` exists today.
+        Every number and string in `data` is bounded.
+
+        Rate-limited to 10 reports per hour per member. Only available on a
+        server that lists `diagnosticReports` in `features`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedScrollDiagnosticReport'
+      responses:
+        '201':
+          description: Report stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, createdAt]
+                properties:
+                  id: { type: string }
+                  createdAt: { type: string, format: date-time }
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
   /api/invites/{token}:
     get:
       operationId: previewInvite
@@ -3575,6 +4928,195 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /api/themes:
+    get:
+      operationId: listThemes
+      tags: [Themes]
+      summary: List the themes members can pick
+      description: >-
+        The theme store's list. Server feature `uiThemes`. Themes an admin
+        installed from a catalog (`source: catalog`) also carry their mobile
+        `tokens` here.
+      responses:
+        '200':
+          description: The offered themes and the server default
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [default, offered]
+                properties:
+                  default: { type: string, example: famlin }
+                  offered:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ThemeSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/admin/themes:
+    get:
+      operationId: getAdminThemes
+      tags: [Themes]
+      summary: Read which themes are offered (admin only)
+      responses:
+        '200':
+          description: Every theme this server has, plus the current choice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminThemes'
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+    put:
+      operationId: updateAdminThemes
+      tags: [Themes]
+      summary: Choose the offered themes and the server default (admin only)
+      description: >-
+        `famlin` is always offered, listed or not. Members whose chosen theme
+        is no longer offered keep their choice; their clients fall back to
+        the default. A theme added in a later release is not offered until
+        the admin ticks it (before the first save, every installed theme is
+        offered; `famlin` is the only built-in one).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [offered, default]
+              properties:
+                offered:
+                  type: array
+                  maxItems: 100
+                  items: { type: string }
+                  example: [famlin]
+                default:
+                  type: string
+                  description: Must be offered, else a 400 with `code` `themeNotOffered`.
+                  example: famlin
+      responses:
+        '200':
+          description: The saved choice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminThemes'
+        '400':
+          description: >-
+            Validation error, or `code` `unknownTheme` (an id this server
+            doesn't have) or `themeNotOffered` (the default isn't offered).
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+
+  /api/nav-links:
+    get:
+      operationId: listNavLinks
+      tags: [Navigation links]
+      summary: List the navigation links the caller may see
+      description: >-
+        In display order. A link limited to some families is included only
+        for their members. Server feature `customNavLinks`.
+      responses:
+        '200':
+          description: The caller's links
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NavLink'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/maps/config:
+    get:
+      operationId: getMapConfig
+      tags: [Maps]
+      summary: How this server wants maps drawn
+      description: >-
+        The admin's map setting: OpenStreetMap (the default), the admin's own
+        tile server, or no maps at all. Clients draw a post's location map and
+        the place picker from it, look place names up only at
+        `geocodingUrl`, and link to openstreetmap.org only when `provider` is
+        `openstreetmap`. Authenticated rather than part of `server-info`,
+        because a custom tile URL may carry an API key. A `custom` setting
+        without a valid tile URL is served as `off`. Server feature
+        `mapSettings`; clients of an older server keep using OpenStreetMap.
+      responses:
+        '200':
+          description: The map configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapConfig'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/admin/nav-links:
+    get:
+      operationId: getAdminNavLinks
+      tags: [Navigation links]
+      summary: Read every navigation link (admin only)
+      responses:
+        '200':
+          description: Every link, in display order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminNavLink'
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+    put:
+      operationId: updateAdminNavLinks
+      tags: [Navigation links]
+      summary: Replace the navigation links (admin only)
+      description: >-
+        Replaces the whole list; its order is the display order. A link sent
+        without an `id` gets a new one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [links]
+              properties:
+                links:
+                  type: array
+                  maxItems: 12
+                  items:
+                    $ref: '#/components/schemas/AdminNavLinkInput'
+      responses:
+        '200':
+          description: The saved list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [links]
+                properties:
+                  links:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminNavLink'
+        '400':
+          description: >-
+            Validation error (for example an address that isn't `http`/`https`),
+            or `code` `unknownGroup` (a family in `groupIds` doesn't exist).
+        '401': { description: Authentication required }
+        '403': { description: Administrator required }
+
   /api/admin/settings:
     patch:
       operationId: updateAdminBackupSettings
@@ -3654,6 +5196,18 @@ paths:
         browser can download the export by plain navigation (streaming it to
         disk) without an Authorization header. Valid for 60 seconds, single
         use, bound to the calling admin; login sessions only, not API tokens.
+
+        With `passphrase`, the export it downloads is age-encrypted with it
+        (scrypt) and named `famlin-export-<date>.zip.age`. The passphrase is
+        held in memory with the token only, never put in the URL or stored.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                passphrase: { type: string, minLength: 10, maxLength: 1000, description: Encrypt the export with this passphrase }
       responses:
         '200':
           description: Download token
@@ -3664,8 +5218,286 @@ paths:
                 required: [token]
                 properties:
                   token: { type: string }
+        '400':
+          description: The passphrase is too short or too long
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401': { description: Authentication required }
         '403': { description: Administrator required, or called with an API token }
+  /api/admin/backups:
+    get:
+      operationId: listAdminBackups
+      tags: [Storage administration]
+      summary: List the backups in the backups volume
+      description: |
+        Admin only. Every backup in the backups volume — Famlin backup zips and,
+        until 1.0.0, legacy dumps — newest first, as `GET /api/auth/setup/backups`
+        lists them (plus `safety`), together with whether a backup is running,
+        the last restore's status, and `confirmName`: what to type to confirm a
+        restore (the family's brand name, or `Famlin`).
+      responses:
+        '200':
+          description: The backups page's data
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [backups, backupRunning, restore, confirmName]
+                properties:
+                  backups:
+                    type: array
+                    items:
+                      type: object
+                      required: [name, type, size, createdAt, serverVersion, mediaLocation, credentials, safety, valid]
+                      properties:
+                        name: { type: string }
+                        type: { type: string, enum: [archive, dump] }
+                        size: { type: integer }
+                        createdAt: { type: string, format: date-time }
+                        serverVersion: { type: string, nullable: true }
+                        mediaLocation: { type: string, nullable: true, enum: [archive, storage, mirror] }
+                        credentials: { type: boolean }
+                        safety: { type: boolean, description: Taken automatically right before a restore }
+                        valid: { type: boolean }
+                        encrypted: { type: boolean, description: 'Age-encrypted (`.zip.age`)' }
+                        keyId: { type: string, nullable: true, description: 'The age1… public key an encrypted backup needs' }
+                        keyAvailable: { type: boolean, description: "Whether this server holds that key; otherwise restoring it needs the emergency kit" }
+                  backupRunning: { type: boolean }
+                  restore: { $ref: '#/components/schemas/RestoreStatus' }
+                  confirmName: { type: string }
+                  encryption: { $ref: '#/components/schemas/BackupEncryption' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Administrator required (restore and delete: a signed-in admin, not an API token)' }
+  /api/admin/backups/encryption:
+    put:
+      operationId: setAdminBackupEncryption
+      tags: [Storage administration]
+      summary: Turn backup encryption on or off
+      description: |
+        Signed-in admin only (an API token gets `403`). Turning it on needs a
+        key (`POST /api/admin/backups/encryption/key`) and `kitSaved: true` —
+        the admin confirms the emergency kit is stored somewhere other than
+        this server — and makes a pending key the current one (also how a
+        key rotation is confirmed). While on, backups are written as age-encrypted
+        `famlin-backup-<timestamp>.zip.age` and no database dump is written.
+        Turning it off keeps the keys and leaves existing backups encrypted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+                kitSaved: { type: boolean, description: Required (true) to turn encryption on }
+      responses:
+        '200':
+          description: The new state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [encryption]
+                properties:
+                  encryption: { $ref: '#/components/schemas/BackupEncryption' }
+        '400':
+          description: No key yet, or the kit wasn't confirmed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Administrator required: a signed-in admin, not an API token' }
+  /api/admin/backups/encryption/key:
+    post:
+      operationId: generateAdminBackupKey
+      tags: [Storage administration]
+      summary: Generate a new backup encryption key
+      description: |
+        Signed-in admin only. Generates an age X25519 key as the **pending**
+        key: backups keep using the current key until the admin downloads the
+        new key's kit and confirms it with `PUT /api/admin/backups/encryption`
+        (`enabled: true, kitSaved: true`), which makes it current. Older keys
+        are kept, so this server can still restore the backups made with
+        them. The secret only leaves the server through
+        `GET /api/admin/backups/encryption/kit`.
+      responses:
+        '200':
+          description: The new state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [encryption]
+                properties:
+                  encryption: { $ref: '#/components/schemas/BackupEncryption' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Administrator required: a signed-in admin, not an API token' }
+  /api/admin/backups/encryption/kit:
+    get:
+      operationId: downloadAdminBackupEmergencyKit
+      tags: [Storage administration]
+      summary: Download a backup key's emergency kit
+      description: |
+        Signed-in admin only. An age identity file (`#` comment lines with
+        instructions, then the `AGE-SECRET-KEY-1…` line), so
+        `age -d -i famlin-emergency-kit.txt <backup>.zip.age` opens a backup.
+      parameters:
+        - name: key
+          in: query
+          required: false
+          schema: { type: string }
+          description: The key's public id (`age1…`); defaults to the pending key, else the current one
+      responses:
+        '200':
+          description: The emergency kit
+          content:
+            text/plain: { schema: { type: string } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Administrator required: a signed-in admin, not an API token' }
+        '404':
+          description: No such key
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/admin/backups/{file}/download:
+    get:
+      operationId: downloadAdminBackup
+      tags: [Storage administration]
+      summary: Download a backup from the backups volume
+      description: |
+        Admin only. Streams the file. Like `GET /api/admin/export`, it accepts a
+        one-time `?downloadToken=` from `POST /api/admin/export/token` instead
+        of an Authorization header, for plain browser downloads.
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema: { type: string }
+          description: A backup file name from GET /api/admin/backups (`famlin-backup-<timestamp>.zip` or `famlin-<timestamp>.dump`)
+        - name: downloadToken
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: The backup file
+          content:
+            application/zip: { schema: { type: string, format: binary } }
+            application/octet-stream: { schema: { type: string, format: binary } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Administrator required (restore and delete: a signed-in admin, not an API token)' }
+        '404':
+          description: No such backup in the volume
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/admin/backups/{file}:
+    delete:
+      operationId: deleteAdminBackup
+      tags: [Storage administration]
+      summary: Delete a backup from the backups volume
+      description: Signed-in admin only (an API token gets `403`). The shared media mirror is left alone.
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema: { type: string }
+          description: A backup file name from GET /api/admin/backups (`famlin-backup-<timestamp>.zip` or `famlin-<timestamp>.dump`)
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Administrator required (restore and delete: a signed-in admin, not an API token)' }
+        '404':
+          description: No such backup in the volume
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: A backup or restore is running
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/admin/backups/{file}/restore:
+    post:
+      operationId: restoreAdminBackup
+      tags: [Storage administration]
+      summary: Restore a backup onto this running server
+      description: |
+        Signed-in admin only — an API token gets `403`, even with admin access.
+        Replaces everything (every row; media the backup needs that storage
+        lacks come from the backups mirror) with the backup. Runs in the
+        background: first a safety backup of the current state (if it fails,
+        nothing is restored), then the restore. Meanwhile every other API
+        request gets `503` with `code: RESTORE_IN_PROGRESS`. Afterwards every
+        session has ended, the caller's included; poll
+        `GET /api/auth/restore-status` for the outcome. Credential settings
+        are kept unless the restored settings change their destination.
+        Rate-limited to 3 requests per hour per IP.
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema: { type: string }
+          description: A backup file name from GET /api/admin/backups (`famlin-backup-<timestamp>.zip` or `famlin-<timestamp>.dump`)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm: { type: string, description: '`confirmName` from GET /api/admin/backups, case-insensitive' }
+                key:
+                  type: string
+                  maxLength: 10000
+                  description: An encrypted backup's emergency kit (its text, or just the AGE-SECRET-KEY-1… line). Only needed when this server doesn't hold the key; it's kept afterwards.
+      responses:
+        '202':
+          description: Started
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [started]
+                properties:
+                  started: { type: boolean, enum: [true] }
+        '400':
+          description: 'The confirmation doesn''t match, or the backup is encrypted and needs its emergency kit (`code: backupKeyRequired`) or the given one doesn''t open it (`code: backupKeyMismatch`)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Administrator required (restore and delete: a signed-in admin, not an API token)' }
+        '404':
+          description: No such backup in the volume
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: A backup or another restore is running
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { description: Rate limit exceeded }
+  /api/auth/restore-status:
+    get:
+      operationId: getRestoreStatus
+      tags: [Storage administration]
+      summary: Progress of a restore onto this running server
+      description: |
+        Public: a restore signs out the admin who started it, so the admin UI
+        polls this. Reachable while a restore runs (every other API request
+        gets `503`). Reports a state and an error code only.
+      security: []
+      responses:
+        '200':
+          description: The current or last restore since the server started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RestoreStatus' }
   /api/admin/export:
     get:
       operationId: exportAdminData
@@ -3686,9 +5518,11 @@ paths:
           description: One-time token from `POST /api/admin/export/token`, used only when no Authorization header is sent. An unknown, used or expired token is a `401`.
       responses:
         '200':
-          description: ZIP archive; restore without media requires the listed objects to exist in configured storage before database writes
+          description: ZIP archive; restore without media requires the listed objects to exist in configured storage before database writes. When the download token was minted with a `passphrase`, the same ZIP age-encrypted with it (`famlin-export-<date>.zip.age`, `application/octet-stream`).
           content:
             application/zip:
+              schema: { type: string, format: binary }
+            application/octet-stream:
               schema: { type: string, format: binary }
         '401': { description: Authentication required, or the download token is invalid }
         '403': { description: Administrator required }
@@ -3759,6 +5593,14 @@ paths:
                 required: [restored]
                 properties:
                   restored: { type: boolean, enum: [true] }
+                  media:
+                    description: Media copied back from the backups volume's mirror, or `null` when copying failed (the database is restored either way; see the server log)
+                    nullable: true
+                    type: object
+                    required: [restored, restoredBytes]
+                    properties:
+                      restored: { type: integer, description: Files copied into media storage }
+                      restoredBytes: { type: integer }
         '400':
           description: Not a dump in the backups folder, not a Famlin pg custom-format dump, or made by a newer Famlin version
           content:
@@ -3772,6 +5614,147 @@ paths:
         '429': { description: Rate limit exceeded }
         '500':
           description: The database role can't recreate the schema (nothing changed), pg_restore failed, or the migrations failed after the restore (details only in the server log)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/auth/setup/backups:
+    get:
+      operationId: listSetupBackups
+      tags: [Storage administration]
+      summary: List every backup in the backups volume on a fresh server
+      description: |
+        First-run only: public, and refused with `409` once the server has any
+        account. Lists Famlin backups (`famlin-backup-<timestamp>.zip`, the
+        export format written by scheduled backups) in the backups volume and,
+        until Famlin 1.0.0, legacy scheduled-backup dumps
+        (`db/famlin-<timestamp>.dump`), newest first. A zip whose manifest
+        can't be read is listed with `valid: false`. Rate-limited to 30
+        requests per 15 minutes per IP.
+      security: []
+      responses:
+        '200':
+          description: The backups, newest first (empty when there are none)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [name, type, size, createdAt, serverVersion, mediaLocation, credentials, valid]
+                  properties:
+                    name: { type: string, example: famlin-backup-2026-10-20T03-00-00-000Z.zip }
+                    type:
+                      type: string
+                      enum: [archive, dump]
+                      description: '`archive` = a Famlin backup zip; `dump` = a legacy pg_dump (until 1.0.0)'
+                    size: { type: integer, description: Size in bytes }
+                    createdAt: { type: string, format: date-time, description: When the backup was taken, from its file name }
+                    serverVersion: { type: string, nullable: true, description: Famlin version that made it (archives only) }
+                    mediaLocation:
+                      type: string
+                      nullable: true
+                      enum: [archive, storage, mirror]
+                      description: Where a restore finds the photos — in the zip, in media storage, or in the backups volume's mirror
+                    credentials: { type: boolean, description: Accounts come back with their passwords, so no admin account fields are needed }
+                    valid: { type: boolean }
+                    encrypted: { type: boolean, description: 'Age-encrypted (`.zip.age`): restoring needs its emergency kit' }
+                    keyId: { type: string, nullable: true, description: 'The age1… public key it needs' }
+                    keyAvailable: { type: boolean }
+        '409':
+          description: The server already has accounts
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { description: Rate limit exceeded }
+  /api/auth/setup/restore-backup:
+    post:
+      operationId: restoreSetupBackup
+      tags: [Storage administration]
+      summary: Restore a backup from the backups volume on a fresh server
+      description: |
+        First-run only: public, and refused with `409` once the server has any
+        account. Restores one of the backups listed by
+        `GET /api/auth/setup/backups`, chosen by file name.
+
+        A **zip** is restored like an uploaded export: every row with its
+        original id, settings minus credentials, and media — files the zip
+        doesn't contain are taken from media storage, or else copied from the
+        backups volume's mirror (including its `.deleted/` folders); if any is
+        missing from both, `400` with `missingMedia` and nothing is written. A
+        Famlin backup (format 2) restores every account with its password, so
+        `admin` is optional and without it no session is issued. An older
+        export without credentials, or a backup without any admin account,
+        needs `admin` (`400` with `code: restoreAdminRequired` otherwise).
+
+        A **dump** replaces the whole database through pg_restore (as
+        `POST /api/auth/setup/restore-dump`), then every file in the mirror
+        that media storage lacks is copied back. Sessions issued before any
+        restore no longer work. Rate-limited to 5 requests per 15 minutes per IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, description: A backup file name from GET /api/auth/setup/backups }
+                key:
+                  type: string
+                  maxLength: 10000
+                  description: "An encrypted backup's emergency kit (its text, or just the AGE-SECRET-KEY-1… line). Without it an encrypted backup 400s with `code: backupKeyRequired`; a wrong one with `backupKeyMismatch`. After the restore the server keeps encrypting backups with that key."
+                admin:
+                  type: object
+                  description: The restoring admin's login. If the backup has an account with this email, it's made admin and given this password; otherwise a new admin account is created.
+                  required: [email, name, password]
+                  properties:
+                    email: { type: string, format: email }
+                    name: { type: string, minLength: 1, maxLength: 100 }
+                    password: { type: string, minLength: 8, maxLength: 100 }
+      responses:
+        '200':
+          description: Restored. `token`/`user` only when `admin` was given for a zip; `counts` for a zip, `media` for a dump.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [restored]
+                properties:
+                  restored: { type: boolean, enum: [true] }
+                  token: { type: string }
+                  user: { $ref: '#/components/schemas/User' }
+                  counts:
+                    type: object
+                    additionalProperties: { type: integer }
+                    description: Restored rows per table, plus `files` (from the zip) and `mirroredFiles` (copied from the mirror)
+                  media:
+                    description: Media copied back from the backups volume's mirror, or `null` when copying failed (the database is restored either way; see the server log)
+                    nullable: true
+                    type: object
+                    required: [restored, restoredBytes]
+                    properties:
+                      restored: { type: integer, description: Files copied into media storage }
+                      restoredBytes: { type: integer }
+        '400':
+          description: 'Not a backup in the volume, not a valid Famlin backup, made by a newer Famlin version, media missing (`missingMedia`), or account fields required (`code` is `restoreAdminRequired`)'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Error'
+                  - type: object
+                    properties:
+                      code: { type: string, enum: [restoreAdminRequired] }
+                      missingMedia: { type: array, items: { type: string } }
+        '409':
+          description: The server already has accounts, or setup or another restore is in progress
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { description: Rate limit exceeded }
+        '500':
+          description: A dump restore failed (details only in the server log)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -4078,6 +6061,143 @@ components:
             $ref: '#/components/schemas/Error'
 
   schemas:
+    CalendarFeedStatus:
+      type: object
+      required: [enabled, createdAt, lastUsedAt]
+      properties:
+        enabled:
+          type: boolean
+          description: Whether you currently have a calendar subscription URL.
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the current URL was created; `null` without one.
+        lastUsedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            Roughly when a calendar app last fetched the feed (throttled, so
+            it can lag a little); `null` if never.
+    CreatedCalendarFeed:
+      type: object
+      required: [url, webcalUrl, createdAt]
+      properties:
+        url:
+          type: string
+          description: The subscription URL. Returned only once.
+          example: https://famlin.example.com/api/calendar/famlin_cal_q3Vx8mZt0LkR2pYwN7cHs4JdF6bA9eUi1oGv5TnKyQw/famlin.ics
+        webcalUrl:
+          type: string
+          description: The same URL with the `webcal://` scheme, for one-tap subscribing.
+          example: webcal://famlin.example.com/api/calendar/famlin_cal_q3Vx8mZt0LkR2pYwN7cHs4JdF6bA9eUi1oGv5TnKyQw/famlin.ics
+        createdAt:
+          type: string
+          format: date-time
+    DiagnosticFrameStats:
+      type: object
+      required: [frames, durationMs, droppedFrames, hitchMsPerSecond, worstFrameMs, p95FrameMs]
+      properties:
+        frames: { type: integer, minimum: 0, maximum: 1000000 }
+        durationMs: { type: number, minimum: 0, maximum: 10000000 }
+        droppedFrames: { type: integer, minimum: 0, maximum: 1000000 }
+        hitchMsPerSecond:
+          type: number
+          minimum: 0
+          maximum: 1000
+          description: Milliseconds frames ran late per second of scrolling (Apple's hitch time ratio).
+        worstFrameMs: { type: number, minimum: 0, maximum: 10000000 }
+        p95FrameMs: { type: number, minimum: 0, maximum: 10000000 }
+    FeedScrollDiagnosticReport:
+      type: object
+      required: [kind, platform, appVersion, text, data]
+      properties:
+        kind: { type: string, enum: [feed_scroll] }
+        platform: { type: string, enum: [ios, android] }
+        appVersion: { type: string, minLength: 1, maxLength: 100 }
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+          description: The plain-text report, exactly as the app shows and shares it.
+        data:
+          type: object
+          required: [device, os, app, server, refreshHz, ui, js, content, imageLoads]
+          properties:
+            device: { type: string, maxLength: 100, example: iPhone 13 }
+            os: { type: string, maxLength: 100, example: iOS 26.1 }
+            app: { type: string, maxLength: 100, example: 1.2.3 (45) }
+            server: { type: string, maxLength: 100, example: 0.9.0 }
+            refreshHz: { type: number, minimum: 0, maximum: 1000 }
+            ui: { $ref: '#/components/schemas/DiagnosticFrameStats' }
+            js: { $ref: '#/components/schemas/DiagnosticFrameStats' }
+            content:
+              type: object
+              required: [posts, postsWithMedia, multiMediaPosts, mediaItems, videos, byType]
+              properties:
+                posts: { type: integer, minimum: 0 }
+                postsWithMedia: { type: integer, minimum: 0 }
+                multiMediaPosts: { type: integer, minimum: 0 }
+                mediaItems: { type: integer, minimum: 0 }
+                videos: { type: integer, minimum: 0 }
+                byType:
+                  type: object
+                  maxProperties: 30
+                  description: Posts seen per post type.
+                  additionalProperties: { type: integer, minimum: 0 }
+            imageLoads:
+              type: object
+              required: [network, disk, memory]
+              properties:
+                network: { type: integer, minimum: 0 }
+                disk: { type: integer, minimum: 0 }
+                memory: { type: integer, minimum: 0 }
+    BackupEncryption:
+      type: object
+      description: Backup encryption state (issue #495). Only public key ids, never the secret keys.
+      required: [enabled, currentKey, pendingKey, keys]
+      properties:
+        enabled: { type: boolean }
+        currentKey:
+          type: object
+          nullable: true
+          required: [id, createdAt]
+          properties:
+            id: { type: string, description: 'Public key (age1…)' }
+            createdAt: { type: string, format: date-time }
+        pendingKey:
+          type: object
+          nullable: true
+          description: Generated, its kit not yet confirmed saved; not used for backups until confirmed
+          required: [id, createdAt]
+          properties:
+            id: { type: string }
+            createdAt: { type: string, format: date-time }
+        keys:
+          type: array
+          description: Every key this server can decrypt with, newest first
+          items:
+            type: object
+            required: [id, createdAt]
+            properties:
+              id: { type: string }
+              createdAt: { type: string, format: date-time }
+    RestoreStatus:
+      type: object
+      required: [running, file, startedAt, finishedAt, ok, error, safetyBackup]
+      properties:
+        running: { type: boolean }
+        file: { type: string, nullable: true, description: The backup being (or last) restored }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+        ok: { type: boolean, nullable: true, description: '`null` until a restore has finished since the server started' }
+        error:
+          type: string
+          nullable: true
+          enum: [unknownBackup, busy, safetyBackupFailed, archiveTooNew, invalidArchive, missingMedia, adminRequired, restoreFailed, null]
+          description: A code only, never a message
+        safetyBackup: { type: string, nullable: true, description: File name of the safety backup taken before the restore }
     Device:
       type: object
       description: Latest mobile diagnostics for one install; contains no timestamps or activity history.
@@ -4209,6 +6329,85 @@ components:
             type:
               $ref: '#/components/schemas/ReactionType'
 
+    MapConfig:
+      type: object
+      required: [provider, tileUrl, attribution, geocodingUrl]
+      properties:
+        provider:
+          type: string
+          enum: [openstreetmap, custom, 'off']
+        tileUrl:
+          type: string
+          nullable: true
+          description: >-
+            An https Leaflet URL template with `{z}`, `{x}` and `{y}` (and
+            optionally `{s}`, `{r}`); `null` when `provider` is `off`.
+          example: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+        attribution:
+          type: string
+          nullable: true
+          description: The credit to show on the map, as plain text (never HTML).
+          example: © OpenStreetMap contributors
+        geocodingUrl:
+          type: string
+          nullable: true
+          description: >-
+            Base URL of a Nominatim-compatible server for place names
+            (`<geocodingUrl>/reverse?format=jsonv2&lat=…&lon=…`); `null` = look
+            nothing up.
+          example: https://nominatim.openstreetmap.org
+    NavLink:
+      type: object
+      required: [id, label, url, icon, openIn]
+      properties:
+        id: { type: string }
+        label: { type: string, maxLength: 40, example: Webmail }
+        url: { type: string, format: uri, example: 'https://mail.example.com' }
+        icon:
+          type: string
+          description: A Feather icon name; clients draw a generic link icon for one they lack.
+          example: mail
+        openIn:
+          type: string
+          enum: [browser, app]
+          description: >-
+            `browser` opens the system browser (a new tab on web); `app` opens
+            an in-app browser on mobile and the same tab on web.
+    AdminNavLink:
+      allOf:
+        - $ref: '#/components/schemas/NavLink'
+        - type: object
+          required: [groupIds]
+          properties:
+            groupIds:
+              type: array
+              description: Families whose members see the link; empty means every member.
+              items: { type: string }
+    AdminNavLinkInput:
+      type: object
+      required: [label, url]
+      properties:
+        id: { type: string, maxLength: 64 }
+        label: { type: string, minLength: 1, maxLength: 40 }
+        url: { type: string, maxLength: 2000, description: Must start with `http://` or `https://`. }
+        icon: { type: string, pattern: '^[a-z0-9-]{1,40}$', default: external-link }
+        groupIds: { type: array, maxItems: 100, items: { type: string }, default: [] }
+        openIn: { type: string, enum: [browser, app], default: browser }
+    AdminThemes:
+      type: object
+      required: [available, offered, default]
+      properties:
+        available:
+          type: array
+          description: Every theme this server has.
+          items:
+            $ref: '#/components/schemas/ThemeSummary'
+        offered:
+          type: array
+          items: { type: string }
+          example: [famlin]
+        default: { type: string, example: famlin }
+
     UserSummary:
       type: object
       properties:
@@ -4239,7 +6438,7 @@ components:
         pushOnNewLike: { type: boolean }
         pushOnChitchat:
           type: boolean
-          description: Push notifications for new chat messages (email variant not supported).
+          description: Push notifications for family chat and direct messages (email variant not supported).
         pushOnStory:
           type: boolean
           description: |
@@ -4250,6 +6449,175 @@ components:
           description: |
             Push notifications for gift lists (`gift_list_invite`, `gift_draw`,
             `gift_list_updated`) — on by default (email variant not supported).
+        uiTheme:
+          type: string
+          nullable: true
+          description: |
+            The member's chosen theme id, `null` for the server default
+            (server feature `uiThemes`). May name a theme that is no longer
+            offered: clients then fall back, the value is never rewritten.
+
+    ThemeLayout:
+      type: object
+      description: >-
+        Where a theme puts the menus, independent of its style (server
+        feature `themeLayouts`). Always complete: the style's defaults with
+        the theme package's own `layout` applied on top. A client without the
+        feature uses the defaults of the theme's `style`.
+      required: [webNav, mobileTabBar, webShortcutsColumn, webComposerCard]
+      properties:
+        webNav:
+          type: string
+          enum: [sidebar, topbar]
+          example: sidebar
+          description: Web, wide screens, a left sidebar or a top bar (a top bar also moves the narrow-screen tab bar to the top).
+        mobileTabBar:
+          type: string
+          enum: [bottom, top, floating]
+          example: bottom
+          description: The mobile app's tab bar, at the bottom in the style's skin, as a row at the top, or as a floating pill.
+        webShortcutsColumn:
+          type: boolean
+          example: false
+          description: Web feed, wide screens, a left column of shortcuts.
+        webComposerCard:
+          type: boolean
+          example: false
+          description: Web feed, an inline composer card above the posts.
+
+    ThemeOption:
+      type: object
+      description: What a client needs to decide whether, and how, it can draw a theme.
+      required: [id, style, minClient, hasDark]
+      properties:
+        id:
+          type: string
+          description: Stable id, never renamed.
+          example: famlin
+        style:
+          type: string
+          description: >-
+            The built-in style the theme draws with: `flat`, `social`,
+            `bevel`, `glass` or `glossy`. A newer server may name a style an
+            older client doesn't know; `minClient` then hides the theme there.
+          example: flat
+        minClient:
+          type: object
+          description: >-
+            The lowest theme-engine level of each client that can draw the
+            theme. A client hides themes above its own level.
+          required: [web, mobile]
+          properties:
+            web: { type: integer, example: 1 }
+            mobile: { type: integer, example: 1 }
+        hasDark:
+          type: boolean
+          description: Whether the theme has a dark variant, drawn when the device prefers dark.
+        layout:
+          $ref: '#/components/schemas/ThemeLayout'
+        source:
+          type: string
+          enum: [builtin, catalog]
+          description: >-
+            Only present for an installed theme (`catalog`); absent means
+            built in. Server feature `themeCatalogs`.
+        version:
+          type: integer
+          example: 1
+          description: >-
+            Installed themes only here. An integer revision that changes on
+            every install or update of the theme, so a client can tell a
+            cached copy is stale. `ThemeSummary` carries it for every theme.
+        packageVersion:
+          type: string
+          example: 1.2.0
+          description: >-
+            Installed themes only: the theme package's semver. Additive and
+            informational; use `version` to compare.
+        cssUrl:
+          type: string
+          description: >-
+            Installed themes only: the path of the generated stylesheet,
+            `GET /themes/{id}/{version}/theme.css`. Web draws it with a
+            `<link>`.
+          example: /themes/sunset/1.2.0/theme.css
+        author:
+          type: object
+          description: >-
+            Who made the theme (additive, optional). `famlin` carries
+            `{ "name": "Famlin" }`; installed themes carry what their catalog
+            entry names, when it is valid.
+          required: [name]
+          properties:
+            name:
+              type: string
+              maxLength: 60
+              example: Jane Doe
+            github:
+              type: string
+              description: The author's GitHub login, when given.
+              example: janedoe
+
+    ThemeTokens:
+      type: object
+      description: >-
+        The mobile token set of an installed theme, what the design-tokens
+        generator writes to `mobile/src/themes/generated/<id>.ts` for a
+        built-in one. Validate the shape before using it.
+      required: [id, style, colors, dark, radii, elevation]
+      properties:
+        id: { type: string }
+        style: { type: string }
+        colors:
+          type: object
+          additionalProperties: { type: string }
+        dark:
+          type: object
+          nullable: true
+          additionalProperties: { type: string }
+        radii:
+          type: object
+          additionalProperties: { type: number }
+        elevation:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              y: { type: number }
+              opacity: { type: number }
+              radius: { type: number }
+              elevation: { type: number }
+
+    ThemeSummary:
+      allOf:
+        - $ref: '#/components/schemas/ThemeOption'
+        - type: object
+          required: [version, name, description, tags]
+          properties:
+            version:
+              type: integer
+              example: 1
+              description: >-
+                An integer revision: a built-in's own, an installed theme's
+                install/update counter (its semver is `packageVersion`).
+            tokens:
+              description: >-
+                Installed themes only, and only in `GET /api/themes` (not in
+                `server-info`).
+              allOf:
+                - $ref: '#/components/schemas/ThemeTokens'
+            name:
+              type: object
+              description: Localised name keyed by language code; `en` is always present.
+              additionalProperties: { type: string }
+              example: { en: Famlin, nl: Famlin }
+            description:
+              type: object
+              description: Localised description keyed by language code; `en` is always present.
+              additionalProperties: { type: string }
+            tags:
+              type: array
+              items: { type: string, enum: [modern, retro, dark, colourful, minimal] }
 
     Group:
       type: object
@@ -4282,6 +6650,8 @@ components:
             Whether members may post stories here (on by default,
             admin-controlled). While off, the group's stories and Highlights
             are hidden too.
+        myRole:
+          $ref: '#/components/schemas/GroupMemberRole'
 
     GroupMember:
       type: object
@@ -4293,6 +6663,77 @@ components:
           type: string
           nullable: true
         joinedAt: { type: string, format: date-time }
+        isAdmin:
+          type: boolean
+          description: |
+            Whether this member is a server admin. Absent on servers older
+            than the members-page filters.
+        role:
+          $ref: '#/components/schemas/GroupMemberRole'
+
+    GroupMemberRole:
+      type: string
+      enum: [MEMBER, ADMIN]
+      description: |
+        `ADMIN` marks a family admin. Absent on servers without the
+        `familyAdmins` feature.
+
+    FamilySettings:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        chitchatEnabled: { type: boolean }
+        storiesEnabled: { type: boolean }
+        allowedPostTypes:
+          type: array
+          items: { type: string }
+          description: The raw stored list; empty means every post type is allowed.
+        postTypes:
+          type: array
+          items: { type: string }
+          description: Every post type id this server registers.
+
+    FamilyInvite:
+      type: object
+      properties:
+        id: { type: string }
+        token: { type: string }
+        link: { type: string, description: The shareable invite URL. }
+        email: { type: string, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        usedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        createdBy:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string }
+            name: { type: string }
+        usedBy:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string }
+            name: { type: string }
+            avatarUrl: { type: string, nullable: true }
+
+    FamilyCircle:
+      allOf:
+        - $ref: '#/components/schemas/Circle'
+        - type: object
+          properties:
+            postCount: { type: integer }
+            members:
+              type: array
+              description: Only present when listing.
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/GroupMember'
+                  - type: object
+                    properties:
+                      hasPassword: { type: boolean }
 
     PostPerson:
       type: object
@@ -4506,7 +6947,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PostPerson'
-          description: Admin-mapped media people recognized in this post's photos, empty if none matched.
+          description: >-
+            Admin-mapped media people recognized in this post's photos, empty
+            if none matched. Covers linked-album photos and, for families
+            using the Immich upload mirror, uploaded photos (including album
+            and trip check-in photos) once Immich has recognized faces on
+            their mirrored copy.
         favoritedByMe: { type: boolean }
         sharedWithGroups:
           type: array
@@ -4522,6 +6968,25 @@ components:
             `group`. Other members never see this field or otherwise learn a
             post was cross-posted — each group's copy looks like an ordinary,
             single-group post to them.
+
+    CommentsPage:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Newest first — whole threads (a top-level comment and all its replies).
+          items:
+            $ref: '#/components/schemas/Comment'
+        nextCursor:
+          type: string
+          nullable: true
+          description: Pass back as `?cursor=` for older comments; `null` once the oldest thread is in.
+        totalCount:
+          type: integer
+          description: |
+            How many top-level threads match the request (its `kind` and
+            `assetUrl` filters) across every page. Server feature
+            `commentKindFilter`; absent from older servers.
 
     PostsPage:
       type: object
@@ -4857,6 +7322,87 @@ components:
             Derived read-time from per-user read positions, not a per-message
             receipt list.
 
+    ChatConversation:
+      type: object
+      required: [id, kind, participants, lastMessage, unreadCount, updatedAt]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [FAMILY, PRIVATE] }
+        group:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string }
+            name: { type: string }
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserSummary'
+        lastMessage:
+          nullable: true
+          allOf:
+            - type: object
+              properties:
+                id: { type: string }
+                authorId: { type: string }
+                content: { type: string, nullable: true }
+                hasAttachment: { type: boolean }
+                createdAt: { type: string, format: date-time }
+                encryption: { type: string }
+        unreadCount: { type: integer }
+        updatedAt: { type: string, format: date-time }
+
+    ChatConversationsPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatConversation'
+
+    ChatConversationMessage:
+      type: object
+      properties:
+        id: { type: string }
+        conversationId: { type: string }
+        groupId: { type: string, nullable: true }
+        authorId: { type: string }
+        author:
+          $ref: '#/components/schemas/UserSummary'
+        kind: { type: string }
+        content: { type: string, nullable: true }
+        attachmentUrl: { type: string, nullable: true }
+        refPostId: { type: string, nullable: true }
+        replyToMessageId:
+          type: string
+          nullable: true
+          description: The id of the message this one replies to, if any.
+        replyTo:
+          nullable: true
+          description: A lightweight preview of the same-conversation message being replied to.
+          allOf:
+            - type: object
+              properties:
+                id: { type: string }
+                authorId: { type: string }
+                authorName: { type: string }
+                kind: { type: string }
+                content: { type: string, nullable: true }
+                attachmentUrl: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        editedAt: { type: string, format: date-time, nullable: true }
+        encryption: { type: string }
+        encryptedPayload: {}
+
+    ChatConversationMessagesPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatConversationMessage'
+        nextCursor: { type: string, nullable: true }
+
     ChatMessagesPage:
       type: object
       properties:
@@ -4916,7 +7462,22 @@ components:
               - $ref: '#/components/schemas/UserSummary'
               - type: object
                 properties:
-                  itemCount: { type: integer }
+                  itemCount:
+                    type: integer
+                    description: Wishes on their own wishlist (not those of guests they manage).
+        guests:
+          type: array
+          description: |
+            Wishlists for people without an account, each kept up by one
+            participant (`managedById`). Never part of the draw. Missing on
+            servers without the `giftListGuests` feature.
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              managedById: { type: string }
+              itemCount: { type: integer }
         itemCount: { type: integer }
         exclusions:
           type: array
@@ -4949,6 +7510,10 @@ components:
           nullable: true
           description: An `/uploads/...` path, readable by the list's participants only.
         position: { type: integer }
+        guestId:
+          type: string
+          nullable: true
+          description: Set when the wish is on a guest's wishlist; `ownerId` is then the guest's manager.
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     Story:
@@ -5061,6 +7626,11 @@ components:
           type: string
           description: First characters of the secret, for telling tokens apart.
           example: Zx9kQ2aB
+        adminAccess:
+          type: boolean
+          description: |
+            Whether the token may use its owner's admin rights. `false` means
+            it acts as an ordinary member, even when its owner is an admin.
         lastUsedAt:
           type: string
           format: date-time
@@ -5140,6 +7710,10 @@ components:
           nullable: true
         thumbnailUrl:
           type: string
+          description: >-
+            Small still image for grid tiles. For a post upload this is its
+            `<uuid>-thumbnail.jpg` sibling (a video's poster frame); a GIF keeps
+            its own URL.
         previewUrl:
           type: string
         originalUrl:
@@ -5182,6 +7756,27 @@ components:
           type: string
           nullable: true
           description: Pass back as ?cursor= for the next page; null on the last page.
+
+    PhotoSearchPage:
+      type: object
+      required: [items, nextCursor, searchable]
+      properties:
+        items:
+          type: array
+          description: Matching photos in relevance order; every item has source 'album'.
+          items:
+            $ref: '#/components/schemas/PhotoItem'
+        nextCursor:
+          type: string
+          nullable: true
+          description: Pass back as ?cursor= for the next page; null on the last page.
+        searchable:
+          type: boolean
+          description: |
+            False when the group has no linked album on a media source that
+            supports smart search (e.g. only local folders, no albums at all,
+            or an Immich older than 1.135); items is then empty. Show an
+            explanatory empty state.
 
     MediaAlbum:
       type: object
