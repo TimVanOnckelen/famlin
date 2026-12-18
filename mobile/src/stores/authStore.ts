@@ -10,6 +10,8 @@ import {
   deletePushToken,
   getDeviceInstallId,
   deleteDeviceReport,
+  setCachedUser,
+  deleteCachedUser,
 } from '@/utils/storage'
 import { setApiBaseUrl, setMediaToken, unregisterDevice, unregisterPushToken } from '@famlin/api-client'
 import { refreshMediaToken } from '@/api/uploads'
@@ -17,13 +19,19 @@ import { usePendingShareStore } from '@/stores/pendingShareStore'
 import { useFeedFilterStore } from '@/stores/feedFilterStore'
 import { checkServerFeature } from '@/utils/serverFeatures'
 import { forgetThemeAccount } from '@/themes'
+import { stopOfflineCache } from '@/utils/offlineCache'
+import { useOutboxStore } from '@/stores/outboxStore'
 
 interface AuthState {
   user: User | null
   token: string | null
   serverUrl: string | null
   isLoading: boolean
+  /** True while the session was restored from the device without reaching
+   * the server (a launch with no connection) — App keeps retrying /me. */
+  offline: boolean
   setAuth: (user: User, token: string, serverUrl: string) => Promise<void>
+  restoreOffline: (user: User, token: string, serverUrl: string) => void
   updateUser: (user: User) => void
   logout: () => Promise<void>
   clearSession: () => Promise<void>
@@ -31,22 +39,36 @@ interface AuthState {
   setServerUrl: (serverUrl: string) => Promise<void>
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   token: null,
   serverUrl: null,
   isLoading: true,
+  offline: false,
 
   setAuth: async (user, token, serverUrl) => {
     await setToken(token)
     await setServerUrl(serverUrl)
     setApiBaseUrl(serverUrl)
-    set({ user, token, serverUrl, isLoading: false })
+    set({ user, token, serverUrl, isLoading: false, offline: false })
+    await setCachedUser({ serverUrl, user })
     await refreshMediaToken()
+  },
+
+  // The stored token and server are kept as they are; only the in-memory
+  // state is filled in from the cached profile. The media token refresh runs
+  // in the background — offline it fails quietly and images come from the
+  // disk cache, whose keys leave the token out.
+  restoreOffline: (user, token, serverUrl) => {
+    setApiBaseUrl(serverUrl)
+    set({ user, token, serverUrl, isLoading: false, offline: true })
+    refreshMediaToken().catch(() => {})
   },
 
   updateUser: (user) => {
     set({ user })
+    const { serverUrl } = get()
+    if (serverUrl) setCachedUser({ serverUrl, user })
   },
 
   // Explicit, user-initiated sign-out — also forgets the server address and
@@ -75,7 +97,12 @@ export const useAuthStore = create<AuthState>((set) => ({
     // into the composer with the share once the same user logs back in.)
     usePendingShareStore.getState().clear()
     useFeedFilterStore.getState().setGroupIds([])
-    set({ user: null, token: null, serverUrl: null, isLoading: false })
+    await deleteCachedUser()
+    await stopOfflineCache()
+    // Posts still waiting to be sent belong to this account: never hand
+    // them to whoever signs in next. ProfileScreen warns before this.
+    useOutboxStore.getState().clear()
+    set({ user: null, token: null, serverUrl: null, isLoading: false, offline: false })
   },
 
   // A 401 from the API (expired/revoked token) — clears the session but
@@ -85,7 +112,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     await deleteToken()
     setMediaToken(null)
     useFeedFilterStore.getState().setGroupIds([])
-    set({ user: null, token: null, isLoading: false })
+    await deleteCachedUser()
+    await stopOfflineCache()
+    set({ user: null, token: null, isLoading: false, offline: false })
   },
 
   loadToken: async () => {

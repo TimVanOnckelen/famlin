@@ -938,5 +938,21 @@
   },
   "navLinks": {
     "title": "Ligações da família"
+  },
+  "outbox": {
+    "queuedTitle": "Guardado para mais tarde",
+    "queuedMessage": "Está offline. A sua publicação será partilhada assim que houver ligação.",
+    "pending_one": "{{count}} publicação à espera de ser partilhada",
+    "pending_other": "{{count}} publicações à espera de serem partilhadas",
+    "sendNow": "Enviar agora",
+    "failed": "Não foi possível partilhar uma publicação: {{error}}",
+    "retry": "Tentar novamente",
+    "discard": "Descartar",
+    "uploadsLater": "Envia mais tarde",
+    "removePhoto": "Remover fotografia",
+    "logoutTitle": "Publicações por partilhar",
+    "logoutMessage_one": "{{count}} publicação escrita offline ainda não foi partilhada. Terminar sessão elimina-a.",
+    "logoutMessage_other": "{{count}} publicações escritas offline ainda não foram partilhadas. Terminar sessão elimina-as.",
+    "typeNeedsConnection": "Este tipo de publicação precisa de ligação. Remova as fotografias marcadas “Envia mais tarde” ou escolha uma atualização."
   }
 }

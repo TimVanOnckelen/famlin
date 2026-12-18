@@ -938,5 +938,21 @@
   },
   "navLinks": {
     "title": "Familielinks"
+  },
+  "outbox": {
+    "queuedTitle": "Bewaard voor later",
+    "queuedMessage": "Je bent offline. Je bericht wordt gedeeld zodra er weer verbinding is.",
+    "pending_one": "{{count}} bericht wacht om gedeeld te worden",
+    "pending_other": "{{count}} berichten wachten om gedeeld te worden",
+    "sendNow": "Nu versturen",
+    "failed": "Een bericht kon niet gedeeld worden: {{error}}",
+    "retry": "Opnieuw proberen",
+    "discard": "Verwijderen",
+    "uploadsLater": "Upload later",
+    "removePhoto": "Foto verwijderen",
+    "logoutTitle": "Berichten nog niet gedeeld",
+    "logoutMessage_one": "{{count}} bericht dat je offline schreef is nog niet gedeeld. Afmelden verwijdert het.",
+    "logoutMessage_other": "{{count}} berichten die je offline schreef zijn nog niet gedeeld. Afmelden verwijdert ze.",
+    "typeNeedsConnection": "Dit soort bericht heeft verbinding nodig. Verwijder de foto's met “Upload later”, of kies een update."
   }
 }

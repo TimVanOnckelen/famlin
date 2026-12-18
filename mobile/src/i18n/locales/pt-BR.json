@@ -938,5 +938,21 @@
   },
   "navLinks": {
     "title": "Links da família"
+  },
+  "outbox": {
+    "queuedTitle": "Salvo para depois",
+    "queuedMessage": "Você está offline. Sua publicação será compartilhada assim que houver conexão.",
+    "pending_one": "{{count}} publicação aguardando para ser compartilhada",
+    "pending_other": "{{count}} publicações aguardando para serem compartilhadas",
+    "sendNow": "Enviar agora",
+    "failed": "Não foi possível compartilhar uma publicação: {{error}}",
+    "retry": "Tentar de novo",
+    "discard": "Descartar",
+    "uploadsLater": "Envia depois",
+    "removePhoto": "Remover foto",
+    "logoutTitle": "Publicações não compartilhadas",
+    "logoutMessage_one": "{{count}} publicação escrita offline ainda não foi compartilhada. Sair a exclui.",
+    "logoutMessage_other": "{{count}} publicações escritas offline ainda não foram compartilhadas. Sair as exclui.",
+    "typeNeedsConnection": "Este tipo de publicação precisa de conexão. Remova as fotos marcadas “Envia depois” ou escolha uma atualização."
   }
 }

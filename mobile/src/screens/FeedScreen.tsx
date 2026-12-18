@@ -30,6 +30,7 @@ import {
 } from '@/components/style/FeedChrome'
 import { useFeedFilterStore } from '@/stores/feedFilterStore'
 import { OldServerBanner } from '@/components/OldServerBanner'
+import { OutboxBanner } from '@/components/OutboxBanner'
 import { ScrollDiagnosticsBar } from '@/components/ScrollDiagnosticsBar'
 import { useScrollDiagnosticsStore } from '@/stores/scrollDiagnosticsStore'
 import { scrollRecorderListProps } from '@/utils/scrollRecorder'
@@ -339,6 +340,7 @@ export function FeedScreen() {
           {glass && hasGroups && <QuickLinks links={quickLinks} />}
           {glossy && !topBar && hasGroups && <QuickLinks links={[...quickLinks, notificationsTool]} />}
           <OldServerBanner />
+          <OutboxBanner />
           <StoryTray groupIds={selectedGroupIds} enabled={hasGroups && storiesEnabled} />
           {hasGroups && onThisDay && onThisDay.length > 0 ? (
             <TouchableOpacity

@@ -27,6 +27,7 @@ import {
 } from '@/components/profile/ProfileSettings'
 import type { ProfileSection } from '@/screens/ProfileSectionScreen'
 import { useAuthStore } from '@/stores/authStore'
+import { useOutboxStore } from '@/stores/outboxStore'
 import { updateMe } from '@/api/auth'
 import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
@@ -57,6 +58,20 @@ export function ProfileScreen() {
   const theme = useThemeCatalog(i18nInstance.language || 'en')
   const [languageModalVisible, setLanguageModalVisible] = useState(false)
   const tabBarClearance = useTabBarClearance()
+
+  // Signing out deletes posts still waiting in the outbox (they belong to
+  // this account), so say so first.
+  function confirmLogout() {
+    const waiting = useOutboxStore.getState().entries.filter((entry) => entry.userId === user?.id).length
+    if (waiting === 0) {
+      void logout()
+      return
+    }
+    Alert.alert(t('outbox.logoutTitle'), t('outbox.logoutMessage', { count: waiting }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('profile.logout'), style: 'destructive', onPress: () => void logout() },
+    ])
+  }
 
   // "My gift lists" (issue #307): every gift list the user takes part in.
   const { data: giftLists = [] } = useQuery({
@@ -221,7 +236,7 @@ export function ProfileScreen() {
         <RowGroup rows={accountRows} />
         <RowGroup rows={aboutRows} />
 
-        <TouchableOpacity style={styles.logout} onPress={logout} accessibilityRole="button">
+        <TouchableOpacity style={styles.logout} onPress={confirmLogout} accessibilityRole="button">
           <Icon name="log-out" size={18} color={colors.danger} />
           <Text style={styles.logoutText}>{t('profile.logout')}</Text>
         </TouchableOpacity>

@@ -48,6 +48,8 @@ import { useGroupMembersIntersection } from '@/hooks/useGroupMembersIntersection
 import { useServerFeatureSupport, useServerInfo, useServerLimits } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { usePendingShareStore, PendingShare } from '@/stores/pendingShareStore'
+import { canQueuePostType, isNetworkError, useOutboxStore } from '@/stores/outboxStore'
+import type { CreatePostBody } from '@famlin/api-client'
 import { fitSharedItems } from '@/utils/sharedMedia'
 import { Button } from '@/components/style/Button'
 
@@ -170,6 +172,10 @@ export function NewPostScreen() {
   const [selectedCircleId, setSelectedCircleId] = useState<string | null>(null)
   const [uploadedAssetUrls, setUploadedAssetUrls] = useState<string[]>([])
   const [pendingAssets, setPendingAssets] = useState<{ uri: string; isVideo: boolean; uploadIndex: number }[]>([])
+  // Photos/videos whose upload failed for lack of a connection: kept on the
+  // device and uploaded with the post once it's back (stores/outboxStore.ts).
+  const [offlineFiles, setOfflineFiles] = useState<{ uri: string; name: string; type: string }[]>([])
+  const serverUrl = useAuthStore((state) => state.serverUrl)
   const [location, setLocation] = useState<PickedLocation | null>(null)
   const [showLocationPicker, setShowLocationPicker] = useState(false)
   const [showMediaPicker, setShowMediaPicker] = useState(false)
@@ -276,6 +282,8 @@ export function NewPostScreen() {
   const createPostMutation = useMutation({
     mutationFn: async () => {
       if (selectedGroupIds.length === 0) throw new Error(t('newPost.alerts.noGroupSelected'))
+      // Photos kept for later only travel with post types the outbox can send.
+      if (offlineFiles.length > 0 && !canQueuePostType(postType)) throw new Error(t('outbox.typeNeedsConnection'))
 
       // ALBUM: create an empty album (title in typeData, first uploaded photo
       // as the cover), then seed the uploaded photos as the author's first
@@ -316,7 +324,7 @@ export function NewPostScreen() {
         })
       }
 
-      return createPost({
+      const payload: CreatePostBody = {
         ...buildGroupSelectionPayload(selectedGroupIds),
         // Omitted entirely for a whole-family post, so older servers that
         // don't know about circles behave identically.
@@ -346,9 +354,36 @@ export function NewPostScreen() {
         latitude: isTrip ? undefined : location?.latitude,
         longitude: isTrip ? undefined : location?.longitude,
         locationName: isTrip ? undefined : location?.locationName,
-      })
+      }
+
+      // Offline (a photo that couldn't upload, or no connection now): keep
+      // the post in the outbox instead of failing it.
+      const queueable = canQueuePostType(postType) && !!serverUrl && !!user
+      const queue = async () => {
+        await useOutboxStore
+          .getState()
+          .enqueue({ serverUrl: serverUrl!, userId: user!.id, payload, files: offlineFiles })
+        return { queued: true as const }
+      }
+      if (queueable && offlineFiles.length > 0) return queue()
+      try {
+        return await createPost(payload)
+      } catch (err) {
+        if (queueable && isNetworkError(err)) return queue()
+        throw err
+      }
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
+      if (result && 'queued' in result) {
+        Alert.alert(t('outbox.queuedTitle'), t('outbox.queuedMessage'))
+        // Maybe the connection is already back.
+        useOutboxStore
+          .getState()
+          .drain({ serverUrl: serverUrl!, userId: user!.id })
+          .catch(() => {})
+        navigation.goBack()
+        return
+      }
       queryClient.invalidateQueries({ queryKey: ['posts'] })
       queryClient.invalidateQueries({ queryKey: ['gift-lists'] })
       navigation.goBack()
@@ -372,7 +407,7 @@ export function NewPostScreen() {
             ? content.trim().length > 0 && nonEmptyPollOptions.length >= MIN_POLL_OPTIONS
             : isEvent
               ? content.trim().length > 0 && validEventDraft(eventDraft)
-              : content.trim().length > 0 || uploadedAssetUrls.length > 0)
+              : content.trim().length > 0 || uploadedAssetUrls.length > 0 || offlineFiles.length > 0)
 
   function addPollOption() {
     setPollOptions((prev) => (prev.length >= MAX_POLL_OPTIONS ? prev : [...prev, '']))
@@ -395,7 +430,7 @@ export function NewPostScreen() {
     pickerOptions: {
       mediaTypes: ImagePicker.MediaTypeOptions.All,
       allowsMultipleSelection: true,
-      selectionLimit: Math.max(1, limits.maxAttachments - uploadedAssetUrls.length),
+      selectionLimit: Math.max(1, limits.maxAttachments - uploadedAssetUrls.length - offlineFiles.length),
       quality: 0.8,
     },
     includeIndexInName: true,
@@ -405,6 +440,8 @@ export function NewPostScreen() {
     onUploaded: (url) => setUploadedAssetUrls((prev) => [...prev, url]),
     onSettled: (index) => setPendingAssets((prev) => prev.filter((asset) => asset.uploadIndex !== index)),
     onError: (err) => console.error('Upload error:', err),
+    // Only post types the outbox can send keep their photos for later.
+    onOffline: canQueuePostType(postType) ? (file) => setOfflineFiles((prev) => [...prev, file]) : undefined,
   })
 
   async function pickImagesFromDevice() {
@@ -1017,7 +1054,7 @@ export function NewPostScreen() {
           <View style={styles.attachSection}>
             <Text style={styles.sectionLabel}>{t('newPost.attachLabel')}</Text>
 
-            {(allAssets.length > 0 || pendingAssets.length > 0) && (
+            {(allAssets.length > 0 || pendingAssets.length > 0 || offlineFiles.length > 0) && (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -1049,6 +1086,28 @@ export function NewPostScreen() {
                     <UploadProgressOverlay progress={fileProgress[asset.uploadIndex]} style={styles.uploadingOverlay} />
                   </View>
                 ))}
+                {offlineFiles.map((file) => (
+                  <View key={`offline-${file.uri}`} style={styles.selectedAsset}>
+                    {file.type.startsWith('video') ? (
+                      <MutedVideoThumb uri={file.uri} style={styles.selectedAssetImage} />
+                    ) : (
+                      <Image source={{ uri: file.uri }} style={styles.selectedAssetImage} />
+                    )}
+                    <View style={styles.offlineBadge} pointerEvents="none">
+                      <Icon name="clock" size={11} color={colors.white} />
+                      <Text style={styles.offlineBadgeText} numberOfLines={1}>
+                        {t('outbox.uploadsLater')}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.removeAssetButton}
+                      onPress={() => setOfflineFiles((prev) => prev.filter((candidate) => candidate.uri !== file.uri))}
+                      accessibilityLabel={t('outbox.removePhoto')}
+                    >
+                      <Icon name="x" size={12} color={colors.white} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
               </ScrollView>
             )}
 
@@ -1056,7 +1115,7 @@ export function NewPostScreen() {
               <TouchableOpacity
                 style={styles.attachPill}
                 onPress={pickImagesFromDevice}
-                disabled={uploading || uploadedAssetUrls.length >= limits.maxAttachments}
+                disabled={uploading || uploadedAssetUrls.length + offlineFiles.length >= limits.maxAttachments}
               >
                 <View style={styles.attachPillIcon}>
                   <Icon name="smartphone" size={13} color={colors.white} />
@@ -1370,6 +1429,25 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  offlineBadge: {
+    position: 'absolute',
+    left: 6,
+    right: 6,
+    bottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 3,
+    paddingHorizontal: 6,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
+  offlineBadgeText: {
+    flex: 1,
+    fontFamily: fonts.bold,
+    fontSize: 10,
+    color: colors.white,
   },
   uploadingOverlay: {
     ...StyleSheet.absoluteFill,
