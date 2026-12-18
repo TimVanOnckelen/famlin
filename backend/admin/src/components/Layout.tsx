@@ -1,5 +1,6 @@
 import { InitialAvatar } from './common/InitialAvatar'
 import { Alert } from '@famlin/ui/alert'
+import { Button } from '@famlin/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +13,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@famlin/ui/dropdown-menu'
-import { useEffect, useState } from 'react'
+import { Sheet, SheetContent, SheetTitle } from '@famlin/ui/sheet'
+import { useEffect, useId, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Logo } from './Logo'
@@ -74,6 +76,8 @@ export function Layout({ user, children }: LayoutProps) {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
   const { alerts, update } = useSystemAlerts(pathname)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuDrawerId = useId()
   const [version, setVersion] = useState<string | null>(null)
   const [readOnly, setReadOnly] = useState(false)
 
@@ -106,7 +110,7 @@ export function Layout({ user, children }: LayoutProps) {
   }
 
   const renderItem = (item: NavItem) => (
-    <NavLink key={item.to} to={item.to} end={item.end} className="sidebar-nav-item">
+    <NavLink key={item.to} to={item.to} end={item.end} className="sidebar-nav-item" onClick={() => setMenuOpen(false)}>
       <span className="sidebar-nav-icon">
         <Icon name={item.icon} size={17} />
       </span>
@@ -117,67 +121,93 @@ export function Layout({ user, children }: LayoutProps) {
     </NavLink>
   )
 
+  // Shared by the desktop sidebar and the mobile drawer (≤720px). The drawer
+  // omits the logo mark next to the wordmark.
+  const renderSidebar = (showLogo: boolean) => (
+    <>
+      <div className="sidebar-brand">
+        {showLogo && <Logo size={40} />}
+        <h1>{t('common.appName')}</h1>
+      </div>
+      <nav>
+        {renderItem({ to: '/', icon: 'dashboard', labelKey: 'layout.dashboard', end: true })}
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.labelKey} className="sidebar-nav-section">
+            <div className="sidebar-nav-heading">{t(section.labelKey)}</div>
+            {section.items.map(renderItem)}
+          </div>
+        ))}
+      </nav>
+      <div className="sidebar-user">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="sidebar-user-trigger" aria-label={t('layout.accountMenu')}>
+            <InitialAvatar name={user.name} avatarUrl={user.avatarUrl} />
+            <span className="sidebar-user-name">{user.name}</span>
+            <span className="sidebar-user-chevron">
+              <Icon name="chevron-down" size={16} />
+            </span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="sidebar-user-menu">
+            <div className="sidebar-user-email">{user.email}</div>
+            <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Icon name="language" size={16} />
+                {t('layout.language')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup
+                  value={i18n.resolvedLanguage ?? i18n.language}
+                  onValueChange={(value) => handleLanguage(String(value))}
+                >
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <DropdownMenuRadioItem key={lang} value={lang}>
+                      {LANGUAGE_NAMES[lang]}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            {version && (
+              <>
+                <DropdownMenuSeparator />
+                <div className="sidebar-user-version">{t('layout.version', { version })}</div>
+              </>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleLogout}>
+              <Icon name="logout" size={16} />
+              {t('layout.logout')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </>
+  )
+
   return (
     <div className="app-layout">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <Logo size={40} />
-          <h1>{t('common.appName')}</h1>
-        </div>
-        <nav>
-          {renderItem({ to: '/', icon: 'dashboard', labelKey: 'layout.dashboard', end: true })}
-          {NAV_SECTIONS.map((section) => (
-            <div key={section.labelKey} className="sidebar-nav-section">
-              <div className="sidebar-nav-heading">{t(section.labelKey)}</div>
-              {section.items.map(renderItem)}
-            </div>
-          ))}
-        </nav>
-        <div className="sidebar-user">
-          <DropdownMenu>
-            <DropdownMenuTrigger className="sidebar-user-trigger" aria-label={t('layout.accountMenu')}>
-              <InitialAvatar name={user.name} avatarUrl={user.avatarUrl} />
-              <span className="sidebar-user-name">{user.name}</span>
-              <span className="sidebar-user-chevron">
-                <Icon name="chevron-down" size={16} />
-              </span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" className="sidebar-user-menu">
-              <div className="sidebar-user-email">{user.email}</div>
-              <DropdownMenuSeparator />
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <Icon name="language" size={16} />
-                  {t('layout.language')}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuRadioGroup
-                    value={i18n.resolvedLanguage ?? i18n.language}
-                    onValueChange={(value) => handleLanguage(String(value))}
-                  >
-                    {SUPPORTED_LANGUAGES.map((lang) => (
-                      <DropdownMenuRadioItem key={lang} value={lang}>
-                        {LANGUAGE_NAMES[lang]}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-              {version && (
-                <>
-                  <DropdownMenuSeparator />
-                  <div className="sidebar-user-version">{t('layout.version', { version })}</div>
-                </>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}>
-                <Icon name="logout" size={16} />
-                {t('layout.logout')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </aside>
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-card px-4 py-2 md:hidden">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={t('layout.openMenu')}
+          aria-expanded={menuOpen}
+          aria-controls={menuDrawerId}
+          onClick={() => setMenuOpen(true)}
+        >
+          <Icon name="menu" size={22} />
+        </Button>
+        <h1 className="text-xl font-black tracking-[-0.5px] text-primary">{t('common.appName')}</h1>
+      </header>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent id={menuDrawerId} side="left" className="w-[min(20rem,85vw)]" closeLabel={t('layout.closeMenu')}>
+          <SheetTitle className="sr-only">{t('layout.menu')}</SheetTitle>
+          <div className="sidebar static h-full w-full overflow-y-auto border-r-0 p-5">{renderSidebar(false)}</div>
+        </SheetContent>
+      </Sheet>
+      <aside className="sidebar max-md:hidden">{renderSidebar(true)}</aside>
       <main className="main">
         {readOnly && (
           <Alert className="mb-6 border-warning/20 bg-warning/10 p-5 font-semibold" role="status">

@@ -65,7 +65,9 @@ export function PushLogPage() {
     <>
       <PageHeader title={t('pushLog.title')} />
       <Card className="py-0 shadow-sm">
-        <CardContent className="px-0">
+        {/* On phones the rows become cards; pad them off the outer card so the
+            two sets of rounded corners don't sit on top of each other. */}
+        <CardContent className="px-0 max-md:p-4">
           {loading ? (
             <StateMessage variant="loading">{t('common.loading')}</StateMessage>
           ) : logs.length === 0 ? (
@@ -86,11 +88,13 @@ export function PushLogPage() {
               <TableBody>
                 {logs.map((log) => (
                   <TableRow key={log.id}>
-                    <TableCell>
+                    <TableCell data-label={t('pushLog.table.date')}>
                       <DateCell iso={log.createdAt} />
                     </TableCell>
-                    <TableCell>{t(`pushLog.types.${log.notifyType}`, log.notifyType)}</TableCell>
-                    <TableCell className="max-w-80 whitespace-normal">
+                    <TableCell data-label={t('pushLog.table.type')}>
+                      {t(`pushLog.types.${log.notifyType}`, log.notifyType)}
+                    </TableCell>
+                    <TableCell className="max-w-80 whitespace-normal" data-label={t('pushLog.table.post')}>
                       {log.post ? (
                         <>
                           {log.post.content ? (
@@ -104,12 +108,12 @@ export function PushLogPage() {
                         <span className="text-muted-foreground">{t('pushLog.noPost')}</span>
                       )}
                     </TableCell>
-                    <TableCell>{log.recipientCount}</TableCell>
-                    <TableCell>{log.successCount}</TableCell>
-                    <TableCell>
+                    <TableCell data-label={t('pushLog.table.recipients')}>{log.recipientCount}</TableCell>
+                    <TableCell data-label={t('pushLog.table.delivered')}>{log.successCount}</TableCell>
+                    <TableCell data-label={t('pushLog.table.failed')}>
                       {log.failureCount > 0 ? log.failureCount : <span className="text-muted-foreground">0</span>}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label={t('pushLog.table.triggeredBy')}>
                       {log.triggeredByAdmin ? (
                         <span className="inline-flex items-center gap-2">
                           <InitialAvatar

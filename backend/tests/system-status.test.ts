@@ -191,6 +191,7 @@ describe('admin status routes', () => {
       'pruneNotifications',
       'themeCatalogCheck',
       'mediaMirror',
+      'uploadScopeBackfill',
     ])
     expect(body.migrations.pending).toEqual([])
     expect(body.migrations.latestApplied).toMatch(/^\d{14}_/)

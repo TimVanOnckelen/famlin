@@ -19,6 +19,8 @@
     @apply bg-background text-foreground;
     margin: 0;
     line-height: 1.55;
+    /* Drawer overlay is absolutely positioned on iOS Safari (Base UI). */
+    position: relative;
   }
 
   button,
@@ -367,7 +369,6 @@
     padding: 2rem;
     max-width: calc(100% - var(--sidebar-width));
   }
-
   .page-header {
     display: flex;
     align-items: center;
@@ -729,9 +730,13 @@
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--muted-foreground);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+
+  @media (max-width: 719px) {
+    /* Fit the whole second line (group · date) instead of ellipsizing it. */
+    .member-card-sub {
+      overflow-wrap: anywhere;
+    }
   }
 
   /* Groups detail: at-a-glance feature chips under the group header. */
@@ -2020,31 +2025,34 @@
     min-height: 44px;
   }
 }
-@media (max-width: 767px) {
+@media (width < 45.0625rem) {
   .app-layout {
     flex-direction: column;
   }
-  .sidebar {
+  /* Scoped to the desktop sidebar (a direct child of .app-layout): the mobile
+     drawer reuses the .sidebar markup but is portaled elsewhere, where the
+     nav must stay a single column. */
+  .app-layout > .sidebar {
     position: static;
     width: 100%;
     padding: 1rem;
   }
-  .sidebar-brand {
+  .app-layout > .sidebar .sidebar-brand {
     margin-bottom: 1rem;
   }
-  .sidebar nav {
+  .app-layout > .sidebar nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow-y: visible;
   }
-  .sidebar-nav-section {
+  .app-layout > .sidebar .sidebar-nav-section {
     display: contents;
   }
-  .sidebar-nav-heading {
+  .app-layout > .sidebar .sidebar-nav-heading {
     grid-column: 1 / -1;
     margin-top: 0.5rem;
   }
-  .sidebar-user {
+  .app-layout > .sidebar .sidebar-user {
     margin-top: 1rem;
   }
   .main {
@@ -2064,8 +2072,29 @@
   .content-toolbar {
     flex-wrap: wrap;
   }
+  /* Section picker: an even two-column grid of tappable tiles instead of
+     wrapped rows of uneven width; the active tile gets a full outline since
+     the desktop left-edge marker reads as a stray border here. */
   .settings-nav {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+  }
+  .settings-nav-item {
+    width: 100%;
+    height: 100%;
+    align-items: flex-start;
+    padding: 0.75rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .settings-nav-item.active {
+    box-shadow: inset 0 0 0 2px var(--primary);
+    border-color: var(--primary);
+  }
+  .settings-nav-hint {
+    grid-column: 1 / -1;
   }
   form .row {
     flex-direction: column;
@@ -2095,7 +2124,7 @@
     width: 100%;
   }
 }
-@media (max-width: 767px) {
+@media (width < 45.0625rem) {
   .md-detail-header {
     flex-wrap: wrap;
   }
@@ -2109,6 +2138,17 @@
   }
   .member-card-name {
     flex-wrap: wrap;
+  }
+  /* Name and email get the full row; the role and remove buttons drop to a
+     right-aligned line below instead of squeezing the email to a sliver. */
+  .member-card {
+    flex-wrap: wrap;
+  }
+  .member-card-info {
+    flex-basis: calc(100% - 40px - 0.85rem);
+  }
+  .member-card-info + button {
+    margin-left: auto;
   }
 }
 
