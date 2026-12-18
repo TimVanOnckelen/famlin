@@ -110,13 +110,7 @@ export function Layout({ user, children }: LayoutProps) {
   }
 
   const renderItem = (item: NavItem) => (
-    <NavLink
-      key={item.to}
-      to={item.to}
-      end={item.end}
-      className="sidebar-nav-item"
-      onClick={() => setMenuOpen(false)}
-    >
+    <NavLink key={item.to} to={item.to} end={item.end} className="sidebar-nav-item" onClick={() => setMenuOpen(false)}>
       <span className="sidebar-nav-icon">
         <Icon name={item.icon} size={17} />
       </span>

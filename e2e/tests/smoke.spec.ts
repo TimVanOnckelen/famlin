@@ -216,38 +216,72 @@ test('the member can download their own data export', async ({ request }) => {
 
 // Reuses the fresh instance created above; this file already runs in CI's Docker job.
 test('every admin route fits a 360px phone and the navigation drawer works', async ({ page, request }) => {
+  // The admin pages load many assets and API calls, all from this one IP; the
+  // tests above already spent much of the server's 300-requests-a-minute
+  // budget. Start this sweep with a fresh window instead of hitting 429s.
+  test.setTimeout(150_000)
+  const budget = await request.get('/api/auth/server-info')
+  if (Number(budget.headers()['x-ratelimit-remaining'] ?? 300) < 200) {
+    await page.waitForTimeout((Number(budget.headers()['x-ratelimit-reset'] ?? 60) + 1) * 1000)
+  }
+
   const { headers } = await apiLogin(request, ADMIN.email, ADMIN.password)
   await page.addInitScript((token) => localStorage.setItem('famlin_admin_token', token), headers.Authorization.slice(7))
   await page.setViewportSize({ width: 360, height: 800 })
 
+  const menu = page.locator('header button[aria-controls]')
+  const drawer = page.getByRole('dialog')
+  const expectNoHorizontalScroll = async () => {
+    await expect(page.locator('main')).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+      0
+    )
+  }
+
+  await page.goto('/admin/')
+  await expectNoHorizontalScroll()
+  await menu.click()
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  await expect(drawer).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(drawer).toBeHidden()
+
+  // Navigate through the drawer itself (client-side, so the sweep doesn't
+  // reload the app for every route and trip the per-IP rate limit).
   for (const route of [
-    '',
     'users',
     'groups',
     'content',
+    'integrations',
+    'webhooks',
+    'backups',
+    'themes',
+    'nav-links',
+    'settings',
+    'status',
     'push-log',
     'devices',
-    'storage',
-    'status',
-    'settings',
-    'getting-started',
+    'diagnostics',
   ]) {
     await test.step(`/admin/${route}`, async () => {
-      await page.goto(`/admin/${route}`)
-      await expect(page.locator('main')).toBeVisible()
-      await page.waitForLoadState('networkidle')
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-      ).toBe(0)
-      const menu = page.locator('header button[aria-controls]')
       await menu.click()
-      await expect(menu).toHaveAttribute('aria-expanded', 'true')
-      await expect(page.getByRole('dialog')).toBeVisible()
-      await page.keyboard.press('Escape')
-      await expect(menu).toHaveAttribute('aria-expanded', 'false')
-      await expect(page.getByRole('dialog')).toBeHidden()
+      await drawer.locator(`a[href="/admin/${route}"]`).click()
+      await expect(drawer).toBeHidden()
+      await expect(page).toHaveURL(new RegExp(`/admin/${route}$`))
+      await expectNoHorizontalScroll()
     })
   }
+
+  await test.step('/admin/getting-started', async () => {
+    // Not in the menu; switch routes client-side rather than reloading.
+    await page.evaluate(() => {
+      history.pushState(null, '', '/admin/getting-started')
+      dispatchEvent(new PopStateEvent('popstate'))
+    })
+    await expectNoHorizontalScroll()
+  })
 
   await page.goto('/admin/users')
   const row = page.locator('tbody tr').first()

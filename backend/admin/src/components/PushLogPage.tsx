@@ -65,7 +65,9 @@ export function PushLogPage() {
     <>
       <PageHeader title={t('pushLog.title')} />
       <Card className="py-0 shadow-sm">
-        <CardContent className="px-0">
+        {/* On phones the rows become cards; pad them off the outer card so the
+            two sets of rounded corners don't sit on top of each other. */}
+        <CardContent className="px-0 max-md:p-4">
           {loading ? (
             <StateMessage variant="loading">{t('common.loading')}</StateMessage>
           ) : logs.length === 0 ? (

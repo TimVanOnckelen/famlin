@@ -2072,8 +2072,29 @@
   .content-toolbar {
     flex-wrap: wrap;
   }
+  /* Section picker: an even two-column grid of tappable tiles instead of
+     wrapped rows of uneven width; the active tile gets a full outline since
+     the desktop left-edge marker reads as a stray border here. */
   .settings-nav {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+  }
+  .settings-nav-item {
+    width: 100%;
+    height: 100%;
+    align-items: flex-start;
+    padding: 0.75rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .settings-nav-item.active {
+    box-shadow: inset 0 0 0 2px var(--primary);
+    border-color: var(--primary);
+  }
+  .settings-nav-hint {
+    grid-column: 1 / -1;
   }
   form .row {
     flex-direction: column;
@@ -2117,6 +2138,17 @@
   }
   .member-card-name {
     flex-wrap: wrap;
+  }
+  /* Name and email get the full row; the role and remove buttons drop to a
+     right-aligned line below instead of squeezing the email to a sliver. */
+  .member-card {
+    flex-wrap: wrap;
+  }
+  .member-card-info {
+    flex-basis: calc(100% - 40px - 0.85rem);
+  }
+  .member-card-info + button {
+    margin-left: auto;
   }
 }
 
