@@ -65,7 +65,7 @@
     "expo-status-bar": "~58.0.6",
     "expo-video": "~58.0.14",
     "expo-web-browser": "~58.1.0",
-    "i18next": "^27.2.11",
+    "i18next": "^27.2.13",
     "react": "19.3.0",
     "react-i18next": "^18.0.3",
     "react-native": "0.88.2",
@@ -80,7 +80,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.17",
+    "@babel/core": "^7.29.19",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
