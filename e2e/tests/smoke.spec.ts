@@ -216,36 +216,61 @@ test('the member can download their own data export', async ({ request }) => {
 
 // Reuses the fresh instance created above; this file already runs in CI's Docker job.
 test('every admin route fits a 360px phone and the navigation drawer works', async ({ page, request }) => {
+  // May wait out a rate-limit window (below) before its own ~15s of work.
+  test.setTimeout(120_000)
+  // The serial tests above share this IP's rate-limit budget (300 requests a
+  // minute); this test loads every admin page, so start it in a fresh window
+  // rather than have a 429 on /me sign the admin UI out halfway through.
+  const probe = await request.get('/api/auth/setup-status')
+  const remaining = Number(probe.headers()['x-ratelimit-remaining'] ?? 300)
+  const resetSeconds = Number(probe.headers()['x-ratelimit-reset'] ?? 0)
+  if (remaining < 200) await page.waitForTimeout((resetSeconds + 1) * 1000)
+
   const { headers } = await apiLogin(request, ADMIN.email, ADMIN.password)
   await page.addInitScript((token) => localStorage.setItem('famlin_admin_token', token), headers.Authorization.slice(7))
   await page.setViewportSize({ width: 360, height: 800 })
 
-  for (const route of [
-    '',
-    'users',
-    'groups',
-    'content',
-    'push-log',
-    'devices',
-    'storage',
-    'status',
-    'settings',
-    'getting-started',
-  ]) {
+  const menu = page.locator('header button[aria-controls]')
+  const noHorizontalScroll = async () =>
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+      0
+    )
+
+  // One full load, then every sidebar destination through the drawer: client-side
+  // navigation keeps the run under the per-IP rate limit (300/min), and it is
+  // what an admin on a phone actually does.
+  await page.goto('/admin/')
+  await expect(page.locator('main')).toBeVisible()
+  await menu.click()
+  const drawer = page.locator('[data-slot="sheet-content"]')
+  const hrefs = await drawer.locator('nav a').evaluateAll((links) => links.map((a) => a.getAttribute('href')!))
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  expect(hrefs.length).toBeGreaterThan(10)
+
+  for (const href of hrefs) {
+    await test.step(href, async () => {
+      await menu.click()
+      await expect(menu).toHaveAttribute('aria-expanded', 'true')
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await drawer.locator(`nav a[href="${href}"]`).click()
+      // Navigating closes the drawer.
+      await expect(page.getByRole('dialog')).toBeHidden()
+      await expect(page).toHaveURL(new RegExp(`${href.replace(/\/$/, '')}/?$`))
+      await expect(page.locator('main')).toBeVisible()
+      await page.waitForLoadState('networkidle')
+      await noHorizontalScroll()
+    })
+  }
+
+  // Routes that are not in the sidebar.
+  for (const route of ['storage', 'getting-started']) {
     await test.step(`/admin/${route}`, async () => {
       await page.goto(`/admin/${route}`)
       await expect(page.locator('main')).toBeVisible()
       await page.waitForLoadState('networkidle')
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-      ).toBe(0)
-      const menu = page.locator('header button[aria-controls]')
-      await menu.click()
-      await expect(menu).toHaveAttribute('aria-expanded', 'true')
-      await expect(page.getByRole('dialog')).toBeVisible()
-      await page.keyboard.press('Escape')
-      await expect(menu).toHaveAttribute('aria-expanded', 'false')
-      await expect(page.getByRole('dialog')).toBeHidden()
+      await noHorizontalScroll()
     })
   }
 

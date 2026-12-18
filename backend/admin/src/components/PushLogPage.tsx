@@ -64,7 +64,7 @@ export function PushLogPage() {
   return (
     <>
       <PageHeader title={t('pushLog.title')} />
-      <Card className="py-0 shadow-sm">
+      <Card className="py-0 shadow-sm max-md:p-4">
         <CardContent className="px-0">
           {loading ? (
             <StateMessage variant="loading">{t('common.loading')}</StateMessage>

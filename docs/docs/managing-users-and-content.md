@@ -6,6 +6,8 @@ sidebar_position: 5
 
 Day-to-day admin tasks all live under `/admin`, alongside the initial setup covered in [Admin configuration](./admin-configuration.md) and [Inviting family members](./inviting-family.md).
 
+The admin panel also works on a phone. On screens 720px wide or narrower, the sidebar is replaced by a compact header: tap the menu button to open the navigation as a drawer (with the account menu, language and logout at the bottom), and it closes again when you pick a page. Tables show each row as a card with labeled fields and its actions at the bottom, and dialogs open as sheets from the bottom of the screen.
+
 ## Dashboard
 
 `/admin` opens on the **Dashboard**: totals for users, groups, posts, comments and likes, recent activity, the most active groups, and a 14-day trend. Use **Refresh** to reload it at any time; if loading fails, the page offers a retry instead of an endless spinner. Recent activity respects [Family Circles](./security.md#what-administrators-can-see): it only shows posts in circles you belong to, while the totals and the trend count everything. Each activity row is labeled with its post type (update, milestone, poll, trip, album, gift list or event). When a newer Famlin version is available, a banner (shown on every admin page) links to its release notes. Quick links point to the API documentation and the project's [GitHub Discussions](https://github.com/TimVanOnckelen/famlin/discussions). Once your server has 20 or more posts, the dashboard also shows an **Enjoying Famlin?** card inviting you to star the project on GitHub or join the Discussions; it is a pair of plain links (nothing is sent unless you click one), and **Hide** removes it for good in that browser.

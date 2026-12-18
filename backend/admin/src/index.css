@@ -1484,6 +1484,38 @@
       max-width: none;
     }
   }
+
+  /* Phones: an even two-column grid of section tiles instead of wrapping
+     chips of different widths. The active tile is outlined, since the
+     desktop's inset left bar reads as a misalignment in a grid. */
+  @media (width < 45.0625rem) {
+    .settings-nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      padding: 0;
+    }
+    .settings-nav-item {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .settings-nav-item.active {
+      border-color: var(--primary);
+      box-shadow: none;
+    }
+    .settings-nav-status {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .settings-nav .settings-nav-hint {
+      grid-column: 1 / -1;
+      margin: 0.25rem 0 0;
+    }
+  }
   .seg-tabs {
     display: inline-flex;
     gap: 0.25rem;

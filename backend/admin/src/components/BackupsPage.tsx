@@ -294,7 +294,7 @@ export function BackupsPage() {
                   const blocked = restoreBlockedReason(backup)
                   return (
                     <TableRow key={backup.name}>
-                      <TableCell>
+                      <TableCell data-label={t('backups.table.date')}>
                         <div className="backups-date">
                           <strong>{new Date(backup.createdAt).toLocaleString()}</strong>
                           {backup.safety && <Badge variant="accent">{t('backups.safetyBadge')}</Badge>}
@@ -310,14 +310,18 @@ export function BackupsPage() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label={t('backups.table.type')}>
                         <Badge variant={backup.type === 'dump' ? 'outline' : 'secondary'}>
                           {t(backup.type === 'dump' ? 'setup.restoreTypeDump' : 'setup.restoreTypeArchive')}
                         </Badge>
                       </TableCell>
-                      <TableCell>{formatBytes(backup.size)}</TableCell>
-                      <TableCell className="muted">{backup.valid ? mediaLabel(backup) : '—'}</TableCell>
-                      <TableCell className="muted">{backup.serverVersion ?? '—'}</TableCell>
+                      <TableCell data-label={t('backups.table.size')}>{formatBytes(backup.size)}</TableCell>
+                      <TableCell data-label={t('backups.table.photos')} className="muted">
+                        {backup.valid ? mediaLabel(backup) : '—'}
+                      </TableCell>
+                      <TableCell data-label={t('backups.table.version')} className="muted">
+                        {backup.serverVersion ?? '—'}
+                      </TableCell>
                       <TableCell>
                         <div className="backups-actions">
                           <Button variant="ghost" size="sm" onClick={() => download(backup.name)}>

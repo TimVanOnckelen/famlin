@@ -259,12 +259,14 @@ function DeliveryLog({ webhook }: { webhook: Webhook }) {
               return (
                 <Fragment key={d.id}>
                   <TableRow>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell data-label={t('webhooks.deliveries.time')} className="text-sm text-muted-foreground">
                       {formatDate(d.createdAt, i18n.language)}
                     </TableCell>
-                    <TableCell>{t(`webhooks.eventNames.${d.event}`, d.event)}</TableCell>
-                    <TableCell>{d.attempt}</TableCell>
-                    <TableCell>
+                    <TableCell data-label={t('webhooks.deliveries.event')}>
+                      {t(`webhooks.eventNames.${d.event}`, d.event)}
+                    </TableCell>
+                    <TableCell data-label={t('webhooks.deliveries.attempt')}>{d.attempt}</TableCell>
+                    <TableCell data-label={t('webhooks.deliveries.status')}>
                       <Badge
                         variant={
                           statusKey === 'success' ? 'success' : statusKey === 'failed' ? 'destructive' : 'secondary'
@@ -273,16 +275,19 @@ function DeliveryLog({ webhook }: { webhook: Webhook }) {
                         {t(`webhooks.deliveries.statuses.${statusKey}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell>{d.httpStatus ?? '—'}</TableCell>
-                    <TableCell>{formatDuration(d.durationMs)}</TableCell>
-                    <TableCell className="max-w-56 whitespace-normal">
+                    <TableCell data-label={t('webhooks.deliveries.http')}>{d.httpStatus ?? '—'}</TableCell>
+                    <TableCell data-label={t('webhooks.deliveries.duration')}>{formatDuration(d.durationMs)}</TableCell>
+                    <TableCell data-label={t('webhooks.deliveries.error')} className="max-w-56 whitespace-normal">
                       {d.errorCode
                         ? isKnownErrorCode(d.errorCode)
                           ? t(`webhooks.deliveries.errors.${d.errorCode}`)
                           : d.errorCode
                         : '—'}
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell
+                      data-label={t('webhooks.deliveries.nextRetry')}
+                      className="text-sm text-muted-foreground"
+                    >
                       {d.nextAttemptAt ? formatDate(d.nextAttemptAt, i18n.language) : '—'}
                     </TableCell>
                     <TableCell>
