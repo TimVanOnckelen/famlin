@@ -15,6 +15,7 @@ import { runUpdateCheck } from './services/updateCheck.js'
 import { runThemeCatalogCheck } from './services/themeCatalogs/index.js'
 import { startMediaMirrorRun } from './services/mediaMirror.js'
 import { pruneWebhookDeliveries, startWebhookWorker } from './services/webhooks/queue.js'
+import { runUploadScopeBackfill } from './services/uploadScopeBackfill.js'
 
 // Just under docker-compose.yml's stop_grace_period (30s).
 const SHUTDOWN_TIMEOUT_MS = 25_000
@@ -162,6 +163,21 @@ async function start() {
     ).catch((err) => fastify.log.error(err, 'prune-notifications job failed'))
   })
 
+  // Gives uploads still on the legacy readable-by-anyone path the audience
+  // of the content that uses them (issue #184 step 5a,
+  // services/uploadScopeBackfill.ts). Shortly after boot, so an upgrade is
+  // covered at once, and daily, so an archive restored from an older server
+  // is too. Idempotent: once done, a run only reads.
+  const uploadScopeBackfill = () =>
+    runScheduledJob(
+      'uploadScopeBackfill',
+      DAILY,
+      () => runUploadScopeBackfill(),
+      (result) => result
+    ).catch((err) => fastify.log.error(err, 'upload scope backfill failed'))
+  const uploadScopeBackfillTask = cron.schedule('25 3 * * *', uploadScopeBackfill)
+  setTimeout(uploadScopeBackfill, 60_000).unref()
+
   // Outbound webhook delivery queue (issue #500). Started here, not in
   // buildApp(), so tests drive the worker explicitly.
   const stopWebhookWorker = startWebhookWorker(fastify.log)
@@ -196,6 +212,7 @@ async function start() {
       onThisDayTask,
       newAssetsTask,
       expireStoriesTask,
+      uploadScopeBackfillTask,
       backupTask,
       systemAlertsTask,
       updateCheckTask,

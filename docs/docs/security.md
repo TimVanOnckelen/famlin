@@ -146,7 +146,13 @@ Uploaded media is not served as public files. Each request uses either the membe
 - A media token unlocks media only; it cannot be used elsewhere in the API or to act as its owner.
 - A photo's audience is fixed when its uploader first attaches it. Reusing the URL elsewhere, or reusing someone else's photo, cannot widen or narrow access.
 
-Access rules apply to files attached **after** the release that introduced each rule. Older files remain reachable by any signed-in user who has their URL until a future backfill changes that behavior.
+Files attached before these rules existed were reachable by any signed-in user who had their URL. Since the upgrade that added the **Scope legacy uploads** job, the server gives each of those files the audience of whatever uses it, a minute after starting and again every night. It never narrows access below what members can already see:
+
+- A file used only in one circle becomes circle-private.
+- A file used in a family (or in several families) becomes visible to the members of those families.
+- A profile picture stays visible to every signed-in user.
+
+Two kinds of older file are not touched and stay reachable by URL until a later release refuses them: files nothing refers to any more, and files shared both in a private message and somewhere else. The job's last run is listed under **System status → Background jobs** in the admin UI.
 
 :::warning[Linked albums have a wider audience]
 The optional [Immich upload mirror](./admin-configuration.md#mirroring-uploads-to-immich) copies a family's whole-family photos into an Immich album. Who can see that album is managed in Immich, not by Famlin: someone removed from the family keeps seeing what was already mirrored until the album's sharing changes in Immich. Removing a photo from the album (after its post is deleted) does not delete it from Immich; it stays in the library of the Immich user that owns the upload key. Circle, gift-list and story media are never mirrored ([details](./admin-configuration.md#mirroring-uploads-to-immich)). The mirror uses its own Immich key with write permissions, so the key Famlin reads albums with can stay read-only. Famlin also reads Immich's face recognition for mirrored photos with that key ([faces on uploaded photos](./admin-configuration.md#faces-on-uploaded-photos)); members only ever see the people an admin has named, and only on posts they can already see.

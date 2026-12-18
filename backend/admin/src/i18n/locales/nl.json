@@ -759,7 +759,8 @@
         "mediaMirror": "Immich-uploadspiegel",
         "themeCatalogCheck": "Themacatalogus controleren",
         "pruneWebhookDeliveries": "Webhook-leveringen opschonen",
-        "pruneNotifications": "Meldingsgeschiedenis opschonen"
+        "pruneNotifications": "Meldingsgeschiedenis opschonen",
+        "uploadScopeBackfill": "Oude uploads afschermen"
       }
     },
     "migrations": {

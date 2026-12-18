@@ -119,10 +119,11 @@ export async function isUploadSettled(pathOrFilename: string): Promise<boolean> 
 
 // Can `userId` read the file at this /uploads/ path?
 //
-//   - no row at all -> yes. Uploads predating the Upload table have no row
-//     and keep serving unchanged until a backfill gives them one (#184
-//     step 5 — failing closed here is a separate release, so a reference
-//     the backfill misses can't break live media).
+//   - no row at all -> yes. Uploads predating the Upload table have no row;
+//     the uploadScopeBackfill job (services/uploadScopeBackfill.ts, #184
+//     step 5a) gives every referenced one a row. Failing closed here is a
+//     separate release (step 5b), so a reference the backfill misses can't
+//     break live media.
 //   - circle-scoped -> only members of that circle. A dangling circleId (the
 //     circle was deleted) matches nobody, which is the intended fail-closed
 //     behaviour: a deleted circle's media must not revert to family-wide.
@@ -134,7 +135,7 @@ export async function isUploadSettled(pathOrFilename: string): Promise<boolean> 
 //     with their post access. Membership is checked live (like
 //     isCircleMember), not cached, so revocation is immediate.
 //   - otherwise     -> any authenticated user: a legacy row bound before
-//     group scoping existed, pending the same backfill as no-row uploads.
+//     group scoping existed, which the same backfill scopes.
 export async function canReadUpload(pathOrFilename: string, userId: string): Promise<boolean> {
   const row = await getUploadRow(uploadAssetKey(pathOrFilename))
   if (!row) return true

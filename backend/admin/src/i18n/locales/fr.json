@@ -759,7 +759,8 @@
         "mediaMirror": "Copie des envois vers Immich",
         "themeCatalogCheck": "Vérification des catalogues de thèmes",
         "pruneWebhookDeliveries": "Purger les livraisons de webhooks",
-        "pruneNotifications": "Purger l'historique des notifications"
+        "pruneNotifications": "Purger l'historique des notifications",
+        "uploadScopeBackfill": "Restreindre les anciens envois"
       }
     },
     "migrations": {

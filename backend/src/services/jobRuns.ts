@@ -16,6 +16,7 @@ export const JOB_IDS = [
   'pruneNotifications',
   'themeCatalogCheck',
   'mediaMirror',
+  'uploadScopeBackfill',
 ] as const
 export type JobId = (typeof JOB_IDS)[number]
 
