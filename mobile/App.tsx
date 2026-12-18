@@ -28,7 +28,7 @@ import { initApiBaseUrl, setUnauthorizedHandler, setStorageAdapter, setLanguageR
 import { fetchMe } from '@/api/auth'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import { useReceiveShareIntents, useOpenComposerForShares } from '@/hooks/useIncomingShares'
-import { getServerUrl, mobileStorageAdapter } from '@/utils/storage'
+import { getCachedUser, getServerUrl, mobileStorageAdapter } from '@/utils/storage'
 import { ensureFreshMediaToken } from '@/api/uploads'
 import { areScreensLoaded, prepareBrandingForMainScreens } from '@/branding'
 import { parseConnectQr, isSameServer } from '@/utils/connectQr'
@@ -37,6 +37,9 @@ import { useTranslation } from 'react-i18next'
 import { getThemeScheme } from '@/themes'
 import { markAppReady } from '@/utils/splashReady'
 import { queryClient } from '@/utils/queryClient'
+import { startOfflineCache } from '@/utils/offlineCache'
+import { useOutboxDrain } from '@/hooks/useOutboxDrain'
+import type { User } from '@/types'
 
 const Stack = createNativeStackNavigator()
 
@@ -65,7 +68,17 @@ function parseInviteUrl(url: string): { token: string; server?: string } | null 
 
 function AppContent() {
   const { t } = useTranslation()
-  const { user, setAuth, clearSession, isLoading, loadToken, logout, serverUrl: signedInServer } = useAuthStore()
+  const {
+    user,
+    setAuth,
+    restoreOffline,
+    offline,
+    clearSession,
+    isLoading,
+    loadToken,
+    logout,
+    serverUrl: signedInServer,
+  } = useAuthStore()
   const pendingConnectServer = usePendingConnectStore((state) => state.server)
   const [initializing, setInitializing] = useState(true)
   const [pendingInvite, setPendingInvite] = useState<{ token: string; server?: string } | null>(null)
@@ -88,6 +101,40 @@ function AppContent() {
     }
   }, [user, brandReady])
 
+  // Shows the cached feed while offline and keeps it current (see
+  // utils/offlineCache.ts); per account, so switching accounts never shows
+  // the previous one's posts.
+  useEffect(() => {
+    if (user && signedInServer) startOfflineCache(queryClient, { serverUrl: signedInServer, userId: user.id })
+  }, [user?.id, signedInServer])
+
+  // A session restored offline confirms itself with the server as soon as it
+  // can: on returning to the foreground and every 30 seconds. A rejected
+  // token ends it through the unauthorized handler like any other 401.
+  useEffect(() => {
+    if (!offline) return
+    let cancelled = false
+    const confirm = async () => {
+      const token = useAuthStore.getState().token
+      if (!token || cancelled) return
+      try {
+        const me = await fetchMe()
+        if (!cancelled) await setAuth(me, token, (await getServerUrl()) || '')
+      } catch {
+        // Still offline; try again later.
+      }
+    }
+    const interval = setInterval(confirm, 30_000)
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') confirm()
+    })
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+      subscription.remove()
+    }
+  }, [offline, setAuth])
+
   useEffect(() => {
     setUnauthorizedHandler(() => {
       clearSession()
@@ -103,6 +150,8 @@ function AppContent() {
   })
 
   usePushNotifications()
+  // Posts written offline go out once there's a connection.
+  useOutboxDrain(user && signedInServer ? { serverUrl: signedInServer, userId: user.id } : null)
   // Photos/videos shared in from the OS share sheet (issue #199): queued right
   // away, whatever the auth state, then handed to the composer once signed in.
   useReceiveShareIntents()
@@ -167,6 +216,16 @@ function AppContent() {
         // re-enter the server address once connectivity comes back.
         if (axios.isAxiosError(err) && (err.response?.status === 401 || err.response?.status === 403)) {
           await clearSession()
+        } else {
+          // No connection (or the server is down): open on the cached feed
+          // with the last known profile rather than the login screen, if
+          // this device was signed in to this server before.
+          const token = useAuthStore.getState().token
+          const serverUrl = await getServerUrl()
+          const cached = await getCachedUser<User>()
+          if (token && serverUrl && cached && cached.serverUrl === serverUrl) {
+            restoreOffline(cached.user, token, serverUrl)
+          }
         }
       } finally {
         setInitializing(false)

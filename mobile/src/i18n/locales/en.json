@@ -938,5 +938,21 @@
   },
   "navLinks": {
     "title": "Family links"
+  },
+  "outbox": {
+    "queuedTitle": "Saved for later",
+    "queuedMessage": "You're offline. Your post will be shared as soon as there's a connection again.",
+    "pending_one": "{{count}} post waiting to be shared",
+    "pending_other": "{{count}} posts waiting to be shared",
+    "sendNow": "Send now",
+    "failed": "A post couldn't be shared: {{error}}",
+    "retry": "Try again",
+    "discard": "Discard",
+    "uploadsLater": "Uploads later",
+    "removePhoto": "Remove photo",
+    "logoutTitle": "Posts not shared yet",
+    "logoutMessage_one": "{{count}} post you wrote offline hasn't been shared yet. Signing out deletes it.",
+    "logoutMessage_other": "{{count}} posts you wrote offline haven't been shared yet. Signing out deletes them.",
+    "typeNeedsConnection": "This kind of post needs a connection. Remove the photos marked “Uploads later”, or choose an update."
   }
 }

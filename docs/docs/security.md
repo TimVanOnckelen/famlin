@@ -166,6 +166,8 @@ An unhighlighted story stops being visible after 24 hours and is permanently del
 
 A photo or video a member is allowed to see is cached on their own device for up to a day (`Cache-Control: private, max-age=86400`; never by a shared proxy or CDN), so a feed doesn't download every photo again. The consequence: someone removed from a family can still open media their browser or app already downloaded, for up to a day, but can't fetch anything new. That is no more than they could already have saved while they were a member.
 
+The mobile app also keeps the top of the feed (the latest posts, the family list and circle names) in a file in its cache directory, so the feed can be read without a connection. It belongs to one account on one server, is replaced as the feed changes, and is deleted on sign-out and when the session expires. Posts written offline wait in the app's own storage, with copies of their photos and videos, until they're shared, and are deleted on sign-out. Like downloaded photos, this content is only as protected as the phone itself.
+
 Stories follow the same family and circle rules as posts, including direct media URLs. Only the author sees the viewer list. A private reply is readable only by its sender and the story's author; no API, admin screen, push log, or export exposes it to anyone else except someone with direct database access.
 
 ### Exports

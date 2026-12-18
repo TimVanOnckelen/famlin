@@ -938,5 +938,21 @@
   },
   "navLinks": {
     "title": "Liens de la famille"
+  },
+  "outbox": {
+    "queuedTitle": "Enregistré pour plus tard",
+    "queuedMessage": "Vous êtes hors ligne. Votre publication sera partagée dès que la connexion sera rétablie.",
+    "pending_one": "{{count}} publication en attente de partage",
+    "pending_other": "{{count}} publications en attente de partage",
+    "sendNow": "Envoyer maintenant",
+    "failed": "Une publication n'a pas pu être partagée : {{error}}",
+    "retry": "Réessayer",
+    "discard": "Supprimer",
+    "uploadsLater": "Envoi plus tard",
+    "removePhoto": "Retirer la photo",
+    "logoutTitle": "Publications pas encore partagées",
+    "logoutMessage_one": "{{count}} publication écrite hors ligne n'a pas encore été partagée. La déconnexion la supprime.",
+    "logoutMessage_other": "{{count}} publications écrites hors ligne n'ont pas encore été partagées. La déconnexion les supprime.",
+    "typeNeedsConnection": "Ce type de publication nécessite une connexion. Retirez les photos marquées « Envoi plus tard » ou choisissez une actualité."
   }
 }

@@ -938,5 +938,21 @@
   },
   "navLinks": {
     "title": "Enlaces de la familia"
+  },
+  "outbox": {
+    "queuedTitle": "Guardado para más tarde",
+    "queuedMessage": "Estás sin conexión. Tu publicación se compartirá en cuanto vuelva la conexión.",
+    "pending_one": "{{count}} publicación pendiente de compartir",
+    "pending_other": "{{count}} publicaciones pendientes de compartir",
+    "sendNow": "Enviar ahora",
+    "failed": "No se pudo compartir una publicación: {{error}}",
+    "retry": "Reintentar",
+    "discard": "Descartar",
+    "uploadsLater": "Se sube después",
+    "removePhoto": "Quitar foto",
+    "logoutTitle": "Publicaciones sin compartir",
+    "logoutMessage_one": "{{count}} publicación que escribiste sin conexión aún no se ha compartido. Cerrar sesión la elimina.",
+    "logoutMessage_other": "{{count}} publicaciones que escribiste sin conexión aún no se han compartido. Cerrar sesión las elimina.",
+    "typeNeedsConnection": "Este tipo de publicación necesita conexión. Quita las fotos marcadas «Se sube después» o elige una novedad."
   }
 }

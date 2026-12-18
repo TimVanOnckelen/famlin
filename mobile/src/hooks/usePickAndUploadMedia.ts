@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { uploadMedia } from '@/api/uploads'
 import { useServerLimits } from '@/hooks/useServerInfo'
+import { isNetworkError } from '@/stores/outboxStore'
 
 // The backend re-encodes every upload down to a 1920px display copy anyway
 // (see backend/src/services/uploadVariants.ts) — a modern phone photo is
@@ -118,6 +119,10 @@ interface UsePickAndUploadMediaOptions {
   /** Called as each independent request completes, without waiting for other files. */
   onUploaded?: (url: string, index: number) => void
   onSettled?: (index: number) => void
+  /** When set, a file whose upload failed for lack of a connection is handed
+   * here (already resized/compressed) instead of counting as a failure, so
+   * the post composer can queue it to upload later (stores/outboxStore.ts). */
+  onOffline?: (file: { uri: string; name: string; type: string }, index: number) => void
 }
 
 /**
@@ -143,6 +148,7 @@ export function usePickAndUploadMedia({
   onError,
   onUploaded,
   onSettled,
+  onOffline,
 }: UsePickAndUploadMediaOptions) {
   const { t } = useTranslation()
   const { maxVideoDurationSeconds, maxUploadSizeMb } = useServerLimits()
@@ -218,6 +224,12 @@ export function usePickAndUploadMedia({
             if (!url) throw new Error(t('common.tryAgain'))
             onUploaded?.(url, index)
             return url
+          } catch (err) {
+            if (onOffline && isNetworkError(err)) {
+              onOffline(file, index)
+              return null
+            }
+            throw err
           } finally {
             onSettled?.(index)
           }
@@ -232,7 +244,7 @@ export function usePickAndUploadMedia({
       const successfulAssets: PickedMediaAsset[] = []
       const urls: string[] = []
       results.forEach((result, index) => {
-        if (result.status === 'fulfilled') {
+        if (result.status === 'fulfilled' && result.value) {
           successfulAssets.push(assets[index])
           urls.push(result.value)
         }

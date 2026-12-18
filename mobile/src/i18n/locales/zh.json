@@ -938,5 +938,21 @@
   },
   "navLinks": {
     "title": "家庭链接"
+  },
+  "outbox": {
+    "queuedTitle": "已保存，稍后发送",
+    "queuedMessage": "你目前处于离线状态。恢复连接后，你的动态会自动发布。",
+    "pending_one": "{{count}} 条动态等待发布",
+    "pending_other": "{{count}} 条动态等待发布",
+    "sendNow": "立即发送",
+    "failed": "有一条动态未能发布：{{error}}",
+    "retry": "重试",
+    "discard": "丢弃",
+    "uploadsLater": "稍后上传",
+    "removePhoto": "移除照片",
+    "logoutTitle": "有动态尚未发布",
+    "logoutMessage_one": "你离线时写的 {{count}} 条动态尚未发布。退出登录会将其删除。",
+    "logoutMessage_other": "你离线时写的 {{count}} 条动态尚未发布。退出登录会将其删除。",
+    "typeNeedsConnection": "此类动态需要网络连接。请移除标有“稍后上传”的照片，或改为发布普通动态。"
   }
 }
