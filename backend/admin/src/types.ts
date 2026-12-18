@@ -130,6 +130,7 @@ export type JobId =
   | 'pruneNotifications'
   | 'mediaMirror'
   | 'themeCatalogCheck'
+  | 'uploadScopeBackfill'
 
 export interface JobStatus {
   job: JobId

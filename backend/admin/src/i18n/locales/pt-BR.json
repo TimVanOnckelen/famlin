@@ -759,7 +759,8 @@
         "mediaMirror": "Espelho de envios para o Immich",
         "themeCatalogCheck": "Verificação de catálogos de temas",
         "pruneWebhookDeliveries": "Limpar entregas de webhooks",
-        "pruneNotifications": "Limpar histórico de notificações"
+        "pruneNotifications": "Limpar histórico de notificações",
+        "uploadScopeBackfill": "Restringir uploads antigos"
       }
     },
     "migrations": {

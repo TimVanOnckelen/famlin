@@ -744,7 +744,9 @@ model CircleMember {
 //
 // Access rules (services/uploads.ts, resolveUploadAccess):
 //   - no row at all  -> allow. Uploads predating this table have no row and
-//     must keep working; enforcement is forward-looking, with no backfill.
+//     must keep working; the uploadScopeBackfill job
+//     (services/uploadScopeBackfill.ts) gives every referenced one a row
+//     with the audience of the content that uses it.
 //   - circleId set   -> allow only members of that circle.
 //   - unbound        -> allow only the uploader (a composer draft that was
 //     never attached to anything).

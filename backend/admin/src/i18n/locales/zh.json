@@ -759,7 +759,8 @@
         "mediaMirror": "Immich 上传同步",
         "themeCatalogCheck": "主题目录检查",
         "pruneWebhookDeliveries": "清理 Webhook 投递记录",
-        "pruneNotifications": "清理通知历史"
+        "pruneNotifications": "清理通知历史",
+        "uploadScopeBackfill": "限定旧上传的可见范围"
       }
     },
     "migrations": {
