@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import * as ImageManipulator from 'expo-image-manipulator'
@@ -123,6 +123,10 @@ interface UsePickAndUploadMediaOptions {
    * here (already resized/compressed) instead of counting as a failure, so
    * the post composer can queue it to upload later (stores/outboxStore.ts). */
   onOffline?: (file: { uri: string; name: string; type: string }, index: number) => void
+  /** Called as each file's upload starts, with the prepared (resized) file
+   * and a promise of its URL — lets the post composer hand a still-running
+   * upload to the outbox when the author posts before it finishes. */
+  onUploadStarted?: (index: number, file: { uri: string; name: string; type: string }, url: Promise<string>) => void
 }
 
 /**
@@ -149,6 +153,7 @@ export function usePickAndUploadMedia({
   onUploaded,
   onSettled,
   onOffline,
+  onUploadStarted,
 }: UsePickAndUploadMediaOptions) {
   const { t } = useTranslation()
   const { maxVideoDurationSeconds, maxUploadSizeMb } = useServerLimits()
@@ -157,6 +162,15 @@ export function usePickAndUploadMedia({
   // displays each file's own progress instead.
   const [progress, setProgress] = useState<number | null>(null)
   const [fileProgress, setFileProgress] = useState<number[]>([])
+  // The composer can close while its uploads carry on for the outbox; a
+  // failure then is the outbox's to report, not an alert over another screen.
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   async function toUploadFile(asset: UploadableMediaAsset, index: number) {
     const indexSuffix = includeIndexInName ? `-${index}` : ''
@@ -214,14 +228,20 @@ export function usePickAndUploadMedia({
       setFileProgress(fractions)
       const results = await Promise.allSettled(
         files.map(async (file, index) => {
+          const request = uploadMedia([file], (fraction) => {
+            fractions[index] = Math.min(1, Math.max(0, fraction))
+            setFileProgress([...fractions])
+            setProgress(fractions.reduce((sum, value) => sum + value, 0) / files.length)
+          }).then((urls) => {
+            if (!urls[0]) throw new Error(t('common.tryAgain'))
+            return urls[0]
+          })
+          // Handled below; this only keeps a handed-over copy from being
+          // reported as an unhandled rejection.
+          request.catch(() => {})
+          onUploadStarted?.(index, file, request)
           try {
-            const urls = await uploadMedia([file], (fraction) => {
-              fractions[index] = Math.min(1, Math.max(0, fraction))
-              setFileProgress([...fractions])
-              setProgress(fractions.reduce((sum, value) => sum + value, 0) / files.length)
-            })
-            const url = urls[0]
-            if (!url) throw new Error(t('common.tryAgain'))
+            const url = await request
             onUploaded?.(url, index)
             return url
           } catch (err) {
@@ -236,7 +256,7 @@ export function usePickAndUploadMedia({
         })
       )
       const failed = results.find((result) => result.status === 'rejected')
-      if (failed?.status === 'rejected') {
+      if (failed?.status === 'rejected' && mounted.current) {
         const err = failed.reason
         onError?.(err)
         Alert.alert(t('newPost.alerts.uploadFailed'), err.response?.data?.error || err.message || t('common.tryAgain'))

@@ -953,6 +953,13 @@
     "logoutTitle": "有动态尚未发布",
     "logoutMessage_one": "你离线时写的 {{count}} 条动态尚未发布。退出登录会将其删除。",
     "logoutMessage_other": "你离线时写的 {{count}} 条动态尚未发布。退出登录会将其删除。",
-    "typeNeedsConnection": "此类动态需要网络连接。请移除标有“稍后上传”的照片，或改为发布普通动态。"
+    "typeNeedsConnection": "此类动态需要网络连接。请移除标有“稍后上传”的照片，或改为发布普通动态。",
+    "untitled": "带照片的动态",
+    "progress": "已上传 {{done}}/{{total}} 张照片",
+    "cancel": "取消",
+    "cancelTitle": "取消这条动态？",
+    "cancelMessage": "它不会被分享。",
+    "cancelConfirm": "取消动态",
+    "retryWithoutFailed": "不含失败的照片直接分享"
   }
 }

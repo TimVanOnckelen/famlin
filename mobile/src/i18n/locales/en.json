@@ -953,6 +953,13 @@
     "logoutTitle": "Posts not shared yet",
     "logoutMessage_one": "{{count}} post you wrote offline hasn't been shared yet. Signing out deletes it.",
     "logoutMessage_other": "{{count}} posts you wrote offline haven't been shared yet. Signing out deletes them.",
-    "typeNeedsConnection": "This kind of post needs a connection. Remove the photos marked “Uploads later”, or choose an update."
+    "typeNeedsConnection": "This kind of post needs a connection. Remove the photos marked “Uploads later”, or choose an update.",
+    "untitled": "Post with photos",
+    "progress": "{{done}} of {{total}} photos uploaded",
+    "cancel": "Cancel",
+    "cancelTitle": "Cancel this post?",
+    "cancelMessage": "It won't be shared.",
+    "cancelConfirm": "Cancel post",
+    "retryWithoutFailed": "Share without failed photos"
   }
 }

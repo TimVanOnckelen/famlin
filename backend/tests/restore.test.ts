@@ -483,6 +483,7 @@ describe('POST /api/auth/setup/restore', () => {
         longitude: 4.4025,
         locationName: 'Antwerp',
         crossPostId: crypto.randomUUID(),
+        idempotencyKey: 'outbox-restore-123456',
       },
     })
     await prisma.comment.update({

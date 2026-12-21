@@ -32,6 +32,7 @@ export interface CreatePostBody {
     milestoneTag?: string;
     uploadedAssetUrls: string[];
     circleId?: string | null;
+    idempotencyKey?: string;
     latitude?: number;
     longitude?: number;
     locationName?: string;

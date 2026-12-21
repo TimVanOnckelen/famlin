@@ -166,6 +166,15 @@ export const createPostBodySchema = z
     // (see services/circles.ts). Omitted or null = everyone in the target
     // group, which is what every client built before Circles sends.
     circleId: z.string().optional().nullable(),
+    // Optional client-chosen key (server feature `postIdempotency`): a repeat
+    // of the same create with the same key returns the post it already made
+    // instead of a duplicate. The mobile outbox sends one per queued post.
+    idempotencyKey: z
+      .string()
+      .min(8)
+      .max(100)
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .optional(),
   })
   .merge(locationFieldsSchema)
   .refine(requireLatLngTogether, { message: 'latitude and longitude must be provided together', path: ['latitude'] })

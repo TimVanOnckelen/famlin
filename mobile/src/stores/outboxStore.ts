@@ -5,19 +5,29 @@ import { createPost, type CreatePostBody } from '@famlin/api-client'
 import { uploadMedia } from '@/api/uploads'
 import { queryClient } from '@/utils/queryClient'
 
-// Posts written without a connection. Instead of failing, the composer hands
-// the post to this outbox, which keeps it (and copies of its not-yet-uploaded
-// photos/videos) on the device and shares it once the server is reachable
-// again: when the app comes to the foreground, every minute while it's open,
-// and right after a post is queued. Posts go out in the order they were made.
+// Posts that can't be created right away. Instead of making the author wait
+// or fail, the composer hands the post to this outbox, which keeps it (and
+// copies of its not-yet-uploaded photos/videos) on the device and shares it
+// as soon as it can: right after it's queued, when the app comes to the
+// foreground, and every minute while it's open. Posts go out in the order
+// they were made. Two ways in:
+//  - offline: no connection when posting, or a photo whose upload hit a
+//    network error;
+//  - in the background: the author tapped Post while photos were still
+//    uploading. Those running uploads are handed over with the post (see
+//    `enqueue`'s `upload`), so nothing is sent twice, and the post is only
+//    created once every photo is in (family members never see half a post).
+// While the app is closed nothing happens; it resumes at the next launch.
 //
 // Only post types created by one POST /api/posts call with their media in
 // `uploadedAssetUrls` are queued (see canQueuePostType). An entry belongs to
 // the account and server it was written on, never sent anywhere else, and is
 // deleted with its files on sign-out.
 //
-// A post the server accepted but whose response never arrived would be sent
-// twice; that is the accepted trade-off of retrying without server support.
+// Every entry carries an `idempotencyKey`, so a post the server accepted but
+// whose response never arrived isn't created twice on a server with the
+// `postIdempotency` feature. An older server ignores the key; there a lost
+// response can still mean a duplicate.
 
 export interface OutboxFile {
   /** A copy in the app's own document directory (the picker's files live in
@@ -27,6 +37,9 @@ export interface OutboxFile {
   type: string
   /** Set once uploaded, so a retry after a partial failure skips it. */
   uploadedUrl?: string
+  /** The server refused this file (too large, unsupported, ...): the entry
+   * is failed and the author may share the post without it. */
+  failed?: boolean
 }
 
 export interface OutboxEntry {
@@ -91,6 +104,27 @@ function deleteFiles(entry: OutboxEntry): void {
   }
 }
 
+/** The key the server uses to recognise a retry of the same post. */
+function idempotencyKeyFor(entry: Pick<OutboxEntry, 'id'>): string {
+  return `outbox-${entry.id}`
+}
+
+// Uploads the composer had already started when the author tapped Post,
+// keyed by entry id and file index. Not persisted: after a restart the
+// outbox simply uploads its own copy.
+const runningUploads = new Map<string, Promise<string | undefined>>()
+const uploadKeyOf = (entryId: string, index: number) => `${entryId}:${index}`
+
+export interface OutboxUploadProgress {
+  done: number
+  total: number
+}
+
+/** How many of an entry's photos/videos are in. */
+export function entryUploadProgress(entry: OutboxEntry): OutboxUploadProgress {
+  return { done: entry.files.filter((file) => file.uploadedUrl).length, total: entry.files.length }
+}
+
 function errorMessage(err: unknown): string {
   if (isAxiosError(err)) {
     const serverError = (err.response?.data as { error?: unknown } | undefined)?.error
@@ -108,12 +142,19 @@ interface OutboxState {
     serverUrl: string
     userId: string
     payload: CreatePostBody
-    files: { uri: string; name: string; type: string }[]
+    /** `upload`: the file's upload, already running in the composer. The
+     * outbox waits for it instead of uploading the file again, and only
+     * uploads its own copy when that one fails. */
+    files: { uri: string; name: string; type: string; upload?: Promise<string> }[]
   }) => Promise<void>
+  /** Removes an entry, refused or still waiting (cancelling it). */
   discard: (id: string) => void
   /** Puts a refused entry back in line (the author fixed something server
    * side, e.g. was re-added to the family). */
   retry: (id: string) => void
+  /** Puts a refused entry back in line without the files the server
+   * refused. */
+  retryWithoutFailedFiles: (id: string) => void
   /** Shares every pending entry of this account, oldest first. Stops at the
    * first connection problem; returns how many were posted. */
   drain: (account: { serverUrl: string; userId: string }) => Promise<number>
@@ -131,6 +172,13 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
   }
   const update = (id: string, patch: Partial<OutboxEntry>) =>
     save(get().entries.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)))
+  const updateFile = (id: string, index: number, patch: Partial<OutboxFile>) => {
+    const entry = get().entries.find((candidate) => candidate.id === id)
+    if (!entry?.files[index]) return
+    update(id, { files: entry.files.map((file, i) => (i === index ? { ...file, ...patch } : file)) })
+  }
+  const setUploadedUrl = (id: string, index: number, url: string) => updateFile(id, index, { uploadedUrl: url })
+  const current = (id: string) => get().entries.find((candidate) => candidate.id === id)
 
   return {
     entries: [],
@@ -161,11 +209,26 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
           serverUrl,
           userId,
           createdAt: new Date().toISOString(),
-          payload,
+          payload: { ...payload, idempotencyKey: payload.idempotencyKey ?? idempotencyKeyFor({ id }) },
           files: copies,
           status: 'pending',
         },
       ])
+      files.forEach((source, index) => {
+        if (!source.upload) return
+        const key = uploadKeyOf(id, index)
+        // A failed handed-over upload resolves to undefined: drain then
+        // uploads the outbox's own copy and reports what went wrong.
+        const running = source.upload.then(
+          (url) => {
+            setUploadedUrl(id, index, url)
+            return url
+          },
+          () => undefined
+        )
+        runningUploads.set(key, running)
+        void running.finally(() => runningUploads.delete(key))
+      })
     },
 
     discard: (id) => {
@@ -174,40 +237,84 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
       save(get().entries.filter((candidate) => candidate.id !== id))
     },
 
-    retry: (id) => update(id, { status: 'pending', error: undefined }),
+    retry: (id) => {
+      const entry = current(id)
+      if (!entry) return
+      update(id, {
+        status: 'pending',
+        error: undefined,
+        files: entry.files.map(({ failed: _failed, ...file }) => file),
+      })
+    },
+
+    retryWithoutFailedFiles: (id) => {
+      const entry = current(id)
+      if (!entry) return
+      for (const file of entry.files.filter((candidate) => candidate.failed)) {
+        try {
+          const copy = new File(file.uri)
+          if (copy.exists) copy.delete()
+        } catch {
+          // Already gone.
+        }
+      }
+      update(id, { status: 'pending', error: undefined, files: entry.files.filter((file) => !file.failed) })
+    },
 
     drain: async ({ serverUrl, userId }) => {
       await get().load()
       if (get().sending) return 0
       set({ sending: true })
       let posted = 0
-      try {
-        const mine = get().entries.filter(
-          (entry) => entry.status === 'pending' && entry.serverUrl === serverUrl && entry.userId === userId
+      // Entries queued while this run is busy are picked up before it ends.
+      const attempted = new Set<string>()
+      const nextEntry = () =>
+        get().entries.find(
+          (entry) =>
+            !attempted.has(entry.id) &&
+            entry.status === 'pending' &&
+            entry.serverUrl === serverUrl &&
+            entry.userId === userId
         )
-        for (const entry of mine) {
+      try {
+        for (let entry = nextEntry(); entry; entry = nextEntry()) {
+          attempted.add(entry.id)
+          const id = entry.id
           try {
-            const files = [...entry.files]
-            for (const [index, file] of files.entries()) {
-              if (file.uploadedUrl) continue
-              const [url] = await uploadMedia([{ uri: file.uri, name: file.name, type: file.type }])
-              if (!url) throw new Error('Upload returned no URL')
-              files[index] = { ...file, uploadedUrl: url }
-              update(entry.id, { files: [...files] })
+            for (const index of entry.files.keys()) {
+              // Cancelled meanwhile: leave the rest alone.
+              if (!current(id)) break
+              const running = runningUploads.get(uploadKeyOf(id, index))
+              if (running) await running
+              const file = current(id)?.files[index]
+              if (!file || file.uploadedUrl) continue
+              try {
+                const [url] = await uploadMedia([{ uri: file.uri, name: file.name, type: file.type }])
+                if (!url) throw new Error('Upload returned no URL')
+                setUploadedUrl(id, index, url)
+              } catch (err) {
+                if (!isNetworkError(err)) updateFile(id, index, { failed: true })
+                throw err
+              }
             }
+            const ready = current(id)
+            // Discarded by the author while its photos were uploading.
+            if (!ready) continue
             await createPost({
-              ...entry.payload,
+              ...ready.payload,
+              idempotencyKey: ready.payload.idempotencyKey ?? idempotencyKeyFor(ready),
               uploadedAssetUrls: [
-                ...entry.payload.uploadedAssetUrls,
-                ...files.map((file) => file.uploadedUrl).filter((url): url is string => !!url),
+                ...ready.payload.uploadedAssetUrls,
+                ...ready.files.map((file) => file.uploadedUrl).filter((url): url is string => !!url),
               ],
             })
-            deleteFiles(entry)
-            save(get().entries.filter((candidate) => candidate.id !== entry.id))
+            const done = current(id)
+            if (done) deleteFiles(done)
+            save(get().entries.filter((candidate) => candidate.id !== id))
             posted++
           } catch (err) {
             if (isNetworkError(err)) break
-            update(entry.id, { status: 'failed', error: errorMessage(err) })
+            if (current(id)) update(id, { status: 'failed', error: errorMessage(err) })
           }
         }
       } finally {

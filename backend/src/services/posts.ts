@@ -54,12 +54,14 @@ function publicCircle(circle: unknown): { id: string; name: string } | null {
 export function shapePost<
   T extends {
     crossPostId: string | null
+    idempotencyKey?: string | null
     _count: { comments: number; likes: number }
     likes: { type: ReactionType; userId: string; user: { id: string; name: string; avatarUrl: string | null } }[]
     favorites: { id: string }[]
   },
 >(post: T, userId: string) {
-  const { _count, likes, favorites, crossPostId: _crossPostId, ...rest } = post
+  // crossPostId and idempotencyKey are internal plumbing, never serialized.
+  const { _count, likes, favorites, crossPostId: _crossPostId, idempotencyKey: _idempotencyKey, ...rest } = post
   const { counts, myReaction } = summarizeReactions(likes, userId)
   return {
     ...rest,

@@ -248,6 +248,45 @@ export default async function postRoutes(fastify: FastifyInstance) {
     return shaped
   })
 
+  // A create repeated with the same idempotencyKey (a client retrying after
+  // a lost response) gets the post it already made, shaped exactly like the
+  // original response. Looked up only after the membership checks, so a key
+  // never reveals anything about a group the caller can't post in.
+  async function findIdempotentPost(userId: string, idempotencyKey: string) {
+    const posts = await prisma.post.findMany({
+      where: { authorId: userId, idempotencyKey },
+      include: postInclude(userId),
+      orderBy: { id: 'asc' },
+    })
+    if (posts.length === 0) return null
+    const [first] = posts
+    return (
+      await attachUploadProcessing([
+        {
+          ...shapePost(first, userId),
+          people: [],
+          ...(first.crossPostId
+            ? { sharedWithGroups: posts.map((p) => ({ id: p.group.id, name: p.group.name })) }
+            : {}),
+        },
+      ])
+    )[0]
+  }
+
+  // Two concurrent creates with the same key: the loser hits the unique
+  // index and returns the winner's post instead.
+  async function createOnce<T>(userId: string, idempotencyKey: string | undefined, create: () => Promise<T>) {
+    try {
+      return { created: await create() }
+    } catch (err) {
+      if (idempotencyKey && err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+        const existing = await findIdempotentPost(userId, idempotencyKey)
+        if (existing) return { existing }
+      }
+      throw err
+    }
+  }
+
   fastify.post('/', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     const t = getT(request)
     const body = createPostBodySchema.parse(request.body)
@@ -260,6 +299,12 @@ export default async function postRoutes(fastify: FastifyInstance) {
 
     for (const groupId of targets) {
       if (await requireGroupMember(request, reply, groupId)) return
+    }
+
+    const idempotencyKey = body.idempotencyKey
+    if (idempotencyKey) {
+      const existing = await findIdempotentPost(request.user!.id, idempotencyKey)
+      if (existing) return existing
     }
 
     // Circle targeting. The schema already guarantees a circleId never
@@ -341,32 +386,37 @@ export default async function postRoutes(fastify: FastifyInstance) {
         return reply.status(400).send({ error: t('errors.invalidPostTypeData') })
       }
 
-      const post = await prisma.$transaction(async (tx) => {
-        if (postTypeHandler.createAudience) {
-          circleId = await postTypeHandler.createAudience({
-            tx,
-            groupId,
-            authorId: request.user!.id,
-            typeData: parsedTypeData,
+      const outcome = await createOnce(request.user!.id, idempotencyKey, () =>
+        prisma.$transaction(async (tx) => {
+          if (postTypeHandler.createAudience) {
+            circleId = await postTypeHandler.createAudience({
+              tx,
+              groupId,
+              authorId: request.user!.id,
+              typeData: parsedTypeData,
+            })
+          }
+          return tx.post.create({
+            data: {
+              authorId: request.user!.id,
+              groupId,
+              content: body.content,
+              type: body.type,
+              typeData: toJsonInput(persistedTypeData),
+              milestoneTag: body.milestoneTag,
+              uploadedAssetUrls: body.uploadedAssetUrls || [],
+              latitude: body.latitude,
+              longitude: body.longitude,
+              locationName: body.locationName,
+              circleId,
+              idempotencyKey,
+            },
+            include: postInclude(request.user!.id),
           })
-        }
-        return tx.post.create({
-          data: {
-            authorId: request.user!.id,
-            groupId,
-            content: body.content,
-            type: body.type,
-            typeData: toJsonInput(persistedTypeData),
-            milestoneTag: body.milestoneTag,
-            uploadedAssetUrls: body.uploadedAssetUrls || [],
-            latitude: body.latitude,
-            longitude: body.longitude,
-            locationName: body.locationName,
-            circleId,
-          },
-          include: postInclude(request.user!.id),
         })
-      })
+      )
+      if ('existing' in outcome) return outcome.existing
+      const post = outcome.created
 
       // Bind this post's photos to its audience so /uploads/* can authorize
       // them (see services/uploads.ts): this group's members, narrowed to
@@ -423,27 +473,32 @@ export default async function postRoutes(fastify: FastifyInstance) {
     // dedup logic relies on siblings sorting adjacently).
     const createdAt = new Date()
 
-    const createdPosts = await prisma.$transaction(
-      targets.map((groupId) =>
-        prisma.post.create({
-          data: {
-            authorId: request.user!.id,
-            groupId,
-            content: body.content,
-            type: body.type,
-            typeData: toJsonInput(persistedTypeData),
-            milestoneTag: body.milestoneTag,
-            uploadedAssetUrls: assetUrls,
-            latitude: body.latitude,
-            longitude: body.longitude,
-            locationName: body.locationName,
-            crossPostId,
-            createdAt,
-          },
-          include: postInclude(request.user!.id),
-        })
+    const crossOutcome = await createOnce(request.user!.id, idempotencyKey, () =>
+      prisma.$transaction(
+        targets.map((groupId) =>
+          prisma.post.create({
+            data: {
+              authorId: request.user!.id,
+              groupId,
+              content: body.content,
+              type: body.type,
+              typeData: toJsonInput(persistedTypeData),
+              milestoneTag: body.milestoneTag,
+              uploadedAssetUrls: assetUrls,
+              latitude: body.latitude,
+              longitude: body.longitude,
+              locationName: body.locationName,
+              crossPostId,
+              createdAt,
+              idempotencyKey,
+            },
+            include: postInclude(request.user!.id),
+          })
+        )
       )
     )
+    if ('existing' in crossOutcome) return crossOutcome.existing
+    const createdPosts = crossOutcome.created
 
     // Cross-posts are never circle-scoped (the body schema rejects the
     // combination), so their assets are readable by every target group.

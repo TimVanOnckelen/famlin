@@ -47,6 +47,7 @@ export const SERVER_FEATURES = [
   'smartPhotoSearch', // unreleased after 0.11.0 — GET /api/media/groups/:groupId/search (Immich smart search, issue #421)
   'commentKindFilter', // unreleased after 0.11.0 — GET /api/posts/:postId/comments?kind= + totalCount (issue #494)
   'mapSettings', // unreleased after 0.12.0 — GET /api/maps/config (map provider: OpenStreetMap, custom tile server or off)
+  'postIdempotency', // unreleased after 0.12.0 — POST /api/posts `idempotencyKey` (a retried create returns the same post)
 ] as const
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number]

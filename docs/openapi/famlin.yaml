@@ -809,7 +809,9 @@ paths:
                       (`/api/nav-links`), `smartPhotoSearch` (`GET
                       /api/media/groups/{groupId}/search`), `commentKindFilter` (`kind` and
                       `totalCount` on `GET /api/posts/{postId}/comments`),
-                      `mapSettings` (`GET /api/maps/config`).
+                      `mapSettings` (`GET /api/maps/config`),
+                      `postIdempotency` (`idempotencyKey` on `POST
+                      /api/posts`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
                     type: object
@@ -1817,6 +1819,20 @@ paths:
                     Narrow the audience to one circle within the target
                     group. Omit (or `null`) to share with everyone in the
                     group. Cannot be combined with cross-posting.
+                idempotencyKey:
+                  type: string
+                  minLength: 8
+                  maxLength: 100
+                  pattern: '^[A-Za-z0-9_-]+$'
+                  description: |
+                    Optional key chosen by the client, unique per post it
+                    makes (server feature `postIdempotency`). Sending the
+                    same key again (for example a retry after a lost
+                    response) returns the post that key already created,
+                    cross-post siblings included, instead of a duplicate.
+                    Keys are scoped to the author and never returned.
+                    Servers without the feature ignore it.
+                  example: outbox-1734784000000-a1b2c3
                 content:
                   type: string
                   maxLength: 5000
