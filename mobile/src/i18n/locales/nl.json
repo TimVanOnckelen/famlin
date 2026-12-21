@@ -953,6 +953,13 @@
     "logoutTitle": "Berichten nog niet gedeeld",
     "logoutMessage_one": "{{count}} bericht dat je offline schreef is nog niet gedeeld. Afmelden verwijdert het.",
     "logoutMessage_other": "{{count}} berichten die je offline schreef zijn nog niet gedeeld. Afmelden verwijdert ze.",
-    "typeNeedsConnection": "Dit soort bericht heeft verbinding nodig. Verwijder de foto's met “Upload later”, of kies een update."
+    "typeNeedsConnection": "Dit soort bericht heeft verbinding nodig. Verwijder de foto's met “Upload later”, of kies een update.",
+    "untitled": "Bericht met foto's",
+    "progress": "{{done}} van {{total}} foto's geüpload",
+    "cancel": "Annuleren",
+    "cancelTitle": "Dit bericht annuleren?",
+    "cancelMessage": "Het wordt niet gedeeld.",
+    "cancelConfirm": "Bericht annuleren",
+    "retryWithoutFailed": "Delen zonder mislukte foto's"
   }
 }

@@ -953,6 +953,13 @@
     "logoutTitle": "Publications pas encore partagées",
     "logoutMessage_one": "{{count}} publication écrite hors ligne n'a pas encore été partagée. La déconnexion la supprime.",
     "logoutMessage_other": "{{count}} publications écrites hors ligne n'ont pas encore été partagées. La déconnexion les supprime.",
-    "typeNeedsConnection": "Ce type de publication nécessite une connexion. Retirez les photos marquées « Envoi plus tard » ou choisissez une actualité."
+    "typeNeedsConnection": "Ce type de publication nécessite une connexion. Retirez les photos marquées « Envoi plus tard » ou choisissez une actualité.",
+    "untitled": "Publication avec photos",
+    "progress": "{{done}} photos sur {{total}} envoyées",
+    "cancel": "Annuler",
+    "cancelTitle": "Annuler cette publication ?",
+    "cancelMessage": "Elle ne sera pas partagée.",
+    "cancelConfirm": "Annuler la publication",
+    "retryWithoutFailed": "Partager sans les photos en échec"
   }
 }

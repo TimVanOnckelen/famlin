@@ -97,7 +97,11 @@ describe('outbox', () => {
     jest.mocked(createPost).mockResolvedValueOnce({ id: 'p1' } as any)
 
     expect(await useOutboxStore.getState().drain(account)).toBe(1)
-    expect(createPost).toHaveBeenCalledWith({ ...payload, uploadedAssetUrls: ['/uploads/abc.jpg'] })
+    expect(createPost).toHaveBeenCalledWith({
+      ...payload,
+      idempotencyKey: `outbox-${entry.id}`,
+      uploadedAssetUrls: ['/uploads/abc.jpg'],
+    })
     expect(useOutboxStore.getState().entries).toHaveLength(0)
     expect(mockDisk.has(entry.files[0].uri)).toBe(false)
   })
@@ -140,6 +144,125 @@ describe('outbox', () => {
     expect(await useOutboxStore.getState().drain({ ...account, userId: 'someone-else' })).toBe(0)
     expect(await useOutboxStore.getState().drain({ ...account, serverUrl: 'https://other.example' })).toBe(0)
     expect(createPost).not.toHaveBeenCalled()
+  })
+
+  it('sends one idempotency key on every attempt, so a retry is not a second post', async () => {
+    await useOutboxStore.getState().enqueue({ ...account, payload, files: [] })
+    jest.mocked(createPost).mockRejectedValueOnce(offline())
+    await useOutboxStore.getState().drain(account)
+    jest.mocked(createPost).mockResolvedValueOnce({ id: 'p1' } as any)
+    await useOutboxStore.getState().drain(account)
+
+    const keys = jest.mocked(createPost).mock.calls.map(([body]) => body.idempotencyKey)
+    expect(keys).toHaveLength(2)
+    expect(keys[0]).toMatch(/^outbox-[A-Za-z0-9_-]+$/)
+    expect(keys[1]).toBe(keys[0])
+  })
+
+  it('waits for a handed-over upload instead of uploading the file again', async () => {
+    mockDisk.set('cache/photo.jpg', 'jpeg')
+    let finish!: (url: string) => void
+    const upload = new Promise<string>((resolve) => (finish = resolve))
+    await useOutboxStore.getState().enqueue({
+      ...account,
+      payload: { ...payload, uploadedAssetUrls: ['/uploads/done.jpg'] },
+      files: [{ uri: 'cache/photo.jpg', name: 'photo-1.jpg', type: 'image/jpeg', upload }],
+    })
+    jest.mocked(createPost).mockResolvedValueOnce({ id: 'p1' } as any)
+
+    const draining = useOutboxStore.getState().drain(account)
+    // Nothing is created while a photo is still on its way.
+    await Promise.resolve()
+    expect(createPost).not.toHaveBeenCalled()
+
+    finish('/uploads/late.jpg')
+    expect(await draining).toBe(1)
+    expect(uploadMedia).not.toHaveBeenCalled()
+    expect(jest.mocked(createPost).mock.calls[0][0].uploadedAssetUrls).toEqual([
+      '/uploads/done.jpg',
+      '/uploads/late.jpg',
+    ])
+  })
+
+  it('uploads its own copy when a handed-over upload fails', async () => {
+    mockDisk.set('cache/photo.jpg', 'jpeg')
+    await useOutboxStore.getState().enqueue({
+      ...account,
+      payload,
+      files: [{ uri: 'cache/photo.jpg', name: 'photo-0.jpg', type: 'image/jpeg', upload: Promise.reject(offline()) }],
+    })
+    jest.mocked(uploadMedia).mockResolvedValueOnce(['/uploads/retry.jpg'])
+    jest.mocked(createPost).mockResolvedValueOnce({ id: 'p1' } as any)
+
+    expect(await useOutboxStore.getState().drain(account)).toBe(1)
+    expect(uploadMedia).toHaveBeenCalledTimes(1)
+    expect(jest.mocked(createPost).mock.calls[0][0].uploadedAssetUrls).toEqual(['/uploads/retry.jpg'])
+  })
+
+  it('marks a refused photo, and can share the post without it', async () => {
+    mockDisk.set('cache/a.jpg', 'a')
+    mockDisk.set('cache/b.mov', 'b')
+    await useOutboxStore.getState().enqueue({
+      ...account,
+      payload,
+      files: [
+        { uri: 'cache/a.jpg', name: 'a.jpg', type: 'image/jpeg' },
+        { uri: 'cache/b.mov', name: 'b.mov', type: 'video/quicktime' },
+      ],
+    })
+    jest.mocked(uploadMedia).mockResolvedValueOnce(['/uploads/a.jpg']).mockRejectedValueOnce(refused())
+
+    await useOutboxStore.getState().drain(account)
+    let [entry] = useOutboxStore.getState().entries
+    expect(entry.status).toBe('failed')
+    expect(entry.files.map((file) => !!file.failed)).toEqual([false, true])
+
+    useOutboxStore.getState().retryWithoutFailedFiles(entry.id)
+    ;[entry] = useOutboxStore.getState().entries
+    expect(entry.status).toBe('pending')
+    expect(entry.files).toHaveLength(1)
+
+    jest.mocked(createPost).mockResolvedValueOnce({ id: 'p1' } as any)
+    expect(await useOutboxStore.getState().drain(account)).toBe(1)
+    expect(jest.mocked(createPost).mock.calls[0][0].uploadedAssetUrls).toEqual(['/uploads/a.jpg'])
+  })
+
+  it('never creates a post cancelled while its photos were uploading', async () => {
+    mockDisk.set('cache/photo.jpg', 'jpeg')
+    let finish!: (url: string) => void
+    const upload = new Promise<string>((resolve) => (finish = resolve))
+    await useOutboxStore.getState().enqueue({
+      ...account,
+      payload,
+      files: [{ uri: 'cache/photo.jpg', name: 'photo-0.jpg', type: 'image/jpeg', upload }],
+    })
+    const draining = useOutboxStore.getState().drain(account)
+    useOutboxStore.getState().discard(useOutboxStore.getState().entries[0].id)
+    finish('/uploads/late.jpg')
+
+    expect(await draining).toBe(0)
+    expect(createPost).not.toHaveBeenCalled()
+    expect(useOutboxStore.getState().entries).toHaveLength(0)
+  })
+
+  it('also sends a post queued while it is busy with another', async () => {
+    let finish!: (url: string) => void
+    const upload = new Promise<string>((resolve) => (finish = resolve))
+    mockDisk.set('cache/photo.jpg', 'jpeg')
+    await useOutboxStore.getState().enqueue({
+      ...account,
+      payload,
+      files: [{ uri: 'cache/photo.jpg', name: 'photo-0.jpg', type: 'image/jpeg', upload }],
+    })
+    jest.mocked(createPost).mockResolvedValue({ id: 'p' } as any)
+    const draining = useOutboxStore.getState().drain(account)
+    await useOutboxStore.getState().enqueue({ ...account, payload: { ...payload, content: 'second' }, files: [] })
+    // The second drain finds one already running and leaves it to that one.
+    expect(await useOutboxStore.getState().drain(account)).toBe(0)
+    finish('/uploads/x.jpg')
+
+    expect(await draining).toBe(2)
+    expect(useOutboxStore.getState().entries).toHaveLength(0)
   })
 
   it('survives an app restart', async () => {

@@ -953,6 +953,13 @@
     "logoutTitle": "Publicações por partilhar",
     "logoutMessage_one": "{{count}} publicação escrita offline ainda não foi partilhada. Terminar sessão elimina-a.",
     "logoutMessage_other": "{{count}} publicações escritas offline ainda não foram partilhadas. Terminar sessão elimina-as.",
-    "typeNeedsConnection": "Este tipo de publicação precisa de ligação. Remova as fotografias marcadas “Envia mais tarde” ou escolha uma atualização."
+    "typeNeedsConnection": "Este tipo de publicação precisa de ligação. Remova as fotografias marcadas “Envia mais tarde” ou escolha uma atualização.",
+    "untitled": "Publicação com fotos",
+    "progress": "{{done}} de {{total}} fotos carregadas",
+    "cancel": "Cancelar",
+    "cancelTitle": "Cancelar esta publicação?",
+    "cancelMessage": "Não será partilhada.",
+    "cancelConfirm": "Cancelar publicação",
+    "retryWithoutFailed": "Partilhar sem as fotos que falharam"
   }
 }

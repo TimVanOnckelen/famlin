@@ -226,6 +226,12 @@ model Post {
   // API response (see shapePost in services/posts.ts): a non-author must
   // never be able to tell a post was cross-posted.
   crossPostId         String?
+  // A random key the author's client sends with POST /api/posts so a retry
+  // of the same post (the mobile outbox resending after a lost response)
+  // returns the post it already made instead of creating a second one.
+  // Unique per author and group, so cross-post siblings share it. Never
+  // serialized; null for posts created without one.
+  idempotencyKey      String?
   // Per-user state for this post's type (poll votes today; RSVPs, etc.
   // later) — a generic, handler-owned table rather than one column per
   // feature. Never included in postInclude (routes/posts.ts) or serialized
@@ -238,6 +244,7 @@ model Post {
   @@index([crossPostId])
   @@index([circleId])
   @@index([authorId])
+  @@unique([authorId, idempotencyKey, groupId])
 }
 
 // Generic per-user state against a post, owned by that post's

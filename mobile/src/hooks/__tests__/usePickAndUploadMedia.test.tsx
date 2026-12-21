@@ -148,3 +148,35 @@ it("applies the server's video duration and skips a video over its upload size l
   expect(result?.urls).toEqual(['/uploads/small.mp4'])
   await hook.unmount()
 })
+
+it('hands each running upload out, and stays quiet about failures once its screen is gone', async () => {
+  const first = deferred()
+  const second = deferred()
+  jest
+    .mocked(uploadMedia)
+    .mockImplementationOnce(() => first.promise)
+    .mockImplementationOnce(() => second.promise)
+  const started: { index: number; name: string; url: Promise<string> }[] = []
+  const onUploadStarted = jest.fn((index: number, file: { name: string }, url: Promise<string>) =>
+    started.push({ index, name: file.name, url })
+  )
+  const hook = await renderHook(() => usePickAndUploadMedia({ pickerOptions: {}, onUploadStarted }))
+  let pending!: ReturnType<typeof hook.result.current.pick>
+  await act(async () => {
+    pending = hook.result.current.pick()
+  })
+  await waitFor(() => expect(started).toHaveLength(2))
+  expect(started.map(({ index, name }) => [index, name])).toEqual([
+    [0, 'first.jpg'],
+    [1, 'second.mp4'],
+  ])
+
+  // The composer closes (the post went to the outbox); the uploads go on.
+  await hook.unmount()
+  first.resolve(['/uploads/first.jpg'])
+  second.reject(new Error('Too large'))
+  await expect(started[0].url).resolves.toBe('/uploads/first.jpg')
+  await expect(started[1].url).rejects.toThrow('Too large')
+  await pending
+  expect(Alert.alert).not.toHaveBeenCalled()
+})

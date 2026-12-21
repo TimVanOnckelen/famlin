@@ -77,7 +77,7 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
     }),
     prisma.post.findMany({
       where: visiblePostsWhere(groupIds, circleIds),
-      omit: { crossPostId: true },
+      omit: { crossPostId: true, idempotencyKey: true },
       orderBy: { createdAt: 'asc' },
     }),
     prisma.user.findUniqueOrThrow({

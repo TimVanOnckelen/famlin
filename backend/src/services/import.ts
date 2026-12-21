@@ -214,6 +214,9 @@ const postRow = z.object({
   longitude: z.number().nullable().optional(),
   locationName: nullableString,
   crossPostId: nullableString,
+  // Restored so a client still retrying a post made before the backup
+  // doesn't duplicate it.
+  idempotencyKey: nullableString,
 })
 
 const postInteractionRow = z.object({

@@ -953,6 +953,13 @@
     "logoutTitle": "Publicaciones sin compartir",
     "logoutMessage_one": "{{count}} publicación que escribiste sin conexión aún no se ha compartido. Cerrar sesión la elimina.",
     "logoutMessage_other": "{{count}} publicaciones que escribiste sin conexión aún no se han compartido. Cerrar sesión las elimina.",
-    "typeNeedsConnection": "Este tipo de publicación necesita conexión. Quita las fotos marcadas «Se sube después» o elige una novedad."
+    "typeNeedsConnection": "Este tipo de publicación necesita conexión. Quita las fotos marcadas «Se sube después» o elige una novedad.",
+    "untitled": "Publicación con fotos",
+    "progress": "{{done}} de {{total}} fotos subidas",
+    "cancel": "Cancelar",
+    "cancelTitle": "¿Cancelar esta publicación?",
+    "cancelMessage": "No se compartirá.",
+    "cancelConfirm": "Cancelar publicación",
+    "retryWithoutFailed": "Compartir sin las fotos fallidas"
   }
 }

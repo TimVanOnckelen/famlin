@@ -175,6 +175,12 @@ export function NewPostScreen() {
   // Photos/videos whose upload failed for lack of a connection: kept on the
   // device and uploaded with the post once it's back (stores/outboxStore.ts).
   const [offlineFiles, setOfflineFiles] = useState<{ uri: string; name: string; type: string }[]>([])
+  // Uploads still running, by their index in the current pick: tapping Post
+  // before they finish hands them, with the post, to the outbox (issue:
+  // posting shouldn't wait for uploads), which creates the post once they're in.
+  const runningUploads = React.useRef(
+    new Map<number, { file: { uri: string; name: string; type: string }; url: Promise<string> }>()
+  )
   const serverUrl = useAuthStore((state) => state.serverUrl)
   const [location, setLocation] = useState<PickedLocation | null>(null)
   const [showLocationPicker, setShowLocationPicker] = useState(false)
@@ -365,7 +371,22 @@ export function NewPostScreen() {
           .enqueue({ serverUrl: serverUrl!, userId: user!.id, payload, files: offlineFiles })
         return { queued: true as const }
       }
-      if (queueable && offlineFiles.length > 0) return queue()
+      if (queueable && offlineFiles.length > 0 && pendingAssets.length === 0) return queue()
+      // Photos still uploading: let the outbox finish them and create the
+      // post, so the author doesn't have to wait here.
+      const stillUploading = pendingAssets.flatMap((asset) => {
+        const running = runningUploads.current.get(asset.uploadIndex)
+        return running ? [{ ...running.file, upload: running.url }] : []
+      })
+      if (queueable && (stillUploading.length > 0 || offlineFiles.length > 0)) {
+        await useOutboxStore.getState().enqueue({
+          serverUrl: serverUrl!,
+          userId: user!.id,
+          payload,
+          files: [...offlineFiles, ...stillUploading],
+        })
+        return { queued: true as const, background: stillUploading.length > 0 }
+      }
       try {
         return await createPost(payload)
       } catch (err) {
@@ -375,7 +396,11 @@ export function NewPostScreen() {
     },
     onSuccess: (result) => {
       if (result && 'queued' in result) {
-        Alert.alert(t('outbox.queuedTitle'), t('outbox.queuedMessage'))
+        // Uploading in the background shows its progress above the feed;
+        // only the offline case needs explaining.
+        if (!('background' in result && result.background)) {
+          Alert.alert(t('outbox.queuedTitle'), t('outbox.queuedMessage'))
+        }
         // Maybe the connection is already back.
         useOutboxStore
           .getState()
@@ -407,7 +432,10 @@ export function NewPostScreen() {
             ? content.trim().length > 0 && nonEmptyPollOptions.length >= MIN_POLL_OPTIONS
             : isEvent
               ? content.trim().length > 0 && validEventDraft(eventDraft)
-              : content.trim().length > 0 || uploadedAssetUrls.length > 0 || offlineFiles.length > 0)
+              : content.trim().length > 0 ||
+                uploadedAssetUrls.length > 0 ||
+                offlineFiles.length > 0 ||
+                pendingAssets.length > 0)
 
   function addPollOption() {
     setPollOptions((prev) => (prev.length >= MAX_POLL_OPTIONS ? prev : [...prev, '']))
@@ -436,7 +464,11 @@ export function NewPostScreen() {
     includeIndexInName: true,
     // Show the picked assets (with an uploading overlay) while the upload
     // is in flight.
-    onPicked: (assets) => setPendingAssets(assets.map((asset, uploadIndex) => ({ ...asset, uploadIndex }))),
+    onPicked: (assets) => {
+      runningUploads.current.clear()
+      setPendingAssets(assets.map((asset, uploadIndex) => ({ ...asset, uploadIndex })))
+    },
+    onUploadStarted: (index, file, url) => runningUploads.current.set(index, { file, url }),
     onUploaded: (url) => setUploadedAssetUrls((prev) => [...prev, url]),
     onSettled: (index) => setPendingAssets((prev) => prev.filter((asset) => asset.uploadIndex !== index)),
     onError: (err) => console.error('Upload error:', err),
@@ -508,7 +540,11 @@ export function NewPostScreen() {
     onError: (err) => console.error('Cover photo upload error:', err),
   })
 
-  const postDisabled = !canSubmit || uploading || tripCoverUploading || createPostMutation.isPending
+  // Post types the outbox can send may be posted while photos are still
+  // uploading; the rest wait for their uploads as before.
+  const canPostWhileUploading = canQueuePostType(postType) && !!serverUrl && !!user
+  const postDisabled =
+    !canSubmit || (uploading && !canPostWhileUploading) || tripCoverUploading || createPostMutation.isPending
 
   async function pickTripCoverPhoto() {
     const result = await pickTripCoverMedia()

@@ -953,6 +953,13 @@
     "logoutTitle": "Publicações não compartilhadas",
     "logoutMessage_one": "{{count}} publicação escrita offline ainda não foi compartilhada. Sair a exclui.",
     "logoutMessage_other": "{{count}} publicações escritas offline ainda não foram compartilhadas. Sair as exclui.",
-    "typeNeedsConnection": "Este tipo de publicação precisa de conexão. Remova as fotos marcadas “Envia depois” ou escolha uma atualização."
+    "typeNeedsConnection": "Este tipo de publicação precisa de conexão. Remova as fotos marcadas “Envia depois” ou escolha uma atualização.",
+    "untitled": "Post com fotos",
+    "progress": "{{done}} de {{total}} fotos enviadas",
+    "cancel": "Cancelar",
+    "cancelTitle": "Cancelar este post?",
+    "cancelMessage": "Ele não será compartilhado.",
+    "cancelConfirm": "Cancelar post",
+    "retryWithoutFailed": "Compartilhar sem as fotos que falharam"
   }
 }

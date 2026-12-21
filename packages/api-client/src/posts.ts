@@ -104,6 +104,10 @@ export interface CreatePostBody {
   // group, so the server rejects circleId alongside a multi-group groupIds).
   // Omit for "Everyone", which is what every pre-Circles client sends.
   circleId?: string | null
+  // A random key (8-100 chars of A-Z a-z 0-9 _ -) so a retried create
+  // returns the post it already made instead of a duplicate (server feature
+  // `postIdempotency`). Older servers ignore it.
+  idempotencyKey?: string
   latitude?: number
   longitude?: number
   locationName?: string
