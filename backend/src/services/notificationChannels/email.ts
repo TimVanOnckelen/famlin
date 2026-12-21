@@ -56,6 +56,17 @@ export function notificationLink(
   return `${base}/`
 }
 
+// notificationLink() for a post id, looking up its type. Shared with ntfy.
+export async function resolveNotificationLink(
+  publicUrl: string,
+  postId: string | null,
+  type: NotifyType
+): Promise<string | null> {
+  if (!publicUrl) return null
+  const post = postId ? await prisma.post.findUnique({ where: { id: postId }, select: { id: true, type: true } }) : null
+  return notificationLink(publicUrl, post, type)
+}
+
 // `pool` reuses up to EMAIL_MAX_CONNECTIONS SMTP connections across messages
 // instead of one connection per message; a pooled transporter holds sockets
 // open, so its caller must close() it when done.
@@ -101,13 +112,7 @@ export const emailChannel: NotificationChannel = {
     const subject = brandName
       ? t('notifications.emailSubjectBranded', { name: brandName })
       : t('notifications.emailSubject')
-    let link: string | null = null
-    if (settings.publicUrl) {
-      const post = postId
-        ? await prisma.post.findUnique({ where: { id: postId }, select: { id: true, type: true } })
-        : null
-      link = notificationLink(settings.publicUrl, post, type)
-    }
+    const link = await resolveNotificationLink(settings.publicUrl, postId, type)
     const body = link
       ? t('notifications.emailBodyWithLink', { message, link })
       : t('notifications.emailBody', { message })

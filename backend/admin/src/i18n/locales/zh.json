@@ -1001,7 +1001,8 @@
       "apple": "通过 Apple 登录",
       "email": "电子邮件",
       "push": "推送通知",
-      "storage": "媒体存储"
+      "storage": "媒体存储",
+      "ntfy": "ntfy"
     },
     "state": {
       "off": "未设置",
@@ -1036,7 +1037,9 @@
       "albums_one": "{{count}} 个关联相册",
       "albums_other": "{{count}} 个关联相册",
       "push_one": "{{count}} 台设备 · 7 天内送达 {{delivered}} 条，失败 {{failed}} 条",
-      "push_other": "{{count}} 台设备 · 7 天内送达 {{delivered}} 条，失败 {{failed}} 条"
+      "push_other": "{{count}} 台设备 · 7 天内送达 {{delivered}} 条，失败 {{failed}} 条",
+      "ntfy_one": "{{count}} 位成员已订阅 · {{host}}",
+      "ntfy_other": "{{count}} 位成员已订阅 · {{host}}"
     },
     "tabs": {
       "connection": "连接",
@@ -1082,7 +1085,18 @@
       "email": "每小时检查一次并通过邮件向管理员报告问题。"
     },
     "testing": "正在测试…",
-    "testFailed": "无法运行测试。"
+    "testFailed": "无法运行测试。",
+    "ntfy": {
+      "desc": "不依赖 Expo、Google 或 Apple 的 Expo 推送替代方案：Famlin 将每条通知发布到 ntfy 服务器上成员自己的主题，成员在 ntfy 应用中查看。",
+      "enabled": "提供 ntfy 通知",
+      "enabledHint": "成员随后在个人资料中选择主题。ntfy 遵循其推送偏好，可与推送并用或替代推送。",
+      "serverUrl": "ntfy 服务器",
+      "serverUrlHint": "留空则使用公共的 ntfy.sh。在公共服务器上，任何知道主题的人都能读取它，且通知文本会经过该服务器：如需完全隐私请使用自己的服务器。",
+      "accessToken": "访问令牌（可选）",
+      "accessTokenHint": "仅用于发布需要认证的服务器（具有写权限的令牌，tk_…）。",
+      "subscribers": "已设置主题的成员",
+      "membersTest": "成员在个人资料中订阅并给自己发送测试通知。"
+    }
   },
   "webhooks": {
     "title": "Webhook",

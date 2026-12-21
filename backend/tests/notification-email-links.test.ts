@@ -24,6 +24,7 @@ function recipient(email: string): Recipient {
     pushOnChitchat: true,
     pushOnStory: false,
     pushOnGiftList: true,
+    ntfyTopic: null,
   }
 }
 

@@ -90,7 +90,7 @@ A post link inside the feed is added only when the admin has set the [public add
 
 ### Secrets in server settings
 
-The OIDC client secret, the SMTP password and the Immich API keys (the read key and the optional upload key) are write-only. The admin UI and the admin API report only whether each one is set, so an admin session or admin token that leaks cannot be used to read them. Changing the server a secret is sent to (issuer URL, SMTP host, Immich URL) without entering the secret again removes it, which stops a stolen session from redirecting a saved secret to another host. They are stored unencrypted in the database, so keep database backups as private as the database itself. See [Saved secrets](./admin-configuration.md#saved-secrets).
+The OIDC client secret, the SMTP password, the Immich API keys (the read key and the optional upload key) and the ntfy access token are write-only. The admin UI and the admin API report only whether each one is set, so an admin session or admin token that leaks cannot be used to read them. Changing the server a secret is sent to (issuer URL, SMTP host, Immich URL, ntfy server) without entering the secret again removes it, which stops a stolen session from redirecting a saved secret to another host. They are stored unencrypted in the database, so keep database backups as private as the database itself. See [Saved secrets](./admin-configuration.md#saved-secrets).
 
 ### Changing your email address
 

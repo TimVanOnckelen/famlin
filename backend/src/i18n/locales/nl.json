@@ -179,7 +179,11 @@
     "themeTooLarge": "Een themabestand is groter dan toegestaan",
     "themeIdTaken": "Er bestaat al een thema met deze id",
     "themeNotInstalled": "Dit thema is niet geïnstalleerd",
-    "themeNoUpdate": "Er is geen nieuwere versie van dit thema"
+    "themeNoUpdate": "Er is geen nieuwere versie van dit thema",
+    "ntfyDisabled": "ntfy-meldingen zijn niet ingeschakeld op deze server",
+    "ntfyTopicMissing": "Kies eerst een ntfy-topic",
+    "ntfyUnreachable": "De ntfy-server is niet bereikbaar",
+    "ntfyRejected": "De ntfy-server weigerde het bericht"
   },
   "notifications": {
     "newPost": "{{author}} heeft geplaatst in {{group}}: \"{{excerpt}}\"",
@@ -212,7 +216,8 @@
     "giftListInvite": "{{author}} heeft je toegevoegd aan de cadeaulijst \"{{title}}\"",
     "giftDraw": "Je lootje voor \"{{title}}\" is getrokken.",
     "giftListUpdated_one": "{{author}} heeft een wens toegevoegd aan hun lijst in \"{{title}}\"",
-    "giftListUpdated_other": "{{author}} heeft vandaag {{count}} wensen toegevoegd aan hun lijst in \"{{title}}\""
+    "giftListUpdated_other": "{{author}} heeft vandaag {{count}} wensen toegevoegd aan hun lijst in \"{{title}}\"",
+    "ntfyTest": "Testmelding: ntfy werkt voor jou 🎉"
   },
   "chat": {
     "systemMilestoneMessage": "🎂 {{author}} deelde een mijlpaal: {{milestoneTag}}",

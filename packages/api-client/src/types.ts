@@ -291,6 +291,9 @@ export interface User {
   // The member's chosen theme id (issue #542); null = the server default.
   // Missing = older server. Draw with resolveUiTheme() (./themes), never as-is.
   uiTheme?: string | null
+  // The member's ntfy topic (feature `ntfyNotifications`); null = not
+  // subscribed. Missing = older server.
+  ntfyTopic?: string | null
 }
 
 export interface Group {

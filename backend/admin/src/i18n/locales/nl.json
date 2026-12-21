@@ -1001,7 +1001,8 @@
       "apple": "Inloggen met Apple",
       "email": "E-mail",
       "push": "Pushmeldingen",
-      "storage": "Mediaopslag"
+      "storage": "Mediaopslag",
+      "ntfy": "ntfy"
     },
     "state": {
       "off": "Niet ingesteld",
@@ -1036,7 +1037,9 @@
       "albums_one": "{{count}} gekoppeld album",
       "albums_other": "{{count}} gekoppelde albums",
       "push_one": "{{count}} toestel · {{delivered}} bezorgd, {{failed}} mislukt in 7 dagen",
-      "push_other": "{{count}} toestellen · {{delivered}} bezorgd, {{failed}} mislukt in 7 dagen"
+      "push_other": "{{count}} toestellen · {{delivered}} bezorgd, {{failed}} mislukt in 7 dagen",
+      "ntfy_one": "{{count}} lid geabonneerd · {{host}}",
+      "ntfy_other": "{{count}} leden geabonneerd · {{host}}"
     },
     "tabs": {
       "connection": "Verbinding",
@@ -1082,7 +1085,18 @@
       "email": "De controle die beheerders elk uur mailt over problemen."
     },
     "testing": "Bezig met testen…",
-    "testFailed": "De test kon niet uitgevoerd worden."
+    "testFailed": "De test kon niet uitgevoerd worden.",
+    "ntfy": {
+      "desc": "Een alternatief voor Expo-push dat niet afhangt van Expo, Google of Apple: Famlin publiceert elke melding op het eigen topic van het lid op een ntfy-server, en leden lezen ze in de ntfy-app.",
+      "enabled": "ntfy-meldingen aanbieden",
+      "enabledHint": "Leden kiezen dan een topic in hun profiel. ntfy volgt hun push-voorkeuren en werkt naast (of in plaats van) push.",
+      "serverUrl": "ntfy-server",
+      "serverUrlHint": "Leeg laten voor het publieke ntfy.sh. Op een publieke server kan iedereen die een topic kent het lezen, en de meldingstekst gaat via die server: gebruik je eigen server voor volledige privacy.",
+      "accessToken": "Toegangstoken (optioneel)",
+      "accessTokenHint": "Alleen voor een server die authenticatie vereist om te publiceren (een token met schrijfrechten, tk_…).",
+      "subscribers": "Leden met een topic",
+      "membersTest": "Leden abonneren zich en sturen zichzelf een testmelding vanuit hun profiel."
+    }
   },
   "webhooks": {
     "title": "Webhooks",

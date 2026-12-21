@@ -526,7 +526,27 @@
     },
     "account": "Cuenta",
     "about": "Acerca de",
-    "devicesShort": "Dispositivos"
+    "devicesShort": "Dispositivos",
+    "ntfy": {
+      "title": "Notificaciones de ntfy",
+      "description": "Recibe tus notificaciones en la app de ntfy en lugar de (o además de) las notificaciones push de la app Famlin. Siguen los ajustes de push de arriba y se envían a través de {{host}}.",
+      "setUp": "Configurar ntfy",
+      "topicLabel": "Tu tema de ntfy",
+      "topicHint": "Letras, dígitos, - y _ (máx. 64). Cualquiera que conozca el tema puede leerlo en el servidor ntfy, así que conserva el nombre aleatorio salvo que tengas un motivo.",
+      "randomTopic": "Nuevo nombre aleatorio",
+      "save": "Guardar tema",
+      "saveFailed": "No se pudo guardar el tema. Inténtalo de nuevo.",
+      "subscribeTo": "Suscríbete a este tema en la app de ntfy",
+      "subscribeHint": "En la app de ntfy, añade una suscripción con este servidor y tema (para un servidor distinto de ntfy.sh, elige \"Usar otro servidor\").",
+      "openInApp": "Abrir en la app de ntfy",
+      "sendTest": "Enviar prueba",
+      "testSent": "Prueba enviada: debería aparecer en la app de ntfy.",
+      "testFailed": "No se pudo enviar la prueba.",
+      "changeTopic": "Cambiar tema",
+      "turnOff": "Desactivar",
+      "openFailedTitle": "No se encontró la app de ntfy",
+      "openFailedMessage": "Instala la app de ntfy y luego añade una suscripción con este servidor y tema."
+    }
   },
   "tabs": {
     "feed": "Inicio",

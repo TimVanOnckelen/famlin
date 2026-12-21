@@ -29,6 +29,7 @@ export type ServerFeature =
   | 'commentKindFilter' // after 0.11.0
   | 'mapSettings' // after 0.12.0
   | 'postIdempotency' // after 0.12.0
+  | 'ntfyNotifications' // after 0.12.0
 
 // What a server that sends no `features` array is known to support.
 // Servers started advertising features after 0.8.7, so one without the

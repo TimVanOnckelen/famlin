@@ -919,5 +919,23 @@
   },
   "navLinks": {
     "title": "Ligações da família"
+  },
+  "ntfy": {
+    "title": "Notificações ntfy",
+    "description": "Recebe as tuas notificações na app ntfy em vez das (ou junto com as) notificações push da app Famlin. Seguem as definições de push acima e são enviadas através de {{host}}.",
+    "setUp": "Configurar ntfy",
+    "topicLabel": "O teu tópico ntfy",
+    "topicHint": "Letras, algarismos, - e _ (máx. 64). Qualquer pessoa que conheça o tópico pode lê-lo no servidor ntfy, por isso mantém o nome aleatório, a não ser que tenhas um motivo.",
+    "randomTopic": "Novo nome aleatório",
+    "save": "Guardar tópico",
+    "saveFailed": "Não foi possível guardar o tópico. Tenta novamente.",
+    "subscribeTo": "Subscreve este tópico na app ntfy",
+    "subscribeHint": "Na app ntfy, adiciona uma subscrição com este servidor e tópico (para um servidor que não seja o ntfy.sh, escolhe \"Usar outro servidor\").",
+    "openInApp": "Abrir na app ntfy",
+    "sendTest": "Enviar teste",
+    "testSent": "Teste enviado — deve aparecer na app ntfy.",
+    "testFailed": "Não foi possível enviar o teste.",
+    "changeTopic": "Alterar tópico",
+    "turnOff": "Desativar"
   }
 }

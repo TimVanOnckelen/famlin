@@ -53,4 +53,42 @@ export const profileSectionStyles = {
     fontSize: 15,
     color: colors.primary,
   } satisfies TextStyle,
+  block: { gap: 10 } satisfies ViewStyle,
+  // A read-only, selectable URL box (calendar feed, ntfy topic).
+  url: {
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    color: colors.textTitle,
+    padding: 12,
+    borderRadius: radii.input,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.bg,
+  } satisfies TextStyle,
+  help: {
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.textMuted,
+  } satisfies TextStyle,
+  primaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
+  } satisfies ViewStyle,
+  primaryButtonText: {
+    fontFamily: fonts.extrabold,
+    fontSize: 15,
+    color: colors.white,
+  } satisfies TextStyle,
+  dangerButtonText: {
+    fontFamily: fonts.extrabold,
+    fontSize: 15,
+    color: colors.danger,
+  } satisfies TextStyle,
+  disabled: { opacity: 0.6 } satisfies ViewStyle,
 }

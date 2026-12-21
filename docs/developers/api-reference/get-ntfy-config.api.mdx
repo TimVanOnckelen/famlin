@@ -1,0 +1,63 @@
+---
+id: get-ntfy-config
+title: "ntfy notification setup"
+description: "ntfy is the self-hostable alternative to push notifications: the"
+sidebar_label: "ntfy notification setup"
+hide_title: true
+hide_table_of_contents: true
+api: eJztVttuGzcQ/ZUBXyIba8lt86QWBZTUTVKksRErCAJLyHJ3Z7WMuUOGF8kbQUA/ol/YLymGu5alOGhf+tgny8vh8PDMmTPcCmPRyaAMvarEVKwwvAl199xQrVYiE0GuvJjeiDcmqFqVKdCLZSYq9KVTlv8XU0Gh7kB5CA2CR12fNcYHWWgEqQM6kkGtEYIBG30DdJhsypsW5NGt0YGNhVa+QQ+4RtcdhabsLbYFOtiYqCtYYQDpQfZpg1nQQ8gTD2ZDEIxVJQybZdUqeuIhwe1PHMM1hrTYR25UaBaUX83mz1/CRFo1kTE0kxZzGOW8b85h+QnvS4hrlCE6hLR4RFM+XpDIhENvDXn0YroV35+f859j9t43GBp0cM+iIZBUwaZBl0jzseDwAmHUmegGpMrDASDelL+4mB9jPhGZKA0FpMDHSmv1gG7yyfPZW+HLBlvJv0JnUUyFKT5hGUQmrGNtBNUjR+J6VgeBhTEaJYldJnou3zl9sOyDU8Qaoqg17xXT4CJ+LZ15g4f1OL6voR8h5/05bBql8YGiuh6LTOCdbC1nFk0I1k8nEw4Y+0bsdsz856gcY77Zwz/EutztOOzp+XePa/K78l7RKgNFa6lVlQHeWU6WgXHgcG1usYLSYYUUlNT/IdHOGfctHo8BvoytpDOHsuKLZRCcJK9lwArWSiZF57OyRBvOXktaRbnCHBqUFToY5Uj5JCedn4y5fKWp8N9PvEw/pIZWlo0i3B8OCTJwljHkby9mv3y8fPP6Qw6tdLfcnvnT8x9yqI0DCRunAkKhTckEFljK6HEwjiQAF8mDIuDsZ4Z0N6mwNdCaCmHkESHnlUvSXS/6B8H3Cc4U1YYvdiiPPajHwkh0LzMRVEihF+nDrtdGi6ExgzFypWRoxFSkI49cLOluLy62zK2I3A57Yday1YrGA6RxadpHBH/g5mbT+jXFQoVWm65lTe2WnLuMToUuJS9QOnSzyHhulofL16yzXkqHQfvqMiBGmsK4jVPQIzAzsOh8qrcsS/QegrlFglHe3+SjleHjeDzOM+6CpDvVu+wGC5DWnoBxC5Lg0Xt279/ez6F2poX86vL60Ke0WSnKx/DMhAakYyFQb8letggb2U0XlPMtjFNfEt9TeJZQw08J1M/JarleXPt016GYA5Ozq1ciE1yZ/nJldI5p/frSF2noDJsGPeKdNR55tikPby+u55wNInEjJfHl8Ncffz7g5dU00kxdq1Jxv5iCvSt5es+Nh+hxDO8V3xhuvsn0cjSpcI2avcHzOScL6kyEUhIUUekKunu9KAq46qe4B7mSinzoV2vZKt098ffTbkELmmkNg1exlfrSWO7EDk5PV85EOwxQ3yh7ejqF+zO5FVNT9hfhNl7QPg9B2uthlI5U6E/SzgK1oRUEk6VtIc005YEMFxakMzF9lmFBNtn/LRIPV4Sbd+zAidjZ1avHdPSGEkPDDtz3YZYQrfmDId8fuTGOnWZoPJ+UkglrfGhlMmaSqQ/SaDl6b3gM0X6tke2Dz///7PmHZ8/gNgHvwsRqqRLrsX8h9DZ6I6RV/D44eltmiVU2ZCaTo7bbQnp85/Rux58/R3TsgctMrKVT/cviZrnLRD/dkj3eYsceluYfd77UkdE8mstsnHuPf3ExF7vd31vo7Uk=
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"ntfy notification setup"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/notifications/ntfy"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+ntfy is the self-hostable alternative to push notifications: the
+server publishes every notification the member would get as a push to
+the member's own topic on the admin's ntfy server. Set the topic with
+`PATCH /api/auth/me` (`ntfyTopic`). Server feature `ntfyNotifications`.
+
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-ntfy-config.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-ntfy-config.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

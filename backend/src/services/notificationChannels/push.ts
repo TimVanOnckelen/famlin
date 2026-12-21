@@ -16,7 +16,7 @@ export interface PushSendResult {
 // closest existing preference column (comment activity / new post activity)
 // rather than adding more boolean columns + admin UI toggles for an
 // MVP-scale feature set.
-const PUSH_PREF_FIELD: Record<
+export const PUSH_PREF_FIELD: Record<
   NotifyType,
   'pushOnNewPost' | 'pushOnNewComment' | 'pushOnNewLike' | 'pushOnChitchat' | 'pushOnStory' | 'pushOnGiftList'
 > = {

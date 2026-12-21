@@ -375,3 +375,46 @@ export function PushConnection({
     </SettingsCard>
   )
 }
+
+export function NtfyConnection({
+  settingsForm,
+  summary,
+}: {
+  settingsForm: SettingsForm
+  summary: IntegrationSummary | null
+}) {
+  const { t } = useTranslation()
+  const { form, updateField } = settingsForm
+  if (!form) return null
+  return (
+    <SettingsCard icon="bell" title={t('integrations.names.ntfy')} desc={t('integrations.ntfy.desc')}>
+      <SettingToggle
+        title={t('integrations.ntfy.enabled')}
+        hint={t('integrations.ntfy.enabledHint')}
+        checked={form.ntfyEnabled}
+        onCheckedChange={(checked) => updateField('ntfyEnabled', checked)}
+      />
+      <label>
+        {t('integrations.ntfy.serverUrl')}
+        <Input
+          id="ntfyServerUrl"
+          type="url"
+          value={form.ntfyServerUrl}
+          onChange={(e) => updateField('ntfyServerUrl', e.target.value)}
+          placeholder="https://ntfy.sh"
+        />
+        <span className="hint">{t('integrations.ntfy.serverUrlHint')}</span>
+      </label>
+      <label>
+        {t('integrations.ntfy.accessToken')}
+        <SecretInput settingsForm={settingsForm} name="ntfyAccessToken" destination="ntfyServerUrl" />
+        <span className="hint">{t('integrations.ntfy.accessTokenHint')}</span>
+      </label>
+      <div className="status-row">
+        <span>{t('integrations.ntfy.subscribers')}</span>
+        <span>{summary ? String(summary.usage.subscribers ?? 0) : '—'}</span>
+      </div>
+      <p className="hint">{t('integrations.ntfy.membersTest')}</p>
+    </SettingsCard>
+  )
+}

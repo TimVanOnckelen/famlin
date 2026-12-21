@@ -18,6 +18,10 @@ const DEFAULT_APP_STORE_URL = 'https://apps.apple.com/us/app/famlin/id6786783660
 // under a different bundle id adds theirs to the appleBundleIds setting.
 const DEFAULT_APPLE_BUNDLE_ID = 'be.xeweb.famlin'
 
+// The public ntfy server, used while the admin hasn't named their own. The
+// ntfy channel itself stays off until an admin turns it on.
+export const DEFAULT_NTFY_SERVER_URL = 'https://ntfy.sh'
+
 export const BACKUP_SCHEDULES = ['daily', 'weekly'] as const
 export type BackupSchedule = (typeof BACKUP_SCHEDULES)[number]
 
@@ -44,6 +48,13 @@ export interface ServerSettings {
   smtpFrom: string
   pushNotificationsEnabled: boolean
   emailNotificationsEnabled: boolean
+  // ntfy (services/notificationChannels/ntfy.ts): an alternative to Expo push
+  // for self-hosters. Off by default; members subscribe with their own topic
+  // on this one server. The access token is only needed for a server that
+  // requires authentication to publish.
+  ntfyEnabled: boolean
+  ntfyServerUrl: string
+  ntfyAccessToken: string
   immichServerUrl: string
   immichApiKey: string
   // Optional second Immich key with write scopes, used only by the upload
@@ -124,6 +135,9 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'smtpFrom',
   'pushNotificationsEnabled',
   'emailNotificationsEnabled',
+  'ntfyEnabled',
+  'ntfyServerUrl',
+  'ntfyAccessToken',
   'immichServerUrl',
   'immichApiKey',
   'immichMirrorApiKey',
@@ -161,7 +175,7 @@ function serializeValue(key: keyof ServerSettings, value: unknown): string {
     // capitalization than the OIDC/login email arrives in.
     return Array.isArray(value) ? value.map((v) => String(v).toLowerCase().trim()).join(',') : String(value)
   }
-  if (key === 'publicUrl') {
+  if (key === 'publicUrl' || key === 'ntfyServerUrl') {
     return String(value ?? '')
       .trim()
       .replace(/\/+$/, '')
@@ -177,7 +191,7 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
       .map((s) => s.trim())
       .filter(Boolean)
   }
-  if (key === 'publicUrl') {
+  if (key === 'publicUrl' || key === 'ntfyServerUrl') {
     return value.trim().replace(/\/+$/, '')
   }
   if (key === 'navLinks') return parseNavLinks(value)
@@ -188,7 +202,7 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
   if (key === 'pushNotificationsEnabled' || key === 'emailNotificationsEnabled' || key === 'updateCheckEnabled') {
     return value !== 'false'
   }
-  if (key === 'backupEnabled' || key === 'backupIncludeMedia') {
+  if (key === 'backupEnabled' || key === 'backupIncludeMedia' || key === 'ntfyEnabled') {
     return value === 'true'
   }
   if (key === 'backupSchedule') {
@@ -256,6 +270,9 @@ async function loadAllSettings(): Promise<ServerSettings> {
     smtpFrom: parseValue('smtpFrom', map.get('smtpFrom') || ''),
     pushNotificationsEnabled: parseValue('pushNotificationsEnabled', map.get('pushNotificationsEnabled') ?? 'true'),
     emailNotificationsEnabled: parseValue('emailNotificationsEnabled', map.get('emailNotificationsEnabled') ?? 'true'),
+    ntfyEnabled: parseValue('ntfyEnabled', map.get('ntfyEnabled') || 'false'),
+    ntfyServerUrl: parseValue('ntfyServerUrl', map.get('ntfyServerUrl') || DEFAULT_NTFY_SERVER_URL),
+    ntfyAccessToken: parseValue('ntfyAccessToken', map.get('ntfyAccessToken') || ''),
     immichServerUrl: parseValue('immichServerUrl', map.get('immichServerUrl') || ''),
     immichApiKey: parseValue('immichApiKey', map.get('immichApiKey') || ''),
     immichMirrorApiKey: parseValue('immichMirrorApiKey', map.get('immichMirrorApiKey') || ''),
@@ -329,7 +346,13 @@ export async function updateSettings(partial: Partial<ServerSettings>) {
 // a stolen admin session or token would otherwise also hand over the SMTP
 // account, the OIDC client secret and the Immich API key. Responses carry an
 // empty string plus a `<key>Set` flag instead; see redactSettings().
-export const SECRET_SETTING_KEYS = ['oidcClientSecret', 'smtpPass', 'immichApiKey', 'immichMirrorApiKey'] as const
+export const SECRET_SETTING_KEYS = [
+  'oidcClientSecret',
+  'smtpPass',
+  'immichApiKey',
+  'immichMirrorApiKey',
+  'ntfyAccessToken',
+] as const
 export type SecretSettingKey = (typeof SECRET_SETTING_KEYS)[number]
 
 // Settings a Famlin backup carries (services/export.ts) and a restore writes
@@ -359,6 +382,7 @@ export const SECRET_DESTINATION_KEYS = {
   smtpPass: 'smtpHost',
   immichApiKey: 'immichServerUrl',
   immichMirrorApiKey: 'immichServerUrl',
+  ntfyAccessToken: 'ntfyServerUrl',
 } as const satisfies Record<SecretSettingKey, keyof ServerSettings>
 
 export const sameDestination = (a: string, b: string) => a.trim().replace(/\/+$/, '') === b.trim().replace(/\/+$/, '')
@@ -369,9 +393,15 @@ export const sameDestination = (a: string, b: string) => a.trim().replace(/\/+$/
 export function applySecretWriteRules<
   T extends Partial<Record<SecretSettingKey, string | null>> & Partial<Omit<ServerSettings, SecretSettingKey>>,
 >(body: T, current: ServerSettings): Omit<T, SecretSettingKey> & Partial<Record<SecretSettingKey, string>> {
-  const { oidcClientSecret, smtpPass, immichApiKey, immichMirrorApiKey, ...rest } = body
+  const { oidcClientSecret, smtpPass, immichApiKey, immichMirrorApiKey, ntfyAccessToken, ...rest } = body
   const secrets: Partial<Record<SecretSettingKey, string>> = {}
-  for (const [name, value] of Object.entries({ oidcClientSecret, smtpPass, immichApiKey, immichMirrorApiKey })) {
+  for (const [name, value] of Object.entries({
+    oidcClientSecret,
+    smtpPass,
+    immichApiKey,
+    immichMirrorApiKey,
+    ntfyAccessToken,
+  })) {
     const key = name as SecretSettingKey
     const destination = SECRET_DESTINATION_KEYS[key]
     const next = body[destination]

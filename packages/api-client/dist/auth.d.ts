@@ -44,11 +44,13 @@ export interface UpdateMeBody extends NotificationPrefs {
     currentPassword?: string;
     avatarUrl?: string | null;
     uiTheme?: string | null;
+    ntfyTopic?: string | null;
 }
 export declare function updateMe(data: UpdateMeBody): Promise<User>;
 export declare function fetchNotificationConfig(): Promise<{
     pushEnabled: boolean;
     emailEnabled: boolean;
+    ntfyEnabled?: boolean;
 }>;
 export interface ServerInfo {
     version: string;

@@ -919,5 +919,23 @@
   },
   "navLinks": {
     "title": "Familielinks"
+  },
+  "ntfy": {
+    "title": "ntfy-meldingen",
+    "description": "Ontvang je meldingen in de ntfy-app in plaats van (of naast) de pushmeldingen van de Famlin-app. Ze volgen de push-instellingen hierboven en worden verstuurd via {{host}}.",
+    "setUp": "ntfy instellen",
+    "topicLabel": "Jouw ntfy-topic",
+    "topicHint": "Letters, cijfers, - en _ (max. 64). Iedereen die het topic kent kan het op de ntfy-server lezen, dus houd de willekeurige naam tenzij je een reden hebt.",
+    "randomTopic": "Nieuwe willekeurige naam",
+    "save": "Topic opslaan",
+    "saveFailed": "Het topic kon niet worden opgeslagen. Probeer het opnieuw.",
+    "subscribeTo": "Abonneer je op dit topic in de ntfy-app",
+    "subscribeHint": "Voeg in de ntfy-app een abonnement toe met deze server en dit topic (kies \"Andere server gebruiken\" voor een andere server dan ntfy.sh).",
+    "openInApp": "Openen in de ntfy-app",
+    "sendTest": "Test versturen",
+    "testSent": "Test verstuurd — hij zou in de ntfy-app moeten verschijnen.",
+    "testFailed": "De test kon niet worden verstuurd.",
+    "changeTopic": "Topic wijzigen",
+    "turnOff": "Uitzetten"
   }
 }

@@ -10,7 +10,7 @@ import type { JobId } from './jobRuns.js'
 // that use it succeeded, plus what it's used for. It carries everything the
 // integration pages show, so they need no request of their own.
 
-export const INTEGRATION_IDS = ['immich', 'local', 'sso', 'apple', 'email', 'push', 'storage'] as const
+export const INTEGRATION_IDS = ['immich', 'local', 'sso', 'apple', 'email', 'push', 'ntfy', 'storage'] as const
 export type IntegrationId = (typeof INTEGRATION_IDS)[number]
 
 // 'off' = not set up / switched off, 'ok', 'attention' = works but something
@@ -107,20 +107,22 @@ export async function getIntegrationsOverview(options: { check?: boolean } = {})
   const checks = lastChecks?.results ?? null
 
   const now = new Date()
-  const [settings, mirrorKey, jobs, push, groups, links, targets, mirrorCounts, pushTokens] = await Promise.all([
-    getAllSettings(),
-    getImmichSettings('mirror'),
-    getJobStatuses(),
-    getPushHealth(now),
-    prisma.group.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
-    prisma.mediaAlbumLink.findMany({
-      select: { provider: true, groupId: true, albumName: true },
-      orderBy: { createdAt: 'asc' },
-    }),
-    prisma.mediaMirrorTarget.findMany(),
-    prisma.mediaMirror.groupBy({ by: ['externalAlbumId', 'status'], _count: { _all: true } }),
-    prisma.pushToken.count(),
-  ])
+  const [settings, mirrorKey, jobs, push, groups, links, targets, mirrorCounts, pushTokens, ntfySubscribers] =
+    await Promise.all([
+      getAllSettings(),
+      getImmichSettings('mirror'),
+      getJobStatuses(),
+      getPushHealth(now),
+      prisma.group.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+      prisma.mediaAlbumLink.findMany({
+        select: { provider: true, groupId: true, albumName: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+      prisma.mediaMirrorTarget.findMany(),
+      prisma.mediaMirror.groupBy({ by: ['externalAlbumId', 'status'], _count: { _all: true } }),
+      prisma.pushToken.count(),
+      prisma.user.count({ where: { ntfyTopic: { not: null } } }),
+    ])
 
   const mirrorCount = (albumId: string, status: string) =>
     mirrorCounts.find((row) => row.externalAlbumId === albumId && row.status === status)?._count._all ?? 0
@@ -212,6 +214,13 @@ export async function getIntegrationsOverview(options: { check?: boolean } = {})
     { devices: pushTokens, deliveredLast7d: push.last7d.delivered, failedLast7d: push.last7d.failed },
     { push }
   )
+
+  // ntfy has no connection check: publishing needs a member's topic, so
+  // members test it from their profile (POST /api/notifications/ntfy/test).
+  add('ntfy', settings.ntfyEnabled, null, [], {
+    serverHost: safeHost(settings.ntfyServerUrl),
+    subscribers: ntfySubscribers,
+  })
 
   const { primary, fallback } = getStorageConfiguration()
   add('storage', true, null, [getStorageRuntimeStatus().usingFallback && 'storageFallback'], {

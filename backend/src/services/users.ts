@@ -37,5 +37,8 @@ export function sanitizeUser(user: User) {
     pushOnGiftList: user.pushOnGiftList,
     // The member's chosen theme (issue #542), null = the server default.
     uiTheme: user.uiTheme,
+    // The member's ntfy topic (null = not subscribed). Only ever returned to
+    // the member themselves: on a public ntfy server it reads the messages.
+    ntfyTopic: user.ntfyTopic,
   }
 }

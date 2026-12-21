@@ -62,6 +62,8 @@ export interface Recipient {
   pushOnChitchat: boolean
   pushOnStory: boolean
   pushOnGiftList: boolean
+  // The member's ntfy topic, null = not subscribed (see ntfy.ts).
+  ntfyTopic: string | null
 }
 
 export interface ChannelSendArgs {

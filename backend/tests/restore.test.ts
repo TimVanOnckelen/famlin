@@ -355,7 +355,10 @@ describe('POST /api/auth/setup/restore', () => {
     // Stories: a pinned Highlight (restored, with its reaction) and a live
     // story (deliberately not exported — nor are views or private replies).
     await prisma.group.update({ where: { id: group.id }, data: { storiesEnabled: false } })
-    await prisma.user.update({ where: { id: member.id }, data: { pushOnStory: true, uiTheme: 'famlin' } })
+    await prisma.user.update({
+      where: { id: member.id },
+      data: { pushOnStory: true, uiTheme: 'famlin', ntfyTopic: 'famlin-restore' },
+    })
     const highlightKey = crypto.randomUUID()
     const liveKey = crypto.randomUUID()
     fs.writeFileSync(path.join(uploadsDir, `${highlightKey}.jpg`), 'highlight-bytes')
@@ -674,7 +677,10 @@ describe('POST /api/auth/setup/restore', () => {
     expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'defaultLanguage' } })).value).toBe('nl')
     expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'themesOffered' } })).value).toBe('famlin')
     expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'themeDefault' } })).value).toBe('famlin')
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: member.id } })).uiTheme).toBe('famlin')
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: member.id } })).toMatchObject({
+      uiTheme: 'famlin',
+      ntfyTopic: 'famlin-restore',
+    })
     expect(fs.readFileSync(path.join(uploadsDir, 'branding', 'logo-0123456789abcdef.png'), 'utf8')).toBe('logo-bytes')
     fs.rmSync(path.join(uploadsDir, 'branding'), { recursive: true })
     // Themes: rows and font files are back, but the catalog's token is not.

@@ -16,6 +16,7 @@ import {
   EmailConnection,
   ImmichConnection,
   LocalConnection,
+  NtfyConnection,
   PushConnection,
   SsoConnection,
 } from './connections'
@@ -136,6 +137,7 @@ function ConnectionTab({
     apple: <AppleConnection settingsForm={settingsForm} />,
     email: <EmailConnection settingsForm={settingsForm} onChecked={checked} />,
     push: <PushConnection settingsForm={settingsForm} summary={summary} />,
+    ntfy: <NtfyConnection settingsForm={settingsForm} summary={summary} />,
   }[id]
   return (
     <form onSubmit={settingsForm.save} className="settings-form">

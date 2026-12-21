@@ -919,5 +919,23 @@
   },
   "navLinks": {
     "title": "家庭链接"
+  },
+  "ntfy": {
+    "title": "ntfy 通知",
+    "description": "在 ntfy 应用中接收通知，替代（或补充）Famlin 应用的推送通知。它们遵循上方的推送设置，并通过 {{host}} 发送。",
+    "setUp": "设置 ntfy",
+    "topicLabel": "你的 ntfy 主题",
+    "topicHint": "字母、数字、- 和 _（最多 64 个）。任何知道该主题的人都可以在 ntfy 服务器上读取它，因此除非有理由，请保留随机名称。",
+    "randomTopic": "新的随机名称",
+    "save": "保存主题",
+    "saveFailed": "无法保存主题，请重试。",
+    "subscribeTo": "在 ntfy 应用中订阅此主题",
+    "subscribeHint": "在 ntfy 应用中添加此服务器和主题的订阅（若不是 ntfy.sh，请选择“使用其他服务器”）。",
+    "openInApp": "在 ntfy 应用中打开",
+    "sendTest": "发送测试",
+    "testSent": "测试已发送，应会出现在 ntfy 应用中。",
+    "testFailed": "无法发送测试。",
+    "changeTopic": "更改主题",
+    "turnOff": "关闭"
   }
 }

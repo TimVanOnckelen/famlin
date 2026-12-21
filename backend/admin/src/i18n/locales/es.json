@@ -1001,7 +1001,8 @@
       "apple": "Iniciar sesión con Apple",
       "email": "Correo electrónico",
       "push": "Notificaciones push",
-      "storage": "Almacenamiento multimedia"
+      "storage": "Almacenamiento multimedia",
+      "ntfy": "ntfy"
     },
     "state": {
       "off": "Sin configurar",
@@ -1036,7 +1037,9 @@
       "albums_one": "{{count}} álbum vinculado",
       "albums_other": "{{count}} álbumes vinculados",
       "push_one": "{{count}} dispositivo · {{delivered}} entregadas, {{failed}} fallidas en 7 días",
-      "push_other": "{{count}} dispositivos · {{delivered}} entregadas, {{failed}} fallidas en 7 días"
+      "push_other": "{{count}} dispositivos · {{delivered}} entregadas, {{failed}} fallidas en 7 días",
+      "ntfy_one": "{{count}} miembro suscrito · {{host}}",
+      "ntfy_other": "{{count}} miembros suscritos · {{host}}"
     },
     "tabs": {
       "connection": "Conexión",
@@ -1082,7 +1085,18 @@
       "email": "La comprobación cada hora que avisa por correo a los administradores de los problemas."
     },
     "testing": "Probando…",
-    "testFailed": "No se pudo ejecutar la prueba."
+    "testFailed": "No se pudo ejecutar la prueba.",
+    "ntfy": {
+      "desc": "Una alternativa al push de Expo que no depende de Expo, Google ni Apple: Famlin publica cada notificación en el tema propio del miembro en un servidor ntfy, y los miembros la leen en la app de ntfy.",
+      "enabled": "Ofrecer notificaciones de ntfy",
+      "enabledHint": "Los miembros eligen entonces un tema en su perfil. ntfy sigue sus preferencias de push y funciona junto al push (o en su lugar).",
+      "serverUrl": "Servidor ntfy",
+      "serverUrlHint": "Déjalo vacío para el ntfy.sh público. En un servidor público, cualquiera que conozca un tema puede leerlo, y el texto de la notificación pasa por ese servidor: usa el tuyo propio para una privacidad total.",
+      "accessToken": "Token de acceso (opcional)",
+      "accessTokenHint": "Solo para un servidor que exige autenticación para publicar (un token con permiso de escritura, tk_…).",
+      "subscribers": "Miembros con tema",
+      "membersTest": "Los miembros se suscriben y se envían una notificación de prueba desde su perfil."
+    }
   },
   "webhooks": {
     "title": "Webhooks",

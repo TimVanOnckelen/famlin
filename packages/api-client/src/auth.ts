@@ -110,6 +110,9 @@ export interface UpdateMeBody extends NotificationPrefs {
   // A theme id the server currently offers, or null for the server default
   // (feature `uiThemes`).
   uiTheme?: string | null
+  // The member's ntfy topic, or null to stop ntfy notifications (feature
+  // `ntfyNotifications`, see ./ntfy).
+  ntfyTopic?: string | null
 }
 
 export async function updateMe(data: UpdateMeBody): Promise<User> {
@@ -117,7 +120,12 @@ export async function updateMe(data: UpdateMeBody): Promise<User> {
   return response.data
 }
 
-export async function fetchNotificationConfig(): Promise<{ pushEnabled: boolean; emailEnabled: boolean }> {
+export async function fetchNotificationConfig(): Promise<{
+  pushEnabled: boolean
+  emailEnabled: boolean
+  // Absent on servers without the `ntfyNotifications` feature.
+  ntfyEnabled?: boolean
+}> {
   const response = await api.get('/auth/notification-config')
   return response.data
 }

@@ -9,6 +9,7 @@ import { uiStyle } from '@/constants/uiStyle'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAware'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
+import { NtfySection } from '@/components/NtfySection'
 import {
   AboutSettings,
   AccountSettings,
@@ -20,7 +21,15 @@ import {
 export type ProfileSection = 'notifications' | 'account' | 'calendar' | 'data' | 'devices' | 'about'
 
 const SECTIONS: Record<ProfileSection, { titleKey: string; Body: React.ComponentType }> = {
-  notifications: { titleKey: 'profile.notifications', Body: NotificationSettings },
+  notifications: {
+    titleKey: 'profile.notifications',
+    Body: () => (
+      <>
+        <NotificationSettings />
+        <NtfySection />
+      </>
+    ),
+  },
   account: { titleKey: 'profile.account', Body: AccountSettings },
   calendar: { titleKey: 'profile.calendarFeed.title', Body: CalendarFeedSection },
   data: { titleKey: 'profile.yourData', Body: DataSettings },
