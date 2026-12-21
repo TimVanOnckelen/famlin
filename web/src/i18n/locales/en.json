@@ -936,12 +936,6 @@
     "testSent": "Test sent — it should appear in the ntfy app.",
     "testFailed": "The test couldn't be sent.",
     "changeTopic": "Change topic",
-    "turnOff": "Turn off",
-    "errors": {
-      "ntfyDisabled": "ntfy notifications aren't enabled on this server.",
-      "ntfyTopicMissing": "Choose a topic first.",
-      "ntfyUnreachable": "The ntfy server couldn't be reached. Ask your admin.",
-      "ntfyRejected": "The ntfy server refused the message. Ask your admin."
-    }
+    "turnOff": "Turn off"
   }
 }

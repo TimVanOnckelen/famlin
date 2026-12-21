@@ -4,6 +4,7 @@ exports.NTFY_TOPIC_PATTERN = void 0;
 exports.fetchNtfyConfig = fetchNtfyConfig;
 exports.sendNtfyTest = sendNtfyTest;
 exports.ntfyTopicFromBytes = ntfyTopicFromBytes;
+exports.ntfyServerHost = ntfyServerHost;
 exports.ntfyTopicUrl = ntfyTopicUrl;
 exports.ntfySubscribeLink = ntfySubscribeLink;
 const client_1 = require("./client");
@@ -12,9 +13,7 @@ async function fetchNtfyConfig() {
     const res = await client_1.api.get('/notifications/ntfy');
     return res.data;
 }
-// Publishes a test notification to the member's topic. Rejects with the
-// server's `code` (`ntfyDisabled`, `ntfyTopicMissing`, `ntfyUnreachable`,
-// `ntfyRejected`) in the axios error's response body.
+// Rejects with a translated `error` (and a `code`) in the response body.
 async function sendNtfyTest() {
     // requires-feature: ntfyNotifications
     await client_1.api.post('/notifications/ntfy/test');
@@ -33,6 +32,15 @@ function ntfyTopicFromBytes(bytes) {
     for (let i = 0; i < 20; i++)
         suffix += TOPIC_ALPHABET[bytes[i] % TOPIC_ALPHABET.length];
     return `famlin-${suffix}`;
+}
+// The server's host, for display ("sent through ntfy.example.com").
+function ntfyServerHost(serverUrl) {
+    try {
+        return new URL(serverUrl).host;
+    }
+    catch {
+        return serverUrl;
+    }
 }
 // The topic's page on the ntfy server (the ntfy web app subscribes from it).
 function ntfyTopicUrl(serverUrl, topic) {

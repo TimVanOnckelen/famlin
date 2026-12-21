@@ -936,12 +936,6 @@
     "testSent": "测试已发送，应会出现在 ntfy 应用中。",
     "testFailed": "无法发送测试。",
     "changeTopic": "更改主题",
-    "turnOff": "关闭",
-    "errors": {
-      "ntfyDisabled": "此服务器未启用 ntfy 通知。",
-      "ntfyTopicMissing": "请先选择一个主题。",
-      "ntfyUnreachable": "无法连接 ntfy 服务器，请联系管理员。",
-      "ntfyRejected": "ntfy 服务器拒绝了该消息，请联系管理员。"
-    }
+    "turnOff": "关闭"
   }
 }

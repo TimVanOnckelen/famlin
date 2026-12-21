@@ -6,6 +6,7 @@ import { fetchNtfyConfig, sendNtfyTest, updateMe } from '@famlin/api-client'
 
 import { NtfySection } from '@/components/NtfySection'
 import { resetServerFeatureCache } from '@/utils/serverFeatures'
+import { useAuthStore } from '@/stores/authStore'
 
 jest.mock('react-i18next', () => ({
   ...jest.requireActual('react-i18next'),
@@ -35,6 +36,7 @@ function renderSection(features: string[] = ['ntfyNotifications']) {
 let alert: jest.SpyInstance
 beforeEach(() => {
   resetServerFeatureCache()
+  useAuthStore.setState({ user: { id: 'u1', ntfyTopic: null } as never })
   alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
 })
 afterEach(() => {
@@ -49,17 +51,14 @@ it('is hidden, and never asks for the config, on a server without ntfyNotificati
 })
 
 it('is hidden while the admin has ntfy off', async () => {
-  jest.mocked(fetchNtfyConfig).mockResolvedValue({ enabled: false, serverUrl: null, topic: null })
+  jest.mocked(fetchNtfyConfig).mockResolvedValue({ enabled: false, serverUrl: null })
   await renderSection()
   await waitFor(() => expect(fetchNtfyConfig).toHaveBeenCalled())
   expect(screen.queryByText('profile.ntfy.title')).toBeNull()
 })
 
 it('sets up a random topic, then opens the ntfy app and sends a test', async () => {
-  jest
-    .mocked(fetchNtfyConfig)
-    .mockResolvedValueOnce({ enabled: true, serverUrl: 'https://ntfy.example.com', topic: null })
-    .mockResolvedValue({ enabled: true, serverUrl: 'https://ntfy.example.com', topic: 'famlin-saved' })
+  jest.mocked(fetchNtfyConfig).mockResolvedValue({ enabled: true, serverUrl: 'https://ntfy.example.com' })
   jest.mocked(updateMe).mockResolvedValue({ id: 'u1', ntfyTopic: 'famlin-saved' } as any)
   jest.mocked(sendNtfyTest).mockResolvedValue()
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)

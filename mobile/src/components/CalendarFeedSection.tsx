@@ -16,7 +16,6 @@ import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { formatDateTime } from '@/i18n/utils'
 import { profileSectionStyles } from '@/components/profileSectionStyles'
 import { Surface } from '@/components/style/Surface'
-import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 
 export const CALENDAR_FEED_QUERY_KEY = ['calendar-feed'] as const
@@ -213,50 +212,22 @@ const styles = StyleSheet.create({
   loading: {
     alignSelf: 'flex-start',
   },
-  block: {
-    gap: 10,
-  },
+  block: profileSectionStyles.block,
   onceNotice: {
     fontFamily: fonts.bold,
     fontSize: 13,
     lineHeight: 19,
     color: colors.textTitle,
   },
-  url: {
-    fontFamily: fonts.semibold,
-    fontSize: 13,
-    color: colors.textTitle,
-    padding: 12,
-    borderRadius: radii.input,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
-  },
+  url: profileSectionStyles.url,
   meta: {
     fontFamily: fonts.semibold,
     fontSize: 13,
     color: colors.textMuted,
   },
-  help: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.textMuted,
-  },
-  primaryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: radii.pill,
-    backgroundColor: colors.primary,
-  },
-  primaryButtonText: {
-    fontFamily: fonts.extrabold,
-    fontSize: 15,
-    color: colors.white,
-  },
+  help: profileSectionStyles.help,
+  primaryButton: profileSectionStyles.primaryButton,
+  primaryButtonText: profileSectionStyles.primaryButtonText,
   outlineButton: profileSectionStyles.outlineButton,
   outlineButtonText: profileSectionStyles.outlineButtonText,
   dangerButton: {
@@ -266,12 +237,6 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 12,
   },
-  dangerButtonText: {
-    fontFamily: fonts.extrabold,
-    fontSize: 15,
-    color: colors.danger,
-  },
-  disabled: {
-    opacity: 0.6,
-  },
+  dangerButtonText: profileSectionStyles.dangerButtonText,
+  disabled: profileSectionStyles.disabled,
 })

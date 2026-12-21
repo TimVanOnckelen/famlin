@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { NTFY_TOPIC_PATTERN, ntfySubscribeLink, ntfyTopicFromBytes, ntfyTopicUrl } from '../ntfy'
+import { NTFY_TOPIC_PATTERN, ntfyServerHost, ntfySubscribeLink, ntfyTopicFromBytes, ntfyTopicUrl } from '../ntfy'
 
 describe('ntfy helpers', () => {
   it('builds a valid, prefixed topic from random bytes', () => {
@@ -17,5 +17,6 @@ describe('ntfy helpers', () => {
       'ntfy://192.168.1.5:8080/ntfy/famlin-abc?secure=false'
     )
     expect(ntfySubscribeLink('not a url', 'x')).toBeNull()
+    expect(ntfyServerHost('https://ntfy.example.com/')).toBe('ntfy.example.com')
   })
 })

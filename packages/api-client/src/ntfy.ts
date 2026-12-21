@@ -1,17 +1,12 @@
 import { api } from './client'
 
-// ntfy (https://ntfy.sh), the alternative to Expo push for self-hosters
-// (server feature `ntfyNotifications`): the server publishes every
-// notification the member would get as a push to their own topic on the
-// admin's ntfy server, and the member reads it in the ntfy app. The topic is
-// set with updateMe({ ntfyTopic }).
+// ntfy, the self-hostable alternative to push (server feature
+// `ntfyNotifications`). The member's topic is `User.ntfyTopic`, set with
+// updateMe({ ntfyTopic }) — session only, an API token gets a 403.
 export interface NtfyConfig {
-  /** Whether the admin turned ntfy on. */
   enabled: boolean
   /** The ntfy server to subscribe on; null while disabled. */
   serverUrl: string | null
-  /** The member's own topic; null = not subscribed. */
-  topic: string | null
 }
 
 export async function fetchNtfyConfig(): Promise<NtfyConfig> {
@@ -20,9 +15,7 @@ export async function fetchNtfyConfig(): Promise<NtfyConfig> {
   return res.data
 }
 
-// Publishes a test notification to the member's topic. Rejects with the
-// server's `code` (`ntfyDisabled`, `ntfyTopicMissing`, `ntfyUnreachable`,
-// `ntfyRejected`) in the axios error's response body.
+// Rejects with a translated `error` (and a `code`) in the response body.
 export async function sendNtfyTest(): Promise<void> {
   // requires-feature: ntfyNotifications
   await api.post('/notifications/ntfy/test')
@@ -42,6 +35,15 @@ export function ntfyTopicFromBytes(bytes: Uint8Array): string {
   let suffix = ''
   for (let i = 0; i < 20; i++) suffix += TOPIC_ALPHABET[bytes[i] % TOPIC_ALPHABET.length]
   return `famlin-${suffix}`
+}
+
+// The server's host, for display ("sent through ntfy.example.com").
+export function ntfyServerHost(serverUrl: string): string {
+  try {
+    return new URL(serverUrl).host
+  } catch {
+    return serverUrl
+  }
 }
 
 // The topic's page on the ntfy server (the ntfy web app subscribes from it).

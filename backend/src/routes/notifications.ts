@@ -7,25 +7,15 @@ import { getAllSettings } from '../services/settings.js'
 import { ntfyTitle, publishToNtfy } from '../services/notificationChannels/ntfy.js'
 
 export default async function notificationRoutes(fastify: FastifyInstance) {
-  // ntfy, the alternative to Expo push (services/notificationChannels/ntfy.ts):
-  // whether the admin turned it on, the server members subscribe on, and the
-  // caller's own topic. Authenticated rather than part of the public
-  // /api/auth/notification-config, so the server address isn't advertised to
-  // anyone who asks. The topic itself is set with PATCH /api/auth/me.
-  fastify.get('/ntfy', { preHandler: [fastify.authenticate] }, async (request) => {
-    const settings = await getAllSettings()
-    const user = await prisma.user.findUnique({ where: { id: request.user!.id }, select: { ntfyTopic: true } })
-    const enabled = settings.ntfyEnabled && !!settings.ntfyServerUrl
-    return {
-      enabled,
-      serverUrl: enabled ? settings.ntfyServerUrl : null,
-      topic: user?.ntfyTopic ?? null,
-    }
+  // ntfy (services/notificationChannels/ntfy.ts). Authenticated, unlike the
+  // public /api/auth/notification-config, so the server address isn't
+  // advertised to anyone. The member's topic is on /api/auth/me.
+  fastify.get('/ntfy', { preHandler: [fastify.authenticate] }, async () => {
+    const { ntfyEnabled, ntfyServerUrl } = await getAllSettings()
+    return { enabled: ntfyEnabled, serverUrl: ntfyEnabled ? ntfyServerUrl : null }
   })
 
-  // Sends a test notification to the caller's own topic, so a member can
-  // check their subscription. Per-user rate limit (a preHandler after
-  // authenticate, like GET /api/auth/me/export).
+  // A test to the caller's own topic; per-user limit (preHandler, like /me/export).
   fastify.post(
     '/ntfy/test',
     {
@@ -43,7 +33,7 @@ export default async function notificationRoutes(fastify: FastifyInstance) {
       const t = getT(request)
       const settings = await getAllSettings()
       const user = await prisma.user.findUnique({ where: { id: request.user!.id }, select: { ntfyTopic: true } })
-      if (!settings.ntfyEnabled || !settings.ntfyServerUrl) {
+      if (!settings.ntfyEnabled) {
         return reply.status(400).send({ error: t('errors.ntfyDisabled'), code: 'ntfyDisabled' })
       }
       if (!user?.ntfyTopic) {
@@ -53,7 +43,6 @@ export default async function notificationRoutes(fastify: FastifyInstance) {
         topic: user.ntfyTopic,
         title: ntfyTitle(settings),
         message: i18n.getFixedT(settings.defaultLanguage)('notifications.ntfyTest'),
-        tags: ['white_check_mark'],
       })
       if (!result.ok) {
         // 502, never 401/403: clients treat those as "this session is gone".

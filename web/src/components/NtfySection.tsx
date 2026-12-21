@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import axios from 'axios'
 import {
   fetchNtfyConfig,
   NTFY_TOPIC_PATTERN,
   ntfySubscribeLink,
   ntfyTopicFromBytes,
+  ntfyServerHost,
   ntfyTopicUrl,
   sendNtfyTest,
   serverSupports,
@@ -19,26 +20,23 @@ import './CalendarFeedSection.css'
 
 export const NTFY_CONFIG_QUERY_KEY = ['ntfy-config'] as const
 
-// The `code`s POST /api/notifications/ntfy/test answers with.
-const TEST_ERROR_CODES: unknown[] = ['ntfyDisabled', 'ntfyTopicMissing', 'ntfyUnreachable', 'ntfyRejected']
-
 function randomTopic(): string {
   return ntfyTopicFromBytes(crypto.getRandomValues(new Uint8Array(20)))
 }
 
-// ntfy, the alternative to Expo push for self-hosters (server feature
-// `ntfyNotifications`): the member picks a topic on the admin's ntfy server
-// and subscribes to it in the ntfy app. It follows the push toggles above.
-// Hidden on servers without the feature or while the admin has it off.
+// ntfy (server feature `ntfyNotifications`): the member picks a topic on the
+// admin's ntfy server and subscribes to it in the ntfy app. Hidden on older
+// servers and while the admin has it off.
 export function NtfySection({
+  user,
   serverInfo,
   onUserUpdated,
 }: {
+  user: User
   serverInfo: ServerInfo | null | undefined
   onUserUpdated: (user: User) => void
 }) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const supported = serverSupports(serverInfo, 'ntfyNotifications')
   const [draft, setDraft] = useState<string | null>(null)
   const [testResult, setTestResult] = useState<'ok' | string | null>(null)
@@ -52,16 +50,16 @@ export function NtfySection({
       onUserUpdated(user)
       setDraft(null)
       setTestResult(null)
-      queryClient.invalidateQueries({ queryKey: NTFY_CONFIG_QUERY_KEY })
     },
   })
 
   const test = useMutation({
     mutationFn: sendNtfyTest,
     onSuccess: () => setTestResult('ok'),
+    // The server's message is already translated (Accept-Language).
     onError: (error) => {
-      const code = axios.isAxiosError(error) ? error.response?.data?.code : undefined
-      setTestResult(TEST_ERROR_CODES.includes(code) ? `ntfy.errors.${code}` : 'ntfy.testFailed')
+      const message = axios.isAxiosError(error) ? error.response?.data?.error : undefined
+      setTestResult(typeof message === 'string' ? message : t('ntfy.testFailed'))
     },
   })
 
@@ -69,22 +67,15 @@ export function NtfySection({
   if (!supported || !config?.enabled || !config.serverUrl) return null
 
   const serverUrl = config.serverUrl
-  const topic = config.topic
+  const topic = user.ntfyTopic ?? null
   const editing = draft !== null
   const draftValid = draft !== null && NTFY_TOPIC_PATTERN.test(draft.trim())
   const appLink = topic ? ntfySubscribeLink(serverUrl, topic) : null
-  const host = (() => {
-    try {
-      return new URL(serverUrl).host
-    } catch {
-      return serverUrl
-    }
-  })()
 
   return (
     <section className="profile-section">
       <h2 className="profile-section-title">{t('ntfy.title')}</h2>
-      <p className="profile-setting-desc">{t('ntfy.description', { host })}</p>
+      <p className="profile-setting-desc">{t('ntfy.description', { host: ntfyServerHost(serverUrl) })}</p>
 
       {saveTopic.isError && (
         <div className="profile-error" role="alert">
@@ -166,7 +157,7 @@ export function NtfySection({
           </div>
           {testResult && (
             <p className="profile-setting-desc" role="status">
-              {testResult === 'ok' ? t('ntfy.testSent') : t(testResult)}
+              {testResult === 'ok' ? t('ntfy.testSent') : testResult}
             </p>
           )}
         </>

@@ -965,6 +965,12 @@ export default async function authRoutes(fastify: FastifyInstance) {
     }
     // Only a theme the admin currently offers can be picked; null goes back
     // to the server default (issue #542).
+    // Where a member's notifications go is a delivery destination like the
+    // email address: a leaked API token must not be able to redirect them to
+    // a topic of its own, where they'd keep arriving after revocation.
+    if (body.ntfyTopic !== undefined && request.authMethod !== 'session') {
+      return reply.status(403).send({ error: t('errors.sessionRequired') })
+    }
     if (body.uiTheme && !(await getThemeConfig()).offered.includes(body.uiTheme)) {
       return reply.status(400).send({ error: getT(request)('errors.themeNotOffered'), code: 'themeNotOffered' })
     }
@@ -1138,7 +1144,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
       // ntfy (feature `ntfyNotifications`) follows the push preferences, so
       // clients show those toggles while either channel is on. The server
       // address itself is only on the authenticated GET /api/notifications/ntfy.
-      ntfyEnabled: settings.ntfyEnabled && !!settings.ntfyServerUrl,
+      ntfyEnabled: settings.ntfyEnabled,
     }
   })
 

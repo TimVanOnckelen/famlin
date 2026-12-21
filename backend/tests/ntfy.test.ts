@@ -96,7 +96,6 @@ describe('ntfy channel', () => {
         title: 'Famlin',
         message: 'Grandma shared a post',
         click: `https://famlin.example.com/posts/${post.id}`,
-        tags: ['house'],
       },
       expect.objectContaining({ topic: 'famlin-topic-2' }),
     ])
@@ -212,14 +211,32 @@ describe('member ntfy routes', () => {
     expect(cleared.json().ntfyTopic).toBeNull()
   })
 
+  it('refuses a topic change through an API token', async () => {
+    const user = await createUser()
+    const created = await app.inject({
+      method: 'POST',
+      url: '/api/api-tokens',
+      headers: authHeader(user),
+      payload: { name: 'script' },
+    })
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/api/auth/me',
+      headers: { authorization: `Bearer ${created.json().token}` },
+      payload: { ntfyTopic: 'attacker-topic' },
+    })
+    expect(res.statusCode).toBe(403)
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).ntfyTopic).toBeNull()
+  })
+
   it('reports the config, with the server address only while enabled', async () => {
     const user = await createUser()
     await prisma.user.update({ where: { id: user.id }, data: { ntfyTopic: 'famlin-mine' } })
     const get = () => app.inject({ method: 'GET', url: '/api/notifications/ntfy', headers: authHeader(user) })
 
-    expect((await get()).json()).toEqual({ enabled: false, serverUrl: null, topic: 'famlin-mine' })
+    expect((await get()).json()).toEqual({ enabled: false, serverUrl: null })
     await updateSettings({ ntfyEnabled: true, ntfyServerUrl: 'https://ntfy.example.com' })
-    expect((await get()).json()).toEqual({ enabled: true, serverUrl: 'https://ntfy.example.com', topic: 'famlin-mine' })
+    expect((await get()).json()).toEqual({ enabled: true, serverUrl: 'https://ntfy.example.com' })
 
     const anonymous = await app.inject({ method: 'GET', url: '/api/notifications/ntfy' })
     expect(anonymous.statusCode).toBe(401)

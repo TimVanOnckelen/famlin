@@ -544,12 +544,6 @@
       "testFailed": "No se pudo enviar la prueba.",
       "changeTopic": "Cambiar tema",
       "turnOff": "Desactivar",
-      "errors": {
-        "ntfyDisabled": "Las notificaciones de ntfy no están activadas en este servidor.",
-        "ntfyTopicMissing": "Elige primero un tema.",
-        "ntfyUnreachable": "No se pudo contactar con el servidor de ntfy. Consulta a tu administrador.",
-        "ntfyRejected": "El servidor de ntfy rechazó el mensaje. Consulta a tu administrador."
-      },
       "openFailedTitle": "No se encontró la app de ntfy",
       "openFailedMessage": "Instala la app de ntfy y luego añade una suscripción con este servidor y tema."
     }

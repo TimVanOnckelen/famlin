@@ -217,7 +217,7 @@ export async function getIntegrationsOverview(options: { check?: boolean } = {})
 
   // ntfy has no connection check: publishing needs a member's topic, so
   // members test it from their profile (POST /api/notifications/ntfy/test).
-  add('ntfy', settings.ntfyEnabled && !!settings.ntfyServerUrl, null, [], {
+  add('ntfy', settings.ntfyEnabled, null, [], {
     serverHost: safeHost(settings.ntfyServerUrl),
     subscribers: ntfySubscribers,
   })

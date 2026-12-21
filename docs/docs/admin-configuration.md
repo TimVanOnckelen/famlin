@@ -152,7 +152,8 @@ When the server's [public address](#first-login) is set, tapping an ntfy notific
 Privacy:
 
 - The notification text (who did what, and the first words of a post or comment) passes through the ntfy server. On the public `ntfy.sh`, anyone who knows a topic name can read its messages. Famlin suggests a long random topic name, but for full privacy run your own ntfy server, ideally with [access control](https://docs.ntfy.sh/config/#access-control) so only your access token can publish and members subscribe with their own ntfy account.
-- Famlin only ever sends to the server you configure here. Members choose a topic, never a server.
+- Famlin only ever sends to the server you configure here. Members choose a topic, never a server, and changing a topic needs a signed-in session (an API token can't redirect someone's notifications).
+- The public `ntfy.sh` limits how many messages one address may publish for free, and Famlin sends one message per member. With an active family that limit can be reached within a day, after which messages are dropped (the server log shows `ntfy publish failed (ntfyRejected 429)`). For more than a few members, run your own server or use an ntfy.sh account's access token.
 - The iOS ntfy app gets instant notifications only from `ntfy.sh`, or from a self-hosted server that sets `upstream-base-url: "https://ntfy.sh"` (only a hash of the topic is forwarded, never the message). Android needs nothing extra.
 
 ## Media integrations

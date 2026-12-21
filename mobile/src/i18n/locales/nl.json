@@ -544,12 +544,6 @@
       "testFailed": "De test kon niet worden verstuurd.",
       "changeTopic": "Topic wijzigen",
       "turnOff": "Uitzetten",
-      "errors": {
-        "ntfyDisabled": "ntfy-meldingen zijn niet ingeschakeld op deze server.",
-        "ntfyTopicMissing": "Kies eerst een topic.",
-        "ntfyUnreachable": "De ntfy-server is niet bereikbaar. Vraag het je beheerder.",
-        "ntfyRejected": "De ntfy-server weigerde het bericht. Vraag het je beheerder."
-      },
       "openFailedTitle": "ntfy-app niet gevonden",
       "openFailedMessage": "Installeer de ntfy-app en voeg dan een abonnement toe met deze server en dit topic."
     }

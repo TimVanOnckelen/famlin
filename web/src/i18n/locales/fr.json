@@ -936,12 +936,6 @@
     "testSent": "Test envoyé — il devrait apparaître dans l'app ntfy.",
     "testFailed": "Impossible d'envoyer le test.",
     "changeTopic": "Changer de sujet",
-    "turnOff": "Désactiver",
-    "errors": {
-      "ntfyDisabled": "Les notifications ntfy ne sont pas activées sur ce serveur.",
-      "ntfyTopicMissing": "Choisis d'abord un sujet.",
-      "ntfyUnreachable": "Le serveur ntfy est injoignable. Demande à ton administrateur.",
-      "ntfyRejected": "Le serveur ntfy a refusé le message. Demande à ton administrateur."
-    }
+    "turnOff": "Désactiver"
   }
 }

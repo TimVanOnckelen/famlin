@@ -416,7 +416,8 @@ paths:
                     The member's ntfy topic on the admin's ntfy server, or
                     `null` to stop ntfy notifications. On a public ntfy
                     server anyone who knows the topic can read it, so clients
-                    suggest a long random one. Server feature
+                    suggest a long random one. Changing it needs a signed-in
+                    session: an API token gets a 403. Server feature
                     `ntfyNotifications`.
                   example: famlin-k3v9x0q2m7d1p8s4w6zt
       responses:
@@ -3597,7 +3598,7 @@ paths:
         `PATCH /api/auth/me` (`ntfyTopic`). Server feature `ntfyNotifications`.
       responses:
         '200':
-          description: Whether ntfy is on, where to subscribe, and your topic
+          description: Whether ntfy is on and where to subscribe (your topic is `ntfyTopic` on `GET /api/auth/me`)
           content:
             application/json:
               schema:
@@ -3609,11 +3610,7 @@ paths:
                     nullable: true
                     description: The ntfy server to subscribe on; `null` while ntfy is off.
                     example: https://ntfy.sh
-                  topic:
-                    type: string
-                    nullable: true
-                    example: famlin-k3v9x0q2m7d1p8s4w6zt
-                required: [enabled, serverUrl, topic]
+                required: [enabled, serverUrl]
         '401':
           $ref: '#/components/responses/Unauthorized'
 

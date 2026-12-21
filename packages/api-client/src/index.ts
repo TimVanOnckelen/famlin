@@ -323,6 +323,7 @@ export {
   NTFY_TOPIC_PATTERN,
   ntfyTopicFromBytes,
   ntfyTopicUrl,
+  ntfyServerHost,
   ntfySubscribeLink,
 } from './ntfy'
 

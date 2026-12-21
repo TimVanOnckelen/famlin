@@ -340,7 +340,7 @@ export function ProfilePage({
           </section>
         )}
 
-        <NtfySection serverInfo={serverInfo} onUserUpdated={updateUser} />
+        <NtfySection user={user} serverInfo={serverInfo} onUserUpdated={updateUser} />
 
         <AppearanceSummary user={user} serverInfo={serverInfo} onOpenThemes={onOpenThemes} />
 

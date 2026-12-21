@@ -10,7 +10,7 @@ import {
   Share,
   TextInput,
 } from 'react-native'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import * as Crypto from 'expo-crypto'
 import {
@@ -18,6 +18,7 @@ import {
   NTFY_TOPIC_PATTERN,
   ntfySubscribeLink,
   ntfyTopicFromBytes,
+  ntfyServerHost,
   ntfyTopicUrl,
   sendNtfyTest,
   updateMe,
@@ -29,25 +30,18 @@ import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { useAuthStore } from '@/stores/authStore'
 import { profileSectionStyles } from '@/components/profileSectionStyles'
 import { Surface } from '@/components/style/Surface'
-import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 
 export const NTFY_CONFIG_QUERY_KEY = ['ntfy-config'] as const
 
-// The `code`s POST /api/notifications/ntfy/test answers with.
-const TEST_ERROR_CODES: unknown[] = ['ntfyDisabled', 'ntfyTopicMissing', 'ntfyUnreachable', 'ntfyRejected']
-
 const randomTopic = () => ntfyTopicFromBytes(Crypto.getRandomBytes(20))
 
-// ntfy, the alternative to Expo push for self-hosters (server feature
-// `ntfyNotifications`), under the notification toggles it follows: the
-// member picks a topic on the admin's ntfy server and subscribes to it in the
-// ntfy app. Hidden unless the server says it's supported and the admin has
-// it on. Mirrors web's NtfySection.
+// ntfy (server feature `ntfyNotifications`), under the notification toggles
+// it follows: the member picks a topic on the admin's ntfy server and
+// subscribes to it in the ntfy app. Mirrors web's NtfySection.
 export function NtfySection() {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
-  const updateUser = useAuthStore((s) => s.updateUser)
+  const { user, updateUser } = useAuthStore()
   const supported = useServerFeatureSupport('ntfyNotifications') === 'supported'
   const [draft, setDraft] = useState<string | null>(null)
 
@@ -58,7 +52,6 @@ export function NtfySection() {
     onSuccess: (user) => {
       updateUser(user)
       setDraft(null)
-      queryClient.invalidateQueries({ queryKey: NTFY_CONFIG_QUERY_KEY })
     },
     onError: () => Alert.alert(t('common.error'), t('profile.ntfy.saveFailed')),
   })
@@ -66,26 +59,15 @@ export function NtfySection() {
   const test = useMutation({
     mutationFn: sendNtfyTest,
     onSuccess: () => Alert.alert(t('profile.ntfy.title'), t('profile.ntfy.testSent')),
-    onError: (err: any) => {
-      const code = err?.response?.data?.code
-      Alert.alert(
-        t('common.error'),
-        TEST_ERROR_CODES.includes(code) ? t(`profile.ntfy.errors.${code}`) : t('profile.ntfy.testFailed')
-      )
-    },
+    // The server's message is already translated (Accept-Language).
+    onError: (err: any) => Alert.alert(t('common.error'), err?.response?.data?.error || t('profile.ntfy.testFailed')),
   })
 
   if (!supported || !config?.enabled || !config.serverUrl) return null
 
   const serverUrl = config.serverUrl
-  const topic = config.topic
+  const topic = user?.ntfyTopic ?? null
   const draftValid = draft !== null && NTFY_TOPIC_PATTERN.test(draft.trim())
-  let host = serverUrl
-  try {
-    host = new URL(serverUrl).host
-  } catch {
-    // keep the raw address
-  }
 
   const openInApp = async (link: string) => {
     try {
@@ -98,7 +80,7 @@ export function NtfySection() {
   return (
     <Surface variant="section" style={styles.section}>
       <Text style={styles.sectionTitle}>{t('profile.ntfy.title')}</Text>
-      <Text style={styles.description}>{t('profile.ntfy.description', { host })}</Text>
+      <Text style={styles.description}>{t('profile.ntfy.description', { host: ntfyServerHost(serverUrl) })}</Text>
 
       {draft !== null ? (
         <View style={styles.block}>
@@ -201,68 +183,28 @@ const styles = StyleSheet.create({
   section: profileSectionStyles.section,
   sectionTitle: profileSectionStyles.sectionTitle,
   description: profileSectionStyles.sectionDescription,
-  block: {
-    gap: 10,
-  },
+  block: profileSectionStyles.block,
+  url: profileSectionStyles.url,
+  help: profileSectionStyles.help,
+  primaryButton: profileSectionStyles.primaryButton,
+  primaryButtonText: profileSectionStyles.primaryButtonText,
+  outlineButton: profileSectionStyles.outlineButton,
+  outlineButtonText: profileSectionStyles.outlineButtonText,
+  dangerButtonText: profileSectionStyles.dangerButtonText,
+  disabled: profileSectionStyles.disabled,
   label: {
     fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.textTitle,
   },
   input: {
-    fontFamily: fonts.semibold,
+    ...profileSectionStyles.url,
     fontSize: 14,
-    color: colors.textTitle,
-    paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: radii.input,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
   },
-  url: {
-    fontFamily: fonts.semibold,
-    fontSize: 13,
-    color: colors.textTitle,
-    padding: 12,
-    borderRadius: radii.input,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
-  },
-  help: {
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colors.textMuted,
-  },
-  primaryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: radii.pill,
-    backgroundColor: colors.primary,
-  },
-  primaryButtonText: {
-    fontFamily: fonts.extrabold,
-    fontSize: 15,
-    color: colors.white,
-  },
-  outlineButton: profileSectionStyles.outlineButton,
-  outlineButtonText: profileSectionStyles.outlineButtonText,
   plainButton: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 10,
-  },
-  dangerButtonText: {
-    fontFamily: fonts.extrabold,
-    fontSize: 15,
-    color: colors.danger,
-  },
-  disabled: {
-    opacity: 0.6,
   },
 })
