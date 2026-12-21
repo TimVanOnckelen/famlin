@@ -526,7 +526,33 @@
     },
     "account": "Conta",
     "about": "Sobre",
-    "devicesShort": "Dispositivos"
+    "devicesShort": "Dispositivos",
+    "ntfy": {
+      "title": "Notificações ntfy",
+      "description": "Receba suas notificações no app ntfy em vez das (ou junto com as) notificações push do app Famlin. Elas seguem as configurações de push acima e são enviadas por {{host}}.",
+      "setUp": "Configurar ntfy",
+      "topicLabel": "Seu tópico ntfy",
+      "topicHint": "Letras, números, - e _ (máx. 64). Qualquer pessoa que conheça o tópico pode lê-lo no servidor ntfy, então mantenha o nome aleatório, a menos que tenha um motivo.",
+      "randomTopic": "Novo nome aleatório",
+      "save": "Salvar tópico",
+      "saveFailed": "Não foi possível salvar o tópico. Tente novamente.",
+      "subscribeTo": "Inscreva-se neste tópico no app ntfy",
+      "subscribeHint": "No app ntfy, adicione uma inscrição com este servidor e tópico (para um servidor diferente de ntfy.sh, escolha \"Usar outro servidor\").",
+      "openInApp": "Abrir no app ntfy",
+      "sendTest": "Enviar teste",
+      "testSent": "Teste enviado — deve aparecer no app ntfy.",
+      "testFailed": "Não foi possível enviar o teste.",
+      "changeTopic": "Alterar tópico",
+      "turnOff": "Desativar",
+      "errors": {
+        "ntfyDisabled": "As notificações ntfy não estão ativadas neste servidor.",
+        "ntfyTopicMissing": "Escolha primeiro um tópico.",
+        "ntfyUnreachable": "Não foi possível acessar o servidor ntfy. Fale com o administrador.",
+        "ntfyRejected": "O servidor ntfy recusou a mensagem. Fale com o administrador."
+      },
+      "openFailedTitle": "App ntfy não encontrado",
+      "openFailedMessage": "Instale o app ntfy e depois adicione uma inscrição com este servidor e tópico."
+    }
   },
   "tabs": {
     "feed": "Feed",

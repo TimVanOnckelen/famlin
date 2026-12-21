@@ -74,6 +74,12 @@ export interface ServerSettings {
   smtpFrom: string
   pushNotificationsEnabled: boolean
   emailNotificationsEnabled: boolean
+  // ntfy, the alternative to Expo push: members subscribe with their own
+  // topic on this server. '' = the public https://ntfy.sh.
+  ntfyEnabled: boolean
+  ntfyServerUrl: string
+  ntfyAccessToken: string | null
+  ntfyAccessTokenSet: boolean
   immichServerUrl: string
   immichApiKey: string | null
   immichApiKeySet: boolean
@@ -146,7 +152,7 @@ export interface JobStatus {
 }
 
 // GET /api/admin/integrations (backend/src/services/integrations.ts).
-export type IntegrationId = 'immich' | 'local' | 'sso' | 'apple' | 'email' | 'push' | 'storage'
+export type IntegrationId = 'immich' | 'local' | 'sso' | 'apple' | 'email' | 'push' | 'ntfy' | 'storage'
 export type IntegrationState = 'off' | 'ok' | 'attention' | 'failing'
 export type IntegrationIssue =
   | 'checkFailed'

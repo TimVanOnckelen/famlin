@@ -1001,7 +1001,8 @@
       "apple": "Entrar com a Apple",
       "email": "E-mail",
       "push": "Notificações push",
-      "storage": "Armazenamento de mídia"
+      "storage": "Armazenamento de mídia",
+      "ntfy": "ntfy"
     },
     "state": {
       "off": "Não configurado",
@@ -1036,7 +1037,9 @@
       "albums_one": "{{count}} álbum associado",
       "albums_other": "{{count}} álbuns associados",
       "push_one": "{{count}} dispositivo · {{delivered}} entregues, {{failed}} com falha em 7 dias",
-      "push_other": "{{count}} dispositivos · {{delivered}} entregues, {{failed}} com falha em 7 dias"
+      "push_other": "{{count}} dispositivos · {{delivered}} entregues, {{failed}} com falha em 7 dias",
+      "ntfy_one": "{{count}} membro inscrito · {{host}}",
+      "ntfy_other": "{{count}} membros inscritos · {{host}}"
     },
     "tabs": {
       "connection": "Conexão",
@@ -1082,7 +1085,18 @@
       "email": "A verificação a cada hora que envia e-mail aos administradores sobre problemas."
     },
     "testing": "Testando…",
-    "testFailed": "Não foi possível executar o teste."
+    "testFailed": "Não foi possível executar o teste.",
+    "ntfy": {
+      "desc": "Uma alternativa ao push da Expo que não depende da Expo, Google ou Apple: o Famlin publica cada notificação no tópico do próprio membro em um servidor ntfy, e os membros a leem no app ntfy.",
+      "enabled": "Oferecer notificações ntfy",
+      "enabledHint": "Os membros escolhem então um tópico no perfil. O ntfy segue as preferências de push e funciona junto com o push (ou no lugar dele).",
+      "serverUrl": "Servidor ntfy",
+      "serverUrlHint": "Deixe vazio para o ntfy.sh público. Em um servidor público, qualquer pessoa que conheça um tópico pode lê-lo, e o texto da notificação passa por esse servidor: use o seu próprio para privacidade total.",
+      "accessToken": "Token de acesso (opcional)",
+      "accessTokenHint": "Só para um servidor que exige autenticação para publicar (um token com permissão de escrita, tk_…).",
+      "subscribers": "Membros com tópico",
+      "membersTest": "Os membros se inscrevem e enviam a si mesmos uma notificação de teste pelo perfil."
+    }
   },
   "webhooks": {
     "title": "Webhooks",

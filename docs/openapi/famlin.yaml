@@ -408,6 +408,17 @@ paths:
                     that isn't offered is a 400 with `code`
                     `themeNotOffered`. Server feature `uiThemes`.
                   example: famlin
+                ntfyTopic:
+                  type: string
+                  nullable: true
+                  pattern: '^[A-Za-z0-9_-]{1,64}$'
+                  description: |
+                    The member's ntfy topic on the admin's ntfy server, or
+                    `null` to stop ntfy notifications. On a public ntfy
+                    server anyone who knows the topic can read it, so clients
+                    suggest a long random one. Server feature
+                    `ntfyNotifications`.
+                  example: famlin-k3v9x0q2m7d1p8s4w6zt
       responses:
         '200':
           description: Updated user
@@ -811,7 +822,9 @@ paths:
                       `totalCount` on `GET /api/posts/{postId}/comments`),
                       `mapSettings` (`GET /api/maps/config`),
                       `postIdempotency` (`idempotencyKey` on `POST
-                      /api/posts`).
+                      /api/posts`), `ntfyNotifications` (`GET
+                      /api/notifications/ntfy`, `ntfyTopic` on `PATCH
+                      /api/auth/me`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
                     type: object
@@ -990,6 +1003,13 @@ paths:
                 properties:
                   pushEnabled: { type: boolean }
                   emailEnabled: { type: boolean }
+                  ntfyEnabled:
+                    type: boolean
+                    description: |
+                      Whether the admin offers ntfy notifications (server
+                      feature `ntfyNotifications`; absent on older servers).
+                      ntfy follows the push preferences, so clients show those
+                      toggles while push or ntfy is on.
 
   /api/api-tokens:
     get:
@@ -3564,6 +3584,70 @@ paths:
                   count: { type: integer }
         '401':
           $ref: '#/components/responses/Unauthorized'
+
+  /api/notifications/ntfy:
+    get:
+      operationId: getNtfyConfig
+      tags: [Notifications]
+      summary: ntfy notification setup
+      description: |
+        ntfy is the self-hostable alternative to push notifications: the
+        server publishes every notification the member would get as a push to
+        the member's own topic on the admin's ntfy server. Set the topic with
+        `PATCH /api/auth/me` (`ntfyTopic`). Server feature `ntfyNotifications`.
+      responses:
+        '200':
+          description: Whether ntfy is on, where to subscribe, and your topic
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean }
+                  serverUrl:
+                    type: string
+                    nullable: true
+                    description: The ntfy server to subscribe on; `null` while ntfy is off.
+                    example: https://ntfy.sh
+                  topic:
+                    type: string
+                    nullable: true
+                    example: famlin-k3v9x0q2m7d1p8s4w6zt
+                required: [enabled, serverUrl, topic]
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/notifications/ntfy/test:
+    post:
+      operationId: sendNtfyTest
+      tags: [Notifications]
+      summary: Send yourself a test ntfy notification
+      description: |
+        Publishes a test message to your own topic. Rate-limited to 10 per 10
+        minutes per user. Server feature `ntfyNotifications`.
+      responses:
+        '200':
+          description: Published
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '400':
+          description: '`code` `ntfyDisabled` (the admin has ntfy off) or `ntfyTopicMissing` (no topic set yet)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: '`code` `ntfyUnreachable` (the ntfy server could not be reached) or `ntfyRejected` (it refused the message)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /api/notifications/{id}:
     patch:
@@ -6472,6 +6556,12 @@ components:
             The member's chosen theme id, `null` for the server default
             (server feature `uiThemes`). May name a theme that is no longer
             offered: clients then fall back, the value is never rewritten.
+        ntfyTopic:
+          type: string
+          nullable: true
+          description: |
+            The member's ntfy topic, `null` when not subscribed (server
+            feature `ntfyNotifications`). Only ever returned to the member.
 
     ThemeLayout:
       type: object

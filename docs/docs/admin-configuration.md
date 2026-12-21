@@ -43,7 +43,7 @@ All of this is stored in the database, so it survives redeploys of the backend i
 
 ## Integrations
 
-`/admin` → **Integrations** lists every service Famlin connects to, grouped by what it does: **Photos** (Immich, Local folders), **Sign-in** (Single sign-on, Sign in with Apple), **Messages** (Email, Push notifications) and **Storage** (Media storage).
+`/admin` → **Integrations** lists every service Famlin connects to, grouped by what it does: **Photos** (Immich, Local folders), **Sign-in** (Single sign-on, Sign in with Apple), **Messages** (Email, Push notifications, ntfy) and **Storage** (Media storage).
 
 ![The Integrations page](./img/admin-integrations.png)
 
@@ -69,6 +69,7 @@ What each integration covers:
 - **Sign in with Apple**: works without setup; see [Sign in with Apple](#sign-in-with-apple).
 - **Email**: the SMTP **host**, **port**, **username**, **password** and **sender address**, and **Enable email notifications** to turn notification emails on or off for the whole server. Invites and [system alert emails](./managing-users-and-content.md#system-status) to admins are sent whenever SMTP is set up, even with email notifications off. **Check connection** tests the saved settings, so save first. Famlin sends notification emails over at most three SMTP connections at a time, which stays within the connection limits of common mail providers (Gmail, Fastmail, Amazon SES and others) even in large families.
 - **Push notifications**: turn push notifications on or off for the whole server. Members choose per event type in their own profile. The Activity tab shows delivered and failed sends and links to the [push notification log](./managing-users-and-content.md#push-notification-log).
+- **ntfy**: an alternative to push notifications that doesn't depend on Expo, Google or Apple. Off by default; see [ntfy notifications](#ntfy-notifications) below.
 - **Immich** and **Local folders**: see [Media integrations](#media-integrations) below.
 - **Media storage**: where uploaded photos and videos are stored (a Docker volume, a NAS folder or an S3 bucket). It's configured with environment variables, not here; see [Storage](./storage.md). The page shows the storage location and any migration in progress.
 
@@ -121,14 +122,38 @@ Optionally restrict sign-ups with **Allowed email addresses** (`/admin` → Serv
 
 ## Saved secrets
 
-Four settings are credentials for other systems: the OIDC **Client secret**, the **SMTP password**, the Immich **API key** and the optional Immich **Upload key**. Famlin stores them but never shows them again, not in the admin UI and not through the API. A stolen admin session therefore does not also hand over your mail account, your sign-in provider or your photo library.
+Five settings are credentials for other systems: the OIDC **Client secret**, the **SMTP password**, the Immich **API key**, the optional Immich **Upload key** and the optional ntfy **Access token**. Famlin stores them but never shows them again, not in the admin UI and not through the API. A stolen admin session therefore does not also hand over your mail account, your sign-in provider or your photo library.
 
 ![A saved SMTP password shown as "Saved. Type to replace it" with a "Remove saved value" link](./img/admin-saved-secret.png)
 
 - A saved secret shows as **Saved. Type to replace it**. Leave the field empty to keep it.
 - **Remove saved value** deletes it when you save.
-- Changing the address a secret belongs to (the OIDC issuer URL, the SMTP host or the Immich server URL) removes the saved secret unless you enter it again in the same save. Otherwise someone with admin access could point Famlin at a server of their own and collect the secret there.
+- Changing the address a secret belongs to (the OIDC issuer URL, the SMTP host, the Immich server URL or the ntfy server) removes the saved secret unless you enter it again in the same save. Otherwise someone with admin access could point Famlin at a server of their own and collect the secret there.
 - **Test connection** and **Test upload key** for Immich use the saved key only against the saved server URL. To test a different address, type the key.
+
+## ntfy notifications
+
+Push notifications in the Famlin app go through Expo's push service, and from there through Google's and Apple's push services, using the credentials of the official app. A self-hosted server can't replace those. [ntfy](https://ntfy.sh) is an alternative that you can run yourself: Famlin publishes every notification a member would get as a push to that member's own **topic** on an ntfy server, and the member reads it in the free ntfy app (Android, iOS) or the ntfy web app. It also works for members who use only the web app.
+
+To turn it on, open **Integrations → ntfy**:
+
+![The ntfy integration page with the switch, server address and access token](./img/admin-integrations-ntfy.png)
+
+- **Offer ntfy notifications**: off by default. While it's off, members don't see ntfy at all.
+- **ntfy server**: the address of your ntfy server, for example `https://ntfy.example.com` or `http://192.168.1.10:8080`. Leave it empty to use the public `https://ntfy.sh`.
+- **Access token** (optional): only for a server that requires authentication to publish. Create a token with write access in ntfy (`ntfy token add <user>`) and paste the `tk_…` value. It's a [saved secret](#saved-secrets).
+
+The page also shows how many members have chosen a topic. Famlin can't test the server on its own, because publishing needs a topic: once ntfy is on, set up your own topic in your profile and use **Send a test** there.
+
+Members then set it up under **Profile → Notifications → ntfy notifications** (see [Notifications and profile](./notifications-and-profile.mdx#ntfy-notifications)). ntfy follows each member's push preferences, so it reaches them for the same events a push would, and works next to push or instead of it. It's independent of the **Push notifications** switch: you can turn push off and offer only ntfy. The admin's **Resend push notification** action resends the push only.
+
+When the server's [public address](#first-login) is set, tapping an ntfy notification opens the post in the web app.
+
+Privacy:
+
+- The notification text (who did what, and the first words of a post or comment) passes through the ntfy server. On the public `ntfy.sh`, anyone who knows a topic name can read its messages. Famlin suggests a long random topic name, but for full privacy run your own ntfy server, ideally with [access control](https://docs.ntfy.sh/config/#access-control) so only your access token can publish and members subscribe with their own ntfy account.
+- Famlin only ever sends to the server you configure here. Members choose a topic, never a server.
+- The iOS ntfy app gets instant notifications only from `ntfy.sh`, or from a self-hosted server that sets `upstream-base-url: "https://ntfy.sh"` (only a hash of the topic is forwarded, never the message). Android needs nothing extra.
 
 ## Media integrations
 

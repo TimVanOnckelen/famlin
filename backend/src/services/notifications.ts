@@ -174,6 +174,7 @@ async function notify(options: NotifyOptions) {
       pushOnChitchat: true,
       pushOnStory: true,
       pushOnGiftList: true,
+      ntfyTopic: true,
     },
   })
   if (recipients.length === 0) return
@@ -405,6 +406,7 @@ export async function resendPostPush(postId: string, triggeredByAdminId: string)
       pushOnChitchat: true,
       pushOnStory: true,
       pushOnGiftList: true,
+      ntfyTopic: true,
     },
   })
 

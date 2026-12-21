@@ -26,6 +26,7 @@ import { ConnectAppQr } from '@/components/ConnectAppQr'
 import { NavLinkAnchor } from '@/components/NavLinkAnchor'
 import { useNavLinks } from '@/hooks/useNavLinks'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
+import { NtfySection } from '@/components/NtfySection'
 import { AppearanceSummary } from '@/components/AppearanceSummary'
 import { formatDayMonth } from '@/utils/time'
 import { useAuthStore } from '@/stores/authStore'
@@ -85,7 +86,8 @@ export function ProfilePage({
     queryKey: ['notification-config'],
     queryFn: fetchNotificationConfig,
   })
-  const showPush = notificationConfig?.pushEnabled ?? true
+  // ntfy follows the push toggles, so they show while either channel is on.
+  const showPush = (notificationConfig?.pushEnabled ?? true) || !!notificationConfig?.ntfyEnabled
   const showEmail = notificationConfig?.emailEnabled ?? true
 
   // "My gift lists" (issue #307): every gift list the user takes part in.
@@ -337,6 +339,8 @@ export function ProfilePage({
               ))}
           </section>
         )}
+
+        <NtfySection serverInfo={serverInfo} onUserUpdated={updateUser} />
 
         <AppearanceSummary user={user} serverInfo={serverInfo} onOpenThemes={onOpenThemes} />
 

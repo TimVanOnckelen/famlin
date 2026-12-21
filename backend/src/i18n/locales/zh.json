@@ -179,7 +179,11 @@
     "themeTooLarge": "主题文件超过了允许的大小",
     "themeIdTaken": "已存在相同 ID 的主题",
     "themeNotInstalled": "此主题未安装",
-    "themeNoUpdate": "此主题没有更新的版本"
+    "themeNoUpdate": "此主题没有更新的版本",
+    "ntfyDisabled": "此服务器未启用 ntfy 通知",
+    "ntfyTopicMissing": "请先选择一个 ntfy 主题",
+    "ntfyUnreachable": "无法连接 ntfy 服务器",
+    "ntfyRejected": "ntfy 服务器拒绝了该消息"
   },
   "notifications": {
     "newPost": "{{author}} 在 {{group}} 发布了动态：“{{excerpt}}”",
@@ -212,7 +216,8 @@
     "giftListInvite": "{{author}} 将你加入了礼物清单\"{{title}}\"",
     "giftDraw": "你在\"{{title}}\"中的神秘圣诞老人对象已抽好。",
     "giftListUpdated_one": "{{author}} 在\"{{title}}\"中的愿望清单里添加了一个愿望",
-    "giftListUpdated_other": "{{author}} 今天在\"{{title}}\"中的愿望清单里添加了 {{count}} 个愿望"
+    "giftListUpdated_other": "{{author}} 今天在\"{{title}}\"中的愿望清单里添加了 {{count}} 个愿望",
+    "ntfyTest": "测试通知：ntfy 已可用 🎉"
   },
   "chat": {
     "systemMilestoneMessage": "🎂 {{author}} 分享了成长时刻：{{milestoneTag}}",

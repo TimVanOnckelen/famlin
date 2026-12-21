@@ -167,6 +167,7 @@ const userRow = z.object({
   pushOnGiftList: optionalBool,
   // Restored as-is, even an id this server doesn't know: clients fall back.
   uiTheme: z.string().max(100).nullable().optional(),
+  ntfyTopic: z.string().max(64).nullable().optional(),
 })
 
 const groupMemberRow = z.object({ id, groupId: id, userId: id, joinedAt: date, role: groupMemberRoleSchema.optional() })

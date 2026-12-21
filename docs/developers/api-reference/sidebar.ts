@@ -834,6 +834,18 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/get-ntfy-config",
+          label: "ntfy notification setup",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/send-ntfy-test",
+          label: "Send yourself a test ntfy notification",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "api-reference/update-notification",
           label: "Mark a notification read or unread",
           className: "api-method patch",

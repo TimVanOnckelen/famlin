@@ -200,6 +200,7 @@ export interface User {
     pushOnStory?: boolean;
     pushOnGiftList?: boolean;
     uiTheme?: string | null;
+    ntfyTopic?: string | null;
 }
 export interface Group {
     id: string;

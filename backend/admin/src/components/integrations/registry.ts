@@ -16,6 +16,7 @@ export const INTEGRATIONS: Record<IntegrationId, { group: IntegrationGroup; icon
     apple: { group: 'signin', icon: 'shield', tabs: ['connection'] },
     email: { group: 'messages', icon: 'mail', tabs: ['connection', 'activity'] },
     push: { group: 'messages', icon: 'bell', tabs: ['connection', 'activity'] },
+    ntfy: { group: 'messages', icon: 'bell', tabs: ['connection'] },
     storage: { group: 'storage', icon: 'layers', tabs: ['connection'] },
   }
 
@@ -61,6 +62,10 @@ export function usageLines(summary: IntegrationSummary, t: Translate): string[] 
               failed: u.failedLast7d,
             }),
           ]
+        : [t('integrations.usage.pushOff')]
+    case 'ntfy':
+      return summary.configured
+        ? [t('integrations.usage.ntfy', { count: Number(u.subscribers), host: u.serverHost ?? '' })]
         : [t('integrations.usage.pushOff')]
     case 'storage':
       return [

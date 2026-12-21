@@ -179,7 +179,11 @@
     "themeTooLarge": "Un fichier de thème dépasse la taille autorisée",
     "themeIdTaken": "Un thème avec cet identifiant existe déjà",
     "themeNotInstalled": "Ce thème n'est pas installé",
-    "themeNoUpdate": "Il n'existe pas de version plus récente de ce thème"
+    "themeNoUpdate": "Il n'existe pas de version plus récente de ce thème",
+    "ntfyDisabled": "Les notifications ntfy ne sont pas activées sur ce serveur",
+    "ntfyTopicMissing": "Choisis d'abord un sujet ntfy",
+    "ntfyUnreachable": "Le serveur ntfy est injoignable",
+    "ntfyRejected": "Le serveur ntfy a refusé le message"
   },
   "notifications": {
     "newPost": "{{author}} a publié dans {{group}} : « {{excerpt}} »",
@@ -212,7 +216,8 @@
     "giftListInvite": "{{author}} t'a ajouté à la liste de cadeaux « {{title}} »",
     "giftDraw": "Le nom tiré au sort pour toi dans « {{title}} » est prêt.",
     "giftListUpdated_one": "{{author}} a ajouté un souhait à sa liste dans « {{title}} »",
-    "giftListUpdated_other": "{{author}} a ajouté {{count}} souhaits à sa liste dans « {{title}} » aujourd'hui"
+    "giftListUpdated_other": "{{author}} a ajouté {{count}} souhaits à sa liste dans « {{title}} » aujourd'hui",
+    "ntfyTest": "Notification de test : ntfy fonctionne pour toi 🎉"
   },
   "chat": {
     "systemMilestoneMessage": "🎂 {{author}} a partagé un grand moment : {{milestoneTag}}",

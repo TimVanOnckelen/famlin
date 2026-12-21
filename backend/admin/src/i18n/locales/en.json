@@ -1001,7 +1001,8 @@
       "apple": "Sign in with Apple",
       "email": "Email",
       "push": "Push notifications",
-      "storage": "Media storage"
+      "storage": "Media storage",
+      "ntfy": "ntfy"
     },
     "state": {
       "off": "Not set up",
@@ -1036,7 +1037,9 @@
       "albums_one": "{{count}} linked album",
       "albums_other": "{{count}} linked albums",
       "push_one": "{{count}} device · {{delivered}} delivered, {{failed}} failed in 7 days",
-      "push_other": "{{count}} devices · {{delivered}} delivered, {{failed}} failed in 7 days"
+      "push_other": "{{count}} devices · {{delivered}} delivered, {{failed}} failed in 7 days",
+      "ntfy_one": "{{count}} member subscribed · {{host}}",
+      "ntfy_other": "{{count}} members subscribed · {{host}}"
     },
     "tabs": {
       "connection": "Connection",
@@ -1082,7 +1085,18 @@
       "email": "The hourly check that emails admins about problems."
     },
     "testing": "Testing…",
-    "testFailed": "The test could not be run."
+    "testFailed": "The test could not be run.",
+    "ntfy": {
+      "desc": "An alternative to Expo push that doesn't depend on Expo, Google or Apple: Famlin publishes each notification to the member's own topic on an ntfy server, and members read it in the ntfy app.",
+      "enabled": "Offer ntfy notifications",
+      "enabledHint": "Members then choose a topic in their profile. ntfy follows their push preferences and works next to (or instead of) push.",
+      "serverUrl": "ntfy server",
+      "serverUrlHint": "Leave empty for the public ntfy.sh. On a public server anyone who knows a topic can read it, and the notification text passes through that server: use your own for full privacy.",
+      "accessToken": "Access token (optional)",
+      "accessTokenHint": "Only for a server that requires authentication to publish (a token with write access, tk_…).",
+      "subscribers": "Members with a topic",
+      "membersTest": "Members subscribe and send themselves a test notification from their profile."
+    }
   },
   "webhooks": {
     "title": "Webhooks",

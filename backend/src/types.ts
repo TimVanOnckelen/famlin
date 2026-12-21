@@ -395,6 +395,14 @@ export const notificationPrefsSchema = z.object({
   pushOnGiftList: z.boolean().optional(),
 })
 
+// An ntfy topic name, as ntfy itself accepts them (letters, digits, `-`, `_`,
+// at most 64). Clients suggest a long random one: on a public server the
+// topic is the only thing keeping others from reading it.
+export const ntfyTopicSchema = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9_-]{1,64}$/, 'Invalid ntfy topic')
+
 // Clients always upload the photo first and pass back the resulting
 // /uploads path (see mobile ProfileScreen's pickAvatar flow) — an arbitrary
 // external URL here would let a user beacon every group member's client to
@@ -411,6 +419,8 @@ export const updateUserBodySchema = notificationPrefsSchema.extend({
   // A theme id the server offers (checked in the route), or null for the
   // server default (issue #542).
   uiTheme: z.string().min(1).max(100).nullable().optional(),
+  // The member's ntfy topic, or null to stop ntfy notifications.
+  ntfyTopic: ntfyTopicSchema.nullable().optional(),
 })
 
 export const adminUpdateUserBodySchema = notificationPrefsSchema.extend({
@@ -477,6 +487,23 @@ export const resetPasswordBodySchema = z.object({
   newPassword: z.string().min(8).max(100),
 })
 
+// An http(s) base URL without credentials, query or fragment (a path prefix is
+// fine: a reverse proxy may serve ntfy under one).
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .refine((value) => {
+    if (!URL.canParse(value)) return false
+    const url = new URL(value)
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      !url.search &&
+      !url.hash &&
+      !url.username &&
+      !url.password
+    )
+  }, 'Must be an http(s) address')
+
 export const updateServerSettingsBodySchema = z.object({
   defaultLanguage: z.enum(SUPPORTED_LANGUAGES).optional(),
   appStoreUrl: z.union([z.literal(''), z.string().url()]).optional(),
@@ -527,6 +554,10 @@ export const updateServerSettingsBodySchema = z.object({
   smtpFrom: z.string().max(200).optional(),
   pushNotificationsEnabled: z.boolean().optional(),
   emailNotificationsEnabled: z.boolean().optional(),
+  ntfyEnabled: z.boolean().optional(),
+  // '' falls back to the public https://ntfy.sh (DEFAULT_NTFY_SERVER_URL).
+  ntfyServerUrl: z.union([z.literal(''), httpUrlSchema]).optional(),
+  ntfyAccessToken: z.string().max(500).nullable().optional(),
   immichServerUrl: z.union([z.literal(''), z.string().url()]).optional(),
   immichApiKey: z.string().nullable().optional(),
   immichMirrorApiKey: z.string().nullable().optional(),

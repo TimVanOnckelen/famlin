@@ -28,6 +28,7 @@ import { Logo } from '@/components/Logo'
 import { Icon } from '@/components/Icon'
 import { profileSectionStyles } from '@/components/profileSectionStyles'
 import { Surface } from '@/components/style/Surface'
+import { NtfySection } from '@/components/NtfySection'
 import { useAuthStore } from '@/stores/authStore'
 import { useScrollDiagnosticsStore } from '@/stores/scrollDiagnosticsStore'
 import {
@@ -66,7 +67,8 @@ export function useProfileAvailability() {
     queryKey: ['notification-config'],
     queryFn: fetchNotificationConfig,
   })
-  const showPush = notificationConfig?.pushEnabled ?? true
+  // ntfy follows the push toggles, so they show while either channel is on.
+  const showPush = (notificationConfig?.pushEnabled ?? true) || !!notificationConfig?.ntfyEnabled
   const showEmail = notificationConfig?.emailEnabled ?? true
   const showExport = useServerFeatureSupport('memberExport') !== 'unsupported'
   const showAccountDeletion = useServerFeatureSupport('accountDeletion') !== 'unsupported'
@@ -118,56 +120,59 @@ export function NotificationSettings() {
   ]
 
   return (
-    <Surface variant="section" style={styles.section}>
-      {/* Every toggle sits in a fixed-width cell shared with its column
+    <>
+      <Surface variant="section" style={styles.section}>
+        {/* Every toggle sits in a fixed-width cell shared with its column
             header, so the columns line up whatever a Switch's native width is
             and push-only rows simply leave their email cell empty. */}
-      <View style={styles.notificationHeaderRow}>
-        <View style={styles.notificationLabel} />
-        {showPush && (
-          <Text style={[styles.notificationCell, styles.notificationColumnLabel]} numberOfLines={1}>
-            {t('profile.push')}
-          </Text>
-        )}
-        {showEmail && (
-          <Text style={[styles.notificationCell, styles.notificationColumnLabel]} numberOfLines={1}>
-            {t('profile.email')}
-          </Text>
-        )}
-      </View>
+        <View style={styles.notificationHeaderRow}>
+          <View style={styles.notificationLabel} />
+          {showPush && (
+            <Text style={[styles.notificationCell, styles.notificationColumnLabel]} numberOfLines={1}>
+              {t('profile.push')}
+            </Text>
+          )}
+          {showEmail && (
+            <Text style={[styles.notificationCell, styles.notificationColumnLabel]} numberOfLines={1}>
+              {t('profile.email')}
+            </Text>
+          )}
+        </View>
 
-      {notificationTypes
-        .filter(({ emailKey }) => showPush || emailKey)
-        .map(({ labelKey, pushKey, emailKey }, index) => (
-          <View key={labelKey} style={[styles.notificationRow, index > 0 && styles.notificationRowDivider]}>
-            <Text style={[styles.settingLabel, styles.notificationLabel]}>{t(labelKey)}</Text>
-            {showPush && (
-              <View style={styles.notificationCell}>
-                <Switch
-                  value={user?.[pushKey]}
-                  accessibilityLabel={`${t(labelKey)} ${t('profile.push')}`}
-                  onValueChange={(value) => updatePrefs.mutate({ [pushKey]: value })}
-                  trackColor={{ false: colors.border, true: colors.primary }}
-                  thumbColor={colors.white}
-                />
-              </View>
-            )}
-            {showEmail && (
-              <View style={styles.notificationCell}>
-                {emailKey && (
+        {notificationTypes
+          .filter(({ emailKey }) => showPush || emailKey)
+          .map(({ labelKey, pushKey, emailKey }, index) => (
+            <View key={labelKey} style={[styles.notificationRow, index > 0 && styles.notificationRowDivider]}>
+              <Text style={[styles.settingLabel, styles.notificationLabel]}>{t(labelKey)}</Text>
+              {showPush && (
+                <View style={styles.notificationCell}>
                   <Switch
-                    value={user?.[emailKey]}
-                    accessibilityLabel={`${t(labelKey)} ${t('profile.email')}`}
-                    onValueChange={(value) => updatePrefs.mutate({ [emailKey]: value })}
+                    value={user?.[pushKey]}
+                    accessibilityLabel={`${t(labelKey)} ${t('profile.push')}`}
+                    onValueChange={(value) => updatePrefs.mutate({ [pushKey]: value })}
                     trackColor={{ false: colors.border, true: colors.primary }}
                     thumbColor={colors.white}
                   />
-                )}
-              </View>
-            )}
-          </View>
-        ))}
-    </Surface>
+                </View>
+              )}
+              {showEmail && (
+                <View style={styles.notificationCell}>
+                  {emailKey && (
+                    <Switch
+                      value={user?.[emailKey]}
+                      accessibilityLabel={`${t(labelKey)} ${t('profile.email')}`}
+                      onValueChange={(value) => updatePrefs.mutate({ [emailKey]: value })}
+                      trackColor={{ false: colors.border, true: colors.primary }}
+                      thumbColor={colors.white}
+                    />
+                  )}
+                </View>
+              )}
+            </View>
+          ))}
+      </Surface>
+      <NtfySection />
+    </>
   )
 }
 

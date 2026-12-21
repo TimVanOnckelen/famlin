@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type ServerSettings } from '../../api/client'
 
-export type SecretKey = 'oidcClientSecret' | 'smtpPass' | 'immichApiKey' | 'immichMirrorApiKey'
-export type SecretDestination = 'oidcIssuer' | 'smtpHost' | 'immichServerUrl'
+export type SecretKey = 'oidcClientSecret' | 'smtpPass' | 'immichApiKey' | 'immichMirrorApiKey' | 'ntfyAccessToken'
+export type SecretDestination = 'oidcIssuer' | 'smtpHost' | 'immichServerUrl' | 'ntfyServerUrl'
 
 // The server settings as one editable form: Server settings and every
 // integration's Connection tab edit the same Setting rows through

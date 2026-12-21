@@ -1135,6 +1135,10 @@ export default async function authRoutes(fastify: FastifyInstance) {
     return {
       pushEnabled: settings.pushNotificationsEnabled,
       emailEnabled: settings.emailNotificationsEnabled,
+      // ntfy (feature `ntfyNotifications`) follows the push preferences, so
+      // clients show those toggles while either channel is on. The server
+      // address itself is only on the authenticated GET /api/notifications/ntfy.
+      ntfyEnabled: settings.ntfyEnabled && !!settings.ntfyServerUrl,
     }
   })
 

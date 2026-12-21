@@ -38,7 +38,7 @@ describe('GET /api/admin/integrations', () => {
     const body = res.json()
     expect(body.checkedAt).toBeTruthy()
     const byId = Object.fromEntries(body.integrations.map((i: { id: string }) => [i.id, i]))
-    expect(Object.keys(byId)).toEqual(['immich', 'local', 'sso', 'apple', 'email', 'push', 'storage'])
+    expect(Object.keys(byId)).toEqual(['immich', 'local', 'sso', 'apple', 'email', 'push', 'ntfy', 'storage'])
     expect(byId.immich).toMatchObject({ state: 'off', configured: false })
     expect(byId.email).toMatchObject({ state: 'off' })
     expect(byId.apple).toMatchObject({ state: 'ok' })

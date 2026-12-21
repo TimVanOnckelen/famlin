@@ -526,7 +526,33 @@
     },
     "account": "Account",
     "about": "About",
-    "devicesShort": "Devices"
+    "devicesShort": "Devices",
+    "ntfy": {
+      "title": "ntfy notifications",
+      "description": "Get your notifications in the ntfy app instead of (or next to) the Famlin app's push notifications. They follow the push settings above and are sent through {{host}}.",
+      "setUp": "Set up ntfy",
+      "topicLabel": "Your ntfy topic",
+      "topicHint": "Letters, digits, - and _ (at most 64). Anyone who knows the topic can read it on the ntfy server, so keep the random name unless you have a reason not to.",
+      "randomTopic": "New random name",
+      "save": "Save topic",
+      "saveFailed": "The topic couldn't be saved. Try again.",
+      "subscribeTo": "Subscribe to this topic in the ntfy app",
+      "subscribeHint": "In the ntfy app, add a subscription with this server and topic (for a server other than ntfy.sh, choose \"Use another server\").",
+      "openInApp": "Open in the ntfy app",
+      "sendTest": "Send a test",
+      "testSent": "Test sent — it should appear in the ntfy app.",
+      "testFailed": "The test couldn't be sent.",
+      "changeTopic": "Change topic",
+      "turnOff": "Turn off",
+      "errors": {
+        "ntfyDisabled": "ntfy notifications aren't enabled on this server.",
+        "ntfyTopicMissing": "Choose a topic first.",
+        "ntfyUnreachable": "The ntfy server couldn't be reached. Ask your admin.",
+        "ntfyRejected": "The ntfy server refused the message. Ask your admin."
+      },
+      "openFailedTitle": "ntfy app not found",
+      "openFailedMessage": "Install the ntfy app, then add a subscription with this server and topic."
+    }
   },
   "tabs": {
     "feed": "Feed",

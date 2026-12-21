@@ -59,6 +59,11 @@ model User {
   // the server default. Never rewritten when a theme stops being offered:
   // clients fall back at read time instead.
   uiTheme                      String?
+  // The member's ntfy topic (services/notificationChannels/ntfy.ts), an
+  // alternative to Expo push for self-hosters. null = not subscribed. On a
+  // public ntfy server anyone who knows the topic can read it, so clients
+  // suggest a long random one. The server is the admin's ntfyServerUrl.
+  ntfyTopic                    String?
   giftListItems                GiftListItem[]
   giftsToGive                  GiftDrawAssignment[]          @relation("GiftDrawGiver")
   giftsToReceive               GiftDrawAssignment[]          @relation("GiftDrawRecipient")
