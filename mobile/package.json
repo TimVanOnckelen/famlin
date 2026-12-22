@@ -67,7 +67,7 @@
     "expo-web-browser": "~58.1.0",
     "i18next": "^27.2.15",
     "react": "19.3.0",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.4",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1",
@@ -80,7 +80,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.20",
+    "@babel/core": "^7.29.21",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
