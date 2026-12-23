@@ -22,10 +22,13 @@ function signInAs(overrides: Parameters<typeof makeUser>[0] = {}) {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(fetchComments).mockResolvedValue([])
+  // jsdom has no object URLs, and Vitest's own shim can't read jsdom 31.3's Blobs.
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:edit-preview')
 })
 
 afterEach(() => {
   useAuthStore.setState({ user: null, token: null })
+  vi.restoreAllMocks()
 })
 
 describe('post edit/delete actions', () => {
