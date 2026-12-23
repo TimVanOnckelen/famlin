@@ -45,6 +45,15 @@ updates:
       interval: weekly
     open-pull-requests-limit: 10
     labels: [dependencies, backend]
+    # Prisma 8 is a new ORM with a different query API (no `prisma generate`,
+    # no transaction isolation levels, no JSON-path/list filters), so moving to
+    # it is a planned migration, not a Dependabot bump. Revisit once 8.x has
+    # matured; see the incremental guide in Prisma's docs.
+    ignore:
+      - dependency-name: 'prisma'
+        versions: ['>=8.0.0']
+      - dependency-name: '@prisma/*'
+        versions: ['>=8.0.0']
     groups:
       fastify:
         patterns: ['fastify', '@fastify/*', 'fastify-plugin']
