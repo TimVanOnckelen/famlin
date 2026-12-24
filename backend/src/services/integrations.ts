@@ -9,6 +9,8 @@ import type { JobId } from './jobRuns.js'
 // it's set up, whether the last connection check passed and whether the jobs
 // that use it succeeded, plus what it's used for. It carries everything the
 // integration pages show, so they need no request of their own.
+import { getPersonalImmichServer } from './personalImmich/credentials.js'
+import { immichHasOauth } from './personalImmich/sso.js'
 
 export const INTEGRATION_IDS = ['immich', 'local', 'sso', 'apple', 'email', 'push', 'ntfy', 'storage'] as const
 export type IntegrationId = (typeof INTEGRATION_IDS)[number]
@@ -49,6 +51,10 @@ export interface IntegrationSummary {
   jobs: JobRow[]
   usage: Record<string, string | number | boolean | null>
   families?: IntegrationFamily[]
+  // Immich only: members' own accounts (a count, never who).
+  // `oauth` is Immich's own report that it has SSO; null when not asked or
+  // not answered.
+  personal?: { enabled: boolean; connected: number; oauth: boolean | null }
   push?: Awaited<ReturnType<typeof getPushHealth>>
 }
 
@@ -107,7 +113,8 @@ export async function getIntegrationsOverview(options: { check?: boolean } = {})
   const checks = lastChecks?.results ?? null
 
   const now = new Date()
-  const [settings, mirrorKey, jobs, push, groups, links, targets, mirrorCounts, pushTokens, ntfySubscribers] =
+  const oauth = getPersonalImmichServer().then((s) => (s.enabled ? immichHasOauth(s.serverUrl, 3000) : null))
+  const [settings, mirrorKey, jobs, push, groups, links, targets, mirrorCounts, pushTokens, ntfySubscribers, personal] =
     await Promise.all([
       getAllSettings(),
       getImmichSettings('mirror'),
@@ -122,6 +129,7 @@ export async function getIntegrationsOverview(options: { check?: boolean } = {})
       prisma.mediaMirror.groupBy({ by: ['externalAlbumId', 'status'], _count: { _all: true } }),
       prisma.pushToken.count(),
       prisma.user.count({ where: { ntfyTopic: { not: null } } }),
+      prisma.userImmichConnection.count(),
     ])
 
   const mirrorCount = (albumId: string, status: string) =>
@@ -151,7 +159,7 @@ export async function getIntegrationsOverview(options: { check?: boolean } = {})
     check: IntegrationStatus | null,
     issues: (IntegrationIssue | false)[],
     usage: IntegrationSummary['usage'],
-    extra: Pick<IntegrationSummary, 'families' | 'push'> = {}
+    extra: Pick<IntegrationSummary, 'families' | 'personal' | 'push'> = {}
   ) => {
     const ownJobs = jobs.filter((job) => JOBS[id]?.includes(job.job))
     const found = configured
@@ -184,7 +192,14 @@ export async function getIntegrationsOverview(options: { check?: boolean } = {})
     checks?.immich ?? null,
     [mirrorFailures > 0 && 'mirrorFailures', mirroring > 0 && !mirrorKey.configured && 'mirrorKeyMissing'],
     { ...linkUsage(immichFamilies), mirroring },
-    { families: immichFamilies }
+    {
+      families: immichFamilies,
+      personal: {
+        enabled: settings.immichPersonalEnabled && settings.immichServerUrl.trim() !== '',
+        connected: personal,
+        oauth: await oauth,
+      },
+    }
   )
 
   const localFamilies = familiesFor('local')

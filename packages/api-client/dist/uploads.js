@@ -32,7 +32,9 @@ const THUMBNAIL_ELIGIBLE_EXTENSIONS = new Set([
 // path segment, not in the filename — the backend's parseMediaAssetPath only
 // accepts thumbnail.jpg/preview.jpg/original.<ext>, so a `-thumbnail.jpg`
 // suffix there 404s (issue #386). Swap the segment instead.
-const MEDIA_PROXY_ASSET_PATH = /^(\/api\/(?:media|immich)\/assets\/[^/]+\/[^/]+\/)[^/]+$/;
+// A member's own library (/api/personal-immich/assets/<assetId>/<variant>)
+// follows the same rule, without a link id.
+const MEDIA_PROXY_ASSET_PATH = /^(\/api\/(?:(?:media|immich)\/assets\/[^/]+|personal-immich\/assets)\/[^/]+\/)[^/]+$/;
 function toThumbnailPath(path) {
     const proxyMatch = path.match(MEDIA_PROXY_ASSET_PATH);
     if (proxyMatch)

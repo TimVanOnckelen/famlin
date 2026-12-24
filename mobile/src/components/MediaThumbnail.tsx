@@ -1,9 +1,10 @@
 import { LivePhotoMedia } from './LivePhotoMedia'
+import { UploadVideo } from './UploadVideo'
 import { useUploadProcessing } from '@/hooks/useUploadProcessing'
 import React, { useState } from 'react'
 import { View, Text, ActivityIndicator, StyleSheet, StyleProp, ViewStyle, ImageStyle } from 'react-native'
 import { Image } from 'expo-image'
-import { useVideoPlayer, VideoView } from 'expo-video'
+import { useVideoPlayer } from 'expo-video'
 
 import { useTranslation } from 'react-i18next'
 import { getUploadUrl } from '@famlin/api-client'
@@ -44,7 +45,7 @@ function VideoThumbnail({ url, style }: MediaThumbnailProps) {
 
   return (
     <View style={style as StyleProp<ViewStyle>}>
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+      <UploadVideo player={player} url={url} style={StyleSheet.absoluteFill} contentFit="cover" />
       <PlayBadge />
     </View>
   )

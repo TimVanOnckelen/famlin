@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   View,
   Text,
@@ -17,13 +17,14 @@ import {
 } from 'react-native'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
+import { File, Paths } from 'expo-file-system'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import Svg, { Path } from 'react-native-svg'
 import { captureRef } from 'react-native-view-shot'
-import { Group, createStory, fetchGroups, fetchMyCircles } from '@famlin/api-client'
+import { Group, PersonalImmichPhoto, createStory, fetchGroups, fetchMyCircles } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
 import { radii } from '@/constants/radii'
@@ -31,7 +32,9 @@ import { fonts } from '@/constants/fonts'
 import { Icon } from '@/components/Icon'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
-import { uploadMedia } from '@/api/uploads'
+import { getUploadUrl, uploadMedia } from '@/api/uploads'
+import { PersonalImmichPicker } from '@/components/PersonalImmichPicker'
+import { usePersonalImmich } from '@/hooks/usePersonalImmich'
 import {
   ComposerState,
   EMPTY_COMPOSER,
@@ -77,6 +80,32 @@ export function StoryComposerScreen() {
   const [textDraft, setTextDraft] = useState<string | null>(null)
   const [stickersOpen, setStickersOpen] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const { showSource: showMyImmich } = usePersonalImmich()
+  const [myImmichOpen, setMyImmichOpen] = useState(false)
+  // The downloaded library photo, removed when the composer closes.
+  const downloadedRef = useRef<File | null>(null)
+  useEffect(() => () => removeDownloaded(), [])
+
+  function removeDownloaded() {
+    try {
+      if (downloadedRef.current?.exists) downloadedRef.current.delete()
+    } catch {
+      // It's in the cache directory; the OS clears it anyway.
+    }
+    downloadedRef.current = null
+  }
+
+  // A story is flattened on the device, so the photo is used as a local file
+  // and uploaded as part of the story: nothing is shared from Immich.
+  async function pickFromMyImmich([photo]: PersonalImmichPhoto[]) {
+    removeDownloaded()
+    const destination = new File(Paths.cache, `immich-story-${photo.assetId}.jpg`)
+    if (destination.exists) destination.delete()
+    downloadedRef.current = await File.downloadFileAsync(getUploadUrl(photo.previewUrl), destination)
+    setPhotoUri(downloadedRef.current.uri)
+    setComposer(EMPTY_COMPOSER)
+    setMyImmichOpen(false)
+  }
 
   const { data: groups } = useQuery({ queryKey: ['groups'], queryFn: fetchGroups })
   const storyGroups = useMemo(() => (groups ?? []).filter((g: Group) => g.storiesEnabled), [groups])
@@ -199,10 +228,27 @@ export function StoryComposerScreen() {
                 <Icon name="image" size={28} color={colors.white} />
                 <Text style={styles.pickText}>{t('stories.chooseFromLibrary')}</Text>
               </TouchableOpacity>
+              {showMyImmich && (
+                <TouchableOpacity style={styles.pickButton} onPress={() => setMyImmichOpen(true)}>
+                  <Icon name="cloud" size={28} color={colors.white} />
+                  <Text style={styles.pickText}>{t('myImmich.title')}</Text>
+                </TouchableOpacity>
+              )}
               <Text style={styles.hint}>{t('stories.expiresHint')}</Text>
             </>
           )}
         </View>
+        <PersonalImmichPicker
+          visible={myImmichOpen}
+          max={1}
+          photosOnly
+          onCancel={() => setMyImmichOpen(false)}
+          onReconnect={() => {
+            setMyImmichOpen(false)
+            navigation.navigate('ProfileSection', { section: 'myImmich' })
+          }}
+          onPick={pickFromMyImmich}
+        />
       </SafeAreaView>
     )
   }

@@ -8,6 +8,7 @@ export const EXCLUDED_TABLES: Record<string, string> = {
   _prisma_migrations: 'migration history: belongs to the image, not the data',
   ApiToken: 'credential: a revoked token must not come back through a restore',
   CalendarFeedToken: 'credential: a regenerated feed URL must not start working again',
+  UserImmichConnection: 'credential: a member connects their own Immich again after a restore',
   Invite: 'credential: a live invite token grants access to the server',
   Webhook: 'credential: the URL and signing secret are secrets',
   WebhookDelivery: 'operational queue/log of a webhook',

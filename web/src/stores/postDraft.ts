@@ -26,6 +26,10 @@ export interface DraftAttachment {
   motionFile?: Pick<File, 'name' | 'type'>
   motionId?: number
   pending?: boolean
+  // Shared from My Immich: not part of the upload session.
+  shared?: boolean
+  // The Immich item behind a share, so it isn't attached twice.
+  assetId?: string
 }
 export interface PostDraftState {
   selectedGroupIds: string[]
@@ -102,7 +106,16 @@ function restore(key: string | null, initial: PostDraftState): PostDraftState {
               typeof item.type === 'string' &&
               uploadUrl(item.url)
           )
-          .map((item) => ({ id: item.id, file: { name: item.name, type: item.type }, url: item.url, previewUrl: '' }))
+          .map((item) => ({
+            id: item.id,
+            file: { name: item.name, type: item.type },
+            url: item.url,
+            previewUrl: '',
+            ...((item as { shared?: unknown }).shared === true ? { shared: true } : {}),
+            ...(typeof (item as { assetId?: unknown }).assetId === 'string'
+              ? { assetId: (item as unknown as { assetId: string }).assetId }
+              : {}),
+          }))
       : []
     const mediaAssets = Array.isArray(saved.mediaAssets)
       ? saved.mediaAssets.filter(
@@ -168,6 +181,14 @@ function restore(key: string | null, initial: PostDraftState): PostDraftState {
   }
 }
 
+// The My Immich items the saved draft already holds.
+export function draftAssetIds(key: string | null): string[] {
+  const files =
+    (key ? drafts.get(key)?.store.getState().files : undefined) ??
+    restore(key, { files: [], trip: {} } as unknown as PostDraftState).files
+  return files.flatMap((item) => (item.assetId ? [item.assetId] : []))
+}
+
 // The controller survives modal unmounts, so in-flight uploads finish into the
 // same draft and update a reopened editor. Only completed URLs go to storage.
 export function getPostDraft(key: string | null, initial: PostDraftState): PostDraftController {
@@ -225,7 +246,14 @@ export function getPostDraft(key: string | null, initial: PostDraftState): PostD
           excludedKeys: [...draft.excludedKeys],
           files: draft.files
             .filter((item) => !!item.url)
-            .map((item) => ({ id: item.id, name: item.file.name, type: item.file.type, url: item.url })),
+            .map((item) => ({
+              id: item.id,
+              name: item.file.name,
+              type: item.file.type,
+              url: item.url,
+              shared: item.shared,
+              assetId: item.assetId,
+            })),
         })
       )
     } catch {

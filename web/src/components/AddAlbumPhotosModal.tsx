@@ -5,6 +5,7 @@ import { addAlbumPhotos, patchPostInCaches } from '@famlin/api-client'
 import { Icon } from '@/components/Icon'
 import { useComposerUploads } from '@/hooks/useComposerUploads'
 import { ComposerUploadPreview } from './ComposerUploadPreview'
+import { MyImmichPickerButton } from './PersonalImmichPicker'
 import './NewPostModal.css'
 
 // Contribute photos to an ALBUM post — the write half of the collaborative
@@ -102,6 +103,12 @@ export function AddAlbumPhotosModal({ postId, onClose }: { postId: string; onClo
             <Icon name="image" size={18} />
             {t('newPost.addPhotos')}
           </button>
+          <MyImmichPickerButton
+            max={uploads.maxAttachments - uploads.items.length}
+            disabled={submitMutation.isPending}
+            attached={uploads.assetIds}
+            onShared={uploads.addShared}
+          />
           <span className="field-hint">{t('album.addPhotosHint', { max: uploads.maxAttachments })}</span>
         </div>
 

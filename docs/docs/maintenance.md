@@ -124,6 +124,7 @@ There are two places to restore from:
 **After restoring:**
 
 - Enter the **OIDC client secret**, **SMTP password** and **Immich API key** again under Integrations, if you use them. Every other setting is restored.
+- Members who connected [their own Immich account](./my-immich.md) have to connect again.
 - Create new invite links as needed; the apps re-register for push on next sign-in; members recreate their [API tokens](/developers/api).
 - The restore is point-in-time: if a password was changed since the backup because it leaked, reset it again.
 

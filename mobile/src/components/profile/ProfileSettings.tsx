@@ -39,6 +39,7 @@ import {
   NotificationPrefs,
 } from '@/api/auth'
 import { useServerInfo, useServerFeatureSupport } from '@/hooks/useServerInfo'
+import { usePersonalImmich } from '@/hooks/usePersonalImmich'
 import { rememberNotFound, retryUnlessNotFound } from '@/utils/serverFeatures'
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from '@/i18n'
 
@@ -84,6 +85,7 @@ export function useProfileAvailability() {
     showPassword: !!user?.hasPassword,
     showAccount: !!user?.hasPassword || showAccountDeletion,
     showCalendar: useServerFeatureSupport('calendarFeed') === 'supported',
+    showMyImmich: usePersonalImmich().showSection,
   }
 }
 

@@ -81,6 +81,8 @@ export interface ServerSettings {
   ntfyAccessToken: string | null
   ntfyAccessTokenSet: boolean
   immichServerUrl: string
+  immichPersonalEnabled: boolean
+  immichPersonalSsoEnabled: boolean
   immichApiKey: string | null
   immichApiKeySet: boolean
   // Optional write key used only by the upload mirror (issue #420).
@@ -164,6 +166,8 @@ export type IntegrationIssue =
   | 'storageFallback'
 
 export interface IntegrationSummary {
+  // Immich only: members' own accounts.
+  personal?: { enabled: boolean; connected: number; oauth: boolean | null }
   id: IntegrationId
   state: IntegrationState
   configured: boolean

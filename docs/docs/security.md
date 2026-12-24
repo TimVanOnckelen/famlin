@@ -47,7 +47,7 @@ If you set `JWT_SECRET` or `POSTGRES_PASSWORD` yourself, keep both long, random,
 
 ### Backups and restores
 
-A Famlin backup (the scheduled `.zip` files and the admin **Data export**) contains every account's **password hash** and the server settings, so a restore signs everyone in as before. Treat backup files like the database itself: whoever has one can try to crack the hashes offline and learns your configuration. Backups never contain the OIDC client secret, the SMTP password, the Immich API keys, invite links or API tokens, so a leaked backup file doesn't hand out a working third-party credential, and a token revoked after a leak can't come back through a restore. A restore invalidates every session issued before it.
+A Famlin backup (the scheduled `.zip` files and the admin **Data export**) contains every account's **password hash** and the server settings, so a restore signs everyone in as before. Treat backup files like the database itself: whoever has one can try to crack the hashes offline and learns your configuration. Backups never contain the OIDC client secret, the SMTP password, the Immich API keys (the server's or members' own), invite links or API tokens, so a leaked backup file doesn't hand out a working third-party credential, and a token revoked after a leak can't come back through a restore. A restore invalidates every session issued before it.
 
 **Backup encryption** (off by default; see [Encrypting backups](./maintenance.md#encrypting-backups)) encrypts backup files with [age](https://age-encryption.org) to a key the server generates and keeps, so scheduled backups run unattended. It protects **copies that leave the server** — a synced or off-site copy of the backups folder, a downloaded backup — against anyone who doesn't also have the admin's emergency kit. It does **not** protect against someone who controls the server itself: the key is stored next to the database (outside the settings the admin API returns, and never in an export or backup), so whoever can read the database can read the key. The media mirror next to the backups stays unencrypted. While encryption is on, no plaintext database dump is written. Managing the key and downloading the emergency kit is limited to a signed-in admin, never an API token; the kit is downloaded over an authenticated request, never through a URL. An admin data export can additionally be encrypted with a one-off passphrase (age's scrypt mode, at least 10 characters), which is only held in memory for the one download and never stored.
 
@@ -144,6 +144,7 @@ Uploaded media is not served as public files. Each request uses either the membe
 - Removing a member from a family also revokes access to its protected media.
 - Profile pictures are visible to every signed-in user because they appear across that person's families.
 - A media token unlocks media only; it cannot be used elsewhere in the API or to act as its owner.
+- Media and download tokens in URLs are redacted from Famlin's request logs. A reverse proxy in front of Famlin has its own logs.
 - A photo's audience is fixed when its uploader first attaches it. Reusing the URL elsewhere, or reusing someone else's photo, cannot widen or narrow access.
 
 Files attached before these rules existed were reachable by any signed-in user who had their URL. Since the upgrade that added the **Scope legacy uploads** job, the server gives each of those files the audience of whatever uses it, a minute after starting and again every night. It never narrows access below what members can already see:
@@ -159,6 +160,21 @@ The optional [Immich upload mirror](./admin-configuration.md#mirroring-uploads-t
 
 A photo uploaded to a circle post is circle-private, but a photo in a **linked Immich or local album** is already available to every member of that album's family through the album browser. Adding it to a circle post does not make it private. Upload the photo directly to the post when it must be circle-private.
 :::
+
+### Personal Immich accounts
+
+An admin can let members [connect their own Immich account](./my-immich.md). It is off by default.
+
+- **Keys are encrypted at rest** with AES-256-GCM, using a key derived from `JWT_SECRET` (HKDF). If you rotate `JWT_SECRET`, the stored keys become unreadable and members have to connect again.
+- **Keys are write-only.** The API never returns them, only the last four characters, and they are never logged. They are left out of admin and member exports, backups and database dumps.
+- **The server operator is not locked out.** A server admin with access to both the database and the secret could still decrypt the keys.
+- **Signed-in members only.** Connecting, disconnecting, browsing and sharing need a session. A personal access token is refused with `403`.
+- **Your library is yours.** A member's key is used for their own requests only. Other members, administrators included, can't browse it, and Famlin never falls back to the server's Immich key.
+- **Audience checks.** Someone else's request uses your key only to fetch an item you shared, and only if they may see it under the same rules as any upload. They can't ask for any other item.
+- **Originals include location.** Whoever can see a shared photo can also open the original, including any GPS location stored in it. A story is the exception, because it uploads a copy.
+- **Connecting with SSO.** If the admin sets it up, a member signs in at Immich's identity provider. Immich then gives Famlin a session token with full access to that account. The server uses it only to create a read-only key (the five permissions below) and then logs the session out. The token and the sign-in code are never stored, logged or sent to the app. The sign-in is bound to the member who started it and expires after 10 minutes, so a link sent by someone else can't attach your Immich account to theirs.
+- **Keys go to one address.** A key is only sent to the Immich server URL the admin set. Changing that URL deletes all members' keys.
+- **Read only.** The key needs `user.read`, `asset.read`, `asset.view`, `asset.download` and `album.read`, and Famlin never changes your photos or albums. A key stays in Immich after you disconnect until you delete it there.
 
 ### Stories
 

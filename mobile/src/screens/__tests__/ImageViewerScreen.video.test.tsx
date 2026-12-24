@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, waitFor } from '@testing-library/react-native'
+import { fireEvent, render, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useVideoPlayer } from 'expo-video'
 
@@ -9,6 +9,12 @@ const mockPlayer = {
   pause: jest.fn(),
   addListener: jest.fn(() => ({ remove: jest.fn() })),
 }
+let mockOriginal: string | undefined
+const mockShareOriginal = jest.fn(async (_url: string) => {})
+jest.mock('@/utils/originalMedia', () => ({
+  shareOriginal: (url: string) => mockShareOriginal(url),
+  removeDownloadedOriginals: jest.fn(),
+}))
 const mockOriginalVideoUrl = 'https://famlin.test/uploads/clip.mp4?token=media-token'
 let mockParams: { urls: string[]; initialIndex: number } = { urls: [mockOriginalVideoUrl], initialIndex: 0 }
 
@@ -53,7 +59,7 @@ jest.mock('@/hooks/useUploadProcessing', () => {
   const React = require('react')
   return {
     UploadProcessingContext: React.createContext(undefined),
-    useUploadProcessing: () => ({ pending: false, failed: false, kind: 'video' }),
+    useUploadProcessing: () => ({ pending: false, failed: false, kind: 'video', originalUrl: mockOriginal }),
   }
 })
 jest.mock('@/hooks/usePostMutations', () => ({
@@ -69,6 +75,7 @@ import { ImageViewerScreen } from '../ImageViewerScreen'
 beforeEach(() => {
   mockParams = { urls: [mockOriginalVideoUrl], initialIndex: 0 }
   jest.mocked(useVideoPlayer).mockClear()
+  mockOriginal = undefined
 })
 
 function renderViewer() {
@@ -111,4 +118,25 @@ it('plays an authenticated original mp4 opened by the DM attachment navigation',
 
   await waitFor(() => expect(useVideoPlayer).toHaveBeenCalledWith({ uri: mockOriginalVideoUrl }, expect.any(Function)))
   await waitFor(() => expect(mockPlayer.play).toHaveBeenCalled())
+})
+
+it('offers the original only for media that has one', async () => {
+  const without = await renderViewer()
+  expect(without.queryByText('myImmich.openOriginal')).toBeNull()
+  await without.unmount()
+
+  mockOriginal = '/api/uploads/key/original'
+  const screen = await renderViewer()
+  await fireEvent.press(screen.getByText('myImmich.openOriginal'))
+  expect(mockShareOriginal).toHaveBeenCalledWith('/api/uploads/key/original')
+})
+
+it('does not offer to save the reduced preview of an unshared library photo', async () => {
+  const uploaded = await renderViewer()
+  expect(uploaded.getByLabelText('imageViewer.downloadButton')).toBeTruthy()
+  await uploaded.unmount()
+
+  mockParams = { urls: ['https://famlin.test/api/personal-immich/assets/a/preview.jpg?token=t'], initialIndex: 0 }
+  const library = await renderViewer()
+  expect(library.queryByLabelText('imageViewer.downloadButton')).toBeNull()
 })

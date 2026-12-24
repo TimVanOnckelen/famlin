@@ -1,0 +1,1 @@
+{"schema":{"type":"object","required":["assetId","type","url","thumbnailUrl"],"properties":{"assetId":{"type":"string","format":"uuid"},"type":{"type":"string","enum":["IMAGE","VIDEO"]},"url":{"type":"string","description":"An ordinary, not yet attached `/uploads/` path."},"thumbnailUrl":{"type":"string","nullable":true}},"title":"PersonalImmichShare"},"schemaType":"response"}

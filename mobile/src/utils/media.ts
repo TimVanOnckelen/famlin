@@ -36,7 +36,8 @@ export function getVideoPosterUrl(url: string): string | null {
 
   const segments = path.split('/')
   const last = segments[segments.length - 1].toLowerCase()
-  if (last.startsWith('original.') && lower.includes('/assets/')) {
+  const isPersonalLibraryVideo = last === 'video.mp4' && lower.includes('/personal-immich/assets/')
+  if (isPersonalLibraryVideo || (last.startsWith('original.') && lower.includes('/assets/'))) {
     segments[segments.length - 1] = 'thumbnail.jpg'
     return `${segments.join('/')}${q}`
   }

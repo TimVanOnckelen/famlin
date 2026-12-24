@@ -336,3 +336,30 @@
 .photos-sentinel {
   height: 100px;
 }
+
+.photos-source {
+  display: flex;
+  gap: 8px;
+}
+
+.photos-source .filter-chip {
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--fam-border);
+  background: var(--fam-surface);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--fam-text-muted);
+  cursor: pointer;
+}
+
+.photos-source .filter-chip-active {
+  background: var(--fam-primary);
+  border-color: var(--fam-primary);
+  color: white;
+}
+
+.immich-selection-actions {
+  display: flex;
+  gap: 8px;
+}

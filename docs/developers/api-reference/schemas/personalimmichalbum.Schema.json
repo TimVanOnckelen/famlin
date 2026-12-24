@@ -1,0 +1,1 @@
+{"schema":{"type":"object","required":["id","name","assetCount","sharedWithMe","thumbnailUrl"],"properties":{"id":{"type":"string","format":"uuid"},"name":{"type":"string"},"assetCount":{"type":"integer"},"sharedWithMe":{"type":"boolean"},"thumbnailUrl":{"type":"string","nullable":true}},"title":"PersonalImmichAlbum"},"schemaType":"response"}

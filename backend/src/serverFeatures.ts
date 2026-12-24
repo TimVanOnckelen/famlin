@@ -49,6 +49,7 @@ export const SERVER_FEATURES = [
   'mapSettings', // unreleased after 0.12.0 — GET /api/maps/config (map provider: OpenStreetMap, custom tile server or off)
   'postIdempotency', // unreleased after 0.12.0 — POST /api/posts `idempotencyKey` (a retried create returns the same post)
   'ntfyNotifications', // unreleased after 0.12.0 — ntfy notification channel: GET /api/notifications/ntfy, POST /ntfy/test, PATCH /api/auth/me `ntfyTopic`
+  'personalImmich', // unreleased after 0.14.0 — members' own Immich accounts: /api/personal-immich, GET /api/uploads/:assetKey/original (issue #660)
 ] as const
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number]

@@ -1,0 +1,76 @@
+---
+id: personal-immich-sso-callback
+title: "Redirect URI for the identity provider"
+description: "Public and rate limited. Register this URL on the client Immich uses at"
+sidebar_label: "Redirect URI for the identity provider"
+hide_title: true
+hide_table_of_contents: true
+api: eJztV9tO5EYQ/ZVS5yGwMmO0m5dYLNFsQhKiTUBctFoxaF3TrrF7aXd7u9oDEzRSPiJfmC+Jqu0BFtjkOVKewHbX9dQ5XXOrfEcBo/HusFKF6iiwd2gP29bo5pT992jtHPWVylTEmlVxoX5dwfBZXWaKSffBxJUqLi4zVRHrYDpxpwp13M+t0YCugoCRwJrWRKomcEK14UgBYmMYzk/egncQGwJtDbk4uoeeiQHjzMknU5GLJq6gC35pKgoTOIygfdtZisTgfGyMqwswEQJVJpCODNHPXJl3wS+Mpa9M8rvD7L/b+9RTWO2Xm8iMLYEPpjYuAx9mrlxga40r8vwZqwmcNQTpAQxDGYh7G1/vkdNh1UWq9ssM2A+ZW18bB9pXBCYy2QU4WlKAQKgb4geFS2QoKQQfXu+JwX4J1w25wc+mcAi06Fn6eIws5hjHVHqnG3Q1VUPdx0enZ5BjZ/INrDtDLbn2zpEWmHJmny+MM9yUk5lTmeowYEuRgoB9qxy2pArFESOpTBkBNkVTmQr0qTeBKlXE0FOmWDfUoipuVVx1g1UwrlbrdXbnSMp67OfLdpcShDvvmFi+v9p9KX8+n7M3qK8g+tRI7LqhIxwxROmEgGtqt2OcWmfqm93dpw6mwC1aC6nz0GFNGSx8AITWMBtXCy7GLdGaCsrUilJlSnsXycWUN93EvImtlYcvl7OWDF5++zSDkzt+AN1oooqqzwNg11mjE1Hzjyw2z8Tx84+ko2AYhNbRDE1LZT1N5zFdf+5bdDuBsMK5pQxiQMcWpYlLg6mR5VRr6uLOW3R1jzWV0BDKSG6V5Mq8dLbcnkibE8r/GvEo/YMWWtSNcXQXfERCvEygPDmY/vDh6Le370toMVwxIJTf7L4qR4yug4kEc+v1FVUwJ40904A7hUS03jEYJ4Srdryzq7yi1kMrjNxiIuEvVkfOrpIclIky2McmHxzsGLfwUlim6AZFcASxTVIy3Q+YcDG2+zJT0cR09CC9WA/wtxQbL1JbU0IKY6MK9SxLhZr6Xn+HZAZW9sGqQjUxdlzk+SBVkzG5ifbtk1a/930Af+3gx3QWKuqsX7UyXesHMn4qIzVMzZwwUJj2kt8dkBJxQ1h5Hg49iTaFTS2AWpOolL8iB1ujqn7oMH6YTCZlBjpQGjEz6PA1zYXD20mDEZiYjXfwy7szWATfwgNRSwglcS0n8MbHBjAI5i7eK/o1roqZK6UKH8zviT8FvElZw15Kaj/pnkAjMKdaR9zGVk2PD1WmpPVDcboPQfr2uOiDpWjwaDSOHt10npPGG4aTg9Mz8Qa9E86kOSvhrz/+vM9XvsaGZs4vFkYboYafG0vpEh17w3IxTuCdkYrh4tlOX27lFS3JigywxNmeuZXvQaODeW9sBavNQBgXqR5WAAas0TiOw9cFtsauvuaxmMnMzdzUWhhlSW4+1r4T0q3gxYs6+L6Dlto5BW5M9+JFAZuYwrrEv6EQYezM3flxkGwZtlJIQ7ydLOdkvash+iyZxYYCSVTnBVjA4Pv0WnaETtYJKX0Cp0RwcZ50Wxo7PT582o5BO/rYyFYx6GqWMlrKC+94CHntg4jKyCxOk5KpznNsMWnweKudjBsHnJ8cJtfPriyPR+b2XuH/X5b+k8vSKIvp+u8sDjtGEufbUdovFHZGhP5zryKi7OWO3wj8ZaYaz1Esbm/nyHQe7Hotr4c1SWS/MizXY6WKBVqmfxinrZPxRtqGL6V5RasHi90SbS9nlOxqT+IMZ8fd7f7opTwEI2flB8A6U8M+kJIdbIaN4YHV/aok5nfX4U8HZ2q9/hvaym6A
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Redirect URI for the identity provider"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/personal-immich/sso/callback"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Public and rate limited. Register this URL on the client Immich uses at
+the identity provider. It completes nothing: it redirects to
+`/profile#immich-sso?<query>` on the same origin, or
+`famlin://immich-sso?<query>`. The query is `result=<encrypted>`, so
+the login code itself never reaches the client, or `error=<code>` when
+the provider refused. Pass that query unchanged to
+`POST /api/personal-immich/connection/sso/finish`.
+
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./personal-immich-sso-callback.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./personal-immich-sso-callback.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./personal-immich-sso-callback.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

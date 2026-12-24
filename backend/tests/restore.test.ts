@@ -367,6 +367,17 @@ describe('POST /api/auth/setup/restore', () => {
       data: { assetKey: highlightKey, uploaderId: admin.id, bound: true, groupIds: [group.id] },
     })
     await prisma.upload.create({ data: { assetKey: liveKey, uploaderId: member.id, bound: true } })
+    // A photo shared from a member's own Immich (issue #660).
+    await prisma.uploadSource.create({
+      data: {
+        assetKey: highlightKey,
+        ownerId: admin.id,
+        immichUserId: crypto.randomUUID(),
+        assetId: crypto.randomUUID(),
+        keptAt: new Date('2026-07-02T10:00:00Z'),
+        keepError: 'copyFailed',
+      },
+    })
     const createdAt = new Date('2026-07-01T10:00:00Z')
     const highlight = await prisma.story.create({
       data: {
@@ -563,6 +574,7 @@ describe('POST /api/auth/setup/restore', () => {
       mediaMirrors: await prisma.mediaMirror.findMany({ orderBy: { id: 'asc' } }),
       themeCatalogs: await prisma.themeCatalog.findMany({ orderBy: { id: 'asc' }, omit: { token: true } }),
       installedThemes: await prisma.installedTheme.findMany({ orderBy: { id: 'asc' } }),
+      uploadSources: await prisma.uploadSource.findMany({ orderBy: { assetKey: 'asc' } }),
       branding: await prisma.setting.findMany({
         where: { key: { startsWith: 'brand' } },
         orderBy: { key: 'asc' },
@@ -602,6 +614,7 @@ describe('POST /api/auth/setup/restore', () => {
       MediaMirror: before.mediaMirrors,
       ThemeCatalog: before.themeCatalogs,
       InstalledTheme: before.installedThemes,
+      UploadSource: before.uploadSources,
     }
     expect(Object.keys(byTable).sort()).toEqual(
       Object.keys(ARCHIVE_ROW_SCHEMAS)
@@ -612,6 +625,8 @@ describe('POST /api/auth/setup/restore', () => {
       await unexercisedColumns(byTable, {
         // Checked separately below: the restore rewrites both on purpose.
         User: ['passwordHash', 'tokenVersion'],
+        // 'immich' is the only source provider there is.
+        UploadSource: ['provider'],
         // 'immich' is the only mirror provider there is.
         MediaMirrorTarget: ['provider'],
       })

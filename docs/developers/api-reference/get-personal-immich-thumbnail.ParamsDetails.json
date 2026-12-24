@@ -1,0 +1,1 @@
+{"parameters":[{"name":"assetId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"token","in":"query","schema":{"type":"string"},"description":"Media token, when no `Authorization` header is sent."}]}

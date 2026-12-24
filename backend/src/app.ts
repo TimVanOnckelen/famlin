@@ -58,6 +58,10 @@ import notificationRoutes from './routes/notifications.js'
 import uploadRoutes from './routes/uploads.js'
 import immichRoutes from './routes/immich.js'
 import mediaRoutes from './routes/media.js'
+import personalImmichRoutes from './routes/personalImmich.js'
+import personalImmichShareRoutes from './routes/personalImmichShare.js'
+import personalImmichSsoRoutes from './routes/personalImmichSso.js'
+import { sendLiveAsset } from './services/personalImmich/relay.js'
 import inviteRoutes from './routes/invites.js'
 import inviteLandingRoutes from './routes/invite-landing.js'
 import connectLandingRoutes from './routes/connect-landing.js'
@@ -312,6 +316,18 @@ export async function buildApp() {
         const storage = getStorage()
         const canonical = /^([0-9a-f-]{36})\.(jpg|mp4)$/i.exec(requestedFile)
         if (canonical && !(await storage.stat(requestedFile))) {
+          // A video shared from a member's own Immich has no stored file: it
+          // plays live from there (issue #660).
+          if (
+            canonical[2] === 'mp4' &&
+            (await prisma.uploadSource.findUnique({ where: { assetKey: canonical[1] }, select: { assetKey: true } }))
+          ) {
+            if (await sendLiveAsset(request, reply, canonical[1], 'playback')) return
+            return reply
+              .status(503)
+              .header('cache-control', 'no-store')
+              .send({ error: getT(request)('errors.immichVideoUnavailable') })
+          }
           const upload = await prisma.upload.findUnique({ where: { assetKey: canonical[1] } })
           if (upload?.sourceFilename && ['queued', 'processing', 'failed'].includes(upload.processingStatus)) {
             let sourceKey: string | undefined
@@ -451,6 +467,9 @@ export async function buildApp() {
   await fastify.register(uploadRoutes, { prefix: '/api/uploads' })
   await fastify.register(immichRoutes, { prefix: '/api/immich' })
   await fastify.register(mediaRoutes, { prefix: '/api/media' })
+  await fastify.register(personalImmichRoutes, { prefix: '/api/personal-immich' })
+  await fastify.register(personalImmichShareRoutes, { prefix: '/api/personal-immich' })
+  await fastify.register(personalImmichSsoRoutes, { prefix: '/api/personal-immich' })
   await fastify.register(inviteRoutes, { prefix: '/api/invites' })
   await fastify.register(inviteLandingRoutes)
   await fastify.register(connectLandingRoutes)

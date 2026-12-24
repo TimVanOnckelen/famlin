@@ -8,6 +8,9 @@ jest.mock('react-i18next', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 34, left: 0 }),
 }))
+jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }))
+jest.mock('@/hooks/usePersonalImmich', () => ({ usePersonalImmich: () => ({ showSource: false }) }))
+jest.mock('@/components/PersonalImmichPicker', () => ({ PersonalImmichSharePicker: () => null }))
 jest.mock('@/components/Icon', () => ({ Icon: () => null }))
 jest.mock('@/components/MediaThumbnail', () => ({ MediaThumbnail: () => null }))
 jest.mock('@/components/UploadProgressOverlay', () => ({ UploadProgressOverlay: () => null }))

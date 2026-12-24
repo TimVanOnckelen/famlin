@@ -1,13 +1,17 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import type { SendChatMessageBody } from '@famlin/api-client'
+import { useNavigation } from '@react-navigation/native'
+import { getUploadUrl, type SendChatMessageBody } from '@famlin/api-client'
 
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
 import { UploadProgressOverlay } from '@/components/UploadProgressOverlay'
+import { PersonalImmichSharePicker } from '@/components/PersonalImmichPicker'
+import { usePersonalImmich } from '@/hooks/usePersonalImmich'
+import { isVideoUrl } from '@/utils/media'
 import { useChatMessageComposer } from '@/hooks/useChatMessageComposer'
 import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
@@ -16,6 +20,9 @@ export function ChatComposer({ send }: { send: (body: SendChatMessageBody) => Pr
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const composer = useChatMessageComposer({ send })
+  const navigation = useNavigation<any>()
+  const { showSource } = usePersonalImmich()
+  const [showMyImmich, setShowMyImmich] = useState(false)
 
   return (
     <View>
@@ -48,6 +55,16 @@ export function ChatComposer({ send }: { send: (body: SendChatMessageBody) => Pr
         >
           <Icon name="image" size={18} color={colors.textMuted} />
         </TouchableOpacity>
+        {showSource && (
+          <TouchableOpacity
+            style={styles.attach}
+            onPress={() => setShowMyImmich(true)}
+            disabled={composer.uploading || composer.sending}
+            accessibilityLabel={t('myImmich.addFrom')}
+          >
+            <Icon name="cloud" size={18} color={colors.textMuted} />
+          </TouchableOpacity>
+        )}
         <TextInput
           style={styles.input}
           placeholder={t('chat.placeholder')}
@@ -66,6 +83,22 @@ export function ChatComposer({ send }: { send: (body: SendChatMessageBody) => Pr
           <Icon name="send" size={18} color={colors.white} />
         </TouchableOpacity>
       </View>
+      {showSource && (
+        <PersonalImmichSharePicker
+          visible={showMyImmich}
+          max={1}
+          attachedUrls={composer.attachment?.uploadedUrl ? [composer.attachment.uploadedUrl] : []}
+          onCancel={() => setShowMyImmich(false)}
+          onReconnect={() => {
+            setShowMyImmich(false)
+            navigation.navigate('ProfileSection', { section: 'myImmich' })
+          }}
+          onShared={([item]) => {
+            if (item) composer.attachUploaded(getUploadUrl(item.url), isVideoUrl(item.url), item.url)
+            setShowMyImmich(false)
+          }}
+        />
+      )}
     </View>
   )
 }

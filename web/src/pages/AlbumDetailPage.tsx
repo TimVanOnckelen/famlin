@@ -10,6 +10,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { CommentsSection } from '@/components/CommentsSection'
 import { Lightbox } from '@/components/Lightbox'
 import { ShimmerImage } from '@/components/ShimmerImage'
+import { UploadVideo } from '@/components/UploadVideo'
 import { AddAlbumPhotosModal } from '@/components/AddAlbumPhotosModal'
 import { useAuthStore } from '@/stores/authStore'
 import { isVideoUrl } from '@/utils/media'
@@ -220,7 +221,7 @@ export function AlbumDetailPage({
               title={photo.comment.content || photo.comment.author.name}
             >
               {isVideoUrl(photo.url) ? (
-                <video src={getUploadUrl(photo.url)} muted preload="metadata" />
+                <UploadVideo url={photo.url} retry={false} muted preload="metadata" />
               ) : (
                 <ShimmerImage
                   src={getUploadUrl(photo.url, 'thumbnail')}

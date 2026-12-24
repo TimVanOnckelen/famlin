@@ -149,6 +149,8 @@ export async function qualifyingUploads(
       // copies of linked-album assets (recordServerCopy) never do — they're
       // already in a provider and must not be uploaded back.
       mediaUrl: { not: null },
+      // Shared from a member's own Immich: already there (issue #660).
+      source: { is: null },
     },
     include: { motionUpload: true },
   })

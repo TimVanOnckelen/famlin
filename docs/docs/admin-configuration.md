@@ -128,7 +128,7 @@ Five settings are credentials for other systems: the OIDC **Client secret**, the
 
 - A saved secret shows as **Saved. Type to replace it**. Leave the field empty to keep it.
 - **Remove saved value** deletes it when you save.
-- Changing the address a secret belongs to (the OIDC issuer URL, the SMTP host, the Immich server URL or the ntfy server) removes the saved secret unless you enter it again in the same save. Otherwise someone with admin access could point Famlin at a server of their own and collect the secret there.
+- Changing the address a secret belongs to (the OIDC issuer URL, the SMTP host, the Immich server URL or the ntfy server) removes the saved secret unless you enter it again in the same save. Otherwise someone with admin access could point Famlin at a server of their own and collect the secret there. Changing the Immich server URL also deletes all [members' own Immich keys](#members-own-immich-accounts).
 - **Test connection** and **Test upload key** for Immich use the saved key only against the saved server URL. To test a different address, type the key.
 
 ## ntfy notifications
@@ -175,13 +175,55 @@ If your family already runs [Immich](https://immich.app) for photo storage:
 5. Save settings.
 6. Open the **Families** tab and click **Set up** (or **Edit**) on a family: under **Linked albums** the dropdown now shows both the Famlin account's own albums and any shared with it. Pick the ones you want this group to see.
 
-Members never see an Immich login, token, or API key — the underlying image is streamed live from your Immich server through Famlin's own authenticated proxy.
+For linked albums, members never see an Immich login, token, or API key — the underlying image is streamed live from your Immich server through Famlin's own authenticated proxy. Members with their own Immich account can also [connect it themselves](#members-own-immich-accounts).
 
 **Videos:** Famlin plays the browser-friendly version of a video that Immich has already made (H.264/AAC mp4), not the original file. A 4K HEVC clip from an iPhone therefore plays in every browser and on every phone, and uses far less data. Keep video transcoding enabled in Immich (Administration → Settings → Video Transcoding) and make sure the API key has the `asset.view` permission. If Immich has no converted version, or the key may not use it, Famlin streams the original file as before.
 
 **Smart photo search:** members can search a family's photos by what's in them ("beach", "birthday cake") from the Photos view. Famlin uses Immich's own smart search for this, so it only works when Immich's machine learning is running with **Smart Search** enabled (Administration → Settings → Machine Learning) and the Smart Search job has processed your photos (Administration → Jobs). Photos Immich hasn't processed yet won't show up. Results are always restricted to the albums linked to that family, even though the Famlin account in Immich can see more. The read key's `asset.read` permission covers search. Photos uploaded directly to Famlin and albums from Local folders aren't searched.
 
 Search needs **Immich 1.135 or newer**; on an older Immich the search box tells members search isn't available. **Immich 3.2 or newer is recommended**: on Immich 1.135 to 3.1, Immich's search only covers photos *owned* by the Immich user whose API key Famlin uses, so photos other Immich users added to a shared album you linked aren't found (they still appear in the Photos timeline). From 3.2 on, every photo in the linked albums is searched, all of a family's albums in one go. If Smart Search is turned off in Immich, members see a message saying so instead of results.
+
+### Members' own Immich accounts
+
+Off by default. When you switch it on, members who have their own account on your Immich server can connect it with a read-only API key, browse their own library in Famlin and share from it. See [My Immich](./my-immich.md) for the member side.
+
+1. Open `/admin` → Integrations → **Immich** → **Connection**.
+2. Enter the Immich server URL, if you haven't already.
+3. Turn on **Members can connect their own Immich account** and save.
+
+![My Immich option](./img/immich-personal-option.png)
+
+It needs only the server URL. The read API key above and linked family albums are not required. Members never enter an address: their keys are only ever sent to the URL you set. It needs Immich 1.135 or newer.
+
+You can see how many members are connected, never their keys or their libraries.
+
+#### Connect with SSO
+
+If your members sign in to Immich through an identity provider, they can connect with one button instead of creating an API key. This is optional and off by default. Set it up once:
+
+1. In `/admin` → Integrations → **Immich** → **Connection**, turn on **Members can connect their own Immich account**, then turn on **Members can connect with SSO**.
+2. Copy the redirect URL shown there: `https://<your Famlin address>/api/personal-immich/sso/callback`.
+3. At your identity provider, add that URL to the redirect URIs of the client **that Immich uses**, not the one Famlin uses to sign members in. Keep Immich's own redirect URIs.
+4. Save the settings in Famlin.
+
+The redirect URL uses your [public address](#first-login). If that isn't set, it uses the address you opened the admin UI with. Set the public address and have members use that same address, or connecting with SSO can fail.
+
+Where to add it:
+
+- **Authentik:** open the OAuth2/OpenID provider that Immich uses and add the URL under **Redirect URIs**.
+- **Keycloak:** open the client that Immich uses and add the URL under **Valid redirect URIs**.
+- **Google:** in the Google Cloud console, open **APIs & Services → Credentials**, open the OAuth client that Immich uses and add the URL under **Authorized redirect URIs**.
+
+Immich needs OAuth turned on (Administration → Settings → Authentication Settings). If your Immich creates accounts for new SSO users automatically, a member without an Immich account gets one when they connect.
+
+Members can always use an API key instead.
+
+A member who shares something makes it visible to its audience in Famlin, including the original file with any GPS location in it. See [Security](./security.md#personal-immich-accounts).
+
+| You | What happens |
+| --- | --- |
+| Switch the option off | Nobody can connect, browse or share. Saved keys stay, so already shared originals and videos keep working. Members can still disconnect. |
+| Change or clear the Immich server URL | **All members' keys are deleted.** Already shared photos stay visible at reduced size; originals and videos stop working. Members have to connect again. |
 
 ### Mirroring uploads to Immich
 

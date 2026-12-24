@@ -186,15 +186,23 @@ export function verifyToken(token: string) {
 // session credential to proxy/CDN logs. Carries the user's tokenVersion so a
 // password reset / account deletion can invalidate it the same way it
 // invalidates a session token (see isSessionCurrent).
-export function createMediaToken(userId: string, tokenVersion: number) {
-  return jwt.sign({ id: userId, scope: 'media', tokenVersion }, config.JWT_SECRET, { expiresIn: '7d' })
+// `session: true` marks a token a signed-in session asked for (not an API
+// token); only those open a member's personal Immich library.
+export function createMediaToken(userId: string, tokenVersion: number, opts: { session?: boolean } = {}) {
+  const claims = { id: userId, scope: 'media', tokenVersion, ...(opts.session ? { session: true } : {}) }
+  return jwt.sign(claims, config.JWT_SECRET, { expiresIn: '7d' })
 }
 
-export function verifyMediaToken(token: string): { id: string; tokenVersion?: number } | null {
+export function verifyMediaToken(token: string): { id: string; tokenVersion?: number; session: boolean } | null {
   try {
-    const decoded = jwt.verify(token, config.JWT_SECRET) as { id?: string; scope?: string; tokenVersion?: number }
+    const decoded = jwt.verify(token, config.JWT_SECRET) as {
+      id?: string
+      scope?: string
+      tokenVersion?: number
+      session?: unknown
+    }
     if (decoded.scope !== 'media' || !decoded.id) return null
-    return { id: decoded.id, tokenVersion: decoded.tokenVersion }
+    return { id: decoded.id, tokenVersion: decoded.tokenVersion, session: decoded.session === true }
   } catch {
     return null
   }
@@ -277,6 +285,30 @@ export async function authenticateMediaRequest(request: FastifyRequest): Promise
   if (queryToken) {
     const decoded = verifyMediaToken(queryToken)
     if (decoded && (await isSessionCurrent(decoded))) return decoded.id
+  }
+
+  return null
+}
+
+// authenticateMediaRequest without API tokens: a session bearer token, or a
+// media token issued to a session.
+export async function authenticateSessionMediaRequest(request: FastifyRequest): Promise<string | null> {
+  const authHeader = request.headers.authorization
+  if (authHeader?.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7)
+    if (bearer.startsWith(API_TOKEN_PREFIX)) return null
+    try {
+      const decoded = verifyToken(bearer)
+      if (await isSessionCurrent(decoded)) return decoded.id
+    } catch {
+      // fall through to the media-token check below
+    }
+  }
+
+  const queryToken = (request.query as { token?: string } | undefined)?.token
+  if (queryToken) {
+    const decoded = verifyMediaToken(queryToken)
+    if (decoded?.session && (await isSessionCurrent(decoded))) return decoded.id
   }
 
   return null

@@ -17,6 +17,7 @@ export interface UploadProcessing {
     status: 'queued' | 'processing' | 'ready' | 'failed';
     url: string | null;
     thumbnailUrl: string | null;
+    originalUrl?: string | null;
 }
 export declare function uploadKey(url: string): string | null;
 export declare function fetchUploadProcessing(assetKey: string): Promise<UploadProcessing>;

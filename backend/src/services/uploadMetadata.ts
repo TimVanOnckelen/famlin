@@ -1,7 +1,9 @@
 import type { Upload } from '@prisma/client'
 import { prisma } from '../db.js'
 
-export function shapeUploadProcessing(upload: (Upload & { motionUpload: Upload | null }) | null) {
+export function shapeUploadProcessing(
+  upload: (Upload & { motionUpload: Upload | null; source: { assetKey: string } | null }) | null
+) {
   const motion = upload?.motionUpload
   const statuses = [upload?.processingStatus ?? 'ready', motion?.processingStatus]
   const status = statuses.includes('failed')
@@ -21,6 +23,8 @@ export function shapeUploadProcessing(upload: (Upload & { motionUpload: Upload |
         ? ('video' as const)
         : ('image' as const),
     videoUrl: motion?.mediaUrl ?? null,
+    // Only media shared from a member's own Immich offers its original.
+    originalUrl: upload?.source ? `/api/uploads/${upload.assetKey}/original` : null,
   }
 }
 
@@ -45,7 +49,10 @@ export async function attachUploadProcessing<T extends { uploadedAssetUrls: stri
   const keysByPost = posts.map((post) => [...new Set(urlsFor(post).flatMap((url) => assetKey(url) ?? []))])
   const keys = [...new Set(keysByPost.flat())]
   const uploads = keys.length
-    ? await prisma.upload.findMany({ where: { assetKey: { in: keys } }, include: { motionUpload: true } })
+    ? await prisma.upload.findMany({
+        where: { assetKey: { in: keys } },
+        include: { motionUpload: true, source: { select: { assetKey: true } } },
+      })
     : []
   const byKey = new Map(uploads.map((upload) => [upload.assetKey, shapeUploadProcessing(upload)]))
   return posts.map((post, index) => ({

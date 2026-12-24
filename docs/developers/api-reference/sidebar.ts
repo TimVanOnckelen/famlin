@@ -869,7 +869,7 @@ const sidebar: SidebarsConfig = {
         {
           type: "doc",
           id: "api-reference/update-admin-backup-settings",
-          label: "Update server settings (admin only; backup option shown here)",
+          label: "Update server settings (admin only; selected options shown here)",
           className: "api-method patch",
         },
         {
@@ -1086,6 +1086,106 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "My Immich",
+      link: {
+        type: "doc",
+        id: "api-reference/my-immich",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/get-shared-original",
+          label: "Download the original of media shared from an Immich library",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-personal-immich-connection",
+          label: "Get your Immich connection",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/connect-personal-immich",
+          label: "Connect your Immich account, or replace its key",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
+          id: "api-reference/test-personal-immich-key",
+          label: "Test an Immich API key",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/start-personal-immich-sso",
+          label: "Start connecting with SSO",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/personal-immich-sso-callback",
+          label: "Redirect URI for the identity provider",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/finish-personal-immich-sso",
+          label: "Finish connecting with SSO",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/disconnect-personal-immich",
+          label: "Disconnect your Immich account",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-personal-immich-timeline",
+          label: "Your own photos and videos, newest first",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-personal-immich-albums",
+          label: "Your albums and albums shared with you",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-personal-immich-album-photos",
+          label: "An album's photos and videos",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-personal-immich-thumbnail",
+          label: "Thumbnail from your library",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-personal-immich-preview",
+          label: "Preview image from your library",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-personal-immich-video",
+          label: "Video from your library",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/share-personal-immich-photos",
+          label: "Share items from your library",
+          className: "api-method post",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Push tokens",
       link: {
         type: "doc",
@@ -1230,6 +1330,48 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/error",
           label: "Error",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/personalimmichaccount",
+          label: "PersonalImmichAccount",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/personalimmichconnection",
+          label: "PersonalImmichConnection",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/personalimmichtestresult",
+          label: "PersonalImmichTestResult",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/personalimmichphoto",
+          label: "PersonalImmichPhoto",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/personalimmichphotopage",
+          label: "PersonalImmichPhotoPage",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/personalimmichalbum",
+          label: "PersonalImmichAlbum",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/personalimmichshare",
+          label: "PersonalImmichShare",
           className: "schema",
         },
         {

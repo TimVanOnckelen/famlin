@@ -59,3 +59,5 @@ export type { NavLink } from './navLinks';
 export { fetchNavLinks } from './navLinks';
 export type { MapConfig, MapProvider } from './maps';
 export { DEFAULT_MAP_CONFIG, fetchMapConfig, openStreetMapLink } from './maps';
+export type { PersonalImmichAccount, PersonalImmichStatus, PersonalImmichConnection, PersonalImmichTestResult, PersonalImmichPhoto, PersonalImmichPhotoPage, PersonalImmichAlbum, PersonalImmichShare, } from './personalImmich';
+export { fetchPersonalImmichConnection, testPersonalImmichKey, connectPersonalImmich, startPersonalImmichSso, finishPersonalImmichSso, disconnectPersonalImmich, fetchPersonalImmichTimeline, fetchPersonalImmichAlbums, fetchPersonalImmichAlbumPhotos, sharePersonalImmichPhotos, } from './personalImmich';

@@ -83,6 +83,9 @@ describe('uploads', () => {
       expect(getUploadUrl('/api/media/assets/link1/asset-1/preview.jpg', 'thumbnail')).toBe(
         'http://example.com/api/media/assets/link1/asset-1/thumbnail.jpg?token=tok123'
       )
+      expect(getUploadUrl('/api/personal-immich/assets/asset-1/video.mp4', 'thumbnail')).toBe(
+        'http://example.com/api/personal-immich/assets/asset-1/thumbnail.jpg?token=tok123'
+      )
       expect(getUploadUrl('/api/media/assets/link1/asset-1/original.mp4', 'thumbnail')).toBe(
         'http://example.com/api/media/assets/link1/asset-1/thumbnail.jpg?token=tok123'
       )

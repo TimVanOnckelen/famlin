@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["platform"],"properties":{"platform":{"type":"string","enum":["web","mobile"],"description":"Where the callback returns to: the web app's profile page, or `famlin://immich-sso`."}}}}}}}

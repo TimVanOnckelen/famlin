@@ -18,6 +18,8 @@ import * as ImagePicker from 'expo-image-picker'
 import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { getUploadUrl } from '@/api/uploads'
+import { PersonalImmichSharePicker } from '@/components/PersonalImmichPicker'
+import { usePersonalImmich } from '@/hooks/usePersonalImmich'
 import { isVideoUrl } from '@/utils/media'
 import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
 import { useServerLimits } from '@/hooks/useServerInfo'
@@ -48,6 +50,8 @@ export function CheckInComposerModal({
   const [text, setText] = useState('')
   const [photoUrls, setPhotoUrls] = useState<string[]>([])
   const [pendingCount, setPendingCount] = useState(0)
+  const [showMyImmich, setShowMyImmich] = useState(false)
+  const { showSource } = usePersonalImmich()
 
   useEffect(() => {
     if (visible) {
@@ -55,6 +59,7 @@ export function CheckInComposerModal({
       setText('')
       setPhotoUrls([])
       setPendingCount(0)
+      setShowMyImmich(false)
     }
   }, [visible])
 
@@ -186,9 +191,26 @@ export function CheckInComposerModal({
                 <Text style={styles.addPhotoLabel}>{t('trip.checkin.addPhotoLabel')}</Text>
               </TouchableOpacity>
             )}
+            {showSource && photoUrls.length < maxAttachments && (
+              <TouchableOpacity style={styles.addPhotoTile} onPress={() => setShowMyImmich(true)} disabled={uploading}>
+                <Icon name="image" size={20} color={colors.trip} />
+                <Text style={styles.addPhotoLabel}>{t('myImmich.title')}</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </KeyboardAwareScrollView>
       </SafeAreaView>
+      <PersonalImmichSharePicker
+        visible={showMyImmich}
+        max={remainingPhotoSlots}
+        attachedUrls={photoUrls}
+        canReconnect={false}
+        onCancel={() => setShowMyImmich(false)}
+        onShared={(items) => {
+          setPhotoUrls((prev) => [...prev, ...items.map((item) => item.url)].slice(0, maxAttachments))
+          setShowMyImmich(false)
+        }}
+      />
     </Modal>
   )
 }

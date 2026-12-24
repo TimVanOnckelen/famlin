@@ -23,7 +23,7 @@ import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useVideoPlayer, VideoView } from 'expo-video'
+import { useVideoPlayer } from 'expo-video'
 import { Image } from 'expo-image'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import * as MediaLibrary from 'expo-media-library'
@@ -32,6 +32,8 @@ import { File, Paths } from 'expo-file-system'
 import { colors } from '@/constants/colors'
 import { radii } from '@/constants/radii'
 import { fonts } from '@/constants/fonts'
+import { UploadVideo } from '@/components/UploadVideo'
+import { removeDownloadedOriginals, shareOriginal } from '@/utils/originalMedia'
 import { SwipeToDismiss } from '@/components/SwipeToDismiss'
 import { Icon } from '@/components/Icon'
 import { Avatar } from '@/components/Avatar'
@@ -115,8 +117,9 @@ function VideoPage({
 
   return (
     <View style={[styles.page, { width }]}>
-      <VideoView
+      <UploadVideo
         player={player}
+        url={url}
         style={styles.image}
         contentFit="contain"
         nativeControls
@@ -356,11 +359,13 @@ interface ViewerItem {
 }
 
 function PhotoActionsBar({
+  url,
   postId,
   canComment,
   downloadUrl,
   onOpenComments,
 }: {
+  url: string
   postId?: string
   canComment: boolean
   downloadUrl: string
@@ -369,6 +374,27 @@ function PhotoActionsBar({
   const { t } = useTranslation()
   const [reactionPickerOpen, setReactionPickerOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
+
+  // An unshared library item only has a reduced preview here, which must not
+  // be saved as if it were the photo.
+  const canDownload = !downloadUrl.includes('/api/personal-immich/')
+
+  // Only media shared from a member's own Immich library has an original.
+  const originalUrl = useUploadProcessing(url).originalUrl
+  const [openingOriginal, setOpeningOriginal] = useState(false)
+
+  async function handleOpenOriginal() {
+    if (openingOriginal || !originalUrl) return
+    setOpeningOriginal(true)
+    try {
+      await shareOriginal(originalUrl)
+    } catch (err) {
+      console.warn('ImageViewer: opening the original failed:', err)
+      Alert.alert(t('common.error'), t('myImmich.originalFailed'))
+    } finally {
+      setOpeningOriginal(false)
+    }
+  }
 
   // Album photos without a post still get the bar (download only).
   const { data: post } = useQuery({
@@ -464,19 +490,38 @@ function PhotoActionsBar({
           </>
         )}
 
-        <TouchableOpacity
-          style={styles.actionBarButton}
-          onPress={handleDownload}
-          disabled={downloading}
-          hitSlop={8}
-          accessibilityLabel={t('imageViewer.downloadButton')}
-        >
-          {downloading ? (
-            <ActivityIndicator size="small" color={colors.white} />
-          ) : (
-            <Icon name="download" size={22} color={colors.white} />
-          )}
-        </TouchableOpacity>
+        {originalUrl && (
+          <TouchableOpacity
+            style={styles.actionBarButton}
+            onPress={handleOpenOriginal}
+            disabled={openingOriginal}
+            hitSlop={8}
+            accessibilityRole="button"
+          >
+            {openingOriginal ? (
+              <ActivityIndicator size="small" color={colors.white} />
+            ) : (
+              <Icon name="external-link" size={22} color={colors.white} />
+            )}
+            <Text style={styles.actionBarCount}>{t('myImmich.openOriginal')}</Text>
+          </TouchableOpacity>
+        )}
+
+        {canDownload && (
+          <TouchableOpacity
+            style={styles.actionBarButton}
+            onPress={handleDownload}
+            disabled={downloading}
+            hitSlop={8}
+            accessibilityLabel={t('imageViewer.downloadButton')}
+          >
+            {downloading ? (
+              <ActivityIndicator size="small" color={colors.white} />
+            ) : (
+              <Icon name="download" size={22} color={colors.white} />
+            )}
+          </TouchableOpacity>
+        )}
       </View>
 
       <ReactionPicker
@@ -524,6 +569,8 @@ export function ImageViewerScreen() {
     isZoomedRef.current = zoomed
     setIsZoomed(zoomed)
   }
+
+  useEffect(() => removeDownloadedOriginals, [])
 
   useEffect(() => {
     ScreenOrientation.unlockAsync()
@@ -623,6 +670,7 @@ export function ImageViewerScreen() {
               Without a post it still renders (download-only). */}
         <PhotoActionsBar
           key={currentPostId ?? 'no-post'}
+          url={urls[currentIndex]}
           postId={currentPostId}
           canComment={canComment}
           downloadUrl={currentDownloadUrl}

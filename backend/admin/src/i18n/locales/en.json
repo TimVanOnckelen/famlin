@@ -1021,6 +1021,8 @@
     },
     "usage": {
       "notSetUp": "Not set up yet",
+      "personal_one": "{{count}} member uses My Immich",
+      "personal_other": "{{count}} members use My Immich",
       "mirroring_one": "Mirroring uploads for {{count}} family",
       "mirroring_other": "Mirroring uploads for {{count}} families",
       "sso": "{{name}} · {{host}}",
@@ -1050,6 +1052,14 @@
     "immich": {
       "server": "Server and read key",
       "uploadKey": "Upload key",
+      "personalTitle": "My Immich",
+      "personalEnabled": "Members can connect their own Immich account",
+      "personalHint": "They browse their own library in Famlin and share from it. Changing the server URL disconnects everyone.",
+      "personalSso": "Members can connect with SSO",
+      "personalSsoHint": "They sign in through Immich's own login, without creating an API key. Famlin then makes a read-only key for them.",
+      "personalSsoRedirect": "Add this redirect URL to Immich's client at your identity provider:",
+      "personalSsoNoOauth": "Your Immich server has no SSO login turned on. Turn on OAuth in Immich first.",
+      "personalConnected": "Connected members",
       "mirrorPerFamily": "Which album each family mirrors into is set on the Families tab."
     },
     "sso": {

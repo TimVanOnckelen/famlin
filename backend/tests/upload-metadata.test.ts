@@ -63,8 +63,16 @@ it('batches metadata for feed media and returns the same state in post detail', 
       url: photo,
       thumbnailUrl: `/uploads/${photoKey}-thumbnail.jpg`,
       videoUrl: motion,
+      originalUrl: null,
     },
-    [queuedKey]: { status: 'queued', kind: 'image', url: queued, thumbnailUrl: null, videoUrl: null },
+    [queuedKey]: {
+      status: 'queued',
+      kind: 'image',
+      url: queued,
+      thumbnailUrl: null,
+      videoUrl: null,
+      originalUrl: null,
+    },
   })
   expect(JSON.stringify(post.uploadProcessing)).not.toContain('sourceFilename')
   const detail = await app.inject({ method: 'GET', url: `/api/posts/${first.id}`, headers: authHeader(user) })

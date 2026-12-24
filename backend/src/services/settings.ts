@@ -2,6 +2,7 @@ import { prisma } from '../db.js'
 import { parseNavLinks, type NavLink } from './navLinks.js'
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, SupportedLanguage } from '../i18n/index.js'
 import { MAP_PROVIDERS, type MapProvider } from './maps.js'
+import { deletePersonalConnectionsForOtherServer } from './personalImmich/serverChange.js'
 
 // The official pre-built apps — used as the default `playStoreUrl`/`appStoreUrl`
 // for deployments that haven't configured one, so self-hosters get a working
@@ -61,6 +62,10 @@ export interface ServerSettings {
   // mirror (services/mediaMirror.ts). Kept apart so the read key above can
   // stay read-only.
   immichMirrorApiKey: string
+  // Members may connect their own Immich account (issue #660).
+  immichPersonalEnabled: boolean
+  // ...and may do so through Immich's own SSO login instead of an API key.
+  immichPersonalSsoEnabled: boolean
   localMediaPath: string
   // Daily GitHub release check behind the admin "update available" notice
   // (services/updateCheck.ts). Nothing about the instance is sent.
@@ -141,6 +146,8 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'immichServerUrl',
   'immichApiKey',
   'immichMirrorApiKey',
+  'immichPersonalEnabled',
+  'immichPersonalSsoEnabled',
   'localMediaPath',
   'updateCheckEnabled',
   'backupIncludeMedia',
@@ -202,7 +209,13 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
   if (key === 'pushNotificationsEnabled' || key === 'emailNotificationsEnabled' || key === 'updateCheckEnabled') {
     return value !== 'false'
   }
-  if (key === 'backupEnabled' || key === 'backupIncludeMedia' || key === 'ntfyEnabled') {
+  if (
+    key === 'backupEnabled' ||
+    key === 'backupIncludeMedia' ||
+    key === 'ntfyEnabled' ||
+    key === 'immichPersonalEnabled' ||
+    key === 'immichPersonalSsoEnabled'
+  ) {
     return value === 'true'
   }
   if (key === 'backupSchedule') {
@@ -276,6 +289,8 @@ async function loadAllSettings(): Promise<ServerSettings> {
     immichServerUrl: parseValue('immichServerUrl', map.get('immichServerUrl') || ''),
     immichApiKey: parseValue('immichApiKey', map.get('immichApiKey') || ''),
     immichMirrorApiKey: parseValue('immichMirrorApiKey', map.get('immichMirrorApiKey') || ''),
+    immichPersonalEnabled: parseValue('immichPersonalEnabled', map.get('immichPersonalEnabled') || 'false'),
+    immichPersonalSsoEnabled: parseValue('immichPersonalSsoEnabled', map.get('immichPersonalSsoEnabled') || 'false'),
     localMediaPath: parseValue('localMediaPath', map.get('localMediaPath') || ''),
     updateCheckEnabled: parseValue('updateCheckEnabled', map.get('updateCheckEnabled') ?? 'true'),
     backupIncludeMedia: parseValue('backupIncludeMedia', map.get('backupIncludeMedia') ?? 'true'),
@@ -339,6 +354,7 @@ export async function updateSettings(partial: Partial<ServerSettings>) {
   }
 
   settingsCache = null
+  if (partial.immichServerUrl !== undefined) await deletePersonalConnectionsForOtherServer(partial.immichServerUrl)
   return getAllSettings()
 }
 

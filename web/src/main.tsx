@@ -16,7 +16,10 @@ import '@fontsource/nunito/800.css'
 import '@fontsource/nunito/900.css'
 import './index.css'
 import './themes'
+import { captureImmichSsoReturn } from './utils/immichSsoReturn'
 
+// Before anything reads or stores the address.
+captureImmichSsoReturn()
 setStorageAdapter(webLocalStorageAdapter)
 // Same-origin — the Vite dev server proxies /api to the backend (see
 // vite.config.ts); a production build is served behind the same reverse

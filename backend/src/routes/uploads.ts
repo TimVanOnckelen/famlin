@@ -6,15 +6,17 @@ import fs from 'fs/promises'
 import path from 'path'
 import { pipeline } from 'stream/promises'
 import { randomUUID } from 'crypto'
-import { createMediaToken } from '../plugins/auth.js'
 import { prisma } from '../db.js'
 import { getT } from '../i18n/index.js'
 import { getAllSettings } from '../services/settings.js'
 import os from 'node:os'
 import { getStorage } from '../services/storage/registry.js'
 import { uploadSourceKey } from '../services/uploadSources.js'
+import { sendStoredObject } from '../services/storage/http.js'
+import { authenticateMediaRequest, createMediaToken } from '../plugins/auth.js'
+import { attachmentDisposition, originalContentType, sendLiveAsset } from '../services/personalImmich/relay.js'
 import { isConvertibleImage, isPosterableVideo } from '../services/uploadVariants.js'
-import { uploadAssetKey, invalidateUploadCache, canReadUpload } from '../services/uploads.js'
+import { uploadAssetKey, invalidateUploadCache, canReadUpload, UUID_REGEX } from '../services/uploads.js'
 import { createUploadPreview, startUploadWorker } from '../services/uploadProcessing.js'
 
 const ALLOWED_EXTENSIONS = new Set([
@@ -51,11 +53,68 @@ export default async function uploadRoutes(fastify: FastifyInstance) {
       ) {
         return reply.status(404).send({ error: getT(request)('errors.notFound') })
       }
-      const upload = await prisma.upload.findUnique({ where: { assetKey }, include: { motionUpload: true } })
+      const upload = await prisma.upload.findUnique({
+        where: { assetKey },
+        include: { motionUpload: true, source: { select: { assetKey: true } } },
+      })
       reply.header('cache-control', 'no-store')
       return shapeUploadProcessing(upload)
     }
   )
+  // The full file behind a photo or video shared from a member's own Immich
+  // (issue #660): from Famlin once kept, else live from Immich. A photo's
+  // original keeps its location data, on purpose.
+  fastify.get<{ Params: { assetKey: string } }>('/:assetKey/original', async (request, reply) => {
+    const t = getT(request)
+    const viewerId = await authenticateMediaRequest(request)
+    if (!viewerId) return reply.status(401).send({ error: t('errors.unauthorized') })
+    const { assetKey } = request.params
+    const source = UUID_REGEX.test(assetKey)
+      ? await prisma.uploadSource.findUnique({ where: { assetKey }, include: { upload: true } })
+      : null
+    if (!source || !(await canReadUpload(`/uploads/${assetKey}.jpg`, viewerId))) {
+      return reply.status(404).send({ error: t('errors.notFound') })
+    }
+    if (source.keptAt) {
+      const filename = path.posix.basename(source.upload.sourceFilename ?? 'original')
+      const types: Record<string, string> = {
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.png': 'image/png',
+        '.gif': 'image/gif',
+        '.webp': 'image/webp',
+        '.heic': 'image/heic',
+        '.heif': 'image/heif',
+        '.mp4': 'video/mp4',
+        '.m4v': 'video/mp4',
+        '.mov': 'video/quicktime',
+        '.webm': 'video/webm',
+      }
+      const sent =
+        !!source.upload.sourceFilename &&
+        (await sendStoredObject(
+          reply
+            .header('content-disposition', attachmentDisposition(filename))
+            .header('x-content-type-options', 'nosniff'),
+          getStorage(),
+          uploadSourceKey(source.upload.sourceFilename),
+          {
+            contentType: originalContentType(types[path.extname(filename).toLowerCase()]),
+            cacheControl: 'private, no-store',
+            conditional: false,
+          }
+        ))
+      if (sent) return reply
+      reply.removeHeader('content-disposition')
+      return reply.status(404).send({ error: t('errors.notFound') })
+    }
+    if (await sendLiveAsset(request, reply, assetKey, 'original')) return reply
+    return reply
+      .status(503)
+      .header('cache-control', 'no-store')
+      .send({ error: t('errors.immichOriginalUnavailable') })
+  })
+
   fastify.post(
     '/',
     { preHandler: [fastify.authenticate], config: { rateLimit: { max: 60, timeWindow: '10 minutes' } } },
@@ -217,6 +276,7 @@ export default async function uploadRoutes(fastify: FastifyInstance) {
       where: { id: request.user!.id },
       select: { tokenVersion: true },
     })
-    return { token: createMediaToken(request.user!.id, user!.tokenVersion) }
+    const session = request.authMethod === 'session'
+    return { token: createMediaToken(request.user!.id, user!.tokenVersion, { session }) }
   })
 }

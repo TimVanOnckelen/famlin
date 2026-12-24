@@ -1021,6 +1021,8 @@
     },
     "usage": {
       "notSetUp": "尚未设置",
+      "personal_one": "{{count}} 位成员使用 My Immich",
+      "personal_other": "{{count}} 位成员使用 My Immich",
       "mirroring_one": "正在为 {{count}} 个家庭同步上传内容",
       "mirroring_other": "正在为 {{count}} 个家庭同步上传内容",
       "sso": "{{name}} · {{host}}",
@@ -1050,6 +1052,14 @@
     "immich": {
       "server": "服务器和只读密钥",
       "uploadKey": "上传密钥",
+      "personalTitle": "My Immich",
+      "personalEnabled": "成员可以连接自己的 Immich 账户",
+      "personalHint": "他们在 Famlin 中浏览并分享自己的图库。更改服务器地址会断开所有人的连接。",
+      "personalSso": "成员可通过 SSO 连接",
+      "personalSsoHint": "他们通过 Immich 自己的登录页面登录，无需创建 API 密钥。Famlin 随后会为他们创建一个只读密钥。",
+      "personalSsoRedirect": "请将此重定向 URL 添加到身份提供商中 Immich 的客户端：",
+      "personalSsoNoOauth": "你的 Immich 服务器未启用 SSO 登录。请先在 Immich 中启用 OAuth。",
+      "personalConnected": "已连接的成员",
       "mirrorPerFamily": "每个家庭同步到哪个相册，请在“家庭”标签页中设置。"
     },
     "sso": {

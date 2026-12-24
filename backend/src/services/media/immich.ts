@@ -32,7 +32,8 @@ export async function immichRequest(path: string, creds: ImmichCreds, init?: Req
     res = await fetch(`${creds.serverUrl}/api${path}`, {
       ...init,
       headers: {
-        'x-api-key': creds.apiKey,
+        // Empty for calls made with a session token instead (SSO connect).
+        ...(creds.apiKey ? { 'x-api-key': creds.apiKey } : {}),
         Accept: 'application/json',
         ...(init?.headers as Record<string, string> | undefined),
       },
@@ -460,8 +461,11 @@ export function __clearImmichServerVersionCacheForTests(): void {
   serverVersionLoading.clear()
 }
 
-async function loadImmichServerVersion(creds: ImmichCreds): Promise<ImmichServerVersion | null> {
-  const res = await immichRequest('/server/version', creds)
+async function loadImmichServerVersion(
+  creds: ImmichCreds,
+  request: typeof immichRequest
+): Promise<ImmichServerVersion | null> {
+  const res = await request('/server/version', creds)
   if (res.status === 404) return null
   if (!res.ok) {
     const detail = await res.text().catch(() => '')
@@ -478,18 +482,24 @@ async function loadImmichServerVersion(creds: ImmichCreds): Promise<ImmichServer
   return { major: major as number, minor: minor as number, patch: patch as number }
 }
 
-export async function getImmichServerVersion(creds: ImmichCreds): Promise<ImmichServerVersion | null> {
+// `request` lets a personal key go through its own redirect guard.
+export async function getImmichServerVersion(
+  creds: ImmichCreds,
+  request: typeof immichRequest = immichRequest
+): Promise<ImmichServerVersion | null> {
   const cached = serverVersionCache.get(creds.serverUrl)
   if (cached && cached.expiresAt > Date.now()) return cached.version
-  let loading = serverVersionLoading.get(creds.serverUrl)
+  // Per key: one key's failure or request rules never apply to another's call.
+  const loadingKey = `${creds.serverUrl}\n${creds.apiKey}`
+  let loading = serverVersionLoading.get(loadingKey)
   if (!loading) {
-    loading = loadImmichServerVersion(creds)
+    loading = loadImmichServerVersion(creds, request)
       .then((version) => {
         serverVersionCache.set(creds.serverUrl, { version, expiresAt: Date.now() + SERVER_VERSION_CACHE_TTL_MS })
         return version
       })
-      .finally(() => serverVersionLoading.delete(creds.serverUrl))
-    serverVersionLoading.set(creds.serverUrl, loading)
+      .finally(() => serverVersionLoading.delete(loadingKey))
+    serverVersionLoading.set(loadingKey, loading)
   }
   return loading
 }
