@@ -8,12 +8,6 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/TimVanOnckelen/famlin/ci.yml?branch=main&label=CI)](https://github.com/TimVanOnckelen/famlin/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/TimVanOnckelen/famlin)](https://github.com/TimVanOnckelen/famlin/releases)
 [![Docker image](https://img.shields.io/badge/ghcr.io-timvanonckelen%2Ffamlin-2496ED?logo=docker&logoColor=white)](https://github.com/TimVanOnckelen/famlin/pkgs/container/famlin)
-[![Last commit](https://img.shields.io/github/last-commit/TimVanOnckelen/famlin)](https://github.com/TimVanOnckelen/famlin/commits/main)
-[![GitHub stars](https://img.shields.io/github/stars/TimVanOnckelen/famlin?style=flat)](https://github.com/TimVanOnckelen/famlin/stargazers)
-
-> 🤖 **AI-Assisted Project.** This codebase is developed with the assistance of AI. Code generation, architecture design, and development workflows leverage AI tooling.
-
-> 🧪 **Pre-1.0.** Famlin is in daily use and reasonably stable, but it hasn't reached 1.0 yet. Breaking changes are still possible; they're marked in the release notes, so read those before you upgrade. As with any self-hosted app that holds family photos, keep [scheduled backups](https://famlin.app/docs/maintenance#scheduled-backups) on.
 
 **Private, self-hosted family updates — your family, on your own server.**
 
@@ -22,29 +16,6 @@ Famlin is a small social network for one family (or a few related ones): share u
 - **Self-hosted** — one Docker Compose stack on a NAS, a VPS or a home server.
 - **Private by default** — a post is only visible to members of the families it was shared with, and a *circle* narrows that further to a smaller group within one family.
 - **Apps everywhere** — free official [iOS](https://apps.apple.com/us/app/famlin/id6786783660) and [Android](https://play.google.com/store/apps/details?id=be.xeweb.famlin) apps, a web app served from the same server, and an admin UI at `/admin`.
-
-## Features
-
-- **One feed, several families** — belong to more than one family and filter between them, or share a post with several at once.
-- **More than plain posts** — milestones that stand out, polls for family decisions, events with RSVPs, trips as a shared travel journal with check-ins, and shared albums anyone in the family can add to.
-- **Gift lists** — wishlists for an occasion, with an optional private Secret Santa draw.
-- **Family Wiki** — recipes, house instructions and traditions in pages everyone can edit.
-- **Calendar subscription** — your families' events in Google Calendar, Apple Calendar or Outlook through a personal iCal feed.
-- **Stories** — a photo that's visible for 24 hours, with reactions and private replies. Pin the good ones as Highlights.
-- **Reactions, comments and @mentions**, with photos and videos in comments too.
-- **Chat** — optional family chats plus private one-to-one messages with people you currently share a family with.
-- **Your photos, your storage** — uploads stay on your server, and you can link existing albums from [Immich](https://immich.app) or a local folder.
-- **Who's in the photo** — Immich face recognition tags the family members in linked albums and, with the optional upload mirror, in photos uploaded to Famlin too. Filter the Photos view by person.
-- **Flexible login** — email and password, any OpenID Connect provider (Google, Microsoft, Authentik, Keycloak, …), or Sign in with Apple. Invite links make joining easy.
-- **Your brand, your look** — set your family's name, color and logo, and offer extra themes from a theme catalog.
-- **Family admins** — let a trusted member manage their own family's settings, invites and circles.
-- **Multilingual** — English, Dutch, Simplified Chinese, European and Brazilian Portuguese, French and Spanish.
-- **Backups and restore** — scheduled (optionally encrypted) backups, a full export, and restore from the admin UI or the first-run screen.
-- **Integrations** — a personal API with access tokens, and signed outbound webhooks (Home Assistant, n8n, …).
-
-📖 Full documentation: **[famlin.app/docs](https://famlin.app/docs)** · 🌐 Website: **[famlin.app](https://famlin.app)** · 📝 [Changelog](CHANGELOG.md)
-
-## Screenshots
 
 <p align="center">
   <img src="website/assets/images/screenshots/feed.webp" alt="The Famlin feed on a phone: a birthday milestone post and a photo post, with a filter for each family" width="200">
@@ -56,15 +27,53 @@ Famlin is a small social network for one family (or a few related ones): share u
   <img src="website/assets/images/screenshots/web-feed.webp" alt="The Famlin web app's feed on a desktop browser" width="820">
 </p>
 
+## Project status
+
+🧪 **Pre-1.0, in daily use.** Breaking changes are still possible and are marked in the release notes, so read those before you upgrade. As with any self-hosted app that holds family photos, keep [scheduled backups](https://famlin.app/docs/maintenance#scheduled-backups) on.
+
+🤖 **Built with AI assistance.** AI tooling helps write the code. A human maintainer decides what gets built and reviews what ships, and every pull request runs through automated tests. See the [AI guidelines](AI-GUIDELINES.md) and how Famlin [protects your data](https://famlin.app/docs/security).
+
+## Features
+
+**Share**
+
+- **One feed, several families** — filter between them, or share a post with several at once.
+- **More than plain posts** — milestones, polls, events with RSVPs, trip journals with check-ins, and shared albums.
+- **Stories** — a photo that's visible for 24 hours, with reactions and private replies. Pin the good ones as Highlights.
+- **Reactions, comments and @mentions**, with photos and videos in comments too.
+
+**Together**
+
+- **Chat** — optional family chats, plus private one-to-one messages.
+- **Family Wiki** — recipes, house instructions and traditions in pages everyone can edit.
+- **Gift lists** — wishlists for an occasion, with an optional private Secret Santa draw.
+- **Calendar subscription** — your families' events in Google Calendar, Apple Calendar or Outlook.
+
+**Photos**
+
+- **Your photos, your storage** — uploads stay on your server, and you can link albums from [Immich](https://immich.app) or a local folder.
+- **Who's in the photo** — Immich face recognition tags family members, in linked albums and (with the optional upload mirror) in photos uploaded to Famlin. Filter the Photos view by person.
+
+**Run it your way**
+
+- **Flexible login** — email and password, any OpenID Connect provider (Google, Microsoft, Authentik, Keycloak, …), or Sign in with Apple. Invite links make joining easy.
+- **Backups and restore** — scheduled (optionally encrypted) backups, a full export, and restore from the admin UI or the first-run screen.
+- **Your brand, your look** — your family's name, color and logo, plus extra themes from a theme catalog.
+- **Family admins** — let a trusted member manage their own family's settings, invites and circles.
+- **Integrations** — a personal API with access tokens, and signed outbound webhooks (Home Assistant, n8n, …).
+- **Multilingual** — English, Dutch, Simplified Chinese, European and Brazilian Portuguese, French and Spanish.
+
+📖 Full documentation: **[famlin.app/docs](https://famlin.app/docs)** · 🌐 Website: **[famlin.app](https://famlin.app)** · 📝 [Changelog](CHANGELOG.md)
+
 ## Table of contents
 
-- [Screenshots](#screenshots)
+- [Project status](#project-status)
+- [Features](#features)
 - [Get the app](#get-the-app)
 - [Self-hosting](#self-hosting)
 - [Development](#development)
 - [Project structure](#project-structure)
 - [Community](#community)
-- [Troubleshooting](#troubleshooting)
 - [License](#license)
 
 ## Get the app
@@ -114,55 +123,14 @@ Read more in the docs:
 
 ## Development
 
-You need Docker and Node.js (`^20.19.0` or `>=22.12.0`). The full guide is the [developer quick start](https://famlin.app/docs/developers/quick-start).
+You need Docker and Node.js (`^20.19.0` or `>=22.12.0`).
 
 ```bash
-docker compose up --build    # backend on http://localhost:3000, hot reload via docker-compose.override.yml
+docker compose up --build                             # backend on http://localhost:3000, with hot reload
+docker compose exec famlin-backend npx prisma db seed # in a second terminal: load sample data
 ```
 
-In a second terminal, load sample data (a "Familie de Vries" family; log in as `admin@example.com` / `test123456`):
-
-```bash
-docker compose exec famlin-backend npx prisma db seed
-```
-
-**Web app** — `web/` and the shared `packages/api-client` are npm workspaces at the repo root:
-
-```bash
-npm install        # repo root: links and builds @famlin/api-client
-npm run dev:web    # Vite dev server on http://localhost:5174, /api proxied to the backend
-```
-
-**Mobile app** — uses a development build (`expo-dev-client`), not Expo Go:
-
-```bash
-npm install        # repo root first: mobile's @famlin/api-client dependency is built by it
-cd mobile
-cp .env.example .env
-npm install
-npm run ios        # or: npm run android (needs Xcode / Android Studio)
-```
-
-Leaving the server field empty at login uses `EXPO_PUBLIC_API_URL` from `mobile/.env`: `http://localhost:3000` on the iOS simulator, `http://10.0.2.2:3000` on the Android emulator.
-
-**Admin and shared UI** — run `npm ci` once at the repo root, then
-`npm run dev:admin`. Browser primitives and
-independent compositions live in `packages/ui`; shared values live in
-`packages/design-tokens`. See the [shared UI guide](docs/developers/shared-ui.md)
-for ownership, checks and token generation. Web and mobile keep their current UI.
-
-**Tests** — `cd backend && npm run test:docker` runs the backend suite inside the dev container against a separate test database. `npm test` in `web/`, `mobile/` and `packages/api-client/` runs their unit tests, and `e2e/` holds Playwright smoke tests against a running instance (see [e2e/README.md](e2e/README.md)).
-
-**Before opening a PR** — run `npx tsc --noEmit` in each package you touched, `npm run format` from the repo root (CI checks formatting), and `npm run check:locales` if you added UI strings (every string needs all seven locales).
-
-Useful commands:
-
-```bash
-docker compose logs -f famlin-backend                                        # follow backend logs
-docker compose down -v && docker compose up --build                          # reset the database
-docker compose exec famlin-backend npx prisma migrate dev --name description # create a migration
-docker compose exec famlin-backend npx prisma studio                         # browse the database
-```
+Log in as `admin@example.com` / `test123456`. The [developer quick start](https://famlin.app/docs/developers/quick-start) covers the web app, the mobile app, the admin UI, tests and useful commands; [CONTRIBUTING.md](CONTRIBUTING.md) lists what to check before you open a pull request.
 
 ## Project structure
 
@@ -222,12 +190,6 @@ Thanks to everyone who has contributed to Famlin!
 <a href="https://github.com/pun4m-srestha"><img src="https://avatars.githubusercontent.com/u/221304877?v=4&s=64" width="64" height="64" alt="pun4m-srestha" title="pun4m-srestha" /></a>
 <a href="https://github.com/TremorsCreed"><img src="https://avatars.githubusercontent.com/u/78454488?v=4&s=64" width="64" height="64" alt="TremorsCreed" title="TremorsCreed" /></a>
 <!-- CONTRIBUTORS:END -->
-
-## Troubleshooting
-
-### `npm install` in `mobile/` fails with `tsc: command not found`
-
-Run `npm install` in the repo root first — mobile's `@famlin/api-client` `file:` dependency is built by the root workspace install.
 
 ## License
 
