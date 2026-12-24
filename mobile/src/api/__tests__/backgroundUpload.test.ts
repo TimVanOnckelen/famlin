@@ -1,5 +1,8 @@
 const mockTasks: any[] = []
 const mockMissing = new Set<string>()
+const mockCache: any[] = []
+const mockBodies: any[] = []
+const mockDeleted: string[] = []
 
 jest.mock('expo-file-system', () => {
   const join = (parts: any[]) => parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/')
@@ -11,7 +14,11 @@ jest.mock('expo-file-system', () => {
     get exists() {
       return !mockMissing.has(this.uri)
     }
+    modificationTime = 0
     async copy() {}
+    delete() {
+      mockDeleted.push(this.uri)
+    }
   }
   class Directory {
     uri: string
@@ -19,8 +26,16 @@ jest.mock('expo-file-system', () => {
     constructor(...parts: any[]) {
       this.uri = join(parts)
     }
+    get name() {
+      return this.uri.split('/').pop()
+    }
+    list() {
+      return this.uri === 'cache/uploads' ? mockBodies : mockCache
+    }
     create() {}
-    delete() {}
+    delete() {
+      mockDeleted.push(this.uri)
+    }
   }
   class UploadTask {
     resolve!: (result: any) => void
@@ -40,17 +55,23 @@ jest.mock('expo-file-system', () => {
       })
     }
   }
-  return { File, Directory, UploadTask, UploadType: { MULTIPART: 1 }, Paths: { cache: 'cache' } }
+  return { File, Directory, UploadTask, UploadType: { MULTIPART: 1 }, Paths: { cache: new Directory('cache') } }
 })
 
 jest.mock('@famlin/api-client', () => ({ fetchServerInfo: jest.fn() }))
 
 import axios, { AxiosError } from 'axios'
 import { fetchServerInfo } from '@famlin/api-client'
-import { backgroundUploadAdapter } from '@/api/backgroundUpload'
+import { Directory, File } from 'expo-file-system'
+import {
+  backgroundUploadAdapter,
+  cancelBackgroundUploads,
+  cleanUpOldUploads,
+  UploadResentError,
+} from '@/api/backgroundUpload'
 import { isNetworkError } from '@/stores/outboxStore'
 
-jest.mock('@/api/uploads', () => ({ uploadMedia: jest.fn() }))
+jest.mock('@/api/uploads', () => ({ uploadMedia: jest.fn(), systemFinishesUploads: jest.fn() }))
 
 const file = { uri: 'file:///a.jpg', name: 'Été "1".jpg', type: 'image/jpeg' }
 const client = axios.create({ baseURL: 'https://family.example/api', headers: { 'Content-Type': 'application/json' } })
@@ -68,6 +89,9 @@ async function started() {
 beforeEach(() => {
   jest.useFakeTimers()
   mockTasks.length = 0
+  mockCache.length = 0
+  mockBodies.length = 0
+  mockDeleted.length = 0
   mockMissing.clear()
   jest
     .mocked(fetchServerInfo)
@@ -134,4 +158,59 @@ it('waits for the server to process a file that was sent completely', async () =
 it('does not mistake a missing file for a missing connection', async () => {
   mockMissing.add(file.uri)
   expect(isNetworkError(await post().catch((err) => err))).toBe(false)
+})
+
+it('does not give up on a file that waits for its turn behind another', async () => {
+  const first = post()
+  const task = await started()
+  const second = post()
+  for (let i = 0; i < 20; i++) await Promise.resolve()
+  const queued = mockTasks[1]
+  for (let sent = 1; sent <= 5; sent++) {
+    task.options.onProgress({ bytesSent: sent, totalBytes: 10 })
+    jest.advanceTimersByTime(50_000)
+  }
+  expect(queued.cancel).not.toHaveBeenCalled()
+  task.resolve({ status: 200, body: '{"urls":[]}', headers: {} })
+  await first
+  queued.resolve({ status: 200, body: '{"urls":[]}', headers: {} })
+  await second
+})
+
+it('stops when iOS starts sending a finished file again', async () => {
+  const response = post().catch((err) => err)
+  const task = await started()
+  task.options.onProgress({ bytesSent: 10, totalBytes: 10 })
+  task.options.onProgress({ bytesSent: 1, totalBytes: 10 })
+  expect(task.cancel).toHaveBeenCalledTimes(1)
+  expect(await response).toBeInstanceOf(UploadResentError)
+})
+
+it('cancels running uploads and removes their copies on sign-out', async () => {
+  const response = post().catch((err) => err)
+  const task = await started()
+  const recent = new File('cache/uploads/body')
+  ;(recent as any).modificationTime = Date.now()
+  mockBodies.push(recent)
+  cancelBackgroundUploads()
+  expect(task.cancel).toHaveBeenCalled()
+  expect(isNetworkError(await response)).toBe(true)
+  expect(mockDeleted).toContain('cache/uploads/body')
+})
+
+it('never starts an upload that was still being prepared at sign-out', async () => {
+  const response = post().catch((err) => err)
+  await Promise.resolve()
+  cancelBackgroundUploads()
+  expect(isNetworkError(await response)).toBe(true)
+  expect(mockTasks).toHaveLength(0)
+})
+
+it('cleans up after a killed app at launch, but not what iOS may still send', () => {
+  const recent = new File('cache/uploads/recent')
+  ;(recent as any).modificationTime = Date.now()
+  mockBodies.push(recent, new File('cache/uploads/old'))
+  mockCache.push(new Directory('cache/upload-staging-1'), new Directory('cache/images'))
+  cleanUpOldUploads()
+  expect(mockDeleted).toEqual(['cache/upload-staging-1', 'cache/uploads/old'])
 })

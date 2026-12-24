@@ -9,17 +9,20 @@ jest.mock('expo-background-task', () => ({
 }))
 jest.mock('expo-task-manager', () => ({ defineTask: jest.fn() }))
 jest.mock('@/api/client', () => ({
+  getCurrentServerUrl: jest.fn(),
   initApiBaseUrl: jest.fn().mockResolvedValue(undefined),
   setLanguageResolver: jest.fn(),
   setStorageAdapter: jest.fn(),
 }))
 jest.mock('@/i18n', () => ({ default: { language: 'en' }, initI18nLanguage: jest.fn().mockResolvedValue(undefined) }))
 jest.mock('@/utils/storage', () => ({
+  deleteCachedUser: jest.fn().mockResolvedValue(undefined),
   getToken: jest.fn(),
   getServerUrl: jest.fn(),
   getCachedUser: jest.fn(),
   mobileStorageAdapter: {},
 }))
+jest.mock('@/utils/offlineCache', () => ({ stopOfflineCache: jest.fn().mockResolvedValue(undefined) }))
 jest.mock('@/stores/outboxStore', () => {
   const { create } = jest.requireActual('zustand')
   return {
@@ -32,7 +35,9 @@ jest.mock('@/stores/outboxStore', () => {
   }
 })
 
-import { getCachedUser, getServerUrl, getToken } from '@/utils/storage'
+import { getCurrentServerUrl, initApiBaseUrl } from '@/api/client'
+import { stopOfflineCache } from '@/utils/offlineCache'
+import { deleteCachedUser, getCachedUser, getServerUrl, getToken } from '@/utils/storage'
 import { useOutboxStore } from '@/stores/outboxStore'
 import { OUTBOX_TASK, syncOutboxTask } from '@/utils/outboxBackgroundTask'
 
@@ -44,7 +49,8 @@ beforeEach(() => {
   jest.useFakeTimers()
   jest.clearAllMocks()
   Platform.OS = 'android'
-  jest.mocked(getToken).mockResolvedValue('token')
+  jest.mocked(getToken).mockReset().mockResolvedValue('token')
+  jest.mocked(getCurrentServerUrl).mockReturnValue(null)
   jest.mocked(getServerUrl).mockResolvedValue(account.serverUrl)
   jest.mocked(getCachedUser).mockResolvedValue({ serverUrl: account.serverUrl, user: { id: 'u1' } })
   jest.mocked(useOutboxStore.getState().hasPending).mockReturnValue(false)
@@ -114,4 +120,43 @@ it('keeps the task when a post is queued as a run ends', async () => {
   await syncOutboxTask(true)
   await jest.advanceTimersByTimeAsync(1_000)
   expect(BackgroundTask.unregisterTaskAsync).not.toHaveBeenCalled()
+})
+
+it('never repoints an app that is already connected to a server', async () => {
+  await runTask()
+  expect(initApiBaseUrl).toHaveBeenCalledTimes(1)
+  jest.mocked(getCurrentServerUrl).mockReturnValue('https://invite.example')
+  await runTask()
+  expect(initApiBaseUrl).toHaveBeenCalledTimes(1)
+})
+
+it('removes the cached feed and profile when the server ended the session', async () => {
+  await runTask()
+  expect(stopOfflineCache).not.toHaveBeenCalled()
+  jest.mocked(getToken).mockResolvedValueOnce('token').mockResolvedValueOnce(null)
+  await runTask()
+  expect(stopOfflineCache).toHaveBeenCalled()
+  expect(deleteCachedUser).toHaveBeenCalled()
+})
+
+it('removes itself when the last post went out while the app was watching', async () => {
+  jest.mocked(useOutboxStore.getState().drain).mockImplementationOnce(async () => {
+    await syncOutboxTask(true)
+    await syncOutboxTask(false)
+    return 1
+  })
+  await runTask()
+  expect(BackgroundTask.unregisterTaskAsync).toHaveBeenCalled()
+})
+
+it('a late cleanup never touches a newer run', async () => {
+  Platform.OS = 'ios'
+  await runTask()
+  let finish!: (posted: number) => void
+  jest.mocked(useOutboxStore.getState().drain).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)))
+  const second = runTask()
+  await jest.advanceTimersByTimeAsync(1_000)
+  expect(BackgroundTask.unregisterTaskAsync).not.toHaveBeenCalled()
+  finish(1)
+  await second
 })

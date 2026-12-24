@@ -43,14 +43,16 @@ jest.mock('expo-file-system', () => {
   return { File, Directory, Paths: { document: 'doc' } }
 })
 
-jest.mock('@/api/uploads', () => ({ uploadMedia: jest.fn() }))
-jest.mock('@famlin/api-client', () => ({ createPost: jest.fn() }))
+jest.mock('@/api/uploads', () => ({ uploadMedia: jest.fn(), systemFinishesUploads: jest.fn() }))
+jest.mock('@/api/backgroundUpload', () => ({ cancelBackgroundUploads: jest.fn() }))
+jest.mock('@famlin/api-client', () => ({ createPost: jest.fn(), getCurrentServerUrl: jest.fn() }))
 jest.mock('@/utils/storage', () => ({ getToken: jest.fn() }))
 jest.mock('@/utils/queryClient', () => ({ queryClient: { invalidateQueries: jest.fn() } }))
 
 import { AxiosError } from 'axios'
-import { createPost } from '@famlin/api-client'
-import { uploadMedia } from '@/api/uploads'
+import { createPost, getCurrentServerUrl } from '@famlin/api-client'
+import { cancelBackgroundUploads } from '@/api/backgroundUpload'
+import { systemFinishesUploads, uploadMedia } from '@/api/uploads'
 import { getToken } from '@/utils/storage'
 import { canQueuePostType, isNetworkError, useOutboxStore } from '@/stores/outboxStore'
 
@@ -67,7 +69,11 @@ const refused = () => {
 beforeEach(() => {
   mockDisk.clear()
   jest.clearAllMocks()
-  jest.mocked(getToken).mockResolvedValue('token')
+  jest.mocked(getToken).mockReset().mockResolvedValue('token')
+  jest.mocked(uploadMedia).mockReset()
+  jest.mocked(createPost).mockReset()
+  jest.mocked(systemFinishesUploads).mockReturnValue(true)
+  jest.mocked(getCurrentServerUrl).mockReturnValue(account.serverUrl)
   useOutboxStore.setState({ entries: [], loaded: true, sending: false })
 })
 
@@ -303,7 +309,94 @@ describe('outbox', () => {
     finish[0](['/uploads/a.jpg'])
     expect(await draining).toBe(1)
     expect(jest.mocked(createPost).mock.calls[0][0].uploadedAssetUrls).toEqual(['/uploads/a.jpg', '/uploads/b.jpg'])
-    jest.mocked(uploadMedia).mockReset()
+  })
+
+  const enqueueTwoPhotos = async () => {
+    mockDisk.set('cache/a.jpg', 'a')
+    mockDisk.set('cache/b.jpg', 'b')
+    await useOutboxStore.getState().enqueue({
+      ...account,
+      payload,
+      files: ['a', 'b'].map((n) => ({ uri: `cache/${n}.jpg`, name: `${n}.jpg`, type: 'image/jpeg' })),
+    })
+  }
+
+  it('uploads one by one where the system does not take over, keeping what is done', async () => {
+    jest.mocked(systemFinishesUploads).mockReturnValue(false)
+    await enqueueTwoPhotos()
+    let finish!: (urls: string[]) => void
+    jest
+      .mocked(uploadMedia)
+      .mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)))
+      .mockRejectedValueOnce(offline())
+    const draining = useOutboxStore.getState().drain(account)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(uploadMedia).toHaveBeenCalledTimes(1)
+    finish(['/uploads/a.jpg'])
+    expect(await draining).toBe(0)
+    expect(useOutboxStore.getState().entries[0].files.map((file) => file.uploadedUrl)).toEqual([
+      '/uploads/a.jpg',
+      undefined,
+    ])
+  })
+
+  it('sends nothing while the app points at another server (an open invite)', async () => {
+    await enqueueTwoPhotos()
+    jest.mocked(getCurrentServerUrl).mockReturnValue('https://evil.example')
+    expect(await useOutboxStore.getState().drain(account)).toBe(0)
+    expect(uploadMedia).not.toHaveBeenCalled()
+
+    // Switched during the uploads: the post itself stays home too.
+    jest.mocked(getCurrentServerUrl).mockReturnValue(account.serverUrl)
+    jest.mocked(uploadMedia).mockImplementation(async () => {
+      jest.mocked(getCurrentServerUrl).mockReturnValue('https://evil.example')
+      return ['/uploads/x.jpg']
+    })
+    expect(await useOutboxStore.getState().drain(account)).toBe(0)
+    expect(createPost).not.toHaveBeenCalled()
+    expect(useOutboxStore.getState().entries[0].status).toBe('pending')
+  })
+
+  it.each([
+    ['someone else signed in', 'other-token'],
+    ['the session became unreadable', null],
+  ])('keeps the post when %s during its uploads', async (_reason, token) => {
+    await enqueueTwoPhotos()
+    jest.mocked(uploadMedia).mockImplementation(async () => {
+      jest.mocked(getToken).mockResolvedValue(token)
+      return ['/uploads/x.jpg']
+    })
+    expect(await useOutboxStore.getState().drain(account)).toBe(0)
+    expect(createPost).not.toHaveBeenCalled()
+    expect(useOutboxStore.getState().entries[0].status).toBe('pending')
+  })
+
+  it('keeps a post waiting when the session has ended', async () => {
+    await useOutboxStore.getState().enqueue({ ...account, payload, files: [] })
+    const expired = new AxiosError('Request failed', 'ERR_BAD_REQUEST')
+    expired.response = { status: 401, data: {} } as any
+    jest.mocked(createPost).mockRejectedValueOnce(expired)
+    await useOutboxStore.getState().drain(account)
+    expect(useOutboxStore.getState().entries[0].status).toBe('pending')
+  })
+
+  it('tries again at once when asked to send while a request was failing', async () => {
+    await useOutboxStore.getState().enqueue({ ...account, payload, files: [] })
+    let fail!: (err: Error) => void
+    jest
+      .mocked(createPost)
+      .mockImplementationOnce(() => new Promise((_resolve, reject) => (fail = reject)))
+      .mockResolvedValueOnce({ id: 'p1' } as any)
+    const draining = useOutboxStore.getState().drain(account)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await useOutboxStore.getState().drain(account)
+    fail(offline())
+    expect(await draining).toBe(1)
+  })
+
+  it('stops running uploads on sign-out', () => {
+    useOutboxStore.getState().clear()
+    expect(cancelBackgroundUploads).toHaveBeenCalled()
   })
 
   it('survives an app restart', async () => {

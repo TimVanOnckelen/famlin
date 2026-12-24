@@ -18,13 +18,13 @@ import {
 import * as ScreenOrientation from 'expo-screen-orientation'
 import * as Linking from 'expo-linking'
 
-import i18n, { initI18nLanguage } from '@/i18n'
+import i18n from '@/i18n'
 import { useAuthStore } from '@/stores/authStore'
 import { LoginScreen } from '@/screens/LoginScreen'
 import { InviteScreen } from '@/screens/InviteScreen'
 import { colors } from '@/constants/colors'
 import { ActivityIndicator, View, AppState, Alert } from 'react-native'
-import { initApiBaseUrl, setUnauthorizedHandler, setStorageAdapter, setLanguageResolver } from '@/api/client'
+import { setUnauthorizedHandler, setStorageAdapter, setLanguageResolver } from '@/api/client'
 import { fetchMe } from '@/api/auth'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
 import { useReceiveShareIntents, useOpenComposerForShares } from '@/hooks/useIncomingShares'
@@ -37,6 +37,8 @@ import { useTranslation } from 'react-i18next'
 import { getThemeScheme } from '@/themes'
 import { markAppReady } from '@/utils/splashReady'
 import { queryClient } from '@/utils/queryClient'
+import { readStoredSession } from '@/utils/storedSession'
+import { cleanUpOldUploads } from '@/api/backgroundUpload'
 import { startOfflineCache } from '@/utils/offlineCache'
 import { useOutboxDrain } from '@/hooks/useOutboxDrain'
 import type { User } from '@/types'
@@ -44,7 +46,7 @@ import type { User } from '@/types'
 const Stack = createNativeStackNavigator()
 
 // Must run before any @famlin/api-client call that touches storage
-// (initApiBaseUrl/loadToken below, or any request through the shared axios
+// (readStoredSession below, or any request through the shared axios
 // client) — those all read/write via the registered adapter.
 setStorageAdapter(mobileStorageAdapter)
 // Backend error messages follow the app's UI language (stored choice or
@@ -200,9 +202,7 @@ function AppContent() {
   useEffect(() => {
     async function bootstrap() {
       try {
-        await initI18nLanguage()
-        await initApiBaseUrl()
-        const token = await loadToken()
+        const token = await readStoredSession(loadToken)
         if (token) {
           const me = await fetchMe()
           const serverUrl = (await getServerUrl()) || ''
@@ -228,9 +228,13 @@ function AppContent() {
           }
         }
       } finally {
+        // Also when the stored session can't be read at all: the login
+        // screen, never an endless splash.
+        useAuthStore.setState({ isLoading: false })
         setInitializing(false)
       }
     }
+    cleanUpOldUploads()
     bootstrap()
   }, [])
 

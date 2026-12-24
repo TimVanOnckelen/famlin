@@ -16,9 +16,12 @@ import * as TaskManager from 'expo-task-manager'
 
 export const OUTBOX_TASK = 'famlin-outbox'
 const INTERVAL_MINUTES = 15
-const RELEASE_DELAY_MS = 1_000
+// Long enough for the result to reach iOS, short enough to come before iOS
+// suspends the app again.
+const RELEASE_DELAY_MS = 250
 
 let running = false
+let runCount = 0
 // The app queued another post while a run was finishing: keep the task.
 let neededDuringRun = false
 let queue: Promise<void> = Promise.resolve()
@@ -26,7 +29,7 @@ let queue: Promise<void> = Promise.resolve()
 /** Registers the task while posts are waiting and removes it once none are. */
 export function syncOutboxTask(waiting: boolean): Promise<void> {
   if (Platform.OS === 'web') return Promise.resolve()
-  if (waiting && running) neededDuringRun = true
+  if (running) neededDuringRun = waiting
   // One at a time, in order: a register overtaking an unregister would leave
   // the wrong state behind.
   queue = queue
@@ -47,11 +50,12 @@ export function syncOutboxTask(waiting: boolean): Promise<void> {
  * a later run could send. */
 export async function runOutboxInBackground(): Promise<boolean> {
   /* eslint-disable @typescript-eslint/no-require-imports */
-  const { initApiBaseUrl, setLanguageResolver, setStorageAdapter } =
+  const { getCurrentServerUrl, initApiBaseUrl, setLanguageResolver, setStorageAdapter } =
     require('@/api/client') as typeof import('@/api/client')
-  const { getCachedUser, getServerUrl, getToken, mobileStorageAdapter } =
+  const { deleteCachedUser, getCachedUser, getServerUrl, getToken, mobileStorageAdapter } =
     require('@/utils/storage') as typeof import('@/utils/storage')
   const { useOutboxStore } = require('@/stores/outboxStore') as typeof import('@/stores/outboxStore')
+  const { stopOfflineCache } = require('@/utils/offlineCache') as typeof import('@/utils/offlineCache')
   const i18nModule = require('@/i18n') as typeof import('@/i18n')
   /* eslint-enable @typescript-eslint/no-require-imports */
 
@@ -65,7 +69,10 @@ export async function runOutboxInBackground(): Promise<boolean> {
   const cached = await getCachedUser<{ id: string }>()
   // Signed out: the posts stay for when the author signs in again.
   if (!token || !serverUrl || cached?.serverUrl !== serverUrl) return false
-  await initApiBaseUrl()
+  // Set already when the app itself is suspended behind this. Then it stays: an
+  // open invite may have it pointed at another server, and its form must not
+  // be sent to this one. The outbox waits until it's back (assertOwnServer).
+  if (!getCurrentServerUrl()) await initApiBaseUrl()
 
   const account = { serverUrl, userId: cached.user.id }
   await useOutboxStore.getState().load()
@@ -81,10 +88,18 @@ export async function runOutboxInBackground(): Promise<boolean> {
     })
   }
   await useOutboxStore.getState().drain(account)
+  // The server ended the session. App.tsx's handler, which removes the cached
+  // feed and profile, isn't there when Android runs this headless.
+  if ((await getToken()) === null) {
+    await deleteCachedUser()
+    await stopOfflineCache()
+    return false
+  }
   return useOutboxStore.getState().hasPending(account)
 }
 
 TaskManager.defineTask(OUTBOX_TASK, async () => {
+  const run = ++runCount
   running = true
   neededDuringRun = false
   let left = true
@@ -102,6 +117,8 @@ TaskManager.defineTask(OUTBOX_TASK, async () => {
       if (!left && !neededDuringRun) await syncOutboxTask(false)
     } else {
       setTimeout(() => {
+        // Fired late, during a newer run (the app was suspended in between).
+        if (run !== runCount) return
         running = false
         if (!left && !neededDuringRun) void syncOutboxTask(false)
       }, RELEASE_DELAY_MS)
