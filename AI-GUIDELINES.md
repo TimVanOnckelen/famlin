@@ -88,9 +88,9 @@ npm --prefix mobile test
 - **Don't mock inappropriately** — integration tests should hit real databases/APIs where safe
 
 ### i18n
-- **No hardcoded UI strings** — add keys to `en.json`, then `nl.json` and `zh.json`
+- **No hardcoded UI strings** — add keys to `en.json`, then to every other locale file
 - **Structured keys** — use dot notation (`errors.unauthorized`, `labels.groupName`)
-- **All locales** — every new string needs English, Dutch and Chinese; run `npm run check:locales`
+- **All locales** — every new string needs all seven (`en`, `nl`, `zh`, `pt-PT`, `pt-BR`, `fr`, `es`); run `npm run check:locales`
 
 ### Shared UI and tokens
 
