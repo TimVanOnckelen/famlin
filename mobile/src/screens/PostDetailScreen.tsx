@@ -38,6 +38,7 @@ import {
   fetchPost,
   fetchCommentsPage,
   flattenCommentPages,
+  flattenReplies,
   pagedCommentsQueryKey,
   fetchGroupMembers,
   GroupMember,
@@ -250,7 +251,8 @@ export function PostDetailScreen() {
   // (see groupCommentAttachments) — both at top level and within a thread.
   const repliesByParentId = useMemo(() => {
     const map = new Map<string, Comment[]>()
-    for (const comment of comments || []) {
+    // Replies to replies are listed in their top-level comment's thread.
+    for (const comment of flattenReplies(comments || [])) {
       if (!comment.parentId) continue
       const list = map.get(comment.parentId) || []
       list.push(comment)

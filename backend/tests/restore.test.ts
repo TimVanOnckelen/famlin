@@ -815,6 +815,32 @@ describe('POST /api/auth/setup/restore', () => {
     expect(stale.statusCode).toBe(401)
   })
 
+  it('flattens replies to replies from an older backup', async () => {
+    const admin = await createUser({ isAdmin: true, email: 'admin@example.com', password: 'admin-password-1' })
+    const group = await createGroupWithMember(admin)
+    const post = await createPost({ groupId: group.id, authorId: admin.id })
+    const comment = (parentId?: string) => createComment({ postId: post.id, authorId: admin.id, parentId })
+    const root = await comment()
+    const reply = await comment(root.id)
+    const nested = await comment(reply.id)
+    const deeper = await comment(nested.id)
+    const archive = (await app.inject({ method: 'GET', url: '/api/admin/export', headers: authHeader(admin) }))
+      .rawPayload
+    await truncateAll()
+
+    const res = await restore({}, archive)
+    expect(res.statusCode).toBe(200)
+    const parents = new Map((await prisma.comment.findMany()).map((c) => [c.id, c.parentId]))
+    expect(parents).toEqual(
+      new Map([
+        [root.id, null],
+        [reply.id, root.id],
+        [nested.id, root.id],
+        [deeper.id, root.id],
+      ])
+    )
+  })
+
   it('asks for account fields when the archive is an older export without credentials', async () => {
     const archive = await zipOf({
       'manifest.json': JSON.stringify({ serverVersion: pkg.version }),

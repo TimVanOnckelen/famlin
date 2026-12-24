@@ -103,6 +103,21 @@ describe('splitTripComments', () => {
     expect(tripComments).toHaveLength(0)
   })
 
+  it('lists replies to replies in the top-level thread', () => {
+    const checkin = makeComment({
+      id: 'ci-1',
+      metadata: { kind: 'trip_checkin', checkinId: 'chk-1', place: 'Bologna', photoUrls: [] },
+    })
+    const reply = makeComment({ id: 'reply-1', parentId: 'ci-1' })
+    const nested = makeComment({ id: 'reply-2', parentId: 'reply-1' })
+    const deeper = makeComment({ id: 'reply-3', parentId: 'reply-2' })
+    const { checkins, tripComments, repliesByParent } = splitTripComments([checkin, reply, nested, deeper], startDate)
+
+    expect(checkins[0].replies.map((c) => c.id)).toEqual(['reply-1', 'reply-2', 'reply-3'])
+    expect([...repliesByParent.keys()]).toEqual(['ci-1'])
+    expect(tripComments).toHaveLength(0)
+  })
+
   it('attaches a reply to a trip-level comment without promoting it to a top-level check-in', () => {
     const comment = makeComment({ id: 'com-1', content: 'Have a great trip!' })
     const reply = makeComment({ id: 'reply-1', parentId: 'com-1', content: 'Thanks!' })

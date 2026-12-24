@@ -777,6 +777,23 @@ function parentsFirst<T extends { id: string }>(rows: T[], parentOf: (row: T) =>
   return [...rows].sort((a, b) => depthOf(a) - depthOf(b))
 }
 
+// Archives from older versions can hold replies to replies, and are restored
+// after the migration that flattened those has already run. Points every
+// reply at its thread's top-level comment; `rows` must be parents-first. A
+// parent missing from the set keeps its id, for the database to reject.
+function flattenReplies<T extends { id: string; parentId?: string | null }>(rows: T[]): T[] {
+  const rootOf = new Map<string, string>()
+  return rows.map((row) => {
+    if (!row.parentId) {
+      rootOf.set(row.id, row.id)
+      return row
+    }
+    const root = rootOf.get(row.parentId) ?? row.parentId
+    rootOf.set(row.id, root)
+    return { ...row, parentId: root }
+  })
+}
+
 async function insertAll(
   tx: Prisma.TransactionClient,
   data: ArchiveData,
@@ -883,7 +900,7 @@ async function insertAll(
   await tx.mediaPersonLink.createMany({ data: data.mediaPersonLinks })
   await tx.post.createMany({ data: data.posts })
   await tx.postInteraction.createMany({ data: data.postInteractions })
-  await tx.comment.createMany({ data: parentsFirst(data.comments, (c) => c.parentId) })
+  await tx.comment.createMany({ data: flattenReplies(parentsFirst(data.comments, (c) => c.parentId)) })
   await tx.like.createMany({ data: data.reactions })
   await tx.favorite.createMany({ data: data.favorites })
   await tx.chatMessage.createMany({ data: parentsFirst(chatMessagesForInsert, (m) => m.replyToMessageId) })

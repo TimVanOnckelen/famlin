@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { commentAttachments, groupCommentAttachments } from '../commentGroups'
+import { commentAttachments, flattenReplies, groupCommentAttachments } from '../commentGroups'
 import type { Comment } from '../types'
 
 const BASE_TIME = Date.parse('2026-07-25T10:00:00.000Z')
@@ -155,5 +155,64 @@ describe('groupCommentAttachments', () => {
 
     expect(groups.map((g) => g.key)).toEqual(['c1', 'c2'])
     expect(groups.every((g) => !g.isBundle)).toBe(true)
+  })
+})
+
+describe('flattenReplies', () => {
+  const reply = (id: string, parentId: string | null) => makeComment({ id, parentId })
+  const parents = (comments: Comment[]) => comments.map((c) => [c.id, c.parentId])
+
+  it('returns the same list when the thread is already one level deep', () => {
+    const comments = [reply('a', null), reply('b', 'a')]
+    expect(flattenReplies(comments)).toBe(comments)
+  })
+
+  it('files a reply to a reply under the top-level comment', () => {
+    const comments = [reply('a', null), reply('b', 'a'), reply('c', 'b')]
+    const result = flattenReplies(comments)
+
+    expect(parents(result)).toEqual([
+      ['a', null],
+      ['b', 'a'],
+      ['c', 'a'],
+    ])
+    expect(result[0]).toBe(comments[0])
+    expect(result[1]).toBe(comments[1])
+    expect(comments[2].parentId).toBe('b')
+  })
+
+  it('flattens any depth and keeps the order, even with children listed first', () => {
+    const result = flattenReplies([
+      reply('d', 'c'),
+      reply('x', null),
+      reply('c', 'b'),
+      reply('b', 'a'),
+      reply('a', null),
+    ])
+
+    expect(parents(result)).toEqual([
+      ['d', 'a'],
+      ['x', null],
+      ['c', 'a'],
+      ['b', 'a'],
+      ['a', null],
+    ])
+  })
+
+  it('keeps a chain with a missing ancestor together under the missing id', () => {
+    const comments = [reply('b', 'gone'), reply('c', 'b'), reply('d', 'c')]
+    const result = flattenReplies(comments)
+
+    expect(parents(result)).toEqual([
+      ['b', 'gone'],
+      ['c', 'gone'],
+      ['d', 'gone'],
+    ])
+    expect(result[0]).toBe(comments[0])
+  })
+
+  it('terminates on a cycle and leaves it untouched', () => {
+    const comments = [reply('a', 'b'), reply('b', 'a'), reply('c', 'a'), reply('self', 'self')]
+    expect(flattenReplies(comments)).toBe(comments)
   })
 })

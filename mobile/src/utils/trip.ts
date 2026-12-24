@@ -1,3 +1,4 @@
+import { flattenReplies } from '@famlin/api-client'
 import { Comment } from '@/types'
 
 // Splits a 'YYYY-MM-DD' date into [year, monthIndex, day] for Date.UTC.
@@ -64,7 +65,8 @@ export interface SplitTripComments {
 // trip-level comment), never promoted to a top-level bucket of its own.
 export function splitTripComments(comments: Comment[], startDate: string): SplitTripComments {
   const repliesByParent = new Map<string, Comment[]>()
-  for (const comment of comments) {
+  // Replies to replies are listed in their top-level comment's thread.
+  for (const comment of flattenReplies(comments)) {
     if (!comment.parentId) continue
     const list = repliesByParent.get(comment.parentId) || []
     list.push(comment)

@@ -252,6 +252,15 @@ describe('cross-posting', () => {
     })
     expect(aOnlyPost.json().commentCount).toBe(1)
 
+    // Replying to that reply from copy A lands on B's post too, under B's
+    // top-level comment.
+    const nested = await comment(author, postA.id, { content: 'nested', parentId: reply.json().id })
+    expect(nested.statusCode).toBe(200)
+    expect(nested.json().parentId).toBe(fromB.id)
+    const storedNested = await prisma.comment.findUniqueOrThrow({ where: { id: nested.json().id } })
+    expect(storedNested).toMatchObject({ postId: postB.id, parentId: fromB.id })
+    await prisma.comment.delete({ where: { id: storedNested.id } })
+
     // An A-only member can't reply onto B's comment through copy A.
     const sneaky = await comment(memberAOnly, postA.id, { content: 'nope', parentId: fromB.id })
     expect(sneaky.statusCode).toBe(404)

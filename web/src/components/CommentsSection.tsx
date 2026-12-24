@@ -6,6 +6,7 @@ import {
   CommentGroup,
   CommentKind,
   flattenCommentPages,
+  flattenReplies,
   patchCommentInCaches,
   addCommentToCaches,
   createComment,
@@ -192,8 +193,9 @@ export function CommentsSection({
   // Order: top-level comment groups chronologically, each followed by its
   // replies. Grouping collapses runs of photo-only comments by the same author
   // into one card (see groupCommentAttachments) — replies are grouped the same
-  // way within their own thread.
-  const comments = commentsQuery.data ? flattenCommentPages(commentsQuery.data.pages) : []
+  // way within their own thread. Deeper replies are shown flat in their
+  // top-level thread (see flattenReplies).
+  const comments = commentsQuery.data ? flattenReplies(flattenCommentPages(commentsQuery.data.pages)) : []
   const topLevelGroups = groupCommentAttachments(comments.filter((c) => !c.parentId))
   const replyGroupsFor = (group: CommentGroup) =>
     groupCommentAttachments(comments.filter((c) => group.comments.some((parent) => parent.id === c.parentId)))

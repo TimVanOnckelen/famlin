@@ -21,6 +21,25 @@ export function shapeComment<
   }
 }
 
+// Threading is one level deep: a reply to a reply is stored on the thread's
+// top-level comment, since clients render only top-level comments and their
+// direct replies. Walks up from `comment` to that ancestor's id, stopping
+// rather than looping if the parent chain has a cycle.
+export async function resolveThreadRootId(comment: { id: string; parentId: string | null }): Promise<string> {
+  const seen = new Set([comment.id])
+  let current = comment
+  while (current.parentId && !seen.has(current.parentId)) {
+    const parent = await prisma.comment.findUnique({
+      where: { id: current.parentId },
+      select: { id: true, parentId: true },
+    })
+    if (!parent) break
+    seen.add(parent.id)
+    current = parent
+  }
+  return current.id
+}
+
 // A TRIP check-in or ALBUM photo contribution on a cross-post is already
 // written once per sibling post, every copy sharing one correlation id (see
 // handlerCommentSiblingKey). Merging siblings' comments (see

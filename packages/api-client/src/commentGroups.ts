@@ -111,3 +111,52 @@ export function groupCommentAttachments(comments: Comment[], options?: { windowM
 
   return groups.map(toGroup)
 }
+
+/**
+ * Flattens a thread to one level: every reply's `parentId` becomes its
+ * top-level ancestor's id, so replies to replies (which older servers still
+ * return) show up in that ancestor's thread. Order is kept; comments that
+ * need no change keep their identity, as does the list when none do.
+ *
+ * If an ancestor isn't in the list, the chain is filed under that missing
+ * id, so a direct reply to a missing parent is left as it was. Comments in
+ * (or under) a parent cycle are left as they were too.
+ */
+export function flattenReplies<T extends Pick<Comment, 'id' | 'parentId'>>(comments: T[]): T[] {
+  const byId = new Map(comments.map((c) => [c.id, c]))
+  // Comment id -> the id its parentId should be; null inside a cycle.
+  const rootIds = new Map<string, string | null>()
+  let changed = false
+
+  const flattened = comments.map((comment) => {
+    const path = new Set<string>()
+    let current = comment
+    let rootId: string | null = null
+    while (true) {
+      const known = rootIds.get(current.id)
+      if (known !== undefined) {
+        rootId = known
+        break
+      }
+      if (!current.parentId) {
+        rootId = current.id
+        break
+      }
+      path.add(current.id)
+      const parent = byId.get(current.parentId)
+      if (!parent) {
+        rootId = current.parentId
+        break
+      }
+      if (path.has(parent.id)) break
+      current = parent
+    }
+    for (const id of path) rootIds.set(id, rootId)
+
+    if (!comment.parentId || !rootId || rootId === comment.parentId) return comment
+    changed = true
+    return { ...comment, parentId: rootId }
+  })
+
+  return changed ? flattened : comments
+}
