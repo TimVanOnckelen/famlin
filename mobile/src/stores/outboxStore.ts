@@ -1,9 +1,11 @@
 import { create } from 'zustand'
 import { isAxiosError } from 'axios'
 import { Directory, File, Paths } from 'expo-file-system'
-import { createPost, type CreatePostBody } from '@famlin/api-client'
-import { uploadMedia } from '@/api/uploads'
+import { createPost, getCurrentServerUrl, type CreatePostBody } from '@famlin/api-client'
+import { cancelBackgroundUploads } from '@/api/backgroundUpload'
+import { systemFinishesUploads, uploadMedia } from '@/api/uploads'
 import { queryClient } from '@/utils/queryClient'
+import { getToken } from '@/utils/storage'
 
 // Posts that can't be created right away. Instead of making the author wait
 // or fail, the composer hands the post to this outbox, which keeps it (and
@@ -17,7 +19,9 @@ import { queryClient } from '@/utils/queryClient'
 //    uploading. Those running uploads are handed over with the post (see
 //    `enqueue`'s `upload`), so nothing is sent twice, and the post is only
 //    created once every photo is in (family members never see half a post).
-// While the app is closed nothing happens; it resumes at the next launch.
+// Outside the app, iOS finishes uploads that already started
+// (api/backgroundUpload.ts) and on both platforms a background task sends
+// what is left when the system allows it (utils/outboxBackgroundTask.ts).
 //
 // Only post types created by one POST /api/posts call with their media in
 // `uploadedAssetUrls` are queued (see canQueuePostType). An entry belongs to
@@ -64,6 +68,34 @@ export function canQueuePostType(type: string): boolean {
 /** No response at all: offline, DNS failure, timeout, server unreachable. */
 export function isNetworkError(err: unknown): boolean {
   return isAxiosError(err) && !err.response
+}
+
+/** This post can't go out right now, through no fault of its own. */
+class NotNowError extends Error {}
+
+// Everything that keeps a post waiting instead of failing it. A 401 means the
+// session ended: the post goes out once its author signs in again.
+function isRetryLater(err: unknown): boolean {
+  return err instanceof NotNowError || isNetworkError(err) || (isAxiosError(err) && err.response?.status === 401)
+}
+
+// Without a readable token a request would go out signed out and be refused,
+// failing a perfectly good post. Happens when a background run finds the
+// phone locked (iOS keychain) or the session gone: just try again later.
+async function readSession(): Promise<string> {
+  const token = await getToken().catch(() => null)
+  if (!token) throw new NotNowError('No readable session')
+  return token
+}
+
+// The shared client can point at another server than the author's: an invite
+// link names its own, and anyone can make one. Call right before a request.
+function assertOwnServer(entry: OutboxEntry): void {
+  const normalize = (url: string) => url.trim().replace(/\/+$/, '')
+  const current = getCurrentServerUrl()
+  if (!current || normalize(current) !== normalize(entry.serverUrl)) {
+    throw new NotNowError('The app is connected to another server')
+  }
 }
 
 function outboxDirectory(): Directory {
@@ -158,6 +190,8 @@ interface OutboxState {
   /** Shares every pending entry of this account, oldest first. Stops at the
    * first connection problem; returns how many were posted. */
   drain: (account: { serverUrl: string; userId: string }) => Promise<number>
+  /** Whether this account has posts waiting that would be sent by `drain`. */
+  hasPending: (account: { serverUrl: string; userId: string }) => boolean
   clear: () => void
 }
 
@@ -180,6 +214,49 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
   const setUploadedUrl = (id: string, index: number, url: string) => updateFile(id, index, { uploadedUrl: url })
   const current = (id: string) => get().entries.find((candidate) => candidate.id === id)
 
+  /** Makes sure one of an entry's files is on the server. */
+  const sendFile = async (id: string, index: number) => {
+    // Uploaded already, or the entry was cancelled meanwhile.
+    const entry = current(id)
+    const file = entry?.files[index]
+    if (!entry || !file || file.uploadedUrl) return
+    assertOwnServer(entry)
+    try {
+      const [url] = await uploadMedia([{ uri: file.uri, name: file.name, type: file.type }], undefined, {
+        background: true,
+      })
+      if (!url) throw new Error('Upload returned no URL')
+      setUploadedUrl(id, index, url)
+    } catch (err) {
+      if (!isRetryLater(err)) updateFile(id, index, { failed: true })
+      throw err
+    }
+  }
+
+  const sendFiles = async (entry: OutboxEntry) => {
+    const { id } = entry
+    // The composer's own uploads first; a failed one is sent again below.
+    await Promise.all(entry.files.map((_file, index) => runningUploads.get(uploadKeyOf(id, index))))
+    if (!systemFinishesUploads()) {
+      // One by one, so each finished file is kept: together they could all
+      // run into the upload timeout (or the end of a background run) on a
+      // slow connection, and start from zero every time.
+      for (const index of entry.files.keys()) await sendFile(id, index)
+      return
+    }
+    // All at once: whatever has started when the author leaves the app, iOS
+    // finishes on its own (api/backgroundUpload.ts).
+    const results = await Promise.allSettled(entry.files.map((_file, index) => sendFile(id, index)))
+    const errors = results.flatMap((result) => (result.status === 'rejected' ? [result.reason] : []))
+    // A refusal needs the author, so it wins over a lost connection.
+    if (errors.length > 0) throw errors.find((err) => !isRetryLater(err)) ?? errors[0]
+  }
+
+  let loading: Promise<void> | null = null
+  // Asked to send while already sending, e.g. on returning to the app while
+  // the request that was suspended with it is about to fail.
+  let drainAgain = false
+
   return {
     entries: [],
     loaded: false,
@@ -187,7 +264,15 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
 
     load: async () => {
       if (get().loaded) return
-      set({ entries: await readEntries(), loaded: true })
+      // Shared: a second, slower read would undo changes made since the first.
+      loading ??= readEntries()
+        .then((entries) => {
+          if (!get().loaded) set({ entries, loaded: true })
+        })
+        .finally(() => {
+          loading = null
+        })
+      await loading
     },
 
     enqueue: async ({ serverUrl, userId, payload, files }) => {
@@ -263,7 +348,11 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
 
     drain: async ({ serverUrl, userId }) => {
       await get().load()
-      if (get().sending) return 0
+      if (get().sending) {
+        drainAgain = true
+        return 0
+      }
+      drainAgain = false
       set({ sending: true })
       let posted = 0
       // Entries queued while this run is busy are picked up before it ends.
@@ -281,25 +370,15 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
           attempted.add(entry.id)
           const id = entry.id
           try {
-            for (const index of entry.files.keys()) {
-              // Cancelled meanwhile: leave the rest alone.
-              if (!current(id)) break
-              const running = runningUploads.get(uploadKeyOf(id, index))
-              if (running) await running
-              const file = current(id)?.files[index]
-              if (!file || file.uploadedUrl) continue
-              try {
-                const [url] = await uploadMedia([{ uri: file.uri, name: file.name, type: file.type }])
-                if (!url) throw new Error('Upload returned no URL')
-                setUploadedUrl(id, index, url)
-              } catch (err) {
-                if (!isNetworkError(err)) updateFile(id, index, { failed: true })
-                throw err
-              }
-            }
+            const token = await readSession()
+            await sendFiles(entry)
+            // The uploads can take a while: the phone may be locked by now,
+            // or someone else signed in.
+            if ((await readSession()) !== token) throw new NotNowError('The session changed')
             const ready = current(id)
             // Discarded by the author while its photos were uploading.
             if (!ready) continue
+            assertOwnServer(ready)
             await createPost({
               ...ready.payload,
               idempotencyKey: ready.payload.idempotencyKey ?? idempotencyKeyFor(ready),
@@ -313,7 +392,12 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
             save(get().entries.filter((candidate) => candidate.id !== id))
             posted++
           } catch (err) {
-            if (isNetworkError(err)) break
+            if (isRetryLater(err)) {
+              if (!drainAgain) break
+              drainAgain = false
+              attempted.clear()
+              continue
+            }
             if (current(id)) update(id, { status: 'failed', error: errorMessage(err) })
           }
         }
@@ -324,6 +408,11 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
       return posted
     },
 
+    hasPending: ({ serverUrl, userId }) =>
+      get().entries.some(
+        (entry) => entry.status === 'pending' && entry.serverUrl === serverUrl && entry.userId === userId
+      ),
+
     clear: () => {
       for (const entry of get().entries) deleteFiles(entry)
       try {
@@ -332,6 +421,7 @@ export const useOutboxStore = create<OutboxState>((set, get) => {
       } catch {
         // Nothing to remove.
       }
+      cancelBackgroundUploads()
       set({ entries: [], loaded: true })
     },
   }
