@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { randomUUID } from 'crypto'
 import type { FastifyInstance } from 'fastify'
+import { prisma } from '../src/db.js'
 import {
   buildTestApp,
   createUser,
@@ -151,6 +152,56 @@ describe('comments routes', () => {
       expect(res.statusCode).toBe(200)
       expect(res.json()).toHaveLength(1)
       expect(res.json()[0].content).toBe('on a')
+    })
+  })
+
+  describe('one-level threading', () => {
+    async function seed() {
+      const author = await createUser()
+      const group = await createGroupWithMember(author)
+      const post = await createPost({ groupId: group.id, authorId: author.id })
+      const root = await createComment({ postId: post.id, authorId: author.id, content: 'root' })
+      const reply = (parentId: string) =>
+        app.inject({
+          method: 'POST',
+          url: `/api/posts/${post.id}/comments`,
+          headers: authHeader(author),
+          payload: { content: 'reply', parentId },
+        })
+      return { author, post, root, reply }
+    }
+
+    it("stores a reply to a reply under the thread's top-level comment", async () => {
+      const { author, post, root, reply } = await seed()
+      const first = (await reply(root.id)).json()
+      const second = await reply(first.id)
+
+      expect(second.statusCode).toBe(200)
+      expect(second.json().parentId).toBe(root.id)
+      expect((await prisma.comment.findUniqueOrThrow({ where: { id: second.json().id } })).parentId).toBe(root.id)
+
+      const get = async (query: string) =>
+        (
+          await app.inject({
+            method: 'GET',
+            url: `/api/posts/${post.id}/comments${query}`,
+            headers: authHeader(author),
+          })
+        ).json()
+      for (const items of [await get(''), (await get('?take=10')).items]) {
+        expect(items.find((c: { id: string }) => c.id === second.json().id).parentId).toBe(root.id)
+      }
+    })
+
+    it('walks up from a reply that is already stored deeper', async () => {
+      const { author, post, root, reply } = await seed()
+      const first = await createComment({ postId: post.id, authorId: author.id, parentId: root.id })
+      const deep = await createComment({ postId: post.id, authorId: author.id, parentId: first.id })
+
+      const res = await reply(deep.id)
+
+      expect(res.statusCode).toBe(200)
+      expect(res.json().parentId).toBe(root.id)
     })
   })
 

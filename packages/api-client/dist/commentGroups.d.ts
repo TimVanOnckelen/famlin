@@ -55,3 +55,14 @@ export interface CommentGroup {
 export declare function groupCommentAttachments(comments: Comment[], options?: {
     windowMs?: number;
 }): CommentGroup[];
+/**
+ * Flattens a thread to one level: every reply's `parentId` becomes its
+ * top-level ancestor's id, so replies to replies (which older servers still
+ * return) show up in that ancestor's thread. Order is kept; comments that
+ * need no change keep their identity, as does the list when none do.
+ *
+ * If an ancestor isn't in the list, the chain is filed under that missing
+ * id, so a direct reply to a missing parent is left as it was. Comments in
+ * (or under) a parent cycle are left as they were too.
+ */
+export declare function flattenReplies<T extends Pick<Comment, 'id' | 'parentId'>>(comments: T[]): T[];

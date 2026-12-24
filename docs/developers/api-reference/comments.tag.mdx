@@ -7,7 +7,9 @@ custom_edit_url: null
 
 
 
-Comments on a post. Replies are one level deep via `parentId`. A comment
+Comments on a post. Replies are one level deep via `parentId`, which the
+server enforces: replying to a reply attaches the new comment to the
+thread's top-level comment. A comment
 can be pinned to a single photo/video of the post via `assetUrl`; replies
 inherit their parent's pin. A comment can also carry its own photos/videos
 via `attachmentUrls` (up to 10) — files the commenter uploaded (`POST

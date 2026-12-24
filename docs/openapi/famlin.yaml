@@ -96,7 +96,9 @@ tags:
       photos/videos, reactions, comments, and favorites attached.
   - name: Comments
     description: |
-      Comments on a post. Replies are one level deep via `parentId`. A comment
+      Comments on a post. Replies are one level deep via `parentId`, which the
+      server enforces: replying to a reply attaches the new comment to the
+      thread's top-level comment. A comment
       can be pinned to a single photo/video of the post via `assetUrl`; replies
       inherit their parent's pin. A comment can also carry its own photos/videos
       via `attachmentUrls` (up to 10) — files the commenter uploaded (`POST
@@ -2337,7 +2339,13 @@ paths:
       description: |
         `mentionedUserIds` are ids resolved from the group member list for
         `@name` mentions — the server re-validates each id is a current member
-        of the post's group before notifying them. A reply (`parentId`)
+        of the post's group before notifying them.
+
+        Threading is one level deep. A `parentId` naming a reply is accepted,
+        but the comment is stored under that thread's top-level comment, so
+        the returned `parentId` can differ from the one sent.
+
+        A reply (`parentId`)
         inherits its parent's `assetUrl` pin. `content`, `attachmentUrl` and
         `attachmentUrls` are each optional, but at least one is required — a
         comment can be photos or videos with no text.
@@ -2362,7 +2370,9 @@ paths:
                   maxLength: 2000
                 parentId:
                   type: string
-                  description: Id of the comment being replied to.
+                  description: >-
+                    Id of the comment being replied to. If that comment is itself a reply,
+                    the new comment attaches to the thread's top-level comment instead.
                 assetUrl:
                   type: string
                   description: One of the post's `uploadedAssetUrls`, to pin the comment to that photo/video.
@@ -8146,6 +8156,9 @@ components:
         parentId:
           type: string
           nullable: true
+          description: >-
+            The top-level comment this one replies to (`null` for a top-level
+            comment). Threading is one level deep, so this never names a reply.
         createdAt: { type: string, format: date-time }
         editedAt:
           type: string

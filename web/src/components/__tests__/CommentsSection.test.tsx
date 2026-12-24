@@ -37,6 +37,27 @@ describe('CommentsSection', () => {
     expect(screen.getByText('A reply').closest('.comment')).toHaveClass('comment-reply')
   })
 
+  // Older servers return replies to replies as they were stored (issue #664).
+  it('shows replies to replies flat in the top-level thread', async () => {
+    mockThread([
+      makeComment({ id: 'c1', content: 'First!' }),
+      makeComment({ id: 'c2', content: 'Depth one', parentId: 'c1' }),
+      makeComment({ id: 'c3', content: 'Depth two', parentId: 'c2' }),
+      makeComment({ id: 'c4', content: 'Depth three', parentId: 'c3' }),
+    ])
+    const { container } = renderWithQueryClient(<CommentsSection post={makePost()} />)
+
+    expect(await screen.findByText('Depth two')).toBeInTheDocument()
+    expect(screen.getByText('Depth two').closest('.comment')).toHaveClass('comment-reply')
+    expect(screen.getByText('Depth three').closest('.comment')).toHaveClass('comment-reply')
+    expect([...container.querySelectorAll('.comment-text')].map((el) => el.textContent)).toEqual([
+      'First!',
+      'Depth one',
+      'Depth two',
+      'Depth three',
+    ])
+  })
+
   it('shows an empty hint when there are no comments', async () => {
     mockThread([])
     renderWithQueryClient(<CommentsSection post={makePost()} />)

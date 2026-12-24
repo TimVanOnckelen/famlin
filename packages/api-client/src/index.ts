@@ -248,7 +248,7 @@ export {
 } from './comments'
 
 export type { CommentGroup } from './commentGroups'
-export { commentAttachments, groupCommentAttachments } from './commentGroups'
+export { commentAttachments, flattenReplies, groupCommentAttachments } from './commentGroups'
 
 export type {
   ChatMessage,

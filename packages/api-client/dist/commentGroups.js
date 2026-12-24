@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.commentAttachments = commentAttachments;
 exports.groupCommentAttachments = groupCommentAttachments;
+exports.flattenReplies = flattenReplies;
 /**
  * The photos/videos a comment carries, as an array — regardless of whether
  * the server that produced it knows about `attachmentUrls` (multi) or only
@@ -74,4 +75,52 @@ function groupCommentAttachments(comments, options) {
         }
     }
     return groups.map(toGroup);
+}
+/**
+ * Flattens a thread to one level: every reply's `parentId` becomes its
+ * top-level ancestor's id, so replies to replies (which older servers still
+ * return) show up in that ancestor's thread. Order is kept; comments that
+ * need no change keep their identity, as does the list when none do.
+ *
+ * If an ancestor isn't in the list, the chain is filed under that missing
+ * id, so a direct reply to a missing parent is left as it was. Comments in
+ * (or under) a parent cycle are left as they were too.
+ */
+function flattenReplies(comments) {
+    const byId = new Map(comments.map((c) => [c.id, c]));
+    // Comment id -> the id its parentId should be; null inside a cycle.
+    const rootIds = new Map();
+    let changed = false;
+    const flattened = comments.map((comment) => {
+        const path = new Set();
+        let current = comment;
+        let rootId = null;
+        while (true) {
+            const known = rootIds.get(current.id);
+            if (known !== undefined) {
+                rootId = known;
+                break;
+            }
+            if (!current.parentId) {
+                rootId = current.id;
+                break;
+            }
+            path.add(current.id);
+            const parent = byId.get(current.parentId);
+            if (!parent) {
+                rootId = current.parentId;
+                break;
+            }
+            if (path.has(parent.id))
+                break;
+            current = parent;
+        }
+        for (const id of path)
+            rootIds.set(id, rootId);
+        if (!comment.parentId || !rootId || rootId === comment.parentId)
+            return comment;
+        changed = true;
+        return { ...comment, parentId: rootId };
+    });
+    return changed ? flattened : comments;
 }

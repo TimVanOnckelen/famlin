@@ -91,6 +91,8 @@ Pass `nextCursor` back as `?cursor=` for the next page; `null` means you've reac
 
 **Authorization model:** family content belongs to one or more family boundaries, and you can only see or touch it through current membership. Private direct-message conversations are the deliberate exception to “one group”: each has exactly two explicit participants, and access additionally requires that pair to share at least one family **at the time of every request**. There is no stored creation-time grant. A private conversation, its history, its read position, and its uploads all return `404` once that shared-family relationship no longer exists; even an admin cannot bypass it. A plain group request you're not a member of is a `403`. Admin-only management endpoints live under `/api/admin` and require an admin account; they're not part of the documented API (see [Architecture](./architecture.md) for the full route map).
 
+**Comment threads are one level deep.** `parentId` on [`POST /api/posts/{postId}/comments`](./api-reference/create-comment) may name a reply, but the comment is then stored under that thread's top-level comment, so the returned `parentId` can differ from the one you sent.
+
 **Server capabilities:** a newer client must check `GET /api/auth/server-info`'s `features` array before calling feature-only routes. Direct-message calls are gated by the stable `directMessages` id. On an older server, leave the original family-chat screen and `/api/chat/groups/...` calls in place instead of attempting the conversation routes.
 
 ## Recipe: post a photo update

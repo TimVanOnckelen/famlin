@@ -8,7 +8,13 @@ import {
 } from '../types.js'
 import { emitDomainEvent } from '../events.js'
 import { requireGroupMember } from '../plugins/auth.js'
-import { filterThreadByKind, mergedPostComments, paginatedPostComments, shapeComment } from '../services/comments.js'
+import {
+  filterThreadByKind,
+  mergedPostComments,
+  paginatedPostComments,
+  resolveThreadRootId,
+  shapeComment,
+} from '../services/comments.js'
 import { visibleSiblingPostIds } from '../services/crossPosts.js'
 import { getT } from '../i18n/index.js'
 import { handlerCommentSiblingKey } from '../services/postTypes/registry.js'
@@ -100,6 +106,9 @@ export default async function commentRoutes(fastify: FastifyInstance) {
     // that comment's own family copy, so its thread stays together for the
     // family it was started in.
     let target = post
+    // The thread's top-level comment, which is what a reply is stored under
+    // even when the client names another reply (see resolveThreadRootId).
+    let parentId: string | undefined
 
     if (body.parentId) {
       const parent = await prisma.comment.findUnique({ where: { id: body.parentId } })
@@ -120,6 +129,7 @@ export default async function commentRoutes(fastify: FastifyInstance) {
       // pinned to (a specific photo, or the post itself) — the client can't
       // override that.
       assetUrl = parent.assetUrl ?? undefined
+      parentId = await resolveThreadRootId(parent)
     } else if (assetUrl && !post.uploadedAssetUrls.includes(assetUrl)) {
       return reply.status(400).send({ error: t('errors.assetNotFoundOnPost') })
     }
@@ -134,7 +144,7 @@ export default async function commentRoutes(fastify: FastifyInstance) {
         postId: target.id,
         authorId: request.user!.id,
         content: body.content?.trim() ?? '',
-        parentId: body.parentId,
+        parentId,
         assetUrl,
         attachmentUrl: attachmentUrls[0] ?? null,
         attachmentUrls,
