@@ -1,16 +1,44 @@
-import type { AxiosProgressEvent } from 'axios'
+import { AxiosError, type AxiosProgressEvent } from 'axios'
+import { AppState, Platform } from 'react-native'
 import { api } from './client'
-import { UPLOAD_TIMEOUT_MS } from '@famlin/api-client'
+import { getCurrentServerUrl, UPLOAD_TIMEOUT_MS } from '@famlin/api-client'
+import { backgroundUploadAdapter, UploadResentError } from './backgroundUpload'
 
 export { getUploadUrl, refreshMediaToken, ensureFreshMediaToken } from '@famlin/api-client'
+
+/** Whether uploads started now are carried on by the system when the author
+ * leaves. iOS only, and not when already in the background: iOS may put off a
+ * system upload started there, while the outbox's task has minutes to send. */
+export function systemFinishesUploads(): boolean {
+  return Platform.OS === 'ios' && AppState.currentState !== 'background'
+}
 
 export async function uploadMedia(
   files: { uri: string; name: string; type: string }[],
   // Reports the fraction (0-1) of request bytes sent so far — lets callers
   // show real upload progress instead of an indefinite spinner, which is
   // most of what makes a several-second upload feel like it's hanging.
-  onProgress?: (fraction: number) => void
+  onProgress?: (fraction: number) => void,
+  // `background`: for uploads the outbox may take over. On iOS the system
+  // carries them on while the app is suspended (one file per call). Android
+  // has no equivalent; there the outbox's background task sends what's left.
+  { background = false }: { background?: boolean } = {}
 ): Promise<string[]> {
+  if (background && files.length === 1 && systemFinishesUploads()) {
+    const server = getCurrentServerUrl()
+    try {
+      const response = await api.post<{ urls: string[] }>('/uploads', undefined, {
+        adapter: backgroundUploadAdapter(files[0], onProgress),
+      })
+      return response.data.urls
+    } catch (err) {
+      if (!(err instanceof UploadResentError)) throw err
+      // Minutes may have passed: never send the file to a server the client
+      // was pointed at meanwhile (an invite link for another one).
+      if (getCurrentServerUrl() !== server) throw new AxiosError('Server changed', AxiosError.ERR_NETWORK)
+    }
+  }
+
   const formData = new FormData()
 
   files.forEach((file, index) => {
