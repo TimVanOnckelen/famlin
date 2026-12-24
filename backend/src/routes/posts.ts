@@ -12,6 +12,7 @@ import {
   parseMediaAssetPath,
 } from '../types.js'
 import { emitDomainEvent } from '../events.js'
+import { integrationColumns } from '../services/integrationLabel.js'
 import { getUserGroupIds } from '../services/groups.js'
 import { requireGroupMember } from '../plugins/auth.js'
 import {
@@ -410,6 +411,7 @@ export default async function postRoutes(fastify: FastifyInstance) {
               locationName: body.locationName,
               circleId,
               idempotencyKey,
+              ...integrationColumns(request.via),
             },
             include: postInclude(request.user!.id),
           })
@@ -491,6 +493,7 @@ export default async function postRoutes(fastify: FastifyInstance) {
               crossPostId,
               createdAt,
               idempotencyKey,
+              ...integrationColumns(request.via),
             },
             include: postInclude(request.user!.id),
           })
@@ -798,6 +801,7 @@ export default async function postRoutes(fastify: FastifyInstance) {
           circleId: post.circleId,
         },
         userId: request.user!.id,
+        via: request.via ?? null,
         key,
         value,
       })

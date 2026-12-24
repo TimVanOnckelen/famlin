@@ -32,6 +32,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { patchPostInCaches } from '@/utils/postCache'
 import { collectAlbumPhotos, isAlbumDiscussionComment } from '@/utils/album'
 import { useKindPagedComments, PagedSection } from '@/hooks/useKindPagedComments'
+import { withVia } from '@/utils/via'
 
 // The detail + contribute view of a collaborative photo album — the mobile
 // counterpart of web's AlbumDetailPage. Unlike the trip screen, an album is
@@ -238,7 +239,8 @@ export function AlbumDetailScreen() {
                   <Avatar name={comment.author.name} avatarUrl={comment.author.avatarUrl} size={32} />
                   <View style={styles.commentBody}>
                     <Text style={styles.commentAuthor}>
-                      {comment.author.name} <Text style={styles.commentTime}>· {formatTime(comment.createdAt)}</Text>
+                      {comment.author.name}{' '}
+                      <Text style={styles.commentTime}>· {withVia(formatTime(comment.createdAt), comment, t)}</Text>
                     </Text>
                     <Text style={styles.commentText}>{comment.content}</Text>
                   </View>

@@ -32,6 +32,8 @@
     "close": "Fermer",
     "retry": "Réessayer",
     "edited": "modifié",
+    "viaName": "via {{name}}",
+    "viaIntegration": "via une intégration",
     "back": "Retour"
   },
   "login": {
@@ -283,6 +285,12 @@
     "adminAccessLabel": "Autoriser l'accès administrateur",
     "adminAccessHint": "Permet à ce jeton de modifier les réglages du serveur, de gérer les utilisateurs et de tout exporter. Laisse cette option désactivée sauf si un script en a vraiment besoin.",
     "adminAccessBadge": "Admin",
+    "publicNameLabel": "Nom affiché à la famille",
+    "publicNamePlaceholder": "ex. : Assistant familial",
+    "publicNameHint": "Les publications et commentaires créés avec ce jeton affichent « via » suivi de ce nom. Laisse vide pour « via une intégration ».",
+    "readOnlyLabel": "Lecture seule",
+    "readOnlyHint": "Le jeton peut lire tout ce que tu peux lire, mais ne peut rien publier, commenter ni modifier, ni réagir.",
+    "readOnlyBadge": "Lecture seule",
     "nameLabel": "Nom",
     "namePlaceholder": "ex. : Script du cadre photo",
     "expiryLabel": "Expiration",

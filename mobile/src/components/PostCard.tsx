@@ -30,6 +30,7 @@ import { elevation } from '../constants/elevation'
 import { Surface } from '@/components/style/Surface'
 import { StyledPostActions } from '@/components/StyledPostActions'
 import { uiStyle } from '@/constants/uiStyle'
+import { withVia } from '@/utils/via'
 
 const AVATAR_COLORS = [colors.primary, colors.primaryLight, '#4b8b5a', colors.primaryDark, colors.accent]
 
@@ -239,6 +240,12 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
   const glassCard = uiStyle.current === 'glass'
   const reactors = post.recentReactors ?? []
   const TypeCardBody = postTypeRenderers[post.type]?.CardBody
+  const timeLine = withVia(
+    `${formatRelativeDate(post.createdAt)}${post.editedAt ? ` · ${t('common.edited')}` : ''}`,
+    post,
+    t
+  )
+
   // Both context tags travel together: which family this post belongs to
   // (shown when the surrounding list spans several — multi-group feed,
   // favorites) and which Circle it was shared with (when it wasn't shared
@@ -340,10 +347,7 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
               <Avatar name={post.author.name} avatarUrl={post.author.avatarUrl} size={44} />
               <View style={styles.authorInfo}>
                 <Text style={styles.authorName}>{post.author.name}</Text>
-                <Text style={styles.postTime}>
-                  {formatRelativeDate(post.createdAt)}
-                  {post.editedAt ? ` · ${t('common.edited')}` : ''}
-                </Text>
+                <Text style={styles.postTime}>{timeLine}</Text>
               </View>
               {groupTag}
               <TouchableOpacity
@@ -390,10 +394,7 @@ function DefaultPostCard({ post, showGroup = false }: { post: Post; showGroup?: 
 
         {hasPhotos && (
           <View style={styles.metaRow}>
-            <Text style={styles.postTime}>
-              {formatRelativeDate(post.createdAt)}
-              {post.editedAt ? ` · ${t('common.edited')}` : ''}
-            </Text>
+            <Text style={styles.postTime}>{timeLine}</Text>
             {groupTag}
           </View>
         )}

@@ -7,7 +7,13 @@ import { prisma } from '../db.js'
 import { getOidcSettings, isEmailAllowed } from '../services/settings.js'
 import { API_TOKEN_PREFIX, verifyApiToken } from '../services/apiTokens.js'
 import { isGroupMember } from '../services/groups.js'
+import type { IntegrationLabel } from '../services/integrationLabel.js'
 import { getT } from '../i18n/index.js'
+
+// Methods a read-only API token may use. Everything else is refused, so a new
+// mutating route is covered without having to opt in.
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+export const READ_ONLY_TOKEN_ERROR_CODE = 'readOnlyToken'
 
 export interface AuthenticatedRequest extends FastifyRequest {
   user: {
@@ -26,6 +32,9 @@ declare module 'fastify' {
     // (routes/api-tokens.ts) require 'session' so a leaked PAT can't be used
     // to create replacement PATs and outlive its own revocation.
     authMethod?: 'session' | 'api-token'
+    // Set for API token requests only: the label for posts and comments the
+    // request creates (services/integrationLabel.ts).
+    via?: IntegrationLabel
   }
   interface FastifyInstance {
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>
@@ -269,8 +278,8 @@ export async function authenticateMediaRequest(request: FastifyRequest): Promise
     if (bearer.startsWith(API_TOKEN_PREFIX)) {
       // Developer personal access tokens can read media too — verifyApiToken
       // already checks existence (revocation) and expiry against the DB.
-      const user = await verifyApiToken(bearer)
-      if (user) return user.id
+      const verified = await verifyApiToken(bearer)
+      if (verified) return verified.user.id
     } else {
       try {
         const decoded = verifyToken(bearer)
@@ -389,12 +398,18 @@ const authPlugin: FastifyPluginAsync = async (fastify: FastifyInstance) => {
       // (existence = valid, deletion = revoked), so unlike a JWT there is no
       // signature or tokenVersion to check.
       if (token.startsWith(API_TOKEN_PREFIX)) {
-        const user = await verifyApiToken(token)
-        if (!user) {
+        const verified = await verifyApiToken(token)
+        if (!verified) {
           return reply.status(401).send({ error: getT(request)('errors.unauthorized') })
         }
-        request.user = user
+        if (verified.readOnly && !READ_METHODS.has(request.method)) {
+          return reply
+            .status(403)
+            .send({ error: getT(request)('errors.readOnlyToken'), code: READ_ONLY_TOKEN_ERROR_CODE })
+        }
+        request.user = verified.user
         request.authMethod = 'api-token'
+        request.via = verified.via
         return
       }
 

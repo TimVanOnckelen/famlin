@@ -100,6 +100,7 @@
     "apiTokenSessionRequired": "只能通过普通登录会话创建 API 令牌，不能使用另一个 API 令牌创建",
     "exportDownloadTokenInvalid": "此下载链接已过期或已被使用。请重新开始导出。",
     "sessionRequired": "此操作需要普通登录会话，不能使用 API 令牌",
+    "readOnlyToken": "此 API 令牌为只读",
     "apiTokenNotFound": "未找到 API 令牌",
     "mediaPersonLinkNotFound": "未找到人物映射",
     "mediaProviderLacksPeople": "此媒体来源不支持人物识别",

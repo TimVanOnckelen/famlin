@@ -1658,6 +1658,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/schemas/integrationlabel",
+          label: "IntegrationLabel",
+          className: "schema",
+        },
+        {
+          type: "doc",
           id: "api-reference/schemas/apitoken",
           label: "ApiToken",
           className: "schema",

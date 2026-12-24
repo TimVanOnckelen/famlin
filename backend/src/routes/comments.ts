@@ -7,6 +7,7 @@ import {
   updateCommentBodySchema,
 } from '../types.js'
 import { emitDomainEvent } from '../events.js'
+import { integrationColumns } from '../services/integrationLabel.js'
 import { requireGroupMember } from '../plugins/auth.js'
 import {
   filterThreadByKind,
@@ -148,6 +149,7 @@ export default async function commentRoutes(fastify: FastifyInstance) {
         assetUrl,
         attachmentUrl: attachmentUrls[0] ?? null,
         attachmentUrls,
+        ...integrationColumns(request.via),
       },
       include: {
         author: { select: { id: true, name: true, avatarUrl: true } },

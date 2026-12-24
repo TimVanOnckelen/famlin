@@ -318,6 +318,15 @@ export interface Group {
 
 export type GroupMemberRole = 'MEMBER' | 'ADMIN'
 
+/**
+ * Set on a post or comment created with an API token (an integration or AI
+ * assistant) rather than by the signed-in member. `name` is the token's public
+ * name, or null when it has none: show a generic label then.
+ */
+export interface IntegrationLabel {
+  name: string | null
+}
+
 export interface Post {
   id: string
   authorId: string
@@ -359,6 +368,8 @@ export interface Post {
   // Keyed by upload UUID. Optional for compatibility with older servers.
   uploadProcessing?: Record<string, UploadProcessing>
   editedAt?: string | null
+  // Null/absent when the member wrote it themselves (or on an older server).
+  via?: IntegrationLabel | null
   latitude?: number | null
   longitude?: number | null
   locationName?: string | null
@@ -390,6 +401,8 @@ export interface Comment {
   content: string
   createdAt: string
   editedAt?: string | null
+  // See Post.via.
+  via?: IntegrationLabel | null
   parentId?: string | null
   // Set when the comment is pinned to one photo/video in the post rather
   // than the post as a whole — matches an entry in Post.uploadedAssetUrls.

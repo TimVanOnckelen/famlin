@@ -7,6 +7,7 @@ import { visibleSiblingsForPage } from './crossPosts.js'
 import { attachPeopleToPosts, type PersonTag } from './media/personTags.js'
 import { getPostTypeHandler } from './postTypes/registry.js'
 import { MANAGED_CIRCLE_KIND } from './circles.js'
+import { withIntegrationLabel } from './integrationLabel.js'
 
 // Shared Prisma include shape for fetching a post as a member should see it —
 // used by every post-returning endpoint (feed, detail, search, on-this-day,
@@ -55,6 +56,8 @@ export function shapePost<
   T extends {
     crossPostId: string | null
     idempotencyKey?: string | null
+    viaIntegration: boolean
+    viaIntegrationName: string | null
     _count: { comments: number; likes: number }
     likes: { type: ReactionType; userId: string; user: { id: string; name: string; avatarUrl: string | null } }[]
     favorites: { id: string }[]
@@ -64,7 +67,7 @@ export function shapePost<
   const { _count, likes, favorites, crossPostId: _crossPostId, idempotencyKey: _idempotencyKey, ...rest } = post
   const { counts, myReaction } = summarizeReactions(likes, userId)
   return {
-    ...rest,
+    ...withIntegrationLabel(rest),
     // Only a Family Circle gets the "shared in <circle>" badge. A gift list's
     // hidden audience circle (services/giftLists.ts) is an implementation
     // detail — its participants are on the post's giftList field instead.

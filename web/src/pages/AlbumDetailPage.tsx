@@ -16,6 +16,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { isVideoUrl } from '@/utils/media'
 import { usePagedComments } from '@/hooks/usePagedComments'
 import { collectAlbumPhotos } from '@/utils/album'
+import { withVia } from '@/utils/via'
 import './AlbumDetailPage.css'
 
 // Web's album detail — the read + contribute view of a collaborative photo
@@ -218,7 +219,7 @@ export function AlbumDetailPage({
               type="button"
               className="album-detail-grid-tile"
               onClick={() => setLightbox({ urls: photoUrls, index })}
-              title={photo.comment.content || photo.comment.author.name}
+              title={withVia(photo.comment.content || photo.comment.author.name, photo.comment, t)}
             >
               {isVideoUrl(photo.url) ? (
                 <UploadVideo url={photo.url} retry={false} muted preload="metadata" />

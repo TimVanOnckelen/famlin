@@ -17,6 +17,7 @@ import { radii } from '../constants/radii'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
 import { currentTripDayNumber } from '@/utils/trip'
+import { withVia } from '@/utils/via'
 
 // The feed card for a TRIP post (design 6a active / 6b closed) — different
 // enough from the generic UPDATE/MILESTONE card (gradient frame, its own
@@ -81,7 +82,7 @@ export function TripCard({ post, showGroup = false }: { post: Post; showGroup?: 
           {trip.endDate && (
             <Text style={styles.subtitleMuted}>
               {t('feed.trip.authorDateRange', {
-                author: post.author.name,
+                author: withVia(post.author.name, post, t),
                 range: formatTripDateRange(trip.startDate, trip.endDate),
               })}
             </Text>
@@ -141,7 +142,7 @@ export function TripCard({ post, showGroup = false }: { post: Post; showGroup?: 
         )}
 
         <Text style={styles.subtitleMuted}>
-          {t('feed.trip.stopsSoFar', { count: trip.stopCount, author: post.author.name })}
+          {t('feed.trip.stopsSoFar', { count: trip.stopCount, author: withVia(post.author.name, post, t) })}
         </Text>
 
         <View style={styles.actionsRow}>

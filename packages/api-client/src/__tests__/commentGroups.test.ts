@@ -216,3 +216,15 @@ describe('flattenReplies', () => {
     expect(flattenReplies(comments)).toBe(comments)
   })
 })
+
+describe('groupCommentAttachments and API token labels', () => {
+  it("keeps an integration's photos apart from the member's own", () => {
+    const groups = groupCommentAttachments([
+      photoComment('c1', 0),
+      photoComment('c2', 1, { via: { name: null } }),
+      photoComment('c3', 2, { via: { name: null } }),
+      photoComment('c4', 3, { via: { name: 'Bot' } }),
+    ])
+    expect(groups.map((g) => g.comments.map((c) => c.id))).toEqual([['c1'], ['c2', 'c3'], ['c4']])
+  })
+})

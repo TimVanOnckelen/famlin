@@ -31,6 +31,9 @@ Things to know:
 
 - A token **acts as you**: it can read and write exactly what your account can (your groups, your posts, your favorites). Treat it like a password.
 - A token has **no admin rights by default**, even when you are an admin: it then acts as an ordinary member, so `/api/admin` returns `403` and it cannot moderate other people's content. An admin can tick **Allow admin access** when creating a token (`adminAccess: true`) for a script that really needs it, such as a scheduled export. Tokens created before this option existed keep the rights they had.
+- A token can be **read-only** (tick **Read-only**, `readOnly: true`): it reads everything you can, but every request other than `GET` or `HEAD` returns `403` with `code: "readOnlyToken"`. Use this for anything that only displays content, and for an AI assistant you don't want posting for you.
+- Posts and comments made with a token are **labelled for the family**: "via *name*", using the optional **Name shown to the family** (`publicName`, at most 50 characters), or "via an integration" without one. The token's own name stays private to you. In the API the label is the `via` field on posts and comments: `{ "name": "Family assistant" }`, `{ "name": null }` for a token without a public name, or `null` when a member wrote it themselves. It is set at creation, so editing an existing post or comment with a token doesn't add it, and it stays after the token is revoked. Anything posted before this feature existed has no label.
+- Both options are chosen when you create the token and can't be changed afterwards; create a new token instead.
 - Tokens are **revocable at any time** from the same web UI (or [`DELETE /api/api-tokens/:id`](./api-reference/revoke-api-token)); revocation takes effect immediately.
 - An optional expiry (set at creation) makes the token stop working after that date.
 - Changing your password does **not** invalidate personal access tokens — it signs out app sessions but deliberately keeps integrations running. Revoke tokens explicitly.
@@ -74,7 +77,7 @@ Media tokens are valid for 7 days, can only read media (they are not a session c
 | --- | --- |
 | `400` | Invalid body/query (see `details`) or a domain rule violation |
 | `401` | Missing, invalid, expired, or revoked credential |
-| `403` | Authenticated, but not allowed — usually: not a member of that group |
+| `403` | Authenticated, but not allowed — usually: not a member of that group, or a [read-only token](#personal-access-tokens-recommended) making a change |
 | `404` | Resource doesn't exist (or is deliberately indistinguishable from one you can't see) |
 | `413` | Uploaded file too large |
 | `429` | Rate limited |

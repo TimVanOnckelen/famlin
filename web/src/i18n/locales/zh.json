@@ -32,6 +32,8 @@
     "close": "关闭",
     "retry": "重试",
     "edited": "已编辑",
+    "viaName": "通过 {{name}}",
+    "viaIntegration": "通过集成",
     "back": "返回"
   },
   "login": {
@@ -283,6 +285,12 @@
     "adminAccessLabel": "允许管理员访问",
     "adminAccessHint": "允许此令牌更改服务器设置、管理用户并导出全部内容。除非脚本确实需要，否则请保持关闭。",
     "adminAccessBadge": "管理员",
+    "publicNameLabel": "向家人显示的名称",
+    "publicNamePlaceholder": "例如家庭助手",
+    "publicNameHint": "使用此令牌发布的动态和评论会显示“通过”加上此名称。留空则显示“通过集成”。",
+    "readOnlyLabel": "只读",
+    "readOnlyHint": "此令牌可以读取你能看到的所有内容，但不能发布、评论、回应或更改任何内容。",
+    "readOnlyBadge": "只读",
     "nameLabel": "名称",
     "namePlaceholder": "例如数码相框脚本",
     "expiryLabel": "有效期",

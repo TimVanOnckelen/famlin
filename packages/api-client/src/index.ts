@@ -100,6 +100,7 @@ export type {
   Group,
   GroupMemberRole,
   Post,
+  IntegrationLabel,
   PostPerson,
   PostReactor,
   PostType,

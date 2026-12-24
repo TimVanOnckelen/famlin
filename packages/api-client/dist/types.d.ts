@@ -214,6 +214,14 @@ export interface Group {
     myRole?: GroupMemberRole;
 }
 export type GroupMemberRole = 'MEMBER' | 'ADMIN';
+/**
+ * Set on a post or comment created with an API token (an integration or AI
+ * assistant) rather than by the signed-in member. `name` is the token's public
+ * name, or null when it has none: show a generic label then.
+ */
+export interface IntegrationLabel {
+    name: string | null;
+}
 export interface Post {
     id: string;
     authorId: string;
@@ -245,6 +253,7 @@ export interface Post {
     createdAt: string;
     uploadProcessing?: Record<string, UploadProcessing>;
     editedAt?: string | null;
+    via?: IntegrationLabel | null;
     latitude?: number | null;
     longitude?: number | null;
     locationName?: string | null;
@@ -277,6 +286,7 @@ export interface Comment {
     content: string;
     createdAt: string;
     editedAt?: string | null;
+    via?: IntegrationLabel | null;
     parentId?: string | null;
     assetUrl?: string | null;
     attachmentUrl?: string | null;

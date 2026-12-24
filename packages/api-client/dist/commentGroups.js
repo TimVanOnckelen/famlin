@@ -37,6 +37,10 @@ function canMerge(previous, next, windowMs) {
         return false;
     if ((previous.assetUrl ?? null) !== (next.assetUrl ?? null))
         return false;
+    // The card shows one "via ..." label, so photos an integration posted never
+    // merge with the member's own (or with another integration's).
+    if (!!previous.via !== !!next.via || previous.via?.name !== next.via?.name)
+        return false;
     const gap = new Date(next.createdAt).getTime() - new Date(previous.createdAt).getTime();
     return Number.isFinite(gap) && Math.abs(gap) <= windowMs;
 }

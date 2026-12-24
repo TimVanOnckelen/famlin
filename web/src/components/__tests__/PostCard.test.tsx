@@ -36,6 +36,19 @@ beforeEach(() => {
 })
 
 describe('PostCard', () => {
+  it.each([
+    [{ name: 'Family assistant' }, /· via Family assistant$/],
+    [{ name: null }, /· via an integration$/],
+  ])('labels a post made with an API token (%o)', (via, label) => {
+    renderWithQueryClient(<PostCard post={makePost({ via })} />)
+    expect(screen.getByText(label)).toBeInTheDocument()
+  })
+
+  it("doesn't label a post the member wrote", () => {
+    renderWithQueryClient(<PostCard post={makePost({ via: null })} />)
+    expect(screen.queryByText(/· via /)).not.toBeInTheDocument()
+  })
+
   it('links a post with a location to OpenStreetMap', async () => {
     renderWithQueryClient(
       <PostCard post={makePost({ latitude: 51.0543, longitude: 3.7174, locationName: 'Korenmarkt, Gent' })} />

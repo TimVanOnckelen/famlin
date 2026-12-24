@@ -23,6 +23,7 @@ import { useComposerUploads } from '@/hooks/useComposerUploads'
 import { usePagedComments } from '@/hooks/usePagedComments'
 import { ComposerUploadPreview } from './ComposerUploadPreview'
 import { MyImmichPickerButton } from './PersonalImmichPicker'
+import { withVia } from '@/utils/via'
 
 // Up to this many photos on one comment card lay out as a wrapping grid;
 // beyond it the card becomes a horizontally scrolling gallery instead, so a
@@ -107,7 +108,7 @@ function CommentGroupItem({ group, isReply }: { group: CommentGroup; isReply: bo
             <div className={layout}>{tiles}</div>
           ))}
         <div className="comment-meta">
-          <span>{formatRelativeDate(lead.createdAt, i18n.language)}</span>
+          <span>{withVia(formatRelativeDate(lead.createdAt, i18n.language), lead, t)}</span>
           {attachments.length > 1 && <span>{t('comments.photoCount', { count: attachments.length })}</span>}
           <button
             className={`comment-like${group.myReaction ? ' comment-like-active' : ''}`}

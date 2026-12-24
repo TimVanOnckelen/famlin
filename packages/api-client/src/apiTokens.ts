@@ -14,6 +14,10 @@ export interface ApiToken {
    * predate the flag, where every token of an admin had admin rights.
    */
   adminAccess?: boolean
+  /** Whether the token can only read. Absent on servers that predate it. */
+  readOnly?: boolean
+  /** Shown to the family as "via <publicName>" on what the token posts. */
+  publicName?: string | null
   lastUsedAt: string | null
   expiresAt: string | null
   createdAt: string
@@ -33,6 +37,8 @@ export async function createApiToken(body: {
   name: string
   expiresInDays?: number
   adminAccess?: boolean
+  readOnly?: boolean
+  publicName?: string
 }): Promise<CreatedApiToken> {
   const res = await api.post<CreatedApiToken>('/api-tokens', body)
   return res.data

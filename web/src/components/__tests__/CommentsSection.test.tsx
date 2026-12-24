@@ -21,6 +21,17 @@ beforeEach(() => {
 })
 
 describe('CommentsSection', () => {
+  it('labels a comment made with an API token', async () => {
+    mockThread([
+      makeComment({ id: 'c1', content: 'By hand' }),
+      makeComment({ id: 'c2', content: 'By bot', via: { name: 'Family assistant' } }),
+    ])
+    renderWithQueryClient(<CommentsSection post={makePost()} />)
+
+    expect((await screen.findByText('By bot')).closest('.comment')).toHaveTextContent('via Family assistant')
+    expect(screen.getByText('By hand').closest('.comment')).not.toHaveTextContent('via')
+  })
+
   it('lists comments with replies indented under their parent', async () => {
     mockThread([
       makeComment({ id: 'c1', content: 'First!' }),

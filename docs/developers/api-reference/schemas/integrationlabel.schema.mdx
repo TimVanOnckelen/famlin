@@ -1,0 +1,35 @@
+---
+id: integrationlabel
+title: "IntegrationLabel"
+description: "Set when this was created with an API token, so clients can show"
+sidebar_label: "IntegrationLabel"
+hide_title: true
+hide_table_of_contents: true
+schema: true
+sample: {"name":"Family assistant"}
+custom_edit_url: null
+---
+
+import Schema from "@theme/Schema";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"IntegrationLabel"}
+>
+</Heading>
+
+
+
+Set when this was created with an API token, so clients can show
+"via ..."; `null` when the member created it themselves. Kept after the
+token is revoked.
+
+
+<Schema
+  {...require("./integrationlabel.Schema.json")}
+>
+  
+</Schema>
+            

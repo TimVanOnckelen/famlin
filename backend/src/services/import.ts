@@ -218,6 +218,9 @@ const postRow = z.object({
   // Restored so a client still retrying a post made before the backup
   // doesn't duplicate it.
   idempotencyKey: nullableString,
+  // Absent before API token labels (issue #665).
+  viaIntegration: z.boolean().optional(),
+  viaIntegrationName: nullableString,
 })
 
 const postInteractionRow = z.object({
@@ -241,6 +244,9 @@ const commentRow = z.object({
   createdAt: date,
   editedAt: nullableDate,
   parentId: nullableString,
+  // Absent before API token labels (issue #665).
+  viaIntegration: z.boolean().optional(),
+  viaIntegrationName: nullableString,
 })
 
 const reactionRow = z.object({

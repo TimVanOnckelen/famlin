@@ -32,6 +32,8 @@
     "close": "Cerrar",
     "retry": "Inténtalo de nuevo",
     "edited": "editado",
+    "viaName": "vía {{name}}",
+    "viaIntegration": "vía una integración",
     "back": "Atrás"
   },
   "login": {
@@ -283,6 +285,12 @@
     "adminAccessLabel": "Permitir acceso de administrador",
     "adminAccessHint": "Permite que este token cambie los ajustes del servidor, gestione usuarios y exporte todo. Déjalo desactivado salvo que un script lo necesite de verdad.",
     "adminAccessBadge": "Admin",
+    "publicNameLabel": "Nombre que ve la familia",
+    "publicNamePlaceholder": "p. ej. Asistente familiar",
+    "publicNameHint": "Las publicaciones y los comentarios hechos con este token muestran «vía» y este nombre. Déjalo vacío para «vía una integración».",
+    "readOnlyLabel": "Solo lectura",
+    "readOnlyHint": "El token puede leer todo lo que tú puedes leer, pero no puede publicar, comentar, reaccionar ni cambiar nada.",
+    "readOnlyBadge": "Solo lectura",
     "nameLabel": "Nombre",
     "namePlaceholder": "p. ej. Script del marco de fotos",
     "expiryLabel": "Caduca",

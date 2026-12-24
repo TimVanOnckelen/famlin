@@ -44,6 +44,7 @@ import { REACTION_EMOJI } from '@/constants/reactions'
 import { formatRelativeDate } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useReactToPost, useToggleFavorite } from '@/hooks/usePostMutations'
+import { withVia } from '@/utils/via'
 
 // How many pages either side of the visible one are mounted. The Photos tab
 // opens the viewer with every photo it has loaded (hundreds), and mounting
@@ -783,7 +784,7 @@ function PhotoCommentsSheet({
                     <Text style={sheetStyles.commentText}>{item.content}</Text>
                   </View>
                   <View style={sheetStyles.commentMetaRow}>
-                    <Text style={sheetStyles.commentTime}>{formatRelativeDate(item.createdAt)}</Text>
+                    <Text style={sheetStyles.commentTime}>{withVia(formatRelativeDate(item.createdAt), item, t)}</Text>
                     {item.authorId === user?.id && (
                       <TouchableOpacity onPress={() => confirmDelete(item.id)}>
                         <Text style={sheetStyles.commentDelete}>{t('common.delete')}</Text>

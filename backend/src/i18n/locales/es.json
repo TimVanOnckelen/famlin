@@ -100,6 +100,7 @@
     "apiTokenSessionRequired": "Los tokens de API solo se pueden crear desde una sesión de inicio de sesión normal, no con otro token de API",
     "exportDownloadTokenInvalid": "Este enlace de descarga ha caducado o ya se usó. Inicia la exportación de nuevo.",
     "sessionRequired": "Esta acción solo se puede realizar desde una sesión de inicio de sesión normal, no con un token de API",
+    "readOnlyToken": "Este token de API es de solo lectura",
     "apiTokenNotFound": "Token de API no encontrado",
     "mediaPersonLinkNotFound": "Asignación de persona no encontrada",
     "mediaProviderLacksPeople": "Esta fuente de contenido multimedia no admite el reconocimiento de personas",
