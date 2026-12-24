@@ -228,11 +228,16 @@ export function usePickAndUploadMedia({
       setFileProgress(fractions)
       const results = await Promise.allSettled(
         files.map(async (file, index) => {
-          const request = uploadMedia([file], (fraction) => {
-            fractions[index] = Math.min(1, Math.max(0, fraction))
-            setFileProgress([...fractions])
-            setProgress(fractions.reduce((sum, value) => sum + value, 0) / files.length)
-          }).then((urls) => {
+          const request = uploadMedia(
+            [file],
+            (fraction) => {
+              fractions[index] = Math.min(1, Math.max(0, fraction))
+              setFileProgress([...fractions])
+              setProgress(fractions.reduce((sum, value) => sum + value, 0) / files.length)
+            },
+            // Only uploads the caller may hand to the outbox outlive the screen.
+            { background: !!onUploadStarted }
+          ).then((urls) => {
             if (!urls[0]) throw new Error(t('common.tryAgain'))
             return urls[0]
           })

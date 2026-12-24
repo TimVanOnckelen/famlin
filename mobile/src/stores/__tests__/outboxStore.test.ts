@@ -45,11 +45,13 @@ jest.mock('expo-file-system', () => {
 
 jest.mock('@/api/uploads', () => ({ uploadMedia: jest.fn() }))
 jest.mock('@famlin/api-client', () => ({ createPost: jest.fn() }))
+jest.mock('@/utils/storage', () => ({ getToken: jest.fn() }))
 jest.mock('@/utils/queryClient', () => ({ queryClient: { invalidateQueries: jest.fn() } }))
 
 import { AxiosError } from 'axios'
 import { createPost } from '@famlin/api-client'
 import { uploadMedia } from '@/api/uploads'
+import { getToken } from '@/utils/storage'
 import { canQueuePostType, isNetworkError, useOutboxStore } from '@/stores/outboxStore'
 
 const account = { serverUrl: 'https://family.example', userId: 'u1' }
@@ -65,6 +67,7 @@ const refused = () => {
 beforeEach(() => {
   mockDisk.clear()
   jest.clearAllMocks()
+  jest.mocked(getToken).mockResolvedValue('token')
   useOutboxStore.setState({ entries: [], loaded: true, sending: false })
 })
 
@@ -263,6 +266,44 @@ describe('outbox', () => {
 
     expect(await draining).toBe(2)
     expect(useOutboxStore.getState().entries).toHaveLength(0)
+  })
+
+  it('keeps a post waiting when the session cannot be read (locked phone)', async () => {
+    await useOutboxStore.getState().enqueue({ ...account, payload, files: [] })
+    jest.mocked(getToken).mockRejectedValueOnce(new Error('User interaction is not allowed'))
+
+    expect(await useOutboxStore.getState().drain(account)).toBe(0)
+    expect(createPost).not.toHaveBeenCalled()
+    expect(useOutboxStore.getState().entries[0].status).toBe('pending')
+    expect(useOutboxStore.getState().sending).toBe(false)
+  })
+
+  it('starts every upload at once, so they are all under way when the author leaves', async () => {
+    mockDisk.set('cache/a.jpg', 'a')
+    mockDisk.set('cache/b.jpg', 'b')
+    await useOutboxStore.getState().enqueue({
+      ...account,
+      payload,
+      files: [
+        { uri: 'cache/a.jpg', name: 'a.jpg', type: 'image/jpeg' },
+        { uri: 'cache/b.jpg', name: 'b.jpg', type: 'image/jpeg' },
+      ],
+    })
+    const finish: ((urls: string[]) => void)[] = []
+    jest.mocked(uploadMedia).mockImplementation(() => new Promise((resolve) => finish.push(resolve)))
+    jest.mocked(createPost).mockResolvedValueOnce({ id: 'p1' } as any)
+
+    const draining = useOutboxStore.getState().drain(account)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(finish).toHaveLength(2)
+    expect(jest.mocked(uploadMedia).mock.calls[0][2]).toEqual({ background: true })
+
+    // Finishing out of order keeps the author's order.
+    finish[1](['/uploads/b.jpg'])
+    finish[0](['/uploads/a.jpg'])
+    expect(await draining).toBe(1)
+    expect(jest.mocked(createPost).mock.calls[0][0].uploadedAssetUrls).toEqual(['/uploads/a.jpg', '/uploads/b.jpg'])
+    jest.mocked(uploadMedia).mockReset()
   })
 
   it('survives an app restart', async () => {

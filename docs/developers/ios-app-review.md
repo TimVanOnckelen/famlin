@@ -42,6 +42,10 @@ Both are derived from `ios.bundleIdentifier`, so changing that one value is enou
 
 The extension only copies the shared files into the App Group container and opens the main app via `famlin://`; it has no network access and never sees the Famlin session token, which stays in the main app's keychain. Android needs no extra setup: the same plugin just adds `SEND`/`SEND_MULTIPLE` intent filters for `image/*` and `video/*` to the main activity.
 
+### Background processing
+
+The app declares the `processing` and `fetch` background modes and the task identifier `com.expo.modules.backgroundtask.processing` (added by the `expo-background-task` and `expo-task-manager` plugins; only `processing` is used). They need no capability or provisioning change. If a reviewer asks: it sends posts the member already submitted that were still waiting for an upload or a connection, and the task is only scheduled while such a post exists. To see it, attach a video to a post, tap **Post** and leave the app.
+
 ### A reachable demo server
 
 This is the one that isn't a code change. Famlin's login screen asks for a *server address* before anything else, because there's no central Famlin service to sign up to. A reviewer with no address gets no further than the first screen — and an app that appears to do nothing gets rejected under guideline 2.2 as an incomplete or trial build.

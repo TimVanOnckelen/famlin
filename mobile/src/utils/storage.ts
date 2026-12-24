@@ -22,7 +22,11 @@ export async function setItem(key: string, value: string): Promise<void> {
   if (Platform.OS === 'web') {
     return AsyncStorage.setItem(key, value)
   }
-  return SecureStore.setItemAsync(key, value)
+  // The keychain's default is only readable while the phone is unlocked, but
+  // waiting posts are also sent in the background with the screen locked
+  // (utils/outboxBackgroundTask.ts). iOS only; items saved by an older
+  // version move over at the next write (the session: every launch).
+  return SecureStore.setItemAsync(key, value, { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK })
 }
 
 export async function deleteItem(key: string): Promise<void> {

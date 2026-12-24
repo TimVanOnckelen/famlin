@@ -272,6 +272,9 @@ export default ({ config }) => ({
         disableIOS: IOS_FREE_TEAM,
       },
     ],
+    // Sends posts still waiting in the outbox while the app is closed
+    // (src/utils/outboxBackgroundTask.ts).
+    'expo-background-task',
     'expo-apple-authentication',
     'expo-font',
     'expo-localization',

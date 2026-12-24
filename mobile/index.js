@@ -1,4 +1,5 @@
 import { registerRootComponent } from 'expo'
+import './src/utils/outboxBackgroundTask'
 import BrandedRoot from './src/branding/BrandedRoot'
 
 // Replaces expo/AppEntry.js so the family's cached branding is applied
