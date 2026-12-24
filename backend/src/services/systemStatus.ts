@@ -16,6 +16,7 @@ import { getBackupEncryptionStatus } from './backup/encryption.js'
 import { BACKUP_DB_DIR, backupIntervalMs, isBackupRunning } from './backup/index.js'
 import { createTransporter } from './notificationChannels/email.js'
 import { testImmichConnection } from './media/immich.js'
+import { getPersonalImmichServer } from './personalImmich/credentials.js'
 
 // Admin status panel (GET /api/admin/status and /status/integrations, issue
 // #228). Everything here is read-only; the alert conditions it surfaces are
@@ -289,9 +290,23 @@ async function probeOidc(): Promise<IntegrationStatus> {
   }
 }
 
+async function probeImmichPing(serverUrl: string): Promise<IntegrationStatus> {
+  try {
+    const res = await fetch(`${serverUrl}/api/server/ping`, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) })
+    return res.ok ? { configured: true, ok: true } : { configured: true, ok: false, error: 'unreachable' }
+  } catch {
+    return { configured: true, ok: false, error: 'unreachable' }
+  }
+}
+
 async function probeImmich(): Promise<IntegrationStatus> {
   const { serverUrl, apiKey, configured } = await getImmichSettings()
-  if (!configured) return { configured: false, ok: null }
+  if (!configured) {
+    // Members' own accounts need only the URL: without a server key there's
+    // nothing to sign in with, so just check that Immich answers.
+    const personal = await getPersonalImmichServer()
+    return personal.enabled ? probeImmichPing(personal.serverUrl) : { configured: false, ok: null }
+  }
   try {
     const result = await withTimeout(testImmichConnection(serverUrl, apiKey))
     return result.ok ? { configured: true, ok: true } : { configured: true, ok: false, error: result.error }

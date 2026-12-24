@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Post, getUploadUrl } from '@famlin/api-client'
 import { Icon } from '@/components/Icon'
 import { ShimmerImage } from '@/components/ShimmerImage'
+import { UploadVideo } from './UploadVideo'
 import { useEditPost } from '@/hooks/usePostMutations'
 import { useModalFocus } from '@/hooks/useModalFocus'
 import { useMediaLimits } from '@/hooks/useMediaLimits'
@@ -75,7 +76,7 @@ export function EditPostModal({ post, onClose }: { post: Post; onClose: () => vo
             {assetUrls.map((url) => (
               <div key={url} className="photo-preview">
                 {isVideoUrl(url) ? (
-                  <video src={getUploadUrl(url)} preload="metadata" />
+                  <UploadVideo url={url} preload="metadata" />
                 ) : (
                   <ShimmerImage src={getUploadUrl(url, 'thumbnail')} fallbackSrc={getUploadUrl(url)} />
                 )}

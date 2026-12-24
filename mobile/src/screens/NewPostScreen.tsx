@@ -13,7 +13,7 @@ import {
 } from 'react-native'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAware'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useRoute } from '@react-navigation/native'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as ImagePicker from 'expo-image-picker'
 import { useVideoPlayer, VideoView } from 'expo-video'
@@ -36,6 +36,8 @@ import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
 import { UploadProgressOverlay } from '@/components/UploadProgressOverlay'
 import { LocationPickerModal, PickedLocation } from '@/components/LocationPickerModal'
 import { MediaPickerModal } from '@/components/MediaPickerModal'
+import { PersonalImmichSharePicker } from '@/components/PersonalImmichPicker'
+import { usePersonalImmich } from '@/hooks/usePersonalImmich'
 import { TravelerPickerModal } from '@/components/TravelerPickerModal'
 import {
   buildGroupSelectionPayload,
@@ -132,11 +134,13 @@ export function NewPostScreen() {
   const navigation = useNavigation<any>()
   const queryClient = useQueryClient()
   const user = useAuthStore((state) => state.user)
+  // Already uploaded media to start with (shared from the Photos tab's My Immich).
+  const attachedUrls: string[] | undefined = useRoute<any>().params?.attachedUrls
   const [content, setContent] = useState('')
   const [postType, setPostType] = useState<PostType>('UPDATE')
   // Which post type to share is chosen up front, on its own step, before the
   // rest of the composer (content, media, type-specific fields) is shown.
-  const [composerStep, setComposerStep] = useState<'type' | 'compose'>('type')
+  const [composerStep, setComposerStep] = useState<'type' | 'compose'>(attachedUrls ? 'compose' : 'type')
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [isCustomTag, setIsCustomTag] = useState(false)
   const [customTagText, setCustomTagText] = useState('')
@@ -170,7 +174,7 @@ export function NewPostScreen() {
   // Circle belongs to exactly one group), so this resets whenever the family
   // selection moves.
   const [selectedCircleId, setSelectedCircleId] = useState<string | null>(null)
-  const [uploadedAssetUrls, setUploadedAssetUrls] = useState<string[]>([])
+  const [uploadedAssetUrls, setUploadedAssetUrls] = useState<string[]>(attachedUrls ?? [])
   const [pendingAssets, setPendingAssets] = useState<{ uri: string; isVideo: boolean; uploadIndex: number }[]>([])
   // Photos/videos whose upload failed for lack of a connection: kept on the
   // device and uploaded with the post once it's back (stores/outboxStore.ts).
@@ -185,6 +189,8 @@ export function NewPostScreen() {
   const [location, setLocation] = useState<PickedLocation | null>(null)
   const [showLocationPicker, setShowLocationPicker] = useState(false)
   const [showMediaPicker, setShowMediaPicker] = useState(false)
+  const [showMyImmich, setShowMyImmich] = useState(false)
+  const myImmich = usePersonalImmich()
 
   const { data: groups } = useQuery<Group[], Error>({
     queryKey: ['groups'],
@@ -526,6 +532,7 @@ export function NewPostScreen() {
     setUploadedAssetUrls((prev) => [...prev, ...urls])
   }
 
+  const myImmichRoom = limits.maxAttachments - uploadedAssetUrls.length - offlineFiles.length - pendingAssets.length
   const allAssets = uploadedAssetUrls.map((url) => ({ type: 'upload' as const, url }))
 
   // Trip's cover photo is a single optional image, separate from the
@@ -1168,6 +1175,19 @@ export function NewPostScreen() {
                 </TouchableOpacity>
               )}
 
+              {myImmich.showSource && (
+                <TouchableOpacity
+                  style={styles.attachPill}
+                  onPress={() => setShowMyImmich(true)}
+                  disabled={myImmichRoom <= 0}
+                >
+                  <View style={styles.attachPillIcon}>
+                    <Icon name="image" size={13} color={colors.white} />
+                  </View>
+                  <Text style={styles.attachPillLabel}>{t('myImmich.title')}</Text>
+                </TouchableOpacity>
+              )}
+
               {location ? (
                 <View style={styles.locationChip}>
                   <Icon name="map-pin" size={16} color={colors.primary} />
@@ -1212,6 +1232,21 @@ export function NewPostScreen() {
           onConfirm={handleMediaConfirm}
         />
       )}
+
+      <PersonalImmichSharePicker
+        visible={showMyImmich}
+        max={myImmichRoom}
+        attachedUrls={uploadedAssetUrls}
+        onCancel={() => setShowMyImmich(false)}
+        onReconnect={() => {
+          setShowMyImmich(false)
+          navigation.navigate('ProfileSection', { section: 'myImmich' })
+        }}
+        onShared={(items) => {
+          setUploadedAssetUrls((prev) => [...prev, ...items.map((item) => item.url)])
+          setShowMyImmich(false)
+        }}
+      />
 
       {selectedGroupIds.length > 0 && (
         <TravelerPickerModal

@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["apiKey"],"properties":{"apiKey":{"type":"string","description":"An Immich API key with `user.read`, `asset.read`, `asset.view`, `asset.download` and `album.read`."}}}}}}}

@@ -14,6 +14,7 @@ import {
   getUploadUrl,
   ChatMessage,
   ChatMessagesPage,
+  PersonalImmichShare,
   User,
 } from '@famlin/api-client'
 import { Icon } from '@/components/Icon'
@@ -22,11 +23,15 @@ import { AvatarStack } from '@/components/AvatarStack'
 import { AppShell } from '@/components/AppShell'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { ShimmerImage } from '@/components/ShimmerImage'
+import { UploadVideo } from '@/components/UploadVideo'
 import { Lightbox } from '@/components/Lightbox'
 import { formatRelativeDate } from '@/utils/time'
 import { isVideoUrl } from '@/utils/media'
 import { DirectMessagesChatPage } from './DirectMessagesChatPage'
 import { usePageActive } from '@/hooks/usePageActive'
+import { MyImmichPickerButton } from '@/components/PersonalImmichPicker'
+import { ComposerUploadPreview } from '@/components/ComposerUploadPreview'
+import { sharedFile } from '@/hooks/usePersonalImmich'
 import './ChatPage.css'
 
 // Same endpoint as every other composer, same "first url of the batch"
@@ -107,6 +112,7 @@ function LegacyChatPage({
   const [draft, setDraft] = useState('')
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null)
   const [attachmentPreviewUrl, setAttachmentPreviewUrl] = useState<string | null>(null)
+  const [sharedAttachment, setSharedAttachment] = useState<PersonalImmichShare | null>(null)
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
   const pageActive = usePageActive()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -178,8 +184,8 @@ function LegacyChatPage({
   }, [messages.length])
 
   const sendMutation = useMutation({
-    mutationFn: async ({ content, file }: { content: string; file: File | null }) => {
-      const attachmentUrl = file ? await uploadChatAttachment(file) : undefined
+    mutationFn: async ({ content, file, url }: { content: string; file: File | null; url?: string }) => {
+      const attachmentUrl = file ? await uploadChatAttachment(file) : url
       return sendChatMessage(activeGroupId!, { content: content || undefined, attachmentUrl })
     },
     onSuccess: (created) => {
@@ -218,6 +224,7 @@ function LegacyChatPage({
     if (attachmentPreviewUrl) URL.revokeObjectURL(attachmentPreviewUrl)
     setAttachmentFile(null)
     setAttachmentPreviewUrl(null)
+    setSharedAttachment(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
@@ -225,6 +232,7 @@ function LegacyChatPage({
     const file = e.target.files?.[0]
     if (!file) return
     if (attachmentPreviewUrl) URL.revokeObjectURL(attachmentPreviewUrl)
+    setSharedAttachment(null)
     setAttachmentFile(file)
     setAttachmentPreviewUrl(URL.createObjectURL(file))
   }
@@ -232,8 +240,8 @@ function LegacyChatPage({
   function submit(e: FormEvent) {
     e.preventDefault()
     const content = draft.trim()
-    if ((content || attachmentFile) && !sendMutation.isPending && activeGroupId) {
-      sendMutation.mutate({ content, file: attachmentFile })
+    if ((content || attachmentFile || sharedAttachment) && !sendMutation.isPending && activeGroupId) {
+      sendMutation.mutate({ content, file: attachmentFile, url: sharedAttachment?.url })
     }
   }
 
@@ -383,6 +391,21 @@ function LegacyChatPage({
                       </button>
                     </div>
                   )}
+                  {sharedAttachment && (
+                    <div className="chat-attachment-preview">
+                      <ComposerUploadPreview
+                        item={{ file: sharedFile(sharedAttachment), previewUrl: '', url: sharedAttachment.url }}
+                      />
+                      <button
+                        type="button"
+                        className="chat-attachment-remove"
+                        onClick={clearAttachment}
+                        aria-label={t('chat.removeAttachment')}
+                      >
+                        <Icon name="x" size={12} strokeWidth={2.5} />
+                      </button>
+                    </div>
+                  )}
                   <div className="chat-composer">
                     <input
                       ref={fileInputRef}
@@ -405,6 +428,12 @@ function LegacyChatPage({
                     >
                       <Icon name="image" size={18} />
                     </button>
+                    <MyImmichPickerButton
+                      className="chat-attach-button"
+                      iconOnly
+                      max={attachmentFile || sharedAttachment || sendMutation.isPending ? 0 : 1}
+                      onShared={([share]) => setSharedAttachment(share)}
+                    />
                     <input
                       className="chat-input"
                       value={draft}
@@ -415,7 +444,7 @@ function LegacyChatPage({
                     <button
                       type="submit"
                       className="chat-send-button"
-                      disabled={(!draft.trim() && !attachmentFile) || sendMutation.isPending}
+                      disabled={(!draft.trim() && !attachmentFile && !sharedAttachment) || sendMutation.isPending}
                       aria-label={t('chat.send')}
                     >
                       <Icon name="send" size={18} />
@@ -458,7 +487,7 @@ function ChatBubble({
             aria-label={t('chat.viewAttachment')}
           >
             {isVideoUrl(message.attachmentUrl) ? (
-              <video src={getUploadUrl(message.attachmentUrl)} muted preload="metadata" />
+              <UploadVideo url={message.attachmentUrl} retry={false} muted preload="metadata" />
             ) : (
               <ShimmerImage
                 src={getUploadUrl(message.attachmentUrl, 'thumbnail')}

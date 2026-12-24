@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent, type VideoHTMLAttributes 
 import { useTranslation } from 'react-i18next'
 import { getUploadUrl } from '@famlin/api-client'
 import { ShimmerImage } from './ShimmerImage'
+import { UploadVideo } from './UploadVideo'
 import { Icon } from './Icon'
 import { isVideoUrl } from '@/utils/media'
 import './UploadMedia.css'
@@ -38,7 +39,7 @@ function VideoPreview({
   )
 }
 
-function VideoMedia(props: VideoHTMLAttributes<HTMLVideoElement>) {
+function VideoMedia(props: VideoHTMLAttributes<HTMLVideoElement> & { url: string }) {
   const player = useRef<HTMLVideoElement>(null)
   useExclusiveVideo(player)
   useEffect(() => {
@@ -55,8 +56,8 @@ function VideoMedia(props: VideoHTMLAttributes<HTMLVideoElement>) {
     return () => {
       canceled = true
     }
-  }, [props.autoPlay, props.src])
-  return <video ref={player} {...props} />
+  }, [props.autoPlay, props.url])
+  return <UploadVideo ref={player} {...props} />
 }
 
 export function UploadMedia({
@@ -109,14 +110,7 @@ export function UploadMedia({
       )
     }
     return (
-      <VideoMedia
-        src={getUploadUrl(url)}
-        className={className}
-        controls
-        preload="metadata"
-        autoPlay={autoPlay}
-        onClick={onClick}
-      />
+      <VideoMedia url={url} className={className} controls preload="metadata" autoPlay={autoPlay} onClick={onClick} />
     )
   }
   const src = thumbnail ? (previewUrl ? getUploadUrl(previewUrl) : getUploadUrl(url, 'thumbnail')) : getUploadUrl(url)

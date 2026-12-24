@@ -13,6 +13,7 @@ const sidebars: SidebarsConfig = {
         'sharing-updates',
         'stories',
         'photos-and-albums',
+        'my-immich',
         'chat',
         'search-and-favorites',
         'notifications-and-profile',

@@ -94,7 +94,13 @@ function SavedCheckRow({ id, dirty, onChecked }: { id: 'email' | 'sso'; dirty: b
   )
 }
 
-export function ImmichConnection({ settingsForm }: { settingsForm: SettingsForm }) {
+export function ImmichConnection({
+  settingsForm,
+  summary,
+}: {
+  settingsForm: SettingsForm
+  summary: IntegrationSummary | null
+}) {
   const { t } = useTranslation()
   const { form, updateField, hasSecret } = settingsForm
   if (!form) return null
@@ -152,6 +158,74 @@ export function ImmichConnection({ settingsForm }: { settingsForm: SettingsForm 
         />
         <p className="hint">{t('integrations.immich.mirrorPerFamily')}</p>
       </SettingsCard>
+      <SettingsCard icon="users" title={t('integrations.immich.personalTitle')}>
+        <SettingToggle
+          title={t('integrations.immich.personalEnabled')}
+          hint={t('integrations.immich.personalHint')}
+          checked={form.immichPersonalEnabled}
+          disabled={!form.immichServerUrl}
+          onCheckedChange={(checked) => updateField('immichPersonalEnabled', checked)}
+        />
+        <PersonalSso settingsForm={settingsForm} immichHasOauth={summary?.personal?.oauth} />
+        <div className="status-row">
+          <span>{t('integrations.immich.personalConnected')}</span>
+          <span>{summary?.personal?.connected ?? '—'}</span>
+        </div>
+      </SettingsCard>
+    </>
+  )
+}
+
+// Members connect through Immich's own SSO login instead of pasting a key. The
+// identity provider must allow Famlin's callback on Immich's client.
+function PersonalSso({
+  settingsForm,
+  immichHasOauth,
+}: {
+  settingsForm: SettingsForm
+  immichHasOauth: boolean | null | undefined
+}) {
+  const { t } = useTranslation()
+  const { form, updateField } = settingsForm
+  const [copied, setCopied] = useState(false)
+  if (!form) return null
+  const redirectUrl = `${form.publicUrl || window.location.origin}/api/personal-immich/sso/callback`
+  return (
+    <>
+      <SettingToggle
+        title={t('integrations.immich.personalSso')}
+        hint={t('integrations.immich.personalSsoHint')}
+        checked={form.immichPersonalSsoEnabled}
+        disabled={!form.immichServerUrl || !form.immichPersonalEnabled}
+        onCheckedChange={(checked) => updateField('immichPersonalSsoEnabled', checked)}
+      />
+      {form.immichPersonalEnabled && immichHasOauth === false && (
+        <p className="test-err">{t('integrations.immich.personalSsoNoOauth')}</p>
+      )}
+      {form.immichPersonalEnabled && form.immichPersonalSsoEnabled && (
+        <>
+          <p className="hint">{t('integrations.immich.personalSsoRedirect')}</p>
+          <code className="block break-all rounded-md bg-muted p-3 text-sm select-all">{redirectUrl}</code>
+          <div className="settings-test-row">
+            <Button
+              type="button"
+              variant="secondary"
+              className="secondary"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(redirectUrl)
+                  setCopied(true)
+                } catch {
+                  // No clipboard over plain HTTP: the URL above is selectable.
+                  setCopied(false)
+                }
+              }}
+            >
+              {copied ? t('webhooks.copied') : t('webhooks.copy')}
+            </Button>
+          </div>
+        </>
+      )}
     </>
   )
 }

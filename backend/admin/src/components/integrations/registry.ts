@@ -38,6 +38,7 @@ export function usageLines(summary: IntegrationSummary, t: Translate): string[] 
       return [
         albumsLine(u, t),
         ...(u.mirroring ? [t('integrations.usage.mirroring', { count: Number(u.mirroring) })] : []),
+        ...(summary.personal?.enabled ? [t('integrations.usage.personal', { count: summary.personal.connected })] : []),
       ]
     case 'local':
       return summary.configured ? [albumsLine(u, t)] : [t('integrations.usage.notSetUp')]

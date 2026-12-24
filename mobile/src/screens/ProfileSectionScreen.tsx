@@ -10,6 +10,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { KeyboardAwareScrollView } from '@/components/KeyboardAware'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
 import { NtfySection } from '@/components/NtfySection'
+import { MyImmichSection } from '@/components/MyImmichSection'
 import {
   AboutSettings,
   AccountSettings,
@@ -18,7 +19,7 @@ import {
   NotificationSettings,
 } from '@/components/profile/ProfileSettings'
 
-export type ProfileSection = 'notifications' | 'account' | 'calendar' | 'data' | 'devices' | 'about'
+export type ProfileSection = 'notifications' | 'account' | 'calendar' | 'data' | 'devices' | 'myImmich' | 'about'
 
 const SECTIONS: Record<ProfileSection, { titleKey: string; Body: React.ComponentType }> = {
   notifications: {
@@ -34,6 +35,7 @@ const SECTIONS: Record<ProfileSection, { titleKey: string; Body: React.Component
   calendar: { titleKey: 'profile.calendarFeed.title', Body: CalendarFeedSection },
   data: { titleKey: 'profile.yourData', Body: DataSettings },
   devices: { titleKey: 'profile.devicesShort', Body: DevicesSettings },
+  myImmich: { titleKey: 'myImmich.title', Body: MyImmichSection },
   about: { titleKey: 'profile.about', Body: AboutSettings },
 }
 

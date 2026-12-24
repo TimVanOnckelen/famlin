@@ -27,6 +27,8 @@ import { BrandLogo } from '@/components/Logo'
 import { getBranding } from '@/branding'
 import { Icon } from '@/components/Icon'
 import { EmptyState } from '@/components/EmptyState'
+import { PersonalImmichPhotos } from '@/components/PersonalImmichPhotos'
+import { usePersonalImmich } from '@/hooks/usePersonalImmich'
 import { MediaThumbnail } from '@/components/MediaThumbnail'
 import { PhotoGridSpacer, PhotoGridTile, photoViewerParams } from '@/components/PhotoGridTile'
 import { useCursorPagination } from '@/hooks/useCursorPagination'
@@ -120,6 +122,10 @@ export function PhotosScreen() {
   // State for filters
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null)
+
+  const { showSource } = usePersonalImmich()
+  const [source, setSource] = useState<'family' | 'mine'>('family')
+  const showMine = showSource && source === 'mine'
 
   // Grid sizing
   const columns = 3
@@ -272,8 +278,29 @@ export function PhotosScreen() {
         </View>
       )}
 
+      {showSource && (
+        <View style={styles.sourceRow}>
+          {(['family', 'mine'] as const).map((option) => {
+            const isActive = source === option
+            return (
+              <TouchableOpacity
+                key={option}
+                style={[styles.sourceOption, isActive && styles.sourceOptionActive]}
+                onPress={() => setSource(option)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+              >
+                <Text style={[styles.sourceText, isActive && styles.sourceTextActive]}>
+                  {t(option === 'family' ? 'myImmich.family' : 'myImmich.title')}
+                </Text>
+              </TouchableOpacity>
+            )
+          })}
+        </View>
+      )}
+
       {/* Group filter chips */}
-      {hasGroups && groups!.length > 1 && (
+      {!showMine && hasGroups && groups!.length > 1 && (
         <View style={styles.filterRow}>
           <FlatList
             horizontal
@@ -303,7 +330,7 @@ export function PhotosScreen() {
       )}
 
       {/* Person filter chips */}
-      {hasGroups && !peopleLoading && people && people.length > 0 && (
+      {!showMine && hasGroups && !peopleLoading && people && people.length > 0 && (
         <View style={styles.filterRow}>
           <FlatList
             horizontal
@@ -330,8 +357,13 @@ export function PhotosScreen() {
         </View>
       )}
 
-      {/* Photo grid */}
-      {!groupsLoaded ? (
+      {/* Photo grid; My Immich gets the same room below it as the family photos. */}
+      {showMine ? (
+        <PersonalImmichPhotos
+          canShare={hasGroups}
+          bottomInset={tabBarClearance || styles.gridContainer.paddingBottom}
+        />
+      ) : !groupsLoaded ? (
         <View style={styles.loadingState}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
@@ -405,6 +437,33 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+  },
+  sourceRow: {
+    flexDirection: 'row',
+    margin: 12,
+    marginBottom: 0,
+    padding: 3,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  sourceOption: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: radii.pill,
+  },
+  sourceOptionActive: {
+    backgroundColor: colors.primary,
+  },
+  sourceText: {
+    fontFamily: fonts.semibold,
+    fontSize: 14,
+    color: colors.textTitle,
+  },
+  sourceTextActive: {
+    color: colors.white,
   },
   groupList: {
     paddingHorizontal: 12,

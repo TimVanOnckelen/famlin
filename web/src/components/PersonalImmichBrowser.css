@@ -1,0 +1,235 @@
+.immich-browser {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.immich-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.immich-tabs .filter-chip {
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--fam-border);
+  background: var(--fam-surface);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fam-text-muted);
+  cursor: pointer;
+}
+
+.immich-tabs .filter-chip-active {
+  background: var(--fam-primary);
+  border-color: var(--fam-primary);
+  color: white;
+}
+
+.immich-hint,
+.immich-notice {
+  color: var(--fam-text-muted);
+  text-align: center;
+  padding: 24px 12px;
+}
+
+.immich-notice .btn {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.immich-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--fam-primary);
+  cursor: pointer;
+}
+
+.immich-month,
+.immich-album-title {
+  margin: 8px 0;
+  font-size: 15px;
+  color: var(--fam-text-title);
+}
+
+.immich-grid,
+.immich-albums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.immich-albums {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.immich-album {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.immich-album-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--fam-primary-tint);
+  color: var(--fam-primary);
+}
+
+.immich-album-name {
+  font-weight: 700;
+  color: var(--fam-text-title);
+}
+
+.immich-album-meta {
+  font-size: 12px;
+  color: var(--fam-text-muted);
+}
+
+.immich-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--r-input);
+  overflow: hidden;
+  background: var(--fam-primary-tint);
+  /* Skips painting the tiles scrolled out of view. */
+  content-visibility: auto;
+}
+
+.immich-tile-main {
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.immich-tile-main:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.immich-tile-main:focus-visible {
+  outline: 3px solid var(--fam-primary-dark);
+  outline-offset: -5px;
+}
+
+.immich-tile img,
+.immich-tile .shimmer-frame,
+.immich-album-cover img,
+.immich-album-cover .shimmer-frame {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.immich-tile-selected {
+  outline: 3px solid var(--fam-primary);
+  outline-offset: -3px;
+}
+
+.immich-tile-video {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: var(--r-pill);
+  background: rgba(15, 34, 42, 0.72);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.immich-tile-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: rgba(15, 34, 42, 0.4);
+  color: white;
+  cursor: pointer;
+}
+
+.immich-tile-check[aria-pressed='true'],
+.immich-tile-check-on {
+  background: var(--fam-primary);
+}
+
+.immich-tile-check:disabled {
+  visibility: hidden;
+}
+
+.immich-more {
+  align-self: center;
+}
+
+/* Above the post detail modal and other composers' overlays. */
+.immich-picker-overlay {
+  z-index: 110;
+}
+
+.immich-picker-card {
+  max-width: 720px;
+}
+
+.immich-picker-body {
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.immich-selection-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background: var(--fam-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+@media (max-width: 720px) {
+  .immich-grid {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 4px;
+  }
+
+  /* Clear the bottom navigation. */
+  .immich-selection-bar {
+    bottom: 84px;
+  }
+}

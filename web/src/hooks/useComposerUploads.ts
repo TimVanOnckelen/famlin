@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { uploadFilesInSession, uploadKey, type UploadSessionMedia } from '@famlin/api-client'
+import { uploadFilesInSession, uploadKey, type PersonalImmichShare, type UploadSessionMedia } from '@famlin/api-client'
+import { sharedFile } from './usePersonalImmich'
 import { randomUUID } from '@/utils/uuid'
 import { groupLivePhotoFiles } from '@/utils/livePhotos'
 import { useMediaLimits } from './useMediaLimits'
@@ -12,6 +13,9 @@ export interface ComposerUpload {
   motionId?: number
   pending?: boolean
   processing?: UploadSessionMedia
+  // Shared from My Immich: already uploaded and not part of the upload session.
+  shared?: boolean
+  assetId?: string
 }
 
 // Shared by album contributions and comments: upload on selection, then
@@ -110,6 +114,25 @@ export function useComposerUploads() {
     current.items.push(...batch)
     await upload(batch)
   }
+  function addShared(shares: PersonalImmichShare[]) {
+    const current = state.current
+    const room = Math.max(0, limits.maxAttachments - groupLivePhotoFiles(current.items.map((item) => item.file)).length)
+    const present = new Set(current.items.map((item) => item.assetId))
+    const fresh = shares.filter((share) => !present.has(share.assetId))
+    limits.setError(fresh.length > room ? limits.tooMany() : null)
+    for (const share of fresh.slice(0, room)) {
+      const { name, type } = sharedFile(share)
+      current.items.push({
+        id: current.nextId++,
+        file: new File([], name, { type }),
+        previewUrl: '',
+        url: share.url,
+        shared: true,
+        assetId: share.assetId,
+      })
+    }
+    update()
+  }
   async function retry() {
     const current = state.current
     if (current.requests) return
@@ -158,11 +181,11 @@ export function useComposerUploads() {
     current.items = current.items.filter((entry) => !removed.includes(entry))
     removed.forEach((entry) => {
       URL.revokeObjectURL(entry.previewUrl)
-      if (entry.url) exclude(entry.url)
+      if (entry.url && !entry.shared) exclude(entry.url)
     })
     if (!current.requests && current.items.every((entry) => !!entry.url) && !current.excluded.size)
       current.error = false
-    if (!removed.some((entry) => entry.url)) {
+    if (!removed.some((entry) => entry.url && !entry.shared)) {
       update()
       return
     }
@@ -203,6 +226,8 @@ export function useComposerUploads() {
     error: current.error,
     urls: displayed.flatMap((item) => (item.url ? [item.url] : [])),
     add,
+    addShared,
+    assetIds: current.items.flatMap((item) => (item.assetId ? [item.assetId] : [])),
     remove,
     clear,
     retry,

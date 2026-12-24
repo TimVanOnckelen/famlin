@@ -23,6 +23,7 @@
 //    shown anywhere in the member-facing app. Other users get only the
 //    fields the group member list already exposes (id, name, email, avatar).
 //  - Other members' favorites: private bookmarks, never visible in the app.
+//  - Personal Immich keys, and which assets other members shared from theirs.
 //  - Post.crossPostId: never serialized to non-authors (see routes/posts.ts),
 //    since it reveals a post was shared with groups the reader isn't in.
 //  - Circle-private posts in circles the caller isn't in, and anything
@@ -158,6 +159,7 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
     giftListGuests,
     giftDrawAssignments,
     wikiPages,
+    uploadSources,
   ] = await Promise.all([
     prisma.comment.findMany({ where: { postId: { in: postIds } }, orderBy: { createdAt: 'asc' } }),
     prisma.favorite.findMany({ where: { userId, postId: { in: postIds } } }),
@@ -186,6 +188,13 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
     prisma.giftDrawAssignment.findMany({ where: { giverId: userId, postId: { in: postIds } } }),
     // Family Wiki pages the caller can read in the app — same circle rule.
     prisma.wikiPage.findMany({ where: visibleWikiPagesWhere(groupIds, circleIds), orderBy: { createdAt: 'asc' } }),
+    // What the caller shared from their own Immich. Only their own: asset ids
+    // name things in someone's library.
+    prisma.uploadSource.findMany({
+      where: { ownerId: userId },
+      orderBy: { createdAt: 'asc' },
+      select: { assetKey: true, provider: true, immichUserId: true, assetId: true, keptAt: true, createdAt: true },
+    }),
   ])
 
   const commentIds = comments.map((c) => c.id)
@@ -214,6 +223,7 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
     giftListGuests,
     giftDrawAssignments,
     wikiPages,
+    uploadSources,
   }
   const serialized = Object.fromEntries(
     Object.entries(data).map(([key, rows]) => [key, JSON.stringify(rows, null, 2)])
@@ -284,6 +294,7 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
       giftListGuests: giftListGuests.length,
       giftDrawAssignments: giftDrawAssignments.length,
       wikiPages: wikiPages.length,
+      uploadSources: uploadSources.length,
       uploadFiles: uploadFiles.length,
     },
   }
@@ -305,6 +316,7 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
   archive.append(serialized.giftListGuests, { name: 'data/gift-list-guests.json' })
   archive.append(serialized.giftDrawAssignments, { name: 'data/gift-draw-assignments.json' })
   archive.append(serialized.wikiPages, { name: 'data/wiki-pages.json' })
+  archive.append(serialized.uploadSources, { name: 'data/upload-sources.json' })
 
   for (const file of uploadFiles) {
     appendStoredObject(archive, file.rel)

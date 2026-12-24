@@ -33,6 +33,9 @@
 //  - `ThemeCatalog.token`: a catalog's read-only GitHub token is a credential,
 //    re-entered after a restore (the catalog rows and installed themes
 //    themselves are in, with their font files).
+//  - `UserImmichConnection`: a member's own Immich API key; members connect
+//    again after a restore. `UploadSource` rows (no key) are in, so the same
+//    Immich user's shared media plays live again.
 //  - `CalendarFeedToken`: same reasoning — a regenerated (or revoked)
 //    calendar feed URL must not start working again after a restore.
 //  - `Device`/`PushToken`: device diagnostics and push tokens are
@@ -91,6 +94,8 @@ const EXPORT_BATCH_SIZE = 1000
 const EXPORT_SNAPSHOT_TIMEOUT_MS = 30 * 60_000
 
 type PageArgs = { take: number; orderBy: { id: 'asc' }; cursor?: { id: string }; skip?: number }
+// UploadSource is keyed on the upload, not on an `id`.
+type AssetKeyPageArgs = { take: number; orderBy: { assetKey: 'asc' }; cursor?: { assetKey: string }; skip?: number }
 
 // Writes one table to `file` as a JSON array, a batch at a time, and returns
 // how many rows the table holds (`keep` filters what is written, not what is
@@ -316,6 +321,21 @@ async function buildFromSnapshot(
         'uploads.json',
         (page) => tx.upload.findMany(page),
         (upload) => !liveOnlyKeys.has(upload.assetKey)
+      )
+      // Which uploads came from a member's own Immich (issue #660), never the
+      // connections or their keys.
+      await table(
+        'uploadSources',
+        'upload-sources.json',
+        async ({ cursor, ...page }) => {
+          const args: AssetKeyPageArgs = {
+            ...page,
+            orderBy: { assetKey: 'asc' },
+            ...(cursor ? { cursor: { assetKey: cursor.id } } : {}),
+          }
+          return (await tx.uploadSource.findMany(args)).map((source) => ({ id: source.assetKey, ...source }))
+        },
+        (source) => !liveOnlyKeys.has(source.assetKey)
       )
     },
     { isolationLevel: 'RepeatableRead', maxWait: 30_000, timeout: EXPORT_SNAPSHOT_TIMEOUT_MS }

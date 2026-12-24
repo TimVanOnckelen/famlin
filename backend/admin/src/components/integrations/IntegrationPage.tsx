@@ -131,7 +131,7 @@ function ConnectionTab({
   if (!settingsForm.form) return <StateMessage variant="loading">{t('common.loading')}</StateMessage>
   const checked = () => onChange()
   const panel = {
-    immich: <ImmichConnection settingsForm={settingsForm} />,
+    immich: <ImmichConnection settingsForm={settingsForm} summary={summary} />,
     local: <LocalConnection settingsForm={settingsForm} />,
     sso: <SsoConnection settingsForm={settingsForm} onChecked={checked} />,
     apple: <AppleConnection settingsForm={settingsForm} />,

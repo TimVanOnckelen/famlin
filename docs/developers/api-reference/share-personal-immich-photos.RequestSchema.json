@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["assetIds"],"properties":{"assetIds":{"type":"array","minItems":1,"uniqueItems":true,"description":"At most the server's `maxAttachments`.","items":{"type":"string","format":"uuid"}}}}}}}}

@@ -1,0 +1,28 @@
+---
+id: my-immich
+title: "My Immich"
+description: "My Immich"
+custom_edit_url: null
+---
+
+
+
+A member's own Immich account (server feature `personalImmich`, off
+until the admin allows it): connect it with a read-only API key, browse
+your own library and share from it. Every endpoint works on your own
+account only and needs a signed-in session; a personal access token
+gets a `403`. While the admin has it switched off, testing, connecting,
+browsing and sharing answer `403` (`errors.personalImmichDisabled`);
+reading the connection and disconnecting still work. These endpoints
+never answer `401` for an Immich problem.
+
+
+
+
+```mdx-code-block
+import DocCardList from '@theme/DocCardList';
+import {useCurrentSidebarCategory} from '@docusaurus/theme-common';
+
+<DocCardList items={useCurrentSidebarCategory().items}/>
+```
+      

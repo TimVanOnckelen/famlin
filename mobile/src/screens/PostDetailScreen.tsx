@@ -59,6 +59,8 @@ import { formatRelativeDate } from '@/i18n/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useReactToPost, useToggleFavorite } from '@/hooks/usePostMutations'
 import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
+import { PersonalImmichSharePicker } from '@/components/PersonalImmichPicker'
+import { usePersonalImmich } from '@/hooks/usePersonalImmich'
 import { useServerLimits } from '@/hooks/useServerInfo'
 
 // Matches a trailing "@partial-name" at the end of the text being typed —
@@ -103,6 +105,8 @@ export function PostDetailScreen() {
   const [commentAttachments, setCommentAttachments] = useState<
     { uri: string; isVideo: boolean; uploadedUrl?: string }[]
   >([])
+  const [showMyImmich, setShowMyImmich] = useState(false)
+  const myImmich = usePersonalImmich()
   const uploadedAttachmentUrls = commentAttachments.map((a) => a.uploadedUrl).filter((url): url is string => !!url)
 
   const { data: post } = useQuery({
@@ -804,6 +808,17 @@ export function PostDetailScreen() {
           >
             <Icon name="image" size={18} color={colors.textMuted} />
           </TouchableOpacity>
+          {myImmich.showSource && (
+            <TouchableOpacity
+              style={styles.attachButton}
+              onPress={() => setShowMyImmich(true)}
+              // Not during a device upload, which swaps its placeholders by position.
+              disabled={attachmentUploading || attachmentRoom <= 0}
+              accessibilityLabel={t('myImmich.addFrom')}
+            >
+              <Icon name="cloud" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
+          )}
           <TextInput
             style={styles.input}
             placeholder={replyingTo ? t('postDetail.replyPlaceholder') : t('postDetail.commentPlaceholder')}
@@ -824,6 +839,28 @@ export function PostDetailScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+
+      <PersonalImmichSharePicker
+        visible={showMyImmich}
+        max={attachmentRoom}
+        attachedUrls={uploadedAttachmentUrls}
+        onCancel={() => setShowMyImmich(false)}
+        onReconnect={() => {
+          setShowMyImmich(false)
+          navigation.navigate('ProfileSection', { section: 'myImmich' })
+        }}
+        onShared={(items) => {
+          setCommentAttachments((old) => [
+            ...old,
+            ...items.map((item) => ({
+              uri: getUploadUrl(item.url),
+              isVideo: item.type === 'VIDEO',
+              uploadedUrl: item.url,
+            })),
+          ])
+          setShowMyImmich(false)
+        }}
+      />
 
       <ReactionPicker
         visible={postReactionPickerOpen}

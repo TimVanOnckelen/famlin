@@ -27,8 +27,10 @@ import { useComposerUploads } from '@/hooks/useComposerUploads'
 import { usePageActive } from '@/hooks/usePageActive'
 import { ComposerUploadPreview } from '@/components/ComposerUploadPreview'
 import { ShimmerImage } from '@/components/ShimmerImage'
+import { UploadVideo } from '@/components/UploadVideo'
 import { Lightbox } from '@/components/Lightbox'
 import { isVideoUrl } from '@/utils/media'
+import { MyImmichPickerButton } from '@/components/PersonalImmichPicker'
 import './ChatPage.css'
 
 type ChatPageProps = {
@@ -555,7 +557,7 @@ function ConversationShell({
                       aria-label={t('chat.viewAttachment')}
                     >
                       {isVideoUrl(message.attachmentUrl) ? (
-                        <video src={getUploadUrl(message.attachmentUrl)} muted preload="metadata" />
+                        <UploadVideo url={message.attachmentUrl} retry={false} muted preload="metadata" />
                       ) : (
                         <ShimmerImage
                           src={getUploadUrl(message.attachmentUrl, 'thumbnail')}
@@ -672,6 +674,12 @@ function ConversationShell({
             >
               <Icon name="image" size={18} />
             </button>
+            <MyImmichPickerButton
+              className="chat-attach-button"
+              iconOnly
+              max={uploads.count > 0 || uploads.uploading ? 0 : 1}
+              onShared={uploads.addShared}
+            />
             <input
               className="chat-input"
               aria-label={t('chat.messageLabel')}

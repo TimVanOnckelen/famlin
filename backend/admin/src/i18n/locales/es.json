@@ -1021,6 +1021,8 @@
     },
     "usage": {
       "notSetUp": "Aún sin configurar",
+      "personal_one": "{{count}} miembro usa My Immich",
+      "personal_other": "{{count}} miembros usan My Immich",
       "mirroring_one": "Reflejando subidas de {{count}} familia",
       "mirroring_other": "Reflejando subidas de {{count}} familias",
       "sso": "{{name}} · {{host}}",
@@ -1050,6 +1052,14 @@
     "immich": {
       "server": "Servidor y clave de lectura",
       "uploadKey": "Clave de subida",
+      "personalTitle": "My Immich",
+      "personalEnabled": "Los miembros pueden conectar su propia cuenta de Immich",
+      "personalHint": "Recorren su propia biblioteca en Famlin y comparten desde ella. Cambiar la URL del servidor desconecta a todos.",
+      "personalSso": "Los miembros pueden conectarse con SSO",
+      "personalSsoHint": "Inician sesión con el propio acceso de Immich, sin crear una clave API. Famlin crea entonces una clave de solo lectura para ellos.",
+      "personalSsoRedirect": "Añade esta URL de redirección al cliente de Immich en tu proveedor de identidad:",
+      "personalSsoNoOauth": "Tu servidor Immich no tiene activado el inicio de sesión SSO. Activa primero OAuth en Immich.",
+      "personalConnected": "Miembros conectados",
       "mirrorPerFamily": "El álbum en el que se refleja cada familia se define en la pestaña Familias."
     },
     "sso": {

@@ -27,6 +27,7 @@ import { NavLinkAnchor } from '@/components/NavLinkAnchor'
 import { useNavLinks } from '@/hooks/useNavLinks'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
 import { NtfySection } from '@/components/NtfySection'
+import { MyImmichSection } from '@/components/MyImmichSection'
 import { AppearanceSummary } from '@/components/AppearanceSummary'
 import { formatDayMonth } from '@/utils/time'
 import { useAuthStore } from '@/stores/authStore'
@@ -287,6 +288,8 @@ export function ProfilePage({
             ))}
           </section>
         )}
+
+        <MyImmichSection />
 
         {navLinks.length > 0 && (
           <section className="profile-section">

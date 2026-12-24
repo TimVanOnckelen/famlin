@@ -20,10 +20,12 @@ export function useCursorPagination<TItem>({
   queryKey,
   queryFn,
   enabled = true,
+  staleTime,
 }: {
   queryKey: QueryKey
   queryFn: (cursor: string | undefined) => Promise<CursorPage<TItem>>
   enabled?: boolean
+  staleTime?: number
 }) {
   const query = useInfiniteQuery({
     queryKey,
@@ -31,6 +33,8 @@ export function useCursorPagination<TItem>({
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled,
+    // Passed only when set, so the client's default still applies otherwise.
+    ...(staleTime === undefined ? {} : { staleTime }),
   })
 
   const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data])

@@ -47,6 +47,7 @@ import { useBranding } from '@/hooks/useBranding'
 import { useUiTheme } from '@/hooks/useUiTheme'
 import { applyBranding } from '@/utils/branding'
 import { paths, useAppNavigation, rememberReturnPath } from '@/utils/routes'
+import { takeImmichSsoReturn } from '@/utils/immichSsoReturn'
 
 export default function App() {
   const { user, token, setAuth, clearSession, loadToken, isLoading } = useAuthStore()
@@ -72,11 +73,19 @@ export default function App() {
   // from signed-in to signed-out resets the URL: a cold load without a
   // session keeps its URL, so a shared /posts/:id link opened while logged
   // out still lands on that post after logging in.
+  // Back from "Connect with SSO" without a session: the login is dropped, not
+  // held for whoever signs in next.
+  const [ssoDropped, setSsoDropped] = useState(false)
+  useEffect(() => {
+    if (!initializing && !isLoading && !user && !token && takeImmichSsoReturn() !== null) setSsoDropped(true)
+  }, [initializing, isLoading, user, token])
+
   const previousUserRef = useRef<User | null>(null)
   const queryClient = useQueryClient()
   useEffect(() => {
     if (previousUserRef.current && !user) {
       queryClient.clear()
+      setSsoDropped(false)
       if (!matchPath('/join/:token', location.pathname)) navigate(paths.feed, { replace: true })
     }
     previousUserRef.current = user
@@ -143,7 +152,14 @@ export default function App() {
                 <AppRoutes user={user} />
               </>
             ) : (
-              <LoginPage />
+              <>
+                {ssoDropped && (
+                  <div className="immich-sso-dropped" role="status">
+                    {t('myImmich.ssoSignedOut')}
+                  </div>
+                )}
+                <LoginPage />
+              </>
             )
           }
         />

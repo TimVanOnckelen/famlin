@@ -2,7 +2,10 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { checkInTrip, patchPostInCaches, uploadFiles } from '@famlin/api-client'
+import { checkInTrip, patchPostInCaches, uploadFiles, type PersonalImmichShare } from '@famlin/api-client'
+import { sharedFile } from '@/hooks/usePersonalImmich'
+import { ComposerUploadPreview } from './ComposerUploadPreview'
+import { MyImmichPickerButton } from './PersonalImmichPicker'
 import { Icon } from './Icon'
 import { useModalFocus } from '@/hooks/useModalFocus'
 import { useMediaLimits } from '@/hooks/useMediaLimits'
@@ -11,7 +14,9 @@ import './NewPostModal.css'
 import './TripCheckinModal.css'
 
 interface Attachment {
-  file: File
+  // Either a picked file (uploaded on submit) or a My Immich share.
+  file?: File
+  share?: PersonalImmichShare
   url?: string
   id: number
 }
@@ -46,7 +51,7 @@ export function TripCheckinModal({
   const mutation = useMutation({
     mutationFn: async () => {
       const missing = attachments.filter((item) => !item.url)
-      const urls = missing.length ? await uploadFiles(missing.map((item) => item.file)) : []
+      const urls = missing.length ? await uploadFiles(missing.map((item) => item.file!)) : []
       if (urls.length !== missing.length) throw new Error(t('trip.checkin.alerts.failed'))
       const uploaded = new Map(missing.map((item, index) => [item.id, urls[index]]))
       const ready = attachments.map((item) => ({ ...item, url: item.url ?? uploaded.get(item.id)! }))
@@ -116,13 +121,23 @@ export function TripCheckinModal({
           />
           {attachments.length > 0 && (
             <div className="photo-previews">
-              {attachments.map((item) => (
-                <CheckinPreview
-                  key={item.id}
-                  file={item.file}
-                  onRemove={() => setAttachments((current) => current.filter((other) => other.id !== item.id))}
-                />
-              ))}
+              {attachments.map((item) => {
+                const remove = () => setAttachments((current) => current.filter((other) => other.id !== item.id))
+                if (item.file) return <CheckinPreview key={item.id} file={item.file} onRemove={remove} />
+                return (
+                  <div key={item.id} className="photo-preview">
+                    <ComposerUploadPreview item={{ file: sharedFile(item.share!), previewUrl: '', url: item.url }} />
+                    <button
+                      type="button"
+                      className="photo-preview-remove"
+                      aria-label={t('newPost.removePhoto')}
+                      onClick={remove}
+                    >
+                      <Icon name="x" size={14} strokeWidth={2.5} />
+                    </button>
+                  </div>
+                )
+              })}
             </div>
           )}
           <input
@@ -154,6 +169,17 @@ export function TripCheckinModal({
                 <Icon name="image" size={18} />
                 {t('trip.checkin.addPhotoLabel')}
               </button>
+              <MyImmichPickerButton
+                max={limits.maxAttachments - attachments.length}
+                attached={attachments.flatMap((item) => (item.share ? [item.share.assetId] : []))}
+                onShared={(shares) =>
+                  setAttachments((current) => {
+                    const present = new Set(current.map((item) => item.share?.assetId))
+                    const fresh = shares.filter((share) => !present.has(share.assetId))
+                    return [...current, ...fresh.map((share) => ({ share, url: share.url, id: nextId.current++ }))]
+                  })
+                }
+              />
             </div>
           )}
           <span className="field-hint">{t('trip.checkin.mediaLimit', { max: limits.maxAttachments })}</span>

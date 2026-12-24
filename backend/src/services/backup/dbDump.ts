@@ -96,7 +96,18 @@ export async function dumpDatabase(dir: string, now: Date): Promise<{ file: stri
   const finalPath = path.join(dir, dumpFileName(now))
   const partialPath = finalPath + PARTIAL_SUFFIX
   const { uri, password, schema } = pgDumpConnection(config.DATABASE_URL)
-  const args = ['-Fc', '--no-owner', '--no-privileges', '-f', partialPath, ...(schema ? ['--schema', schema] : []), uri]
+  const args = [
+    '-Fc',
+    '--no-owner',
+    '--no-privileges',
+    // Members' own Immich keys never go into a backup (issue #660): the table
+    // is dumped empty. Quoted, or pg_dump folds the name to lower case.
+    `--exclude-table-data=${schema ? `"${schema.replace(/"/g, '""')}"` : '*'}."UserImmichConnection"`,
+    '-f',
+    partialPath,
+    ...(schema ? ['--schema', schema] : []),
+    uri,
+  ]
 
   try {
     await runPgTool('pg_dump', args, password)

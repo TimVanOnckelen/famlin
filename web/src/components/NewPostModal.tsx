@@ -1,6 +1,12 @@
 import { useStore } from 'zustand'
 import { randomUUID } from '@/utils/uuid'
-import { getPostDraft, postDraftStorageKey, type DraftAttachment, type PostDraftState } from '@/stores/postDraft'
+import {
+  getPostDraft,
+  postDraftStorageKey,
+  type DraftAttachment,
+  type PostDraftController,
+  type PostDraftState,
+} from '@/stores/postDraft'
 import { groupLivePhotoFiles } from '@/utils/livePhotos'
 import { ComposerUploadPreview } from './ComposerUploadPreview'
 import { TripComposerFields, validTripDate } from './TripComposerFields'
@@ -25,6 +31,7 @@ import {
   getUploadUrl,
   Group,
   PhotoItem,
+  PersonalImmichShare,
 } from '@famlin/api-client'
 import { Icon } from '@/components/Icon'
 import { MediaPickerModal } from '@/components/MediaPickerModal'
@@ -32,11 +39,31 @@ import { GiftListParticipantPicker } from '@/components/GiftListParticipantPicke
 import { useAuthStore } from '@/stores/authStore'
 import { ShimmerImage } from '@/components/ShimmerImage'
 import { useModalFocus } from '@/hooks/useModalFocus'
+import { sharedFile } from '@/hooks/usePersonalImmich'
+import { MyImmichPickerButton } from '@/components/PersonalImmichPicker'
 import './NewPostModal.css'
 
 // The post types this composer knows how to build, in chip order.
 const COMPOSER_TYPES = ['UPDATE', 'MILESTONE', 'POLL', 'EVENT', 'TRIP', 'ALBUM', 'GIFT_LIST'] as const
 type Attachment = DraftAttachment
+
+// Attaches what still fits and returns how many didn't.
+function addSharedFiles(controller: PostDraftController, shares: PersonalImmichShare[], max: number): number {
+  const { files, mediaAssets } = controller.store.getState()
+  const present = new Set(files.map((item) => item.assetId))
+  const fresh = shares.filter((share) => !present.has(share.assetId))
+  const room = Math.max(0, max - groupLivePhotoFiles(files.map((item) => item.file)).length - mediaAssets.length)
+  const added = fresh.slice(0, room).map((share) => ({
+    id: controller.allocateAttachmentId(),
+    file: sharedFile(share),
+    previewUrl: '',
+    url: share.url,
+    shared: true,
+    assetId: share.assetId,
+  }))
+  if (added.length) controller.setField('files', (previous) => [...previous, ...added])
+  return fresh.length - added.length
+}
 
 export function NewPostModal({
   groups,
@@ -44,6 +71,7 @@ export function NewPostModal({
   onClose,
   initialAsset,
   initialType,
+  initialShares,
 }: {
   groups: Group[]
   defaultGroupId: string | null
@@ -51,12 +79,16 @@ export function NewPostModal({
   initialAsset?: PhotoItem | null
   // Opens with this post type selected (the Social composer card's shortcuts).
   initialType?: (typeof COMPOSER_TYPES)[number]
+  // Already shared from My Immich (the Photos tab), attached on open.
+  initialShares?: PersonalImmichShare[]
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const userId = useAuthStore((state) => state.user?.id)
   const initialGroupId = groups.find((group) => group.id === defaultGroupId)?.id ?? groups[0]?.id ?? ''
-  const [draftController] = useState(() => {
+  const limits = useMediaLimits()
+  const [{ draftController, droppedShares }] = useState(() => {
+    let droppedShares = 0
     const controller = getPostDraft(postDraftStorageKey(userId), {
       selectedGroupIds: initialGroupId ? [initialGroupId] : [],
       selectedCircleId: null,
@@ -95,7 +127,12 @@ export function NewPostModal({
       publishing: false,
     })
     if (initialType) controller.setField('type', initialType)
-    return controller
+    if (initialShares && !controller.store.getState().publishing) {
+      // Neither of these types has attachments.
+      if (['TRIP', 'GIFT_LIST'].includes(controller.store.getState().type)) controller.setField('type', 'UPDATE')
+      droppedShares = addSharedFiles(controller, initialShares, limits.maxAttachments)
+    }
+    return { draftController: controller, droppedShares }
   })
   const draft = useStore(draftController.store)
   const {
@@ -172,7 +209,11 @@ export function NewPostModal({
     return [item]
   })
   const attachmentCount = displayFiles.length + mediaAssets.length
-  const limits = useMediaLimits()
+  useEffect(() => {
+    if (droppedShares) limits.setError(limits.tooMany())
+    // Only reports what didn't fit when the composer opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -378,6 +419,10 @@ export function NewPostModal({
     setSelectedCircleId(null)
   }
 
+  function addShared(shares: PersonalImmichShare[]) {
+    limits.setError(addSharedFiles(draftController, shares, limits.maxAttachments) ? limits.tooMany() : null)
+  }
+
   function mergeSessionMedia(incoming: UploadSessionMedia[] = []) {
     setSessionMedia((prev) => {
       const merged = new Map(prev.map((item) => [item.url, item]))
@@ -455,7 +500,8 @@ export function NewPostModal({
     ids.forEach((id) => removedAttachments.current.add(id))
     const removed = files.filter((file) => ids.has(file.id))
     setFiles((prev) => prev.filter((file) => !ids.has(file.id)))
-    void removeFromSession(removed.flatMap((file) => (file.url ? [file.url] : [])))
+    if (removed.every((file) => file.shared)) return
+    void removeFromSession(removed.flatMap((file) => (file.url && !file.shared ? [file.url] : [])))
   }
 
   function updatePollOption(index: number, value: string) {
@@ -821,6 +867,12 @@ export function NewPostModal({
               <Icon name="image" size={18} />
               {t('newPost.addPhotos')}
             </button>
+            <MyImmichPickerButton
+              max={limits.maxAttachments - attachmentCount}
+              disabled={publishing}
+              attached={files.flatMap((file) => (file.assetId ? [file.assetId] : []))}
+              onShared={addShared}
+            />
             {hasLinkedAlbums && type !== 'ALBUM' && (
               <button type="button" className="btn btn-secondary" onClick={() => setMediaPickerOpen(true)}>
                 <Icon name="disc" size={18} />

@@ -30,6 +30,7 @@ export type ServerFeature =
   | 'mapSettings' // after 0.12.0
   | 'postIdempotency' // after 0.12.0
   | 'ntfyNotifications' // after 0.12.0
+  | 'personalImmich' // after 0.14.0
 
 // What a server that sends no `features` array is known to support.
 // Servers started advertising features after 0.8.7, so one without the

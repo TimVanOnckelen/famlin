@@ -1021,6 +1021,8 @@
     },
     "usage": {
       "notSetUp": "Nog niet ingesteld",
+      "personal_one": "{{count}} lid gebruikt My Immich",
+      "personal_other": "{{count}} leden gebruiken My Immich",
       "mirroring_one": "Spiegelt uploads voor {{count}} familie",
       "mirroring_other": "Spiegelt uploads voor {{count}} families",
       "sso": "{{name}} · {{host}}",
@@ -1050,6 +1052,14 @@
     "immich": {
       "server": "Server en leessleutel",
       "uploadKey": "Uploadsleutel",
+      "personalTitle": "My Immich",
+      "personalEnabled": "Leden kunnen hun eigen Immich-account koppelen",
+      "personalHint": "Ze bladeren in Famlin door hun eigen bibliotheek en delen eruit. De server-URL wijzigen ontkoppelt iedereen.",
+      "personalSso": "Leden kunnen verbinden met SSO",
+      "personalSsoHint": "Ze melden zich aan via de inlogpagina van Immich, zonder zelf een API-sleutel te maken. Famlin maakt dan een alleen-lezen sleutel voor hen.",
+      "personalSsoRedirect": "Voeg deze redirect-URL toe aan de client van Immich bij je identityprovider:",
+      "personalSsoNoOauth": "Op je Immich-server staat SSO-aanmelding niet aan. Zet eerst OAuth aan in Immich.",
+      "personalConnected": "Gekoppelde leden",
       "mirrorPerFamily": "Naar welk album elke familie spiegelt, stel je in op het tabblad Families."
     },
     "sso": {

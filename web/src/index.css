@@ -199,3 +199,12 @@ input {
   border-color: var(--fam-primary);
   box-shadow: var(--fam-focus-ring);
 }
+
+/* Above the login page after an interrupted "Connect with SSO". */
+.immich-sso-dropped {
+  padding: 12px 16px;
+  background: var(--fam-milestone-bg);
+  color: var(--fam-milestone-text);
+  font-weight: 700;
+  text-align: center;
+}

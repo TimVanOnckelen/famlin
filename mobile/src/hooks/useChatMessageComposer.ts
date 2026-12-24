@@ -46,6 +46,11 @@ export function useChatMessageComposer({ send }: { send: (body: SendChatMessageB
     if (asset && uploadedUrl) setAttachment({ ...asset, uploadedUrl })
   }
 
+  /** Attaches media that's already on the server (shared from My Immich). */
+  function attachUploaded(uri: string, isVideo: boolean, uploadedUrl: string) {
+    setAttachment({ uri, isVideo, uploadedUrl })
+  }
+
   async function submit() {
     const content = textRef.current.trim()
     const uploadedUrl = attachmentRef.current?.uploadedUrl
@@ -75,6 +80,7 @@ export function useChatMessageComposer({ send }: { send: (body: SendChatMessageB
     attachment,
     removeAttachment: () => setAttachment(null),
     pickAttachment,
+    attachUploaded,
     submit,
     canSend,
     sending,

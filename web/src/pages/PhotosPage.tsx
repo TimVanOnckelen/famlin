@@ -6,6 +6,8 @@ import {
   fetchGroups,
   getGroupPhotoTimeline,
   getGroupMediaPeople,
+  PersonalImmichPhoto,
+  PersonalImmichShare,
   PhotoItem,
   Post,
   User,
@@ -15,6 +17,11 @@ import { AppShell } from '@/components/AppShell'
 import { Lightbox } from '@/components/Lightbox'
 import { UploadMedia } from '@/components/UploadMedia'
 import { NewPostModal } from '@/components/NewPostModal'
+import { PersonalImmichBrowser } from '@/components/PersonalImmichBrowser'
+import { useShareSelection } from '@/components/PersonalImmichPicker'
+import { useMediaLimits } from '@/hooks/useMediaLimits'
+import { personalImmichError, usePersonalImmich } from '@/hooks/usePersonalImmich'
+import { draftAssetIds, postDraftStorageKey } from '@/stores/postDraft'
 import './PhotosPage.css'
 
 export function PhotosPage({
@@ -51,6 +58,38 @@ export function PhotosPage({
   const [composerGroupId, setComposerGroupId] = useState<string | null>(null)
   const [composerAsset, setComposerAsset] = useState<PhotoItem | null>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const [source, setSource] = useState<'family' | 'mine'>('family')
+  const [mySelection, setMySelection] = useState<string[]>([])
+  const [myViewer, setMyViewer] = useState<{ items: PersonalImmichPhoto[]; index: number } | null>(null)
+  const [composerShares, setComposerShares] = useState<PersonalImmichShare[] | undefined>()
+  const personalImmich = usePersonalImmich()
+  const showMine = personalImmich.available && source === 'mine'
+  const limits = useMediaLimits()
+  const share = useShareSelection()
+
+  const toggleMine = (id: string) =>
+    setMySelection((prev) =>
+      prev.includes(id)
+        ? prev.filter((value) => value !== id)
+        : prev.length < limits.maxAttachments
+          ? [...prev, id]
+          : prev
+    )
+
+  const openWithShares = (items: PersonalImmichShare[]) => {
+    setMySelection([])
+    setComposerShares(items)
+    setComposerGroupId(activeGroupId)
+    setComposerAsset(null)
+    setComposerOpen(true)
+  }
+
+  const shareSelection = () => {
+    const attached = draftAssetIds(postDraftStorageKey(user.id))
+    const assetIds = mySelection.filter((id) => !attached.includes(id))
+    if (!assetIds.length) openWithShares([])
+    else share.mutate(assetIds, { onSuccess: openWithShares })
+  }
 
   const groupsQuery = useQuery({ queryKey: ['groups'], queryFn: fetchGroups })
   const groups = groupsQuery.data ?? []
@@ -143,6 +182,7 @@ export function PhotosPage({
     if (photo.source === 'album') {
       setComposerGroupId(activeGroupId)
       setComposerAsset(photo)
+      setComposerShares(undefined)
       setComposerOpen(true)
     }
   }
@@ -165,10 +205,12 @@ export function PhotosPage({
       // Same no-family rule as the feed: no groups → no composer to open, so
       // the shell hides its "New post" button/FAB entirely.
       onNewPost={
-        groups.length > 0
+        // Not while sharing: the composer would open without the items.
+        groups.length > 0 && !share.isPending
           ? () => {
               setComposerGroupId(activeGroupId)
               setComposerAsset(null)
+              setComposerShares(undefined)
               setComposerOpen(true)
             }
           : undefined
@@ -176,116 +218,197 @@ export function PhotosPage({
       onLogout={onLogout}
     >
       <div className="photos-column">
-        {groups.length > 1 && (
-          <div className="photos-filter" role="group" aria-label={t('photos.filterLabel')}>
-            {groups.map((group) => (
+        {personalImmich.available && (
+          <div className="photos-source" role="group" aria-label={t('myImmich.sourceLabel')}>
+            {(['family', 'mine'] as const).map((value) => (
               <button
-                key={group.id}
-                className={`filter-chip${activeGroupId === group.id ? ' filter-chip-active' : ''}`}
-                onClick={() => {
-                  setSelectedGroupId(group.id)
-                  // Person ids are per family, so a filter from the previous
-                  // family would 404 the new family's timeline.
-                  setSelectedPersonId(null)
-                }}
-                aria-pressed={activeGroupId === group.id}
+                key={value}
+                type="button"
+                className={`filter-chip${(showMine ? 'mine' : 'family') === value ? ' filter-chip-active' : ''}`}
+                onClick={() => setSource(value)}
+                aria-pressed={(showMine ? 'mine' : 'family') === value}
               >
-                {group.name}
+                {t(value === 'mine' ? 'myImmich.title' : 'myImmich.family')}
               </button>
             ))}
           </div>
         )}
 
-        {people.length > 0 && (
-          <div className="photos-person-filter" role="group" aria-label={t('photos.filterByPerson')}>
-            <button
-              className={`filter-chip${selectedPersonId === null ? ' filter-chip-active' : ''}`}
-              onClick={() => setSelectedPersonId(null)}
-            >
-              {t('photos.allPeople')}
-            </button>
-            {people.map((person) => (
-              <button
-                key={person.id}
-                className={`filter-chip${selectedPersonId === person.id ? ' filter-chip-active' : ''}`}
-                onClick={() => setSelectedPersonId(person.id)}
-                aria-pressed={selectedPersonId === person.id}
-              >
-                {person.label}
-              </button>
-            ))}
-          </div>
-        )}
+        {showMine ? (
+          <>
+            <PersonalImmichBrowser
+              selected={mySelection}
+              max={limits.maxAttachments}
+              onToggle={toggleMine}
+              onOpen={(items, index) => setMyViewer({ items, index })}
+            />
+            {mySelection.length > 0 && (
+              <div className="immich-selection-bar">
+                <span>{t('myImmich.selectedCount', { count: mySelection.length, max: limits.maxAttachments })}</span>
+                <span className="immich-selection-actions">
+                  <button type="button" className="btn btn-secondary" onClick={() => setMySelection([])}>
+                    {t('myImmich.clearSelection')}
+                  </button>
+                  {groups.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={share.isPending}
+                      onClick={shareSelection}
+                    >
+                      {share.isPending ? t('common.loading') : t('myImmich.share')}
+                    </button>
+                  )}
+                </span>
+                {share.isPending && <span role="status">{t('myImmich.sharingHint')}</span>}
+                {share.isError && (
+                  <span className="modal-error" role="alert">
+                    {personalImmichError(share.error, t)}
+                  </span>
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            {groups.length > 1 && (
+              <div className="photos-filter" role="group" aria-label={t('photos.filterLabel')}>
+                {groups.map((group) => (
+                  <button
+                    key={group.id}
+                    className={`filter-chip${activeGroupId === group.id ? ' filter-chip-active' : ''}`}
+                    onClick={() => {
+                      setSelectedGroupId(group.id)
+                      // Person ids are per family, so a filter from the previous
+                      // family would 404 the new family's timeline.
+                      setSelectedPersonId(null)
+                    }}
+                    aria-pressed={activeGroupId === group.id}
+                  >
+                    {group.name}
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {albums.length > 0 && (
-          <section className="photos-albums" aria-label={t('photos.albumsTitle')}>
-            <h2 className="photos-section-header">{t('photos.albumsTitle')}</h2>
-            <div className="photos-albums-strip">
-              {albums.map((album) => (
-                <AlbumTile key={album.id} post={album} onOpen={() => onOpenAlbum?.(album.id)} />
-              ))}
-            </div>
-          </section>
-        )}
+            {people.length > 0 && (
+              <div className="photos-person-filter" role="group" aria-label={t('photos.filterByPerson')}>
+                <button
+                  className={`filter-chip${selectedPersonId === null ? ' filter-chip-active' : ''}`}
+                  onClick={() => setSelectedPersonId(null)}
+                >
+                  {t('photos.allPeople')}
+                </button>
+                {people.map((person) => (
+                  <button
+                    key={person.id}
+                    className={`filter-chip${selectedPersonId === person.id ? ' filter-chip-active' : ''}`}
+                    onClick={() => setSelectedPersonId(person.id)}
+                    aria-pressed={selectedPersonId === person.id}
+                  >
+                    {person.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {photosQuery.isLoading && <div className="photos-hint">{t('common.loading')}</div>}
-
-        {photosQuery.isError && (
-          <div className="photos-hint">
-            {t('photos.loadFailed')}{' '}
-            <button className="photos-retry" onClick={() => photosQuery.refetch()}>
-              {t('common.retry')}
-            </button>
-          </div>
-        )}
-
-        {photosQuery.isSuccess && photos.length === 0 && (
-          <div className="photos-empty">
-            <div className="photos-empty-icon" aria-hidden>
-              <Icon name="camera" size={40} strokeWidth={1.5} />
-            </div>
-            <p>{t('photos.empty')}</p>
-          </div>
-        )}
-
-        {photos.length > 0 && albums.length > 0 && (
-          <h2 className="photos-section-header">{t('photos.allPhotosTitle')}</h2>
-        )}
-
-        {photos.length > 0 && (
-          <div className="photos-timeline">
-            {monthKeys.map((monthKey) => (
-              <div key={monthKey} className="photos-month-section">
-                <h2 className="photos-month-header">{monthKey}</h2>
-                <div className="photos-grid">
-                  {groupedByMonth[monthKey].map((photo) => (
-                    <PhotoTile
-                      key={photo.id}
-                      photo={photo}
-                      onOpen={() => openLightbox(photo)}
-                      onShare={() => handleShareToFeed(photo)}
-                    />
+            {albums.length > 0 && (
+              <section className="photos-albums" aria-label={t('photos.albumsTitle')}>
+                <h2 className="photos-section-header">{t('photos.albumsTitle')}</h2>
+                <div className="photos-albums-strip">
+                  {albums.map((album) => (
+                    <AlbumTile key={album.id} post={album} onOpen={() => onOpenAlbum?.(album.id)} />
                   ))}
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              </section>
+            )}
 
-        <div ref={sentinelRef} className="photos-sentinel" />
+            {photosQuery.isLoading && <div className="photos-hint">{t('common.loading')}</div>}
+
+            {photosQuery.isError && (
+              <div className="photos-hint">
+                {t('photos.loadFailed')}{' '}
+                <button className="photos-retry" onClick={() => photosQuery.refetch()}>
+                  {t('common.retry')}
+                </button>
+              </div>
+            )}
+
+            {photosQuery.isSuccess && photos.length === 0 && (
+              <div className="photos-empty">
+                <div className="photos-empty-icon" aria-hidden>
+                  <Icon name="camera" size={40} strokeWidth={1.5} />
+                </div>
+                <p>{t('photos.empty')}</p>
+              </div>
+            )}
+
+            {photos.length > 0 && albums.length > 0 && (
+              <h2 className="photos-section-header">{t('photos.allPhotosTitle')}</h2>
+            )}
+
+            {photos.length > 0 && (
+              <div className="photos-timeline">
+                {monthKeys.map((monthKey) => (
+                  <div key={monthKey} className="photos-month-section">
+                    <h2 className="photos-month-header">{monthKey}</h2>
+                    <div className="photos-grid">
+                      {groupedByMonth[monthKey].map((photo) => (
+                        <PhotoTile
+                          key={photo.id}
+                          photo={photo}
+                          onOpen={() => openLightbox(photo)}
+                          onShare={share.isPending ? undefined : () => handleShareToFeed(photo)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div ref={sentinelRef} className="photos-sentinel" />
+          </>
+        )}
       </div>
 
       {lightboxOpen && (
         <Lightbox assetUrls={allPhotoUrls} initialIndex={lightboxIndex} onClose={() => setLightboxOpen(false)} />
       )}
 
+      {myViewer && (
+        <Lightbox
+          assetUrls={myViewer.items.map((item) => item.videoUrl ?? item.previewUrl)}
+          initialIndex={myViewer.index}
+          onClose={() => setMyViewer(null)}
+          renderActions={(index) => {
+            const id = myViewer.items[index].assetId
+            const isSelected = mySelection.includes(id)
+            return (
+              <button
+                type="button"
+                className="btn btn-primary"
+                aria-pressed={isSelected}
+                disabled={!isSelected && mySelection.length >= limits.maxAttachments}
+                onClick={() => toggleMine(id)}
+              >
+                {t(isSelected ? 'myImmich.deselect' : 'myImmich.selectThis')}
+              </button>
+            )
+          }}
+        />
+      )}
+
       {composerOpen && composerGroupId && (
         <NewPostModal
-          groups={groups.filter((g) => g.id === composerGroupId)}
+          // A My Immich share can go to any family; a family photo stays put.
+          groups={composerShares ? groups : groups.filter((g) => g.id === composerGroupId)}
+          initialShares={composerShares}
           defaultGroupId={composerGroupId}
           onClose={() => {
             setComposerOpen(false)
             setComposerAsset(null)
+            setComposerShares(undefined)
           }}
           initialAsset={composerAsset}
         />

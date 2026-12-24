@@ -10,8 +10,26 @@ const SECRET_PATH_SEGMENTS = /(calendar(?:\/|%2f)+)[^/?#]+/gi
 const FEED_TOKEN =
   /(?:f|%66)(?:a|%61)(?:m|%6d)(?:l|%6c)(?:i|%69)(?:n|%6e)(?:_|%5f)(?:c|%63)(?:a|%61)(?:l|%6c)(?:_|%5f)[A-Za-z0-9_%-]+/gi
 
+// Media and download tokens travel as ?token= and ?downloadToken=, and an SSO
+// redirect carries ?code= and ?state=. Matched on the decoded name, so a
+// percent-encoded spelling is caught too.
+const QUERY_PARAM = /([?&])([^=&#]*)=[^&#]*/g
+
+function redactTokenParam(match: string, separator: string, name: string): string {
+  let decoded = name
+  try {
+    decoded = decodeURIComponent(name)
+  } catch {
+    // Not decodable: judge it as written.
+  }
+  return /token$|^(code|state|session_state)$/i.test(decoded) ? `${separator}${name}=[redacted]` : match
+}
+
 export function redactLoggedUrl(url: string | undefined): string | undefined {
-  return url?.replace(SECRET_PATH_SEGMENTS, '$1[redacted]').replace(FEED_TOKEN, '[redacted]')
+  return url
+    ?.replace(SECRET_PATH_SEGMENTS, '$1[redacted]')
+    .replace(FEED_TOKEN, '[redacted]')
+    .replace(QUERY_PARAM, redactTokenParam)
 }
 
 // Fastify's default `req` log serializer, with the URL redacted. Every

@@ -75,6 +75,8 @@ model User {
   createdWikiPages             WikiPage[]                    @relation("WikiPageCreatedBy")
   updatedWikiPages             WikiPage[]                    @relation("WikiPageUpdatedBy")
   createdWebhooks              Webhook[]                     @relation("WebhookCreatedBy")
+  immichConnection             UserImmichConnection?
+  uploadSources                UploadSource[]
 }
 
 // A personal access token a member creates to call the API from their own
@@ -245,11 +247,11 @@ model Post {
   interactions        PostInteraction[]
   pushDeliveryLogs    PushDeliveryLog[]
 
+  @@unique([authorId, idempotencyKey, groupId])
   @@index([groupId, createdAt])
   @@index([crossPostId])
   @@index([circleId])
   @@index([authorId])
-  @@unique([authorId, idempotencyKey, groupId])
 }
 
 // Generic per-user state against a post, owned by that post's
@@ -804,12 +806,65 @@ model Upload {
   processingStartedAt DateTime?
   processingError     String?
   createdAt           DateTime          @default(now())
+  source              UploadSource?
 
   @@index([circleId])
   @@index([chatConversationId])
   @@index([uploaderId])
   @@index([processingStatus])
   @@index([uploaderId, uploadSessionId, bound])
+}
+
+// A member's own Immich account (issue #660), one per user. The API key is a
+// credential: encrypted at rest (services/personalImmich/crypto.ts), never
+// returned, logged, exported or backed up. Only ever used for its owner's
+// requests, or to serve media its owner shared (an UploadSource row).
+model UserImmichConnection {
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // The admin's Immich URL this key was entered for. A key is never sent to
+  // any other address: a row whose URL isn't the current one is dead.
+  serverUrl           String
+  immichUserId        String
+  immichName          String
+  immichEmail         String
+  // Null once a "remove" disconnect started: the key isn't needed for it.
+  encryptedApiKey     String?
+  keyPreview          String
+  // An error code ('unauthorized') while Immich rejects the key, else null.
+  lastError           String?
+  // A disconnect in progress: 'keep' | 'remove', else null. The row is
+  // deleted when it completes; 'failed' waits for the member's decision.
+  disconnectMode      String?
+  disconnectStatus    String? // 'running' | 'failed'
+  disconnectSkip      Boolean   @default(false)
+  disconnectClaimedAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([disconnectStatus])
+}
+
+// Where an Upload came from when it was shared from a member's own Immich
+// library: the reduced copy is an ordinary stored upload, the original (and a
+// video's playback) is served live from Immich with the owner's key.
+model UploadSource {
+  assetKey     String    @id
+  upload       Upload    @relation(fields: [assetKey], references: [assetKey], onDelete: Cascade)
+  provider     String    @default("immich")
+  ownerId      String
+  owner        User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  immichUserId String
+  assetId      String
+  // Set once "keep" copied the original into Famlin's own storage: from then
+  // on Immich is never contacted for it.
+  keptAt       DateTime?
+  // Why the last "keep" copy of this item failed (an error code), else null.
+  keepError    String?
+  createdAt    DateTime  @default(now())
+
+  @@index([ownerId, immichUserId])
 }
 
 // A Story: one photo shared for 24 hours (Instagram-style). Deliberately its

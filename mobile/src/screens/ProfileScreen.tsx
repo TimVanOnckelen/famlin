@@ -142,6 +142,12 @@ export function ProfileScreen() {
       label: t('profile.calendarFeed.title'),
       onPress: open('calendar'),
     },
+    availability.showMyImmich && {
+      key: 'myImmich',
+      icon: 'image',
+      label: t('myImmich.title'),
+      onPress: open('myImmich'),
+    },
     availability.showExport && { key: 'data', icon: 'download', label: t('profile.yourData'), onPress: open('data') },
     availability.showDevices && {
       key: 'devices',

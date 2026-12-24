@@ -1,0 +1,57 @@
+.video-unavailable {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  min-height: 92px;
+  overflow: hidden;
+  background: var(--fam-text-title);
+  border-radius: inherit;
+}
+
+.video-unavailable img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-unavailable-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 8px;
+  background: rgba(10, 20, 24, 0.72);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.lightbox .video-unavailable {
+  width: min(720px, 80vw);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-md);
+}
+
+.lightbox .video-unavailable-message {
+  font-size: 15px;
+}
+
+.photo-preview .video-unavailable,
+.album-detail-grid-tile .video-unavailable {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat-bubble-attachment .video-unavailable {
+  width: 220px;
+  max-width: 100%;
+  height: 160px;
+}

@@ -1,0 +1,76 @@
+.my-immich,
+.my-immich-form,
+.my-immich-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.my-immich-account {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.my-immich-account dt {
+  color: var(--fam-text-muted);
+}
+
+.my-immich-account dd {
+  margin: 0;
+  color: var(--fam-text-title);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.my-immich-permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-immich-permissions code {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: var(--fam-primary-tint);
+  font-family: var(--fam-font-mono);
+  font-size: 13px;
+}
+
+.my-immich-warning {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-input);
+  background: var(--fam-milestone-bg);
+  color: var(--fam-milestone-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.my-immich-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.my-immich-choice .btn {
+  margin-bottom: 4px;
+}
+
+.my-immich-link {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fam-primary);
+  cursor: pointer;
+  text-decoration: underline;
+}

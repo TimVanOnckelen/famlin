@@ -1,5 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { getUploadUrl } from '@famlin/api-client'
 import { UploadMedia } from '@/components/UploadMedia'
+import { useUploadProcessing } from '@/hooks/useUploadProcessing'
 import './PostCard.css'
 
 // Shared by PostCard.tsx (a post's photo gallery) and CommentsSection.tsx (a
@@ -17,8 +20,11 @@ export function Lightbox({
   // "View post"), rendered in a bar below the media.
   renderActions?: (index: number) => ReactNode
 }) {
+  const { t } = useTranslation()
   const [index, setIndex] = useState(initialIndex)
-  const actions = renderActions?.(index)
+  const extraActions = renderActions?.(index)
+  // Media shared from someone's Immich library keeps its untouched original.
+  const { originalUrl } = useUploadProcessing(assetUrls[index])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -63,9 +69,14 @@ export function Lightbox({
           ›
         </button>
       )}
-      {actions && (
+      {(extraActions || originalUrl) && (
         <div className="lightbox-actions" onClick={(e) => e.stopPropagation()}>
-          {actions}
+          {extraActions}
+          {originalUrl && (
+            <a className="btn btn-secondary" href={getUploadUrl(originalUrl)} target="_blank" rel="noreferrer">
+              {t('media.openOriginal')}
+            </a>
+          )}
         </div>
       )}
     </div>

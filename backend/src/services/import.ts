@@ -393,6 +393,18 @@ const uploadRow = z.object({
   createdAt: date,
 })
 
+// `id` in the archive is only the export's paging key; stripped here.
+const uploadSourceRow = z.object({
+  assetKey: id,
+  provider: z.string().max(40).optional(),
+  ownerId: id,
+  immichUserId: id,
+  assetId: id,
+  keptAt: nullableDate,
+  keepError: z.string().max(40).nullable().optional(),
+  createdAt: date,
+})
+
 const giftListItemRow = z.object({
   id,
   postId: id,
@@ -494,6 +506,7 @@ const DATA_FILES = {
   mediaAlbumLinks: { file: 'data/media-album-links.json', schema: z.array(mediaAlbumLinkRow), required: false },
   mediaPersonLinks: { file: 'data/media-person-links.json', schema: z.array(mediaPersonLinkRow), required: false },
   uploads: { file: 'data/uploads.json', schema: z.array(uploadRow), required: false },
+  uploadSources: { file: 'data/upload-sources.json', schema: z.array(uploadSourceRow), required: false },
   highlights: { file: 'data/highlights.json', schema: z.array(highlightRow), required: false },
   branding: { file: 'data/branding.json', schema: z.array(brandingRow), required: false },
   settings: { file: 'data/settings.json', schema: z.array(settingRow), required: false },
@@ -540,6 +553,7 @@ export const ARCHIVE_ROW_SCHEMAS: Record<string, z.ZodObject> = {
   MediaMirrorTarget: mediaMirrorTargetRow,
   MediaMirror: mediaMirrorRow,
   Upload: uploadRow,
+  UploadSource: uploadSourceRow,
   Story: highlightRow,
   StoryReaction: storyReactionRow,
   Setting: settingRow,
@@ -889,6 +903,7 @@ async function insertAll(
       await tx.upload.update({ where: { assetKey: upload.assetKey }, data: { motionAssetKey: upload.motionAssetKey } })
     }
   }
+  await tx.uploadSource.createMany({ data: data.uploadSources })
   await tx.story.createMany({
     data: data.highlights.map(({ reactions: _reactions, expiresAt, ...story }) => ({
       ...story,
@@ -1086,6 +1101,7 @@ export async function restoreArchive(opts: RestoreOptions): Promise<RestoreResul
     mediaAlbumLinks: data.mediaAlbumLinks.length,
     mediaPersonLinks: data.mediaPersonLinks.length,
     uploads: data.uploads.length,
+    uploadSources: data.uploadSources.length,
     highlights: data.highlights.length,
     branding: data.branding.length,
     settings: data.settings.length,

@@ -21,6 +21,7 @@ import { formatRelativeDate } from '@/utils/time'
 import { useComposerUploads } from '@/hooks/useComposerUploads'
 import { usePagedComments } from '@/hooks/usePagedComments'
 import { ComposerUploadPreview } from './ComposerUploadPreview'
+import { MyImmichPickerButton } from './PersonalImmichPicker'
 
 // Up to this many photos on one comment card lay out as a wrapping grid;
 // beyond it the card becomes a horizontally scrolling gallery instead, so a
@@ -272,6 +273,14 @@ export function CommentsSection({
           >
             <Icon name="image" size={18} />
           </button>
+          <MyImmichPickerButton
+            className="comment-attach-button"
+            iconOnly
+            max={uploads.maxAttachments - uploads.items.length}
+            disabled={createMutation.isPending}
+            attached={uploads.assetIds}
+            onShared={uploads.addShared}
+          />
           <input
             className="comment-input"
             value={draft}
