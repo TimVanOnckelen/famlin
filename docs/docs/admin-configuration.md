@@ -122,7 +122,7 @@ Optionally restrict sign-ups with **Allowed email addresses** (`/admin` → Serv
 
 ### AI assistants
 
-**Allow AI assistants** (`/admin` → Server settings → **Access control**, off by default) lets members connect an AI assistant to this server over MCP, each with their own API token. The assistant can read what that member can see, except gift lists and private messages, and that content goes to the company behind the assistant. Turn it on only if your family is fine with that. The switch covers the whole server; it can't be set per family. See [Connect an AI assistant](./ai-assistants.md).
+**Allow AI assistants** (`/admin` → Server settings → **Access control**, off by default) lets members connect an AI assistant to this server over MCP, each with their own API token. The assistant can read the posts, comments and photos that member can see, but no gift lists, chats or private messages, and that content goes to the company behind the assistant. Turn it on only if your family is fine with that. The switch covers the whole server; it can't be set per family. See [Connect an AI assistant](./ai-assistants.md).
 
 ## Saved secrets
 

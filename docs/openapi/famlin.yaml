@@ -1138,7 +1138,9 @@ paths:
               required: [jsonrpc, method]
               properties:
                 jsonrpc: { type: string, enum: ['2.0'] }
-                id: { type: integer, description: Omitted for a notification }
+                id:
+                  oneOf: [{ type: integer }, { type: string }]
+                  description: Omitted for a notification
                 method: { type: string, example: tools/list }
                 params: { type: object }
       responses:
@@ -1771,6 +1773,13 @@ paths:
             `TRIP`, `ALBUM`, `GIFT_LIST`, `EVENT`). An unrecognized type is a
             `400`.
           example: ALBUM
+        - name: types
+          in: query
+          schema: { type: string }
+          description: >-
+            Like `type`, for several types; wins when both are sent. Comma-separated post types to return. An unrecognized type is
+            a `400`. Not on older servers, which ignore it.
+          example: UPDATE,MILESTONE
         - $ref: '#/components/parameters/cursor'
         - $ref: '#/components/parameters/take'
       responses:
@@ -2027,6 +2036,13 @@ paths:
             type: string
             minLength: 1
             maxLength: 200
+        - name: types
+          in: query
+          schema: { type: string }
+          description: >-
+            Comma-separated post types to return. An unrecognized type is
+            a `400`. Not on older servers, which ignore it.
+          example: UPDATE,MILESTONE
         - $ref: '#/components/parameters/cursor'
         - $ref: '#/components/parameters/take'
       responses:

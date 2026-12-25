@@ -483,7 +483,7 @@
     "mcp": "AI-assistenten",
     "mcpDesc": "Laat leden een AI-assistent, zoals Claude, verbinden via MCP.",
     "mcpEnabled": "AI-assistenten toestaan",
-    "mcpEnabledHint": "Standaard uit. Een lid verbindt met een eigen API-token, en de assistent kan lezen wat dat lid kan zien, behalve cadeaulijsten en privéberichten. Die inhoud gaat dan naar het bedrijf achter de assistent.",
+    "mcpEnabledHint": "Standaard uit. Een lid verbindt met een eigen API-token, en de assistent kan de berichten, reacties en foto's lezen die dat lid kan zien, maar geen cadeaulijsten, chats of privéberichten. Die inhoud gaat dan naar het bedrijf achter de assistent.",
     "mcpAddress": "Adres voor de assistent:",
     "push": "Pushmeldingen",
     "pushEnabled": "Pushmeldingen inschakelen",

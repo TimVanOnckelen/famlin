@@ -483,7 +483,7 @@
     "mcp": "Assistants IA",
     "mcpDesc": "Permet aux membres de connecter un assistant IA, comme Claude, via MCP.",
     "mcpEnabled": "Autoriser les assistants IA",
-    "mcpEnabledHint": "Désactivé par défaut. Un membre se connecte avec son propre jeton d'API et l'assistant peut lire ce que ce membre voit, sauf les listes de cadeaux et les messages privés. Ce contenu est alors envoyé à l'entreprise derrière l'assistant.",
+    "mcpEnabledHint": "Désactivé par défaut. Un membre se connecte avec son propre jeton d'API et l'assistant peut lire les publications, commentaires et photos que ce membre voit, mais pas les listes de cadeaux, les discussions ni les messages privés. Ce contenu est alors envoyé à l'entreprise derrière l'assistant.",
     "mcpAddress": "Adresse à donner à l'assistant :",
     "push": "Notifications push",
     "pushEnabled": "Activer les notifications push",

@@ -1,3 +1,4 @@
+import { text } from 'stream/consumers'
 import type { FastifyRequest } from 'fastify'
 
 // How MCP tools reach family data: by calling this server's own REST routes
@@ -17,9 +18,10 @@ export interface RestClient {
 }
 
 export function createRestClient(request: FastifyRequest): RestClient {
-  const send = async (method: 'GET' | 'HEAD', path: string, query?: Record<string, string>) => {
+  const send = async (path: string, query?: Record<string, string>, payloadAsStream = false) => {
     const response = await request.server.inject({
-      method,
+      method: 'GET',
+      payloadAsStream,
       url: path,
       query,
       headers: {
@@ -33,14 +35,14 @@ export function createRestClient(request: FastifyRequest): RestClient {
       remoteAddress: request.ip,
     })
     if (response.statusCode >= 500 && response.statusCode !== 503) {
-      throw new Error(`${method} ${path} answered ${response.statusCode}`)
+      throw new Error(`GET ${path} answered ${response.statusCode}`)
     }
     if (response.statusCode >= 400) {
       let message: unknown
       try {
-        message = response.json().error
+        message = (payloadAsStream ? JSON.parse(await text(response.stream())) : response.json()).error
       } catch {
-        // A HEAD response, or not JSON.
+        // Not JSON.
       }
       throw new McpToolError(typeof message === 'string' ? message : `Refused (${response.statusCode})`)
     }
@@ -52,13 +54,20 @@ export function createRestClient(request: FastifyRequest): RestClient {
       const defined = Object.entries(query).flatMap(([key, value]) =>
         value === undefined ? [] : [[key, String(value)] as const]
       )
-      return (await send('GET', path, Object.fromEntries(defined))).json()
+      return (await send(path, Object.fromEntries(defined))).json()
     },
     async getMedia(path, maxBytes) {
-      // inject() buffers the whole body, so ask for the size first.
-      const { headers } = await send('HEAD', path)
-      if (Number(headers['content-length'] ?? 0) > maxBytes) return null
-      return (await send('GET', path)).rawPayload
+      // Counted while reading: a proxied photo may come without a length.
+      const stream = (await send(path, undefined, true)).stream()
+      const chunks: Buffer[] = []
+      let size = 0
+      for await (const chunk of stream) {
+        size += chunk.length
+        // Leaving the loop destroys the stream.
+        if (size > maxBytes) return null
+        chunks.push(chunk)
+      }
+      return Buffer.concat(chunks)
     },
   }
 }

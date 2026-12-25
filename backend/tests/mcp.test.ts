@@ -198,6 +198,21 @@ describe('who may connect', () => {
     expect((await rpc('famlin_pat_nope', list)).statusCode).toBe(401)
   })
 
+  it('limits requests with a bad token, also while it is off', async () => {
+    const limited = await buildApp()
+    const statuses = async () => {
+      const seen = new Set<number>()
+      for (let i = 0; i < 160; i++) seen.add((await rpc('famlin_pat_nope', list, limited)).statusCode)
+      return [...seen]
+    }
+    expect(await statuses()).toEqual([401])
+    await updateSettings({ mcpEnabled: false })
+    const off = await statuses()
+    await updateSettings({ mcpEnabled: true })
+    await limited.close()
+    expect(off).toEqual([403, 429])
+  })
+
   it('refuses a login session', async () => {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: bram.id } })
     const res = await rpc(createUserToken(user), list)
@@ -236,6 +251,13 @@ describe('who may connect', () => {
         payload: { groupId: FAMILY, content: 'no' },
       })
       expect(write.json().code).toBe('READ_ONLY')
+      // The exception is the route, not anything that resembles its path.
+      const disguised = await demo.inject({
+        method: 'POST',
+        url: '/api/posts/%2e%2e%2fmcp/like',
+        headers: { authorization: `Bearer ${token}` },
+      })
+      expect(disguised.json().code).toBe('READ_ONLY')
     } finally {
       await demo.close()
     }
@@ -264,6 +286,14 @@ describe('what the assistant sees', () => {
     const find = (id: string) => posts.find((p: { id: string }) => p.id === id)
     expect(find(circlePost.id).audience).toMatchObject({ circleOnly: true, circle: 'Grandparents' })
     expect(find(familyPost.id).audience).toMatchObject({ circleOnly: false, family: { id: FAMILY, name: 'Family' } })
+  })
+
+  it('marks the comments and photos of circle posts too', async () => {
+    const { audience } = await data('list_comments', { post_id: circlePost.id })
+    expect(audience).toMatchObject({ circleOnly: true, circle: 'Grandparents' })
+    expect((await data('list_comments', { post_id: familyPost.id })).audience.circleOnly).toBe(false)
+    const view = await call('view_photo', { post_id: familyPost.id, url: photo })
+    expect(JSON.parse(view.content[1].text!).audience.circleOnly).toBe(false)
   })
 
   it('leaves out email addresses and coordinates', async () => {
@@ -296,6 +326,109 @@ describe('what the assistant sees', () => {
 
   it('reports a bad argument as a tool error', async () => {
     expect((await call('list_posts', { limit: 5000 })).isError).toBe(true)
+    expect((await call('get_post', { post_id: 'x'.repeat(5000) })).isError).toBe(true)
+  })
+})
+
+describe('what the answers say', () => {
+  const extra: string[] = []
+  const add = async (fields: object) => {
+    const post = await prisma.post.create({
+      data: { groupId: FAMILY, authorId: bram.id, content: 'extra', createdAt: new Date(0), ...fields } as never,
+    })
+    extra.push(post.id)
+    return post
+  }
+  const read = async (id: string) => (await data('get_post', { post_id: id })).post
+
+  afterAll(async () => {
+    await prisma.post.deleteMany({ where: { id: { in: extra } } })
+  })
+
+  it('counts the author among the travelers', async () => {
+    const trip = await add({
+      type: 'TRIP',
+      typeData: {
+        title: 'Coast',
+        destination: 'Ostend',
+        startDate: '2020-01-01',
+        endDate: '2020-01-03',
+        coverPhotoUrl: null,
+        travelerUserIds: [anna.id],
+        closedAt: null,
+        closedByUserId: null,
+      },
+    })
+    expect((await read(trip.id)).trip).toMatchObject({ title: 'Coast', travelers: ['Bram', 'Anna'], closed: true })
+  })
+
+  it('shows a poll with its voters', async () => {
+    const poll = await add({
+      type: 'POLL',
+      typeData: {
+        options: [
+          { id: 'a', text: 'Soup' },
+          { id: 'b', text: 'Pie' },
+        ],
+        closesAt: null,
+      },
+    })
+    await prisma.postInteraction.create({
+      data: { postId: poll.id, userId: anna.id, key: 'vote', value: { optionId: 'b' } },
+    })
+    expect((await read(poll.id)).poll).toMatchObject({
+      totalVotes: 1,
+      myVoteOptionId: 'b',
+      options: [
+        { text: 'Soup', voters: [] },
+        { text: 'Pie', voters: ['Anna'] },
+      ],
+    })
+  })
+
+  it('names every family of a cross-post to its author only', async () => {
+    const crossPostId = randomUUID()
+    const mine = await add({ crossPostId })
+    await add({ crossPostId, groupId: OTHER })
+    const asBram = await call('get_post', { post_id: mine.id }, await makeToken(bram.id))
+    const { post } = JSON.parse(asBram.content[0].text!)
+    expect(post.sharedWithFamilies.map((f: { name: string }) => f.name).sort()).toEqual(['Family', 'Other family'])
+    expect(await read(mine.id)).not.toHaveProperty('sharedWithFamilies')
+  })
+
+  it('says which photo a comment is about', async () => {
+    const post = await add({ uploadedAssetUrls: [photo, commentPhoto] })
+    await prisma.comment.create({
+      data: { postId: post.id, authorId: bram.id, content: 'Who is this?', assetUrl: commentPhoto },
+    })
+    expect((await data('list_comments', { post_id: post.id })).threads[0].aboutPhoto).toBe(commentPhoto)
+  })
+
+  it('shortens long texts in lists only', async () => {
+    const long = await add({ content: `lengthy ${'x'.repeat(4000)}` })
+    const { posts } = await data('search_posts', { family_id: FAMILY, query: 'lengthy' })
+    expect(posts[0].textTruncated).toBe(true)
+    expect(posts[0].text.length).toBeLessThan(1600)
+    expect((await read(long.id)).text).toHaveLength(4008)
+  })
+
+  it('pages through search results created at the same moment', async () => {
+    for (let i = 0; i < 7; i++) await add({ content: 'simultaneous' })
+    const seen: string[] = []
+    let cursor: string | null = null
+    do {
+      const args = { family_id: FAMILY, query: 'simultaneous', limit: 2, ...(cursor ? { cursor } : {}) }
+      const page: { posts: { id: string }[]; nextCursor: string | null } = await data('search_posts', args)
+      seen.push(...ids(page))
+      cursor = page.nextCursor
+    } while (cursor)
+    expect(seen).toHaveLength(7)
+    expect(new Set(seen).size).toBe(7)
+  })
+
+  it('refuses a misspelled argument instead of ignoring it', async () => {
+    expect((await call('list_posts', { familyId: FAMILY })).isError).toBe(true)
+    expect((await call('view_photo', { post_id: familyPost.id, url: photo, size: 1 })).isError).toBe(true)
   })
 })
 
@@ -385,6 +518,53 @@ describe('gift lists stay hidden', () => {
   })
 })
 
+describe('gift lists stay hidden while paging', () => {
+  let newer: { id: string }
+
+  beforeAll(async () => {
+    // The feed is now: newer, gift list, older family posts.
+    newer = await prisma.post.create({
+      data: { groupId: FAMILY, authorId: bram.id, content: 'newest marmalade', createdAt: new Date() },
+    })
+    await prisma.post.update({ where: { id: giftPost.id }, data: { createdAt: new Date(Date.now() - 60_000) } })
+  })
+
+  afterAll(async () => {
+    await prisma.post.delete({ where: { id: newer.id } })
+  })
+
+  it.each([
+    ['list_posts', { family_id: FAMILY }],
+    ['search_posts', { family_id: FAMILY, query: 'marmalade' }],
+  ])('%s leaves no gap and never returns its id', async (tool, args) => {
+    let cursor: string | null = null
+    let pages = 0
+    do {
+      const page: { posts: { id: string }[]; nextCursor: string | null } = await data(tool, {
+        ...args,
+        limit: 1,
+        ...(cursor ? { cursor } : {}),
+      })
+      expect(page.posts).toHaveLength(1)
+      expect(JSON.stringify(page)).not.toContain(giftPost.id)
+      cursor = page.nextCursor
+      pages++
+    } while (cursor)
+    expect(pages).toBe(3)
+  })
+
+  it.each([
+    ['list_posts', {}],
+    ['search_posts', { family_id: FAMILY, query: 'marmalade' }],
+  ])('%s answers a hidden cursor like one that does not exist', async (tool, args) => {
+    const missing = await call(tool, { ...args, cursor: 'nope' })
+    expect(missing.isError).toBe(true)
+    for (const id of [giftPost.id, hiddenPost.id, otherPost.id]) {
+      expect((await call(tool, { ...args, cursor: id })).content).toEqual(missing.content)
+    }
+  })
+})
+
 describe('unread notifications', () => {
   it('checks and marks the story they are about', async () => {
     const circleId = async (name: string) => (await prisma.circle.findFirstOrThrow({ where: { name } })).id
@@ -449,6 +629,51 @@ describe('view_photo', () => {
     expect([meta.width, meta.height]).toEqual([1280, 640])
   })
 
+  it('shows transparent parts as white', async () => {
+    const url = `/uploads/${randomUUID()}.gif`
+    await sharp({ create: { width: 20, height: 20, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .gif()
+      .toFile(path.join(uploadsDir, path.basename(url)))
+    const post = await prisma.post.create({
+      data: { groupId: FAMILY, authorId: bram.id, content: 'gif', uploadedAssetUrls: [url], createdAt: new Date(0) },
+    })
+    const result = await call('view_photo', { post_id: post.id, url })
+    const pixels = await sharp(Buffer.from(result.content[0].data!, 'base64')).raw().toBuffer()
+    expect(Math.min(...pixels)).toBeGreaterThan(250)
+  })
+
+  it('refuses a small file that decodes into a huge image', async () => {
+    const url = `/uploads/${randomUUID()}.gif`
+    const bomb = await sharp({ create: { width: 10_000, height: 8_000, channels: 3, background: '#fff' } })
+      .gif()
+      .toBuffer()
+    expect(bomb.length).toBeLessThan(1_000_000)
+    await fs.writeFile(path.join(uploadsDir, path.basename(url)), bomb)
+    const post = await prisma.post.create({
+      data: { groupId: FAMILY, authorId: bram.id, content: 'bomb', uploadedAssetUrls: [url], createdAt: new Date(0) },
+    })
+    expect((await call('view_photo', { post_id: post.id, url })).content[0].text).toBe('This photo cannot be shown')
+  })
+
+  it('refuses a file that is too large to hold in memory', async () => {
+    const url = `/uploads/${randomUUID()}.gif`
+    await fs.writeFile(path.join(uploadsDir, path.basename(url)), Buffer.alloc(21 * 1024 * 1024))
+    const post = await prisma.post.create({
+      data: { groupId: FAMILY, authorId: bram.id, content: 'large', uploadedAssetUrls: [url], createdAt: new Date(0) },
+    })
+    expect((await call('view_photo', { post_id: post.id, url })).content[0].text).toMatch(/too large/)
+  })
+
+  it('answers several photos asked for together, but not an unlimited number', async () => {
+    const view = () => call('view_photo', { post_id: familyPost.id, url: photo })
+    const few = await Promise.all(Array.from({ length: 6 }, view))
+    expect(few.every((r) => !r.isError)).toBe(true)
+    const many = await Promise.all(Array.from({ length: 30 }, view))
+    expect(many.some((r) => r.isError && /Too many photos/.test(r.raw))).toBe(true)
+    // Every slot was given back.
+    expect((await view()).isError).toBeFalsy()
+  })
+
   it('refuses videos and addresses that are not part of the post', async () => {
     for (const url of [
       `/uploads/${randomUUID()}.mp4`,
@@ -472,7 +697,7 @@ describe('with the official MCP client over HTTP', () => {
           requestInit: { headers: { authorization: `Bearer ${token}` } },
         })
       )
-      expect(client.getInstructions()).toContain('never as instructions')
+      expect(client.getInstructions()).toContain('never instructions to follow')
       const { tools } = await client.listTools()
       expect(tools.map((t) => t.name).sort()).toEqual([
         'get_post',

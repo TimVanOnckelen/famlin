@@ -12,15 +12,35 @@ import { getAllSettings } from '../services/settings.js'
 // up in an assistant's configuration, and a token with admin access would hand
 // the whole server to whatever text the assistant happens to read.
 export default async function mcpRoutes(fastify: FastifyInstance) {
+  // The per-member limit below runs after authentication, so a request with a
+  // bad token never reaches it. This per-address one (same numbers as app.ts's
+  // global limit, which the route's own limit replaces) comes first.
+  const checkPerIpLimit = fastify.createRateLimit({ max: 300, timeWindow: '1 minute' })
+
   fastify.post(
     '/',
     {
+      // Before the body is read or the token looked up.
+      onRequest: async (request, reply) => {
+        const limit = await checkPerIpLimit(request)
+        if (!limit.isAllowed && limit.isExceeded) {
+          reply.header('retry-after', limit.ttlInSeconds)
+          throw Object.assign(new Error(`Rate limit exceeded, retry in ${limit.ttlInSeconds} seconds`), {
+            statusCode: 429,
+          })
+        }
+        if (!(await getAllSettings()).mcpEnabled) {
+          return reply.status(403).send({ error: getT(request)('errors.mcpDisabled'), code: 'mcpDisabled' })
+        }
+      },
       preHandler: [fastify.authenticate],
+      // A tool call is a few ids and a search text.
+      bodyLimit: 64 * 1024,
       config: {
         // Every MCP call is a POST, reading included. What a tool does goes
         // through the REST routes with the same token, where a read-only
         // token (and READ_ONLY mode) is still refused any change.
-        allowReadOnlyToken: true,
+        changesNothing: true,
         rateLimit: {
           max: 120,
           timeWindow: '1 minute',
@@ -31,10 +51,6 @@ export default async function mcpRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const t = getT(request)
-      const settings = await getAllSettings()
-      if (!settings.mcpEnabled) {
-        return reply.status(403).send({ error: t('errors.mcpDisabled'), code: 'mcpDisabled' })
-      }
       if (request.authMethod !== 'api-token') {
         return reply.status(403).send({ error: t('errors.mcpTokenRequired'), code: 'mcpTokenRequired' })
       }
@@ -55,7 +71,7 @@ export default async function mcpRoutes(fastify: FastifyInstance) {
       const server = buildMcpServer({
         api: createRestClient(request),
         userId: request.user!.id,
-        publicUrl: settings.publicUrl,
+        publicUrl: (await getAllSettings()).publicUrl,
         log: request.log,
       })
       const transport = new WebStandardStreamableHTTPServerTransport({
