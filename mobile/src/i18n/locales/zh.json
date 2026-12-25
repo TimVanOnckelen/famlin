@@ -20,6 +20,8 @@
     "appName": "Famlin",
     "error": "错误",
     "edited": "已编辑",
+    "viaName": "通过 {{name}}",
+    "viaIntegration": "通过集成",
     "clear": "清除",
     "delete": "删除",
     "edit": "编辑",

@@ -498,6 +498,8 @@ describe('POST /api/auth/setup/restore', () => {
         locationName: 'Antwerp',
         crossPostId: crypto.randomUUID(),
         idempotencyKey: 'outbox-restore-123456',
+        viaIntegration: true,
+        viaIntegrationName: 'Family assistant',
       },
     })
     await prisma.comment.update({
@@ -505,6 +507,8 @@ describe('POST /api/auth/setup/restore', () => {
       data: {
         editedAt: new Date('2026-07-02T09:30:00Z'),
         assetUrl: assetPath,
+        viaIntegration: true,
+        viaIntegrationName: 'Family assistant',
         attachmentUrl: `/uploads/${highlightKey}.jpg`,
         attachmentUrls: [`/uploads/${highlightKey}.jpg`],
       },

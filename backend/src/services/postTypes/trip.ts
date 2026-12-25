@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import { prisma } from '../../db.js'
 import { bindAssetsToScope } from '../uploads.js'
 import { emitDomainEvent } from '../../events.js'
+import { integrationColumns } from '../integrationLabel.js'
 import { MAX_ATTACHMENTS_CEILING, uploadPathSchema } from '../../types.js'
 import { assertAttachmentLimit } from '../settings.js'
 import { PostTypeError } from './types.js'
@@ -271,7 +272,7 @@ export const tripHandler: PostTypeHandler = {
     const cover = (typeData as { coverPhotoUrl?: string | null } | null)?.coverPhotoUrl
     return cover ? [cover] : []
   },
-  async interact({ post, userId, key, value }) {
+  async interact({ post, userId, via, key, value }) {
     const typeData = post.typeData as PersistedTripTypeData | null
     if (!typeData) {
       // A TRIP post with no typeData would be a data-integrity bug, not a
@@ -357,6 +358,7 @@ export const tripHandler: PostTypeHandler = {
                 authorId: userId,
                 content: text ?? '',
                 metadata: metadata as unknown as Prisma.InputJsonValue,
+                ...integrationColumns(via),
               },
               include: { author: { select: { name: true } } },
             })

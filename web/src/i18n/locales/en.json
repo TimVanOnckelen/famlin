@@ -32,6 +32,8 @@
     "close": "Close",
     "retry": "Try again",
     "edited": "edited",
+    "viaName": "via {{name}}",
+    "viaIntegration": "via an integration",
     "back": "Back"
   },
   "login": {
@@ -283,6 +285,12 @@
     "adminAccessLabel": "Allow admin access",
     "adminAccessHint": "Lets this token change server settings, manage users and export everything. Leave it off unless a script really needs it.",
     "adminAccessBadge": "Admin",
+    "publicNameLabel": "Name shown to the family",
+    "publicNamePlaceholder": "e.g. Family assistant",
+    "publicNameHint": "Posts and comments made with this token say “via” this name. Leave it empty for “via an integration”.",
+    "readOnlyLabel": "Read-only",
+    "readOnlyHint": "The token can read everything you can, but can't post, comment, react or change anything.",
+    "readOnlyBadge": "Read-only",
     "nameLabel": "Name",
     "namePlaceholder": "e.g. Photo frame script",
     "expiryLabel": "Expires",

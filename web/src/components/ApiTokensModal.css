@@ -68,7 +68,11 @@
   min-width: 180px;
 }
 
-.api-token-admin-field {
+.api-token-public-name-field {
+  flex-basis: 100%;
+}
+
+.api-token-option-field {
   flex-basis: 100%;
   display: flex;
   gap: 10px;
@@ -76,24 +80,24 @@
   cursor: pointer;
 }
 
-.api-token-admin-field input {
+.api-token-option-field input {
   margin-top: 3px;
 }
 
-.api-token-admin-label {
+.api-token-option-label {
   display: block;
   font-weight: 700;
   color: var(--fam-text-title);
 }
 
-.api-token-admin-hint {
+.api-token-option-hint {
   display: block;
   font-size: 14px;
   color: var(--fam-text-muted);
   line-height: 1.4;
 }
 
-.api-token-admin-badge {
+.api-token-option-badge {
   font-size: 12px;
   font-weight: 800;
   color: var(--fam-accent);

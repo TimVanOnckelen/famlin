@@ -20,6 +20,8 @@
     "appName": "Famlin",
     "error": "Error",
     "edited": "Editado",
+    "viaName": "vía {{name}}",
+    "viaIntegration": "vía una integración",
     "clear": "Borrar",
     "delete": "Eliminar",
     "edit": "Editar",

@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import type { Prisma } from '@prisma/client'
+import type { IntegrationLabel } from '../integrationLabel.js'
 
 // Thrown for expected, user-facing post-type validation/interaction failures
 // so routes can map them to a translated message instead of leaking
@@ -84,6 +85,9 @@ export interface PostTypeHandler {
       circleId: string | null
     }
     userId: string
+    // Set when an API token made the request. A handler that creates comments
+    // stores it on them with integrationColumns().
+    via: IntegrationLabel | null
     key: string
     value: unknown
   }): Promise<void>

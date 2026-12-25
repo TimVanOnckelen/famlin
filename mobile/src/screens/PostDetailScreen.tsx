@@ -63,6 +63,7 @@ import { usePickAndUploadMedia } from '@/hooks/usePickAndUploadMedia'
 import { PersonalImmichSharePicker } from '@/components/PersonalImmichPicker'
 import { usePersonalImmich } from '@/hooks/usePersonalImmich'
 import { useServerLimits } from '@/hooks/useServerInfo'
+import { withVia } from '@/utils/via'
 
 // Matches a trailing "@partial-name" at the end of the text being typed —
 // deliberately only the end, not anywhere in the string, since that's the
@@ -518,7 +519,7 @@ export function PostDetailScreen() {
                             time: formatRelativeDate(post.createdAt),
                           })
                         : formatRelativeDate(post.createdAt)}
-                      {post.editedAt ? ` · ${t('common.edited')}` : ''}
+                      {withVia(post.editedAt ? ` · ${t('common.edited')}` : '', post, t)}
                     </Text>
                   </View>
                   {canManagePost && !isEditingPost && (
@@ -1177,7 +1178,7 @@ function CommentBody({
       <View style={styles.commentMetaRow}>
         <Text style={styles.commentTime}>
           {formatRelativeDate(comment.createdAt)}
-          {comment.editedAt ? ` · ${t('common.edited')}` : ''}
+          {withVia(comment.editedAt ? ` · ${t('common.edited')}` : '', comment, t)}
         </Text>
         {attachmentUrls.length > 1 && (
           <Text style={styles.commentTime}>{t('postDetail.photoCount', { count: attachmentUrls.length })}</Text>

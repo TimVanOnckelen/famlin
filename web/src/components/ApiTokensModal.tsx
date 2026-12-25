@@ -18,6 +18,9 @@ export function ApiTokensModal({ onClose, isAdmin = false }: { onClose: () => vo
   // Admin rights are opt-in per token: a script that only reads the feed
   // shouldn't be able to change server settings if its token leaks.
   const [adminAccess, setAdminAccess] = useState(false)
+  const [readOnly, setReadOnly] = useState(false)
+  // What relatives see on the token's posts; `name` is only for the owner.
+  const [publicName, setPublicName] = useState('')
   // The secret of the token created in this modal session — the only time
   // it's ever visible, so it stays on screen until the modal closes.
   const [createdToken, setCreatedToken] = useState<CreatedApiToken | null>(null)
@@ -29,12 +32,20 @@ export function ApiTokensModal({ onClose, isAdmin = false }: { onClose: () => vo
 
   const createMutation = useMutation({
     mutationFn: () =>
-      createApiToken({ name: name.trim(), expiresInDays, ...(isAdmin && adminAccess ? { adminAccess: true } : {}) }),
+      createApiToken({
+        name: name.trim(),
+        expiresInDays,
+        ...(isAdmin && adminAccess ? { adminAccess: true } : {}),
+        // A read-only token never posts, so it has nothing to label.
+        ...(readOnly ? { readOnly: true } : publicName.trim() ? { publicName: publicName.trim() } : {}),
+      }),
     onSuccess: (token) => {
       setCreatedToken(token)
       resetCopied()
       setName('')
       setAdminAccess(false)
+      setReadOnly(false)
+      setPublicName('')
       queryClient.invalidateQueries({ queryKey: ['api-tokens'] })
     },
   })
@@ -109,12 +120,32 @@ export function ApiTokensModal({ onClose, isAdmin = false }: { onClose: () => vo
               <option value="365">{t('apiTokens.expiryDays', { count: 365 })}</option>
             </select>
           </label>
+          {!readOnly && (
+            <label className="field api-token-public-name-field">
+              <span className="field-label">{t('apiTokens.publicNameLabel')}</span>
+              <input
+                className="field-input"
+                value={publicName}
+                onChange={(e) => setPublicName(e.target.value)}
+                placeholder={t('apiTokens.publicNamePlaceholder')}
+                maxLength={50}
+              />
+              <span className="api-token-option-hint">{t('apiTokens.publicNameHint')}</span>
+            </label>
+          )}
+          <label className="api-token-option-field">
+            <input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} />
+            <span>
+              <span className="api-token-option-label">{t('apiTokens.readOnlyLabel')}</span>
+              <span className="api-token-option-hint">{t('apiTokens.readOnlyHint')}</span>
+            </span>
+          </label>
           {isAdmin && (
-            <label className="api-token-admin-field">
+            <label className="api-token-option-field">
               <input type="checkbox" checked={adminAccess} onChange={(e) => setAdminAccess(e.target.checked)} />
               <span>
-                <span className="api-token-admin-label">{t('apiTokens.adminAccessLabel')}</span>
-                <span className="api-token-admin-hint">{t('apiTokens.adminAccessHint')}</span>
+                <span className="api-token-option-label">{t('apiTokens.adminAccessLabel')}</span>
+                <span className="api-token-option-hint">{t('apiTokens.adminAccessHint')}</span>
               </span>
             </label>
           )}
@@ -135,8 +166,9 @@ export function ApiTokensModal({ onClose, isAdmin = false }: { onClose: () => vo
                 <div className="api-token-item-main">
                   <span className="api-token-item-name">{token.name}</span>
                   {token.adminAccess && (
-                    <span className="api-token-admin-badge">{t('apiTokens.adminAccessBadge')}</span>
+                    <span className="api-token-option-badge">{t('apiTokens.adminAccessBadge')}</span>
                   )}
+                  {token.readOnly && <span className="api-token-option-badge">{t('apiTokens.readOnlyBadge')}</span>}
                   <code className="api-token-item-preview">famlin_pat_{token.tokenPreview}…</code>
                 </div>
                 <div className="api-token-item-meta">
@@ -146,6 +178,7 @@ export function ApiTokensModal({ onClose, isAdmin = false }: { onClose: () => vo
                       ? t('apiTokens.lastUsed', { date: formatDate(token.lastUsedAt) })
                       : t('apiTokens.neverUsed')}
                   </span>
+                  {token.publicName && <span>{t('common.viaName', { name: token.publicName })}</span>}
                   {token.expiresAt && <span>{t('apiTokens.expires', { date: formatDate(token.expiresAt) })}</span>}
                 </div>
                 <button

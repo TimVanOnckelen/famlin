@@ -22,6 +22,7 @@ import { formatRelativeDate } from '@/utils/time'
 import { isVideoUrl } from '@/utils/media'
 import { paths } from '@/utils/routes'
 import { useMapConfig } from '@/hooks/useMapConfig'
+import { withVia } from '@/utils/via'
 import './PostCard.css'
 
 // The post's place, linked to openstreetmap.org (the same link the mobile
@@ -250,9 +251,11 @@ function DefaultPostCard({
     deleteMutation.mutate(undefined, { onSuccess: () => onDeleted?.() })
   }
 
-  const timeLine = `${formatRelativeDate(post.createdAt, i18n.language)}${
-    post.editedAt ? ` · ${t('common.edited')}` : ''
-  }`
+  const timeLine = withVia(
+    `${formatRelativeDate(post.createdAt, i18n.language)}${post.editedAt ? ` · ${t('common.edited')}` : ''}`,
+    post,
+    t
+  )
   // The timestamp is the post's permalink (/posts/:id) — the link people copy
   // to share a post, the same convention as most social feeds.
   const timeLink = (

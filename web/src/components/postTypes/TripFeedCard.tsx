@@ -9,6 +9,7 @@ import { CircleBadge } from '@/components/CircleBadge'
 import { UploadMedia } from '@/components/UploadMedia'
 import { formatTime } from '@/utils/time'
 import { currentTripDayNumber, formatTripDateRange } from '@/utils/trip'
+import { withVia } from '@/utils/via'
 import '../PostCard.css'
 import './TripFeedCard.css'
 
@@ -140,7 +141,7 @@ export function TripFeedCard({
             {trip.endDate && (
               <div className="trip-card-muted">
                 {t('feed.trip.authorDateRange', {
-                  author: post.author.name,
+                  author: withVia(post.author.name, post, t),
                   range: formatTripDateRange(t, i18n.language, trip.startDate, trip.endDate),
                 })}
               </div>
@@ -204,7 +205,7 @@ export function TripFeedCard({
             </div>
           )}
           <div className="trip-card-muted">
-            {t('feed.trip.stopsSoFar', { count: trip.stopCount, author: post.author.name })}
+            {t('feed.trip.stopsSoFar', { count: trip.stopCount, author: withVia(post.author.name, post, t) })}
           </div>
           {reactionRow}
         </div>

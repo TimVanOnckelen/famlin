@@ -32,6 +32,8 @@
     "close": "Fechar",
     "retry": "Tentar novamente",
     "edited": "editado",
+    "viaName": "via {{name}}",
+    "viaIntegration": "via uma integração",
     "back": "Voltar"
   },
   "login": {
@@ -283,6 +285,12 @@
     "adminAccessLabel": "Permitir acesso de administrador",
     "adminAccessHint": "Permite que este token altere as configurações do servidor, gerencie usuários e exporte tudo. Deixe desativado, a menos que um script realmente precise disso.",
     "adminAccessBadge": "Admin",
+    "publicNameLabel": "Nome mostrado à família",
+    "publicNamePlaceholder": "ex.: Assistente da família",
+    "publicNameHint": "As publicações e os comentários feitos com este token mostram “via” e este nome. Deixe vazio para “via uma integração”.",
+    "readOnlyLabel": "Somente leitura",
+    "readOnlyHint": "O token pode ler tudo o que você pode ler, mas não pode publicar, comentar, reagir nem alterar nada.",
+    "readOnlyBadge": "Somente leitura",
     "nameLabel": "Nome",
     "namePlaceholder": "ex.: Script da moldura digital",
     "expiryLabel": "Expira",

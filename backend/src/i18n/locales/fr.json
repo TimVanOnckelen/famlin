@@ -100,6 +100,7 @@
     "apiTokenSessionRequired": "Les jetons d'API ne peuvent être créés que depuis une session de connexion normale, pas avec un autre jeton d'API",
     "exportDownloadTokenInvalid": "Ce lien de téléchargement a expiré ou a déjà été utilisé. Relancez l'export.",
     "sessionRequired": "Cette action n'est possible que depuis une session de connexion normale, pas avec un jeton d'API",
+    "readOnlyToken": "Ce jeton d'API est en lecture seule",
     "apiTokenNotFound": "Jeton d'API introuvable",
     "mediaPersonLinkNotFound": "Association de personne introuvable",
     "mediaProviderLacksPeople": "Cette source de médias ne sait pas reconnaître les personnes",

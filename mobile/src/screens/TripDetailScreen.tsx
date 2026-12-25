@@ -35,6 +35,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { patchPostInCaches } from '@/utils/postCache'
 import { currentTripDayNumber, splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
 import { useKindPagedComments, PagedSection } from '@/hooks/useKindPagedComments'
+import { withVia } from '@/utils/via'
 
 export function TripDetailScreen() {
   const { t } = useTranslation()
@@ -389,7 +390,10 @@ function TripHeader({
           <View style={styles.authorRow}>
             <Avatar name={post.author.name} avatarUrl={post.author.avatarUrl} size={30} />
             <Text style={styles.authorRowText}>
-              {t('trip.detail.sinceLabel', { author: post.author.name, date: formatDayMonth(trip.startDate) })}
+              {t('trip.detail.sinceLabel', {
+                author: withVia(post.author.name, post, t),
+                date: formatDayMonth(trip.startDate),
+              })}
             </Text>
           </View>
         ) : (
@@ -511,7 +515,7 @@ function TripCommentRow({
       <Avatar name={comment.author.name} avatarUrl={comment.author.avatarUrl} size={28} />
       <View style={styles.tripCommentBody}>
         <Text style={styles.tripCommentText}>
-          <Text style={styles.tripCommentAuthor}>{comment.author.name}</Text> · {comment.content}
+          <Text style={styles.tripCommentAuthor}>{withVia(comment.author.name, comment, t)}</Text> · {comment.content}
         </Text>
         <View style={styles.tripCommentActions}>
           <TouchableOpacity onPress={onLike} style={styles.tripCommentLike}>
@@ -528,7 +532,7 @@ function TripCommentRow({
           <View key={reply.id} style={styles.tripCommentReply}>
             <Avatar name={reply.author.name} avatarUrl={reply.author.avatarUrl} size={22} />
             <Text style={styles.tripCommentText}>
-              <Text style={styles.tripCommentAuthor}>{reply.author.name}</Text> · {reply.content}
+              <Text style={styles.tripCommentAuthor}>{withVia(reply.author.name, reply, t)}</Text> · {reply.content}
             </Text>
           </View>
         ))}
@@ -611,11 +615,11 @@ function CheckinTimelineItem({
             : t('trip.detail.dayTimeLabel', { day: dayNumber, time: formatTime(comment.createdAt) })}
         </Text>
         {metadata && <Text style={styles.timelinePlace}>{metadata.place}</Text>}
-        {isCoTravelerCheckin && (
+        {(isCoTravelerCheckin || comment.via) && (
           <View style={styles.timelineAuthorRow}>
             <Avatar name={comment.author.name} avatarUrl={comment.author.avatarUrl} size={20} />
             <Text style={styles.timelineAuthorName} numberOfLines={1}>
-              {comment.author.name}
+              {withVia(comment.author.name, comment, t)}
             </Text>
           </View>
         )}
@@ -658,7 +662,7 @@ function CheckinTimelineItem({
               <View key={reply.id} style={styles.timelineReplyRow}>
                 <Avatar name={reply.author.name} avatarUrl={reply.author.avatarUrl} size={22} />
                 <Text style={styles.tripCommentText}>
-                  <Text style={styles.tripCommentAuthor}>{reply.author.name}</Text> · {reply.content}
+                  <Text style={styles.tripCommentAuthor}>{withVia(reply.author.name, reply, t)}</Text> · {reply.content}
                 </Text>
               </View>
             ))}

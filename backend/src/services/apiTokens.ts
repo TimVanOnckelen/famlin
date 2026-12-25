@@ -39,6 +39,9 @@ export function generateApiToken() {
 // created with adminAccess. Every admin check in the app reads
 // request.user.isAdmin, so a token without it is an ordinary member
 // everywhere — /api/admin and the moderation paths in member routes alike.
+//
+// `readOnly` must be enforced by the caller (see `authenticate` in
+// plugins/auth.ts); `via` labels what the token creates.
 export async function verifyApiToken(token: string) {
   if (!token.startsWith(API_TOKEN_PREFIX)) return null
 
@@ -54,5 +57,9 @@ export async function verifyApiToken(token: string) {
     prisma.apiToken.update({ where: { id: record.id }, data: { lastUsedAt: new Date() } }).catch(() => {})
   }
 
-  return { ...record.user, isAdmin: record.user.isAdmin && record.adminAccess }
+  return {
+    user: { ...record.user, isAdmin: record.user.isAdmin && record.adminAccess },
+    readOnly: record.readOnly,
+    via: { name: record.publicName },
+  }
 }

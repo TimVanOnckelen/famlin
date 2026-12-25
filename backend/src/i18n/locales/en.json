@@ -100,6 +100,7 @@
     "apiTokenSessionRequired": "API tokens can only be created from a normal login session, not with another API token",
     "exportDownloadTokenInvalid": "This download link has expired or was already used. Start the export again.",
     "sessionRequired": "This action can only be performed from a normal login session, not with an API token",
+    "readOnlyToken": "This API token is read-only",
     "apiTokenNotFound": "API token not found",
     "mediaPersonLinkNotFound": "Person mapping not found",
     "mediaProviderLacksPeople": "This media source doesn't support recognizing people",

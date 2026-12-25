@@ -19,6 +19,8 @@ export default async function apiTokenRoutes(fastify: FastifyInstance) {
         name: true,
         tokenPreview: true,
         adminAccess: true,
+        readOnly: true,
+        publicName: true,
         lastUsedAt: true,
         expiresAt: true,
         createdAt: true,
@@ -48,6 +50,8 @@ export default async function apiTokenRoutes(fastify: FastifyInstance) {
         tokenHash,
         tokenPreview,
         adminAccess: body.adminAccess ?? false,
+        readOnly: body.readOnly ?? false,
+        publicName: body.publicName || null,
         expiresAt: body.expiresInDays ? new Date(Date.now() + body.expiresInDays * 24 * 60 * 60 * 1000) : null,
       },
     })
@@ -59,6 +63,8 @@ export default async function apiTokenRoutes(fastify: FastifyInstance) {
       token,
       tokenPreview: created.tokenPreview,
       adminAccess: created.adminAccess,
+      readOnly: created.readOnly,
+      publicName: created.publicName,
       expiresAt: created.expiresAt,
       createdAt: created.createdAt,
     })

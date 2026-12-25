@@ -24,6 +24,7 @@ import { UploadMedia } from '@/components/UploadMedia'
 import { formatDayMonth, formatTime } from '@/utils/time'
 import { usePagedComments } from '@/hooks/usePagedComments'
 import { currentTripDayNumber, splitTripComments, sortCheckins, TripCheckinEntry } from '@/utils/trip'
+import { withVia } from '@/utils/via'
 import './TripDetailPage.css'
 
 // Trip journal, reactions and replies. Authors and companions can add
@@ -163,7 +164,7 @@ export function TripDetailPage({
             <Avatar name={post.author.name} avatarUrl={post.author.avatarUrl} size={30} />
             <span>
               {t('trip.detail.sinceLabel', {
-                author: post.author.name,
+                author: withVia(post.author.name, post, t),
                 date: formatDayMonth(trip.startDate, i18n.language),
               })}
             </span>
@@ -355,10 +356,10 @@ function CheckinTimelineItem({
         </div>
         {metadata && <div className="trip-timeline-place">{metadata.place}</div>}
 
-        {isCoTravelerCheckin && (
+        {(isCoTravelerCheckin || comment.via) && (
           <div className="trip-timeline-author-row">
             <Avatar name={comment.author.name} avatarUrl={comment.author.avatarUrl} size={20} />
-            <span className="trip-timeline-author-name">{comment.author.name}</span>
+            <span className="trip-timeline-author-name">{withVia(comment.author.name, comment, t)}</span>
           </div>
         )}
 
@@ -405,7 +406,8 @@ function CheckinTimelineItem({
               <div key={reply.id} className="trip-timeline-reply">
                 <Avatar name={reply.author.name} avatarUrl={reply.author.avatarUrl} size={22} />
                 <span>
-                  <span className="trip-timeline-reply-author">{reply.author.name}</span> {reply.content}
+                  <span className="trip-timeline-reply-author">{withVia(reply.author.name, reply, t)}</span>{' '}
+                  {reply.content}
                 </span>
               </div>
             ))}

@@ -257,3 +257,91 @@ describe('admin access', () => {
     }
   })
 })
+
+describe('read-only tokens', () => {
+  it('can read but is refused every mutating request', async () => {
+    const created = await createPat(sessionToken, { name: 'reader', readOnly: true })
+    expect(created.json().readOnly).toBe(true)
+    const headers = { authorization: `Bearer ${created.json().token}` }
+
+    const feed = await app.inject({ method: 'GET', url: `/api/posts?groupId=${groupId}`, headers })
+    expect(feed.statusCode).toBe(200)
+
+    const post = await prisma.post.create({ data: { authorId: member.id, groupId, content: 'untouched' } })
+    const attempts = [
+      { method: 'POST' as const, url: '/api/posts', payload: { groupId, content: 'nope' } },
+      { method: 'POST' as const, url: `/api/posts/${post.id}/comments`, payload: { content: 'nope' } },
+      { method: 'POST' as const, url: `/api/posts/${post.id}/like`, payload: {} },
+      { method: 'PATCH' as const, url: `/api/posts/${post.id}`, payload: { content: 'nope' } },
+      { method: 'PATCH' as const, url: '/api/auth/me', payload: { name: 'nope' } },
+      { method: 'DELETE' as const, url: `/api/posts/${post.id}` },
+    ]
+    for (const attempt of attempts) {
+      const res = await app.inject({ ...attempt, headers })
+      expect(res.statusCode, `${attempt.method} ${attempt.url}`).toBe(403)
+      expect(res.json().code).toBe('readOnlyToken')
+    }
+    expect((await prisma.post.findUniqueOrThrow({ where: { id: post.id } })).content).toBe('untouched')
+  })
+
+  it('is off by default', async () => {
+    expect((await createPat(sessionToken)).json()).toMatchObject({ readOnly: false, publicName: null })
+  })
+})
+
+describe('the "via" label', () => {
+  const call = (token: string, method: 'GET' | 'POST', url: string, payload?: Record<string, unknown>) =>
+    app.inject({ method, url, headers: { authorization: `Bearer ${token}` }, payload })
+
+  it('marks posts and comments made with a token, and nothing a session makes', async () => {
+    const named = (await createPat(sessionToken, { name: 'secret nickname', publicName: ' Family assistant ' })).json()
+    const unnamed = (await createPat(sessionToken, { name: 'secret nickname' })).json()
+
+    const post = await call(named.token, 'POST', '/api/posts', { groupId, content: 'hi' })
+    expect(post.json().via).toEqual({ name: 'Family assistant' })
+    const generic = await call(unnamed.token, 'POST', '/api/posts', { groupId, content: 'hi' })
+    expect(generic.json().via).toEqual({ name: null })
+    const own = await call(sessionToken, 'POST', '/api/posts', { groupId, content: 'hi' })
+    expect(own.json().via).toBeNull()
+
+    const commentsUrl = `/api/posts/${own.json().id}/comments`
+    expect((await call(named.token, 'POST', commentsUrl, { content: 'yo' })).json().via).toEqual({
+      name: 'Family assistant',
+    })
+    expect((await call(sessionToken, 'POST', commentsUrl, { content: 'yo' })).json().via).toBeNull()
+
+    // The label outlives the token, and the private token name never shows.
+    await prisma.apiToken.deleteMany({ where: { id: named.id } })
+    const read = await call(sessionToken, 'GET', `/api/posts/${post.json().id}`)
+    expect(read.json().via).toEqual({ name: 'Family assistant' })
+    expect(read.json()).not.toHaveProperty('viaIntegration')
+    const thread = await call(sessionToken, 'GET', commentsUrl)
+    expect(thread.json().map((c: { via: unknown }) => c.via)).toEqual([{ name: 'Family assistant' }, null])
+    expect(read.body + thread.body).not.toContain('secret nickname')
+  })
+
+  it('marks every copy of a cross-post and the comments post types create', async () => {
+    await prisma.groupMember.create({ data: { groupId: otherGroupId, userId: member.id } })
+    try {
+      const { token } = (await createPat(sessionToken, { name: 't', publicName: 'Bot' })).json()
+      const trip = await call(token, 'POST', '/api/posts', {
+        groupIds: [groupId, otherGroupId],
+        type: 'TRIP',
+        typeData: { title: 'Ghent', startDate: '2026-01-01' },
+      })
+      expect(trip.statusCode).toBe(200)
+      const copies = await prisma.post.findMany({ where: { authorId: member.id, type: 'TRIP' } })
+      expect(copies.map((c) => c.viaIntegrationName)).toEqual(['Bot', 'Bot'])
+
+      const checkin = await call(token, 'POST', `/api/posts/${trip.json().id}/interactions`, {
+        key: 'checkin',
+        value: { place: 'Korenmarkt' },
+      })
+      expect(checkin.statusCode).toBe(200)
+      const comments = await prisma.comment.findMany({ where: { postId: { in: copies.map((c) => c.id) } } })
+      expect(comments.map((c) => c.viaIntegrationName)).toEqual(['Bot', 'Bot'])
+    } finally {
+      await prisma.groupMember.deleteMany({ where: { groupId: otherGroupId, userId: member.id } })
+    }
+  })
+})

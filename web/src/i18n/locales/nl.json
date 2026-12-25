@@ -32,6 +32,8 @@
     "close": "Sluiten",
     "retry": "Opnieuw proberen",
     "edited": "bewerkt",
+    "viaName": "via {{name}}",
+    "viaIntegration": "via een integratie",
     "back": "Terug"
   },
   "login": {
@@ -283,6 +285,12 @@
     "adminAccessLabel": "Beheerderstoegang toestaan",
     "adminAccessHint": "Hiermee kan dit token serverinstellingen wijzigen, gebruikers beheren en alles exporteren. Laat dit uit, tenzij een script het echt nodig heeft.",
     "adminAccessBadge": "Beheerder",
+    "publicNameLabel": "Naam die de familie ziet",
+    "publicNamePlaceholder": "bijv. Familie-assistent",
+    "publicNameHint": "Bij berichten en reacties die met dit token zijn geplaatst, staat “via” met deze naam. Laat leeg voor “via een integratie”.",
+    "readOnlyLabel": "Alleen lezen",
+    "readOnlyHint": "Het token kan alles lezen wat jij kunt lezen, maar niets plaatsen, erop reageren of wijzigen.",
+    "readOnlyBadge": "Alleen lezen",
     "nameLabel": "Naam",
     "namePlaceholder": "bijv. Fotolijst-script",
     "expiryLabel": "Verloopt",

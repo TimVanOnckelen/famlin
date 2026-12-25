@@ -1081,6 +1081,19 @@ paths:
                     Let the token use its owner's admin rights. Only an admin
                     may set this (`403` otherwise). Without it the token acts
                     as an ordinary member, even when its owner is an admin.
+                readOnly:
+                  type: boolean
+                  default: false
+                  description: |
+                    Limit the token to reading: every request other than
+                    `GET`/`HEAD` returns `403` with `code: "readOnlyToken"`.
+                publicName:
+                  type: string
+                  maxLength: 50
+                  example: Family assistant
+                  description: |
+                    What the family sees as "via ..." on posts and comments the
+                    token creates. Empty or omitted shows a generic label.
       responses:
         '201':
           description: The created token, including its secret (shown only here)
@@ -7849,6 +7862,8 @@ components:
           type: string
           format: date-time
           nullable: true
+        via:
+          $ref: '#/components/schemas/IntegrationLabel'
         commentCount: { type: integer }
         likeCount: { type: integer }
         likedByMe: { type: boolean }
@@ -8164,6 +8179,8 @@ components:
           type: string
           format: date-time
           nullable: true
+        via:
+          $ref: '#/components/schemas/IntegrationLabel'
         likeCount: { type: integer }
         likedByMe: { type: boolean }
         myReaction:
@@ -8541,6 +8558,20 @@ components:
           type: boolean
           description: True when unpinning an expired Highlight deleted it.
 
+    IntegrationLabel:
+      type: object
+      nullable: true
+      description: |
+        Set when this was created with an API token, so clients can show
+        "via ..."; `null` when the member created it themselves. Kept after the
+        token is revoked.
+      properties:
+        name:
+          type: string
+          nullable: true
+          description: The token's `publicName`, or `null` when it has none.
+          example: Family assistant
+
     ApiToken:
       type: object
       properties:
@@ -8555,6 +8586,15 @@ components:
           description: |
             Whether the token may use its owner's admin rights. `false` means
             it acts as an ordinary member, even when its owner is an admin.
+        readOnly:
+          type: boolean
+          description: Whether the token can only read.
+        publicName:
+          type: string
+          nullable: true
+          description: |
+            Shown to the family on what the token posts; `name` is only ever
+            visible to you.
         lastUsedAt:
           type: string
           format: date-time

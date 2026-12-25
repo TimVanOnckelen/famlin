@@ -102,6 +102,13 @@ model ApiToken {
   // verifyApiToken), so a leaked script token can't reach /api/admin or
   // moderate content. Only an admin can create a token with it.
   adminAccess  Boolean   @default(false)
+  // Limits the token to GET/HEAD requests, enforced for every route in
+  // plugins/auth.ts.
+  readOnly     Boolean   @default(false)
+  // What the family sees as "via <publicName>" on posts and comments the
+  // token creates. null = a generic label. Separate from `name`, which only
+  // the owner ever sees.
+  publicName   String?
   createdAt    DateTime  @default(now())
 
   @@index([userId])
@@ -239,6 +246,11 @@ model Post {
   // Unique per author and group, so cross-post siblings share it. Never
   // serialized; null for posts created without one.
   idempotencyKey      String?
+  // True when an API token created this post rather than a signed-in member;
+  // the name is a snapshot of ApiToken.publicName, so the label outlives the
+  // token. Serialized as `via` (services/integrationLabel.ts).
+  viaIntegration      Boolean              @default(false)
+  viaIntegrationName  String?
   // Per-user state for this post's type (poll votes today; RSVPs, etc.
   // later) — a generic, handler-owned table rather than one column per
   // feature. Never included in postInclude (routes/posts.ts) or serialized
@@ -277,14 +289,14 @@ model PostInteraction {
 }
 
 model Comment {
-  id             String    @id @default(cuid())
-  postId         String
-  post           Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
-  authorId       String
-  author         User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  id                 String    @id @default(cuid())
+  postId             String
+  post               Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId           String
+  author             User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
   // Set when the comment is pinned to one photo/video in the post's
   // uploadedAssetUrls rather than the post as a whole (null = post-level).
-  assetUrl       String?
+  assetUrl           String?
   // Photos/videos the commenter uploaded as part of this comment itself
   // (/uploads/ paths, like Post.uploadedAssetUrls) — distinct from assetUrl,
   // which instead points at an existing asset on the post.
@@ -293,9 +305,9 @@ model Comment {
   // attachmentUrls[0] on every write so already-installed clients (which only
   // know that field) keep rendering the first photo of a multi-photo comment.
   // Read attachmentUrls; write both.
-  attachmentUrl  String?
-  attachmentUrls String[]  @default([])
-  content        String
+  attachmentUrl      String?
+  attachmentUrls     String[]  @default([])
+  content            String
   // Handler-owned, type-specific payload for a comment created BY a post-type
   // handler rather than the plain comments route — e.g. a TRIP post's
   // check-ins (services/postTypes/trip.ts): {kind: 'trip_checkin', place,
@@ -304,13 +316,16 @@ model Comment {
   // createCommentBodySchema) — only a post-type handler writes it, so
   // metadata.kind is a trustworthy discriminator for "this comment is really
   // a type-specific interaction, not user-authored prose."
-  metadata       Json?
-  createdAt      DateTime  @default(now())
-  editedAt       DateTime?
-  parentId       String?
-  parent         Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies        Comment[] @relation("CommentReplies")
-  likes          Like[]
+  metadata           Json?
+  // Created with an API token, see Post.viaIntegration.
+  viaIntegration     Boolean   @default(false)
+  viaIntegrationName String?
+  createdAt          DateTime  @default(now())
+  editedAt           DateTime?
+  parentId           String?
+  parent             Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies            Comment[] @relation("CommentReplies")
+  likes              Like[]
 
   @@index([postId, createdAt])
   @@index([parentId])

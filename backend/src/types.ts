@@ -377,6 +377,11 @@ export const createApiTokenBodySchema = z.object({
   // Lets the token use its owner's admin rights. Off by default, and only an
   // admin may turn it on — see ApiToken.adminAccess in schema.prisma.
   adminAccess: z.boolean().optional(),
+  // Limits the token to reading, on every route.
+  readOnly: z.boolean().optional(),
+  // Shown to the family as "via <publicName>" on posts and comments the token
+  // creates; empty or omitted = a generic label.
+  publicName: z.string().trim().max(50).optional(),
 })
 
 export const updateNotificationBodySchema = z.object({

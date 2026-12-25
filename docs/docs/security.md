@@ -69,6 +69,8 @@ Personal API tokens for scripts and integrations are deliberately **not** revoke
 - Can have an expiry date and can be revoked individually with immediate effect
 - Have no more permissions than the account that created them
 - Do not carry admin rights unless an admin chose **Allow admin access** when creating the token. A token without it acts as an ordinary member, so a leaked script token cannot change server settings, manage users or export everything. Tokens that already existed when this option was added keep their admin rights; revoke and recreate them to narrow that.
+- Can be made **read-only** when created. The server then refuses every change the token attempts, on every route. Prefer this for scripts that only read, and for AI assistants: family posts and comments are text an assistant might follow as instructions, and a read-only token can't act on them. It can still pass on what it reads.
+- Leave a visible trace: posts and comments created with a token show "via ..." to the family. Reactions, votes, chat messages, stories and edits made with a token are not labelled.
 - Cannot be used to create more tokens
 - Are deleted together with their user
 

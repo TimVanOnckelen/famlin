@@ -1,6 +1,7 @@
 import type { Prisma, ReactionType } from '@prisma/client'
 import { prisma } from '../db.js'
 import { summarizeReactions } from './reactions.js'
+import { withIntegrationLabel } from './integrationLabel.js'
 import { handlerCommentSiblingKey } from './postTypes/registry.js'
 
 // Shared response shape for a comment — mirrors services/posts.ts shapePost.
@@ -8,12 +9,14 @@ export function shapeComment<
   T extends {
     _count: { likes: number }
     likes: { type: ReactionType; userId: string }[]
+    viaIntegration: boolean
+    viaIntegrationName: string | null
   },
 >(comment: T, userId: string) {
   const { _count, likes, ...rest } = comment
   const { counts, myReaction } = summarizeReactions(likes, userId)
   return {
-    ...rest,
+    ...withIntegrationLabel(rest),
     likeCount: _count.likes,
     likedByMe: myReaction !== null,
     myReaction,
