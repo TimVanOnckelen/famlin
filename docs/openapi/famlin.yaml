@@ -1149,6 +1149,7 @@ paths:
               schema:
                 type: object
         '202': { description: A notification was accepted; no body }
+        '400': { description: Not a valid JSON-RPC message, or a batch (not supported) }
         '401': { description: Missing, invalid, expired or revoked token }
         '403':
           description: >-

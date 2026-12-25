@@ -5,8 +5,8 @@ import type { FastifyRequest } from 'fastify'
 // and circle checks, the read-only modes, rate limits and validation are then
 // the REST API's own, and can't drift from it.
 
-// A failure the assistant may read: a refusal from the REST API (already
-// translated and safe) or a tool's own message. Anything else is logged and
+// A failure the assistant may read: a refusal from the REST API (in
+// English and safe) or a tool's own message. Anything else is logged and
 // reported as a generic failure, see tools.ts.
 export class McpToolError extends Error {}
 
@@ -24,7 +24,9 @@ export function createRestClient(request: FastifyRequest): RestClient {
       query,
       headers: {
         authorization: request.headers.authorization,
-        ...(request.headers['accept-language'] ? { 'accept-language': request.headers['accept-language'] } : {}),
+        // Tool answers are English only. A translated refusal would also tell a
+        // missing post apart from a hidden one (loadPost in tools.ts).
+        'accept-language': 'en',
       },
       // Rate limits are per address: without this every assistant would share
       // the in-process default, 127.0.0.1.

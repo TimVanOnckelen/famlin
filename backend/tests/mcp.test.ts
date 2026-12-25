@@ -39,13 +39,14 @@ async function makeToken(userId: string, data: { readOnly?: boolean; adminAccess
   return token
 }
 
-function rpc(bearer: string | undefined, body: unknown, on = app) {
+function rpc(bearer: string | undefined, body: unknown, on = app, language?: string) {
   return on.inject({
     method: 'POST',
     url: '/api/mcp',
     headers: {
       ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
       accept: 'application/json, text/event-stream',
+      ...(language ? { 'accept-language': language } : {}),
     },
     payload: body as object,
   })
@@ -154,6 +155,34 @@ describe('who may connect', () => {
     await updateSettings({ mcpEnabled: true })
     expect(res.statusCode).toBe(403)
     expect(res.json().code).toBe('mcpDisabled')
+  })
+
+  it('stays off when an admin saves other settings, and only an admin can turn it on', async () => {
+    await updateSettings({ mcpEnabled: false })
+    const patch = async (userId: string, payload: object) => {
+      const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
+      return app.inject({
+        method: 'PATCH',
+        url: '/api/admin/settings',
+        headers: { authorization: `Bearer ${createUserToken(user)}` },
+        payload,
+      })
+    }
+    expect((await patch(anna.id, { updateCheckEnabled: true })).statusCode).toBe(200)
+    expect((await rpc(token, list)).statusCode).toBe(403)
+    expect((await patch(bram.id, { mcpEnabled: true })).statusCode).toBe(403)
+    expect((await rpc(token, list)).statusCode).toBe(403)
+    expect((await patch(anna.id, { mcpEnabled: true })).statusCode).toBe(200)
+    expect((await rpc(token, list)).statusCode).toBe(200)
+  })
+
+  it('refuses a batch instead of waiting for a request it cancels', async () => {
+    const res = await rpc(token, [
+      { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'me', arguments: {} } },
+      { jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 1 } },
+    ])
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error.code).toBe(-32600)
   })
 
   it('is off on a new server', async () => {
@@ -311,6 +340,19 @@ describe('gift lists stay hidden', () => {
     }
   })
 
+  it('by id, also for a client in another language', async () => {
+    const answer = async (post_id: string) =>
+      (
+        await rpc(
+          token,
+          { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_post', arguments: { post_id } } },
+          app,
+          'nl'
+        )
+      ).json().result
+    expect(await answer(giftPost.id)).toEqual(await answer('nope'))
+  })
+
   it('in photos, also through another post', async () => {
     expect((await call('view_photo', { post_id: giftPost.id, url: giftPhoto })).isError).toBe(true)
     expect((await call('view_photo', { post_id: familyPost.id, url: giftPhoto })).isError).toBe(true)
@@ -321,7 +363,6 @@ describe('gift lists stay hidden', () => {
       prisma.notification.create({ data: { userId: anna.id, type, relatedPostId, message, readAt } })
     await add('new_post', familyPost.id, 'family post')
     await add('new_post', circlePost.id, 'circle post')
-    await add('new_story', null, 'a story')
     await add('new_post', familyPost.id, 'already read', new Date())
     await add('new_comment', giftPost.id, 'LEAK comment on gift list')
     await add('gift_draw', giftPost.id, 'LEAK draw')
@@ -331,18 +372,69 @@ describe('gift lists stay hidden', () => {
     await add('new_post', hiddenPost.id, 'LEAK circle left since')
     await add('story_reply', null, 'LEAK private reply')
     await add('new_chat_message', null, 'LEAK chat')
+    await add('new_story', null, 'LEAK story that is gone')
+    await add('new_media_assets', null, 'LEAK album that cannot be checked')
 
     const { notifications } = await data('unread_notifications')
-    expect(notifications.map((n: { message: string }) => n.message).sort()).toEqual([
-      'a story',
-      'circle post',
-      'family post',
-    ])
+    expect(notifications.map((n: { message: string }) => n.message).sort()).toEqual(['circle post', 'family post'])
     expect(notifications.find((n: { message: string }) => n.message === 'circle post')).toMatchObject({
       circleOnly: true,
       circle: 'Grandparents',
     })
-    expect(await prisma.notification.count({ where: { userId: anna.id, readAt: null } })).toBe(10)
+    expect(await prisma.notification.count({ where: { userId: anna.id, readAt: null } })).toBe(11)
+  })
+})
+
+describe('unread notifications', () => {
+  it('checks and marks the story they are about', async () => {
+    const circleId = async (name: string) => (await prisma.circle.findFirstOrThrow({ where: { name } })).id
+    const add = async (message: string, type: string, story: object = {}) => {
+      const { id } = await prisma.story.create({
+        data: {
+          groupId: FAMILY,
+          authorId: bram.id,
+          imageUrl: photo,
+          expiresAt: new Date(Date.now() + 3_600_000),
+          ...story,
+        },
+      })
+      await prisma.notification.create({ data: { userId: anna.id, type, relatedStoryId: id, message } })
+    }
+    await add('family story', 'new_story')
+    await add('circle story', 'new_story', { circleId: await circleId('Grandparents') })
+    await add('LEAK other circle', 'new_story', { circleId: await circleId('Without Anna') })
+    await add('LEAK other family', 'new_story', { groupId: OTHER })
+    await add('LEAK expired', 'new_story', { expiresAt: new Date(0) })
+    await add('LEAK private reply', 'story_reply')
+
+    const { notifications, hasMore } = await data('unread_notifications')
+    const stories = notifications.filter((n: { type: string }) => /story/.test(n.type))
+    expect(stories.map((n: { message: string }) => n.message).sort()).toEqual(['circle story', 'family story'])
+    expect(stories.find((n: { message: string }) => n.message === 'circle story')).toMatchObject({
+      circleOnly: true,
+      circle: 'Grandparents',
+    })
+    expect(stories.find((n: { message: string }) => n.message === 'family story').circleOnly).toBe(false)
+    expect(hasMore).toBe(false)
+  })
+
+  it('finds one behind many newer hidden ones, and says when there are more', async () => {
+    await prisma.notification.deleteMany({ where: { userId: anna.id } })
+    const many = (count: number, extra: object) =>
+      prisma.notification.createMany({
+        data: Array.from({ length: count }, () => ({ userId: anna.id, message: 'x', ...extra }) as never),
+      })
+    await many(1, { type: 'new_comment', relatedPostId: familyPost.id, createdAt: new Date(0) })
+    await many(120, { type: 'new_chat_message' })
+    expect(await data('unread_notifications')).toMatchObject({
+      notifications: [{ postId: familyPost.id }],
+      hasMore: false,
+    })
+
+    await many(100, { type: 'new_comment', relatedPostId: familyPost.id })
+    const page = await data('unread_notifications')
+    expect(page.notifications).toHaveLength(100)
+    expect(page.hasMore).toBe(true)
   })
 })
 
