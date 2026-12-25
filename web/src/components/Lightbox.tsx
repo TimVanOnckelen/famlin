@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { getUploadUrl } from '@famlin/api-client'
 import { UploadMedia } from '@/components/UploadMedia'
@@ -36,8 +37,21 @@ export function Lightbox({
     return () => window.removeEventListener('keydown', onKey)
   }, [assetUrls.length, onClose])
 
-  return (
-    <div className="lightbox" onClick={onClose} role="dialog" aria-modal>
+  // Rendered into <body>: an ancestor with a transform (every virtualized feed
+  // row has one) would otherwise become the containing block of this
+  // position:fixed overlay and confine it to the post card (issue #669).
+  // React events still bubble through a portal to the component's ancestors,
+  // so the backdrop click is stopped here or it would also open the post.
+  return createPortal(
+    <div
+      className="lightbox"
+      onClick={(e) => {
+        e.stopPropagation()
+        onClose()
+      }}
+      role="dialog"
+      aria-modal
+    >
       {index > 0 && (
         <button
           className="lightbox-nav lightbox-prev"
@@ -79,6 +93,7 @@ export function Lightbox({
           )}
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   )
 }

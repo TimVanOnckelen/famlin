@@ -191,18 +191,18 @@ it('pauses an ordinary video when another player starts', async () => {
 it('starts each lightbox video explicitly and stops the previous video when switching or closing', async () => {
   const next = url.replace('11111111', '22222222')
   vi.mocked(fetchUploadProcessing).mockResolvedValue({ status: 'ready', url, thumbnailUrl: null })
-  const { container, unmount } = renderWithQueryClient(
-    <Lightbox assetUrls={[url, next]} initialIndex={0} onClose={() => {}} />
-  )
+  const { unmount } = renderWithQueryClient(<Lightbox assetUrls={[url, next]} initialIndex={0} onClose={() => {}} />)
   await waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalled())
-  const first = container.querySelector('video')!
+  const first = document.body.querySelector('.lightbox video')!
   vi.mocked(HTMLMediaElement.prototype.play).mockClear()
   vi.mocked(HTMLMediaElement.prototype.pause).mockClear()
   await userEvent.click(screen.getByRole('button', { name: '›' }))
-  await waitFor(() => expect(container.querySelector('video')).toHaveAttribute('src', getUploadUrl(next)))
+  await waitFor(() => expect(document.body.querySelector('.lightbox video')).toHaveAttribute('src', getUploadUrl(next)))
   expect(vi.mocked(HTMLMediaElement.prototype.pause).mock.instances).toContain(first)
-  expect(vi.mocked(HTMLMediaElement.prototype.play).mock.instances).toContain(container.querySelector('video'))
-  const second = container.querySelector('video')!
+  expect(vi.mocked(HTMLMediaElement.prototype.play).mock.instances).toContain(
+    document.body.querySelector('.lightbox video')
+  )
+  const second = document.body.querySelector('.lightbox video')!
   unmount()
   expect(vi.mocked(HTMLMediaElement.prototype.pause).mock.instances).toContain(second)
 })
@@ -210,7 +210,27 @@ it('starts each lightbox video explicitly and stops the previous video when swit
 it('retries lightbox autoplay muted when the browser blocks sound', async () => {
   vi.mocked(fetchUploadProcessing).mockResolvedValue({ status: 'ready', url, thumbnailUrl: null })
   vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new DOMException('Blocked', 'NotAllowedError'))
-  const { container } = renderWithQueryClient(<Lightbox assetUrls={[url]} initialIndex={0} onClose={() => {}} />)
+  renderWithQueryClient(<Lightbox assetUrls={[url]} initialIndex={0} onClose={() => {}} />)
   await waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2))
-  expect(container.querySelector('video')!.muted).toBe(true)
+  expect(document.body.querySelector<HTMLVideoElement>('.lightbox video')!.muted).toBe(true)
+})
+
+it('opens over the whole page and keeps a backdrop click from reaching the card behind it (issue #669)', async () => {
+  const user = userEvent.setup()
+  const onCardClick = vi.fn()
+  vi.mocked(fetchUploadProcessing).mockResolvedValue({ status: 'ready', url: '/uploads/photo.jpg', thumbnailUrl: null })
+  // The feed wraps each card in a transformed, clickable row.
+  const { container } = renderWithQueryClient(
+    <div style={{ transform: 'translateY(10px)' }} onClick={onCardClick}>
+      <PostCard post={makePost({ uploadedAssetUrls: ['/uploads/photo.jpg'] })} />
+    </div>
+  )
+  await user.click(container.querySelector<HTMLElement>('.post-hero .shimmer-frame')!)
+  const dialog = await screen.findByRole('dialog')
+  expect(dialog.parentElement).toBe(document.body)
+  // Opening it is the feed row's business (it ignores photo clicks itself).
+  onCardClick.mockClear()
+  await user.click(dialog)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(onCardClick).not.toHaveBeenCalled()
 })

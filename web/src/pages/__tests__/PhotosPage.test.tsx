@@ -273,7 +273,7 @@ it('uses video posters and Live Photo controls for uploaded media, then autoplay
   expect(container.querySelector('.live-photo video')).not.toHaveAttribute('src')
   expect(play).not.toHaveBeenCalled()
   await userEvent.click(screen.getAllByRole('button', { name: 'Open photo' })[1])
-  const lightbox = container.querySelector<HTMLElement>('.lightbox')!
+  const lightbox = document.body.querySelector<HTMLElement>('.lightbox')!
   await within(lightbox).findByRole('button', { name: 'Pause Live Photo' })
   await waitFor(() =>
     expect(lightbox.querySelector('video')).toHaveAttribute('src', `http://localhost:3000${motionUrl}`)
