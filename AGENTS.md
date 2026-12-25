@@ -64,7 +64,7 @@ Because that `file:` dependency is a symlink, tsc and Metro resolve the package'
 - `npm run build:ios` / `build:android` — EAS builds.
 
 **Docs site** (`cd docs`)
-- `npm start` — Docusaurus dev server · `npm run build` — static build to `docs/build/` (also regenerates the API reference first) · `npm run typecheck`.
+- `npm start` — Docusaurus dev server · `npm run build` — static build to `docs/build/` (also regenerates the API reference first, and writes the search index with Pagefind afterwards: `pagefind.yml`, UI in `src/theme/SearchBar`, in-browser, no search service; absent under `npm start`, so test search with `npm run build && npm run serve`. Don't use a cheerio-based search plugin: it breaks on the `domutils` override) · `npm run typecheck`.
 - `npm run gen-api-docs` / `clean-api-docs` — (re)generate `developers/api-reference/` from `docs/openapi/famlin.yaml` (docusaurus-plugin-openapi-docs). The generated MDX + `sidebar.ts` are committed (sidebars-developers.ts imports the sidebar at config-load time, so a fresh checkout must have them), but never hand-edited — edit the spec and regenerate. `npm run build` runs clean+gen automatically; a bare `gen-api-docs` won't overwrite existing files, so run `clean-api-docs` first when regenerating manually.
 
 **Web** (`cd web`, or `npm run dev:web`/`build:web`/`watch:web` from the root)

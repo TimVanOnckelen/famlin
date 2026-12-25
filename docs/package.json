@@ -7,7 +7,7 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
-    "build": "docusaurus clean-api-docs all && docusaurus gen-api-docs all && docusaurus build",
+    "build": "docusaurus clean-api-docs all && docusaurus gen-api-docs all && docusaurus build && pagefind",
     "gen-api-docs": "docusaurus gen-api-docs all",
     "clean-api-docs": "docusaurus clean-api-docs all",
     "swizzle": "docusaurus swizzle",
@@ -36,6 +36,8 @@
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "pagefind": "^1.6.0",
     "typescript": "~7.1.2"
   },
   "browserslist": {

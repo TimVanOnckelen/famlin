@@ -24,6 +24,15 @@ yarn build
 
 This command generates static content into the `build` directory and can be served using any static contents hosting service.
 
+## Search
+
+The search box in the navbar uses [Pagefind](https://pagefind.app). The build
+writes its index to `build/pagefind/` after Docusaurus finishes, and searching
+happens in the reader's browser, so no search service is involved. The index
+does not exist under the development server; to try search locally, run the
+build and then `npm run serve`. `pagefind.yml` lists the page chrome that is
+left out of the index, and the search box itself is `src/theme/SearchBar`.
+
 ## Deployment
 
 Using SSH:
