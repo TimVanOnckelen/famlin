@@ -1,0 +1,83 @@
+.button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-emphasis-700);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-emphasis-900);
+}
+
+.key {
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10vh 1rem 1rem;
+  background: rgba(15, 34, 42, 0.55);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 44rem;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--ifm-background-surface-color);
+  box-shadow: var(--ifm-global-shadow-tl);
+
+  /* Pagefind's default UI, in the docs theme (light and dark). */
+  --pagefind-ui-primary: var(--ifm-color-primary);
+  --pagefind-ui-text: var(--ifm-font-color-base);
+  --pagefind-ui-background: var(--ifm-background-surface-color);
+  --pagefind-ui-border: var(--ifm-color-emphasis-300);
+  --pagefind-ui-tag: var(--ifm-color-emphasis-200);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 0.75rem;
+  --pagefind-ui-font: var(--ifm-font-family-base);
+  --pagefind-ui-scale: 0.85;
+}
+
+.dialog :global(.pagefind-ui) mark {
+  background: color-mix(in srgb, var(--ifm-color-primary) 22%, transparent);
+  color: inherit;
+  border-radius: 0.2rem;
+}
+
+.unavailable {
+  margin: 0.5rem;
+}
+
+@media (max-width: 996px) {
+  .label,
+  .key {
+    display: none;
+  }
+
+  .button {
+    padding: 0 0.6rem;
+  }
+
+  .overlay {
+    padding-top: 1rem;
+  }
+}

@@ -1,0 +1,12 @@
+# Search index for the docs site, built by `npm run build` after Docusaurus
+# (see src/theme/SearchBar). Only the page content is indexed, not the chrome.
+site: build
+exclude_selectors:
+  - '[aria-label="Skip to main content"]'
+  - '.navbar'
+  - '.theme-doc-sidebar-container'
+  - '.theme-doc-breadcrumbs'
+  - '.table-of-contents'
+  - '.pagination-nav'
+  - '.theme-doc-footer'
+  - 'footer'
