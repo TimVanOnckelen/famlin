@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.15.0](https://github.com/TimVanOnckelen/famlin/compare/v0.14.0...v0.15.0) (2026-12-25)
+
+
+### Features
+
+* **docs:** add search to the docs site ([795a0f2](https://github.com/TimVanOnckelen/famlin/commit/795a0f2c8d57ee25bbc54c0757c83df4fb987dd2))
+* let AI assistants read Famlin over MCP ([#665](https://github.com/TimVanOnckelen/famlin/issues/665)) ([482c888](https://github.com/TimVanOnckelen/famlin/commit/482c888c5f7831685817ce95f61c2190519b144e))
+* let members connect their own Immich account ([#660](https://github.com/TimVanOnckelen/famlin/issues/660)) ([c69f6c4](https://github.com/TimVanOnckelen/famlin/commit/c69f6c4211346617dcab394cee5ab086d1ad67d9))
+* **mobile:** send waiting posts in the background ([dc38ea4](https://github.com/TimVanOnckelen/famlin/commit/dc38ea42722176f2e10752bc17e750acd335f58d))
+* read-only API tokens and a "via" label on what tokens post ([#665](https://github.com/TimVanOnckelen/famlin/issues/665)) ([54ac346](https://github.com/TimVanOnckelen/famlin/commit/54ac346da247e985799dc37701021e99b3706d26))
+
+
+### Bug Fixes
+
+* address the security and functional reviews of the MCP endpoint ([#665](https://github.com/TimVanOnckelen/famlin/issues/665)) ([0a7af80](https://github.com/TimVanOnckelen/famlin/commit/0a7af803387adc233a6c9f4a5775c223e327a3da))
+* **deps:** override vulnerable packages in mobile and docs ([47cde06](https://github.com/TimVanOnckelen/famlin/commit/47cde063387bbbddd46cc37f77f11ff283b0cde7))
+* **deps:** update vulnerable mysql2 and semver ([49f76e9](https://github.com/TimVanOnckelen/famlin/commit/49f76e9c689db7f9797c9139f74d7499f68d92c6))
+* **mobile:** harden sending waiting posts in the background ([4f498b5](https://github.com/TimVanOnckelen/famlin/commit/4f498b50e6376d43855841f4df895d1655601991))
+* show replies to replies in comment threads ([#664](https://github.com/TimVanOnckelen/famlin/issues/664)) ([1c1ab71](https://github.com/TimVanOnckelen/famlin/commit/1c1ab71217435b8b41c620ab64d603bd3522e8bc))
+* tighten what the MCP endpoint reveals and refuse batches ([#665](https://github.com/TimVanOnckelen/famlin/issues/665)) ([64d3aee](https://github.com/TimVanOnckelen/famlin/commit/64d3aee57194e0ae5967f224285a166c074b9d74))
+
 ## [0.14.0](https://github.com/TimVanOnckelen/famlin/compare/v0.13.0...v0.14.0) (2026-12-23)
 
 
