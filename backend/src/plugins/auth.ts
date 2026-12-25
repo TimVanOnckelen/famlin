@@ -37,9 +37,10 @@ declare module 'fastify' {
     via?: IntegrationLabel
   }
   interface FastifyContextConfig {
-    // Lets a read-only API token use this route although its method isn't a
-    // read. Only for a route that itself changes nothing (routes/mcp.ts).
-    allowReadOnlyToken?: boolean
+    // Lets a read-only API token, and READ_ONLY mode (plugins/readOnly.ts), use
+    // this route although its method isn't a read. Only for a route that
+    // itself changes nothing (routes/mcp.ts).
+    changesNothing?: boolean
   }
   interface FastifyInstance {
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>
@@ -407,7 +408,7 @@ const authPlugin: FastifyPluginAsync = async (fastify: FastifyInstance) => {
         if (!verified) {
           return reply.status(401).send({ error: getT(request)('errors.unauthorized') })
         }
-        if (verified.readOnly && !READ_METHODS.has(request.method) && !request.routeOptions.config.allowReadOnlyToken) {
+        if (verified.readOnly && !READ_METHODS.has(request.method) && !request.routeOptions.config.changesNothing) {
           return reply
             .status(403)
             .send({ error: getT(request)('errors.readOnlyToken'), code: READ_ONLY_TOKEN_ERROR_CODE })

@@ -69,6 +69,14 @@ function toJsonInput(value: unknown): Prisma.InputJsonValue | typeof Prisma.Json
   return value === null || value === undefined ? Prisma.JsonNull : (value as Prisma.InputJsonValue)
 }
 
+// The `type`/`types` filter of the list endpoints: undefined = every type,
+// null = it names one that doesn't exist.
+function parsePostTypes(value: string | undefined): string[] | undefined | null {
+  if (value === undefined) return undefined
+  const types = value.split(',')
+  return types.every((type) => getPostTypeHandler(type)) ? types : null
+}
+
 export default async function postRoutes(fastify: FastifyInstance) {
   // The feed is a filter over the user's groups: `groupIds` (comma-separated)
   // selects a subset, the legacy `groupId` selects one, and neither means
@@ -79,14 +87,16 @@ export default async function postRoutes(fastify: FastifyInstance) {
   // is a 400 rather than a silently empty page.
   fastify.get('/', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     const t = getT(request)
-    const { groupId, groupIds, circleIds, type } = request.query as {
+    const { groupId, groupIds, circleIds, type, types } = request.query as {
       groupId?: string
       groupIds?: string
       circleIds?: string
       type?: string
+      types?: string
     }
 
-    if (type !== undefined && !getPostTypeHandler(type)) {
+    const wantedTypes = parsePostTypes(types ?? type)
+    if (wantedTypes === null) {
       return reply.status(400).send({ error: t('errors.unknownPostType') })
     }
 
@@ -135,7 +145,7 @@ export default async function postRoutes(fastify: FastifyInstance) {
         // posts are excluded, which is what makes the chip a real filter
         // rather than a no-op on top of the default view.
         ...(requestedCircleIds ? { circleId: { in: requestedCircleIds } } : {}),
-        ...(type ? { type } : {}),
+        ...(wantedTypes ? { type: { in: wantedTypes } } : {}),
       },
       include: postInclude(request.user!.id),
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -172,7 +182,11 @@ export default async function postRoutes(fastify: FastifyInstance) {
   // endpoint span multiple groups doesn't silently reopen the duplicate-post
   // privacy leak GET / already guards against.
   fastify.get('/search', { preHandler: [fastify.authenticate] }, async (request, reply) => {
-    const { groupId, q, cursor, take } = searchPostsQuerySchema.parse(request.query)
+    const { groupId, q, types, cursor, take } = searchPostsQuerySchema.parse(request.query)
+    const wantedTypes = parsePostTypes(types)
+    if (wantedTypes === null) {
+      return reply.status(400).send({ error: getT(request)('errors.unknownPostType') })
+    }
 
     if (await requireGroupMember(request, reply, groupId)) return
 
@@ -189,10 +203,11 @@ export default async function postRoutes(fastify: FastifyInstance) {
               { milestoneTag: { contains: q, mode: 'insensitive' } },
             ],
           },
+          ...(wantedTypes ? [{ type: { in: wantedTypes } }] : []),
         ],
       },
       include: postInclude(request.user!.id),
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       ...paginationArgs({ cursor, take }),
     })
 

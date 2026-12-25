@@ -26,6 +26,8 @@ export interface RestPost {
   group: Person
   circle: { id: string; name: string } | null
   circleId: string | null
+  // Only on the author's own cross-posts.
+  sharedWithGroups?: Person[]
   content: string | null
   milestoneTag: string | null
   locationName: string | null
@@ -83,6 +85,8 @@ export interface RestComment {
   parentId: string | null
   author: Person
   content: string | null
+  // The one photo of the post this comment is about, if any.
+  assetUrl: string | null
   attachmentUrls: string[]
   metadata: { kind?: string; place?: string; photoUrls?: string[] } | null
   createdAt: string
@@ -118,7 +122,7 @@ export const commentMediaPaths = (comment: RestComment): string[] => [
 
 // Who can see it. A circle post says so in words, because the assistant is
 // what decides whether to repeat it somewhere else.
-function audience(group: Person, circleId: string | null, circle: { name: string } | null) {
+export function audience(group: Person, circleId: string | null, circle: { name: string } | null) {
   if (!circleId) return { family: person(group), circleOnly: false }
   return {
     family: person(group),
@@ -128,17 +132,24 @@ function audience(group: Person, circleId: string | null, circle: { name: string
   }
 }
 
-export function shapePostForMcp(post: RestPost, publicUrl: string) {
+// A whole page of long posts can be more than an assistant accepts in one
+// answer, so lists shorten them; get_post has the full text.
+const LIST_TEXT_LENGTH = 1500
+
+export function shapePostForMcp(post: RestPost, publicUrl: string, { full = false } = {}) {
   const { poll, trip, album, event } = post
+  const shorten = !full && (post.content?.length ?? 0) > LIST_TEXT_LENGTH
   return {
     id: post.id,
     type: post.type,
     author: person(post.author),
     audience: audience(post.group, post.circleId, post.circle),
+    ...(post.sharedWithGroups && { sharedWithFamilies: post.sharedWithGroups.map(person) }),
     createdAt: post.createdAt,
     editedAt: post.editedAt ?? null,
     postedByIntegration: post.via,
-    text: post.content,
+    text: shorten ? `${post.content!.slice(0, LIST_TEXT_LENGTH)}…` : post.content,
+    ...(shorten && { textTruncated: true }),
     milestone: post.milestoneTag,
     location: post.locationName,
     media: media(postMediaPaths(post)),
@@ -167,7 +178,8 @@ export function shapePostForMcp(post: RestPost, publicUrl: string) {
         destination: trip.destination,
         startDate: trip.startDate,
         endDate: trip.endDate,
-        travelers: trip.travelers.map((p) => p.name),
+        // REST lists the companions only; the author travels along.
+        travelers: [post.author.name, ...trip.travelers.map((p) => p.name)],
         closed: trip.closed,
         dayNumber: trip.dayNumber,
         durationDays: trip.durationDays,
@@ -214,6 +226,7 @@ function shapeComment(comment: RestComment) {
     ...(comment.metadata?.kind === 'trip_checkin' && { tripCheckin: comment.metadata.place ?? null }),
     ...(comment.metadata?.kind === 'album_photo' && { albumPhotos: true }),
     text: comment.content,
+    ...(comment.assetUrl && { aboutPhoto: comment.assetUrl }),
     media: media(commentMediaPaths(comment)),
     reactions: comment.reactions,
     myReaction: comment.myReaction,

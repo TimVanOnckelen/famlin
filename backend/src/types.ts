@@ -725,6 +725,7 @@ export const adminStoriesQuerySchema = paginationQuerySchema.extend({
 export const searchPostsQuerySchema = paginationQuerySchema.extend({
   groupId: z.string(),
   q: z.string().trim().min(1).max(200),
+  types: z.string().optional(),
 })
 
 // GET /api/media/groups/:groupId/photos — bigger default/max page than the

@@ -20,9 +20,6 @@ const ALLOWED_MUTATING_PREFIXES = [
   // the Apple option to actually work wherever the SSO one does.
   '/api/auth/apple',
   '/api/auth/setup',
-  // MCP calls are always POSTs, reading included. The endpoint changes nothing
-  // itself: its tools call the REST routes, which this plugin still guards.
-  '/api/mcp',
 ]
 
 function isAllowedMutatingRequest(url: string): boolean {
@@ -40,6 +37,9 @@ export default fp(async function readOnlyPlugin(fastify: FastifyInstance) {
 
   fastify.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
     if (!MUTATING_METHODS.has(request.method)) return
+    // The MCP endpoint, where reading is a POST too. Its tools call the REST
+    // routes, which this plugin still guards.
+    if (request.routeOptions.config.changesNothing) return
 
     // Normalized, not `request.raw.url`: the allow-list is prefix-based, so on
     // the raw string `POST /api/auth/login/../../posts` matches the

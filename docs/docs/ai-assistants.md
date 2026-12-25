@@ -18,6 +18,8 @@ This is **off by default**. An admin turns it on for the whole server in `/admin
 
 ![The Allow AI assistants switch, turned on, with the address to give the assistant](./img/admin-ai-assistants.png)
 
+Any member can then connect an assistant with an API token of their own, including one they already had. Restoring a [backup](./maintenance.md) made while this was on turns it on again.
+
 Turning it off again disconnects every assistant at once. It doesn't affect other uses of API tokens.
 
 ## Connect your assistant
@@ -66,6 +68,7 @@ It never gets:
 
 - **gift lists**, so it can't spoil a surprise
 - private messages, family chat and private replies to stories
+- stories themselves, the [family wiki](./family-wiki.md), and photos in linked albums that aren't in a post
 - email addresses, and the exact coordinates of a post (the place name is included)
 - videos
 
