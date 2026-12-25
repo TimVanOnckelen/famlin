@@ -20,6 +20,9 @@ const ALLOWED_MUTATING_PREFIXES = [
   // the Apple option to actually work wherever the SSO one does.
   '/api/auth/apple',
   '/api/auth/setup',
+  // MCP calls are always POSTs, reading included. The endpoint changes nothing
+  // itself: its tools call the REST routes, which this plugin still guards.
+  '/api/mcp',
 ]
 
 function isAllowedMutatingRequest(url: string): boolean {

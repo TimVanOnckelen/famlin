@@ -120,6 +120,10 @@ The one setting that exists, **Extra Apple bundle IDs** (`/admin` → Integratio
 
 Optionally restrict sign-ups with **Allowed email addresses** (`/admin` → Server settings → **Access control**). New accounts are only auto-provisioned via OIDC or Sign in with Apple if the email is allowed (empty allow-list = allow all). An unlisted email will be rejected even with a valid login — unless it arrives through a valid invite link, which is its own authorization and deliberately bypasses the allow-list.
 
+### AI assistants
+
+**Allow AI assistants** (`/admin` → Server settings → **Access control**, off by default) lets members connect an AI assistant to this server over MCP, each with their own API token. The assistant can read what that member can see, except gift lists and private messages, and that content goes to the company behind the assistant. Turn it on only if your family is fine with that. The switch covers the whole server; it can't be set per family. See [Connect an AI assistant](./ai-assistants.md).
+
 ## Saved secrets
 
 Five settings are credentials for other systems: the OIDC **Client secret**, the **SMTP password**, the Immich **API key**, the optional Immich **Upload key** and the optional ntfy **Access token**. Famlin stores them but never shows them again, not in the admin UI and not through the API. A stolen admin session therefore does not also hand over your mail account, your sign-in provider or your photo library.

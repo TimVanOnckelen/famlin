@@ -225,6 +225,22 @@ export function ServerSettingsPage() {
               </SettingsCard>
             )}
 
+            {activeSection === 'access' && (
+              <SettingsCard icon="key" title={t('serverSettings.mcp')} desc={t('serverSettings.mcpDesc')}>
+                <SettingToggle
+                  title={t('serverSettings.mcpEnabled')}
+                  hint={t('serverSettings.mcpEnabledHint')}
+                  checked={form.mcpEnabled}
+                  onCheckedChange={(checked) => updateField('mcpEnabled', checked)}
+                />
+                {form.mcpEnabled && (
+                  <p className="hint">
+                    {t('serverSettings.mcpAddress')} <code>{`${window.location.origin}/api/mcp`}</code>
+                  </p>
+                )}
+              </SettingsCard>
+            )}
+
             {activeSection === 'maps' && (
               <SettingsCard icon="map" title={t('serverSettings.maps')} desc={t('serverSettings.mapsDesc')}>
                 <label>

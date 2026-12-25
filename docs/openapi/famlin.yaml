@@ -38,6 +38,10 @@ tags:
       only as a SHA-256 hash. Creating a token requires an interactive login
       session — a request authenticated with another API token gets a `403`,
       so a leaked token can't mint replacements for itself.
+  - name: AI assistants
+    description: |
+      A Model Context Protocol (MCP) endpoint for AI assistants. Off until an
+      admin turns on the `mcpEnabled` setting.
   - name: Navigation links
     description: |
       Admin-configured links to the family's other services (server feature
@@ -1111,6 +1115,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/mcp:
+    post:
+      operationId: mcp
+      tags: [AI assistants]
+      summary: Model Context Protocol endpoint
+      description: |
+        Streamable HTTP transport, stateless, with JSON responses. Point an MCP
+        client at this address instead of calling it by hand; `tools/list`
+        describes the available tools, which all only read. Needs an API token
+        without admin access; a read-only token works. Send
+        `Accept: application/json, text/event-stream`. Limited to 120 requests
+        per minute per member.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: A JSON-RPC 2.0 message as defined by MCP
+              required: [jsonrpc, method]
+              properties:
+                jsonrpc: { type: string, enum: ['2.0'] }
+                id: { type: integer, description: Omitted for a notification }
+                method: { type: string, example: tools/list }
+                params: { type: object }
+      responses:
+        '200':
+          description: The JSON-RPC response
+          content:
+            application/json:
+              schema:
+                type: object
+        '202': { description: A notification was accepted; no body }
+        '401': { description: Missing, invalid, expired or revoked token }
+        '403':
+          description: >-
+            `code` says why: `mcpDisabled` (an admin has not turned this on),
+            `mcpTokenRequired` (a login session was used) or `mcpAdminToken`
+            (the token has admin access).
+        '429': { description: Too many requests }
 
   /api/api-tokens/{id}:
     delete:
@@ -5936,6 +5981,10 @@ paths:
                   type: boolean
                   default: true
                   description: When false, backup the database and local branding without downloading media or deleting the existing media mirror.
+                mcpEnabled:
+                  type: boolean
+                  default: false
+                  description: Let members connect AI assistants over MCP (`/api/mcp`).
                 immichPersonalEnabled:
                   type: boolean
                   default: false

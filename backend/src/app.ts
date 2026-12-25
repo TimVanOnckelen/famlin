@@ -53,6 +53,7 @@ import pushTokenRoutes from './routes/push-tokens.js'
 import deviceRoutes from './routes/devices.js'
 import diagnosticsRoutes from './routes/diagnostics.js'
 import apiTokenRoutes from './routes/api-tokens.js'
+import mcpRoutes from './routes/mcp.js'
 import calendarRoutes from './routes/calendar.js'
 import notificationRoutes from './routes/notifications.js'
 import uploadRoutes from './routes/uploads.js'
@@ -462,6 +463,7 @@ export async function buildApp() {
   await fastify.register(deviceRoutes, { prefix: '/api/devices' })
   await fastify.register(diagnosticsRoutes, { prefix: '/api/diagnostics' })
   await fastify.register(apiTokenRoutes, { prefix: '/api/api-tokens' })
+  await fastify.register(mcpRoutes, { prefix: '/api/mcp' })
   await fastify.register(calendarRoutes, { prefix: '/api/calendar' })
   await fastify.register(notificationRoutes, { prefix: '/api/notifications' })
   await fastify.register(uploadRoutes, { prefix: '/api/uploads' })

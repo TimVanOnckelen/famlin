@@ -106,6 +106,22 @@ const sidebar: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "AI assistants",
+      link: {
+        type: "doc",
+        id: "api-reference/ai-assistants",
+      },
+      items: [
+        {
+          type: "doc",
+          id: "api-reference/mcp",
+          label: "Model Context Protocol endpoint",
+          className: "api-method post",
+        },
+      ],
+    },
+    {
+      type: "category",
       label: "Navigation links",
       link: {
         type: "doc",
