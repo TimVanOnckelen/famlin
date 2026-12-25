@@ -1,6 +1,5 @@
 import type { FastifyBaseLogger } from 'fastify'
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import { McpServer, type CallToolResult } from '@modelcontextprotocol/server'
 import sharp from 'sharp'
 import { z } from 'zod'
 import pkg from '../../../package.json' with { type: 'json' }
