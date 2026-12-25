@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server'
 import { getT } from '../i18n/index.js'
 import { createRestClient } from '../services/mcp/api.js'
 import { buildMcpServer } from '../services/mcp/tools.js'

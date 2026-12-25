@@ -67,7 +67,3 @@ allow-dependencies-licenses:
   # GitHub reports the public-domain part as a LicenseRef), pulled in by
   # Mermaid via d3-delaunay in the docs site only.
   - pkg:npm/robust-predicates
-  # json-schema-typed: its license file is plain BSD-2-Clause; GitHub detects
-  # "BSD-2-Clause AND JSON". Pulled in by @modelcontextprotocol/sdk, which
-  # uses only its types.
-  - pkg:npm/json-schema-typed
