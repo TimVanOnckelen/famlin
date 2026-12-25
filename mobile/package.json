@@ -103,6 +103,44 @@
     },
     "babel-plugin-module-resolver": {
       "minimatch": "^11.0.1"
+    },
+    "css-select": "^7.0.0",
+    "parse5": "^8.1.1",
+    "@jest/reporters": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "jest-config": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "@jest/core": {
+      "test-exclude@^7.0.0": {
+        "glob": "^14.0.6",
+        "minimatch": "^11.0.8"
+      }
+    },
+    "jest-expo": {
+      "test-exclude@^7.0.0": {
+        "glob": "^14.0.6",
+        "minimatch": "^11.0.8"
+      }
+    },
+    "jest-runner": {
+      "test-exclude@^7.0.0": {
+        "glob": "^14.0.6",
+        "minimatch": "^11.0.8"
+      }
+    },
+    "jest-snapshot": {
+      "test-exclude@^7.0.0": {
+        "glob": "^14.0.6",
+        "minimatch": "^11.0.8"
+      }
     }
   }
 }
