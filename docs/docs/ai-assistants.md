@@ -56,7 +56,7 @@ The assistant sees what **you** can see, in all your families:
 
 - posts, with poll results, event answers, trips and shared albums
 - comments and reactions
-- your unread notifications (reading them this way doesn't mark them as read)
+- your unread notifications about posts and stories (reading them this way doesn't mark them as read)
 - the names of the people in your families
 - photos, one at a time, when it asks for them
 

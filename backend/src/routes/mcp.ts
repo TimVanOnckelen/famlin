@@ -41,6 +41,16 @@ export default async function mcpRoutes(fastify: FastifyInstance) {
       if (request.user!.isAdmin) {
         return reply.status(403).send({ error: t('errors.mcpAdminToken'), code: 'mcpAdminToken' })
       }
+      // Batches left the MCP specification in 2025-06-18. One would count once
+      // against the rate limit, and a request cancelled within its own batch
+      // is never answered, which would keep this handler waiting forever.
+      if (Array.isArray(request.body)) {
+        return reply.status(400).send({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32600, message: 'Batch requests are not supported' },
+        })
+      }
 
       const server = buildMcpServer({
         api: createRestClient(request),
