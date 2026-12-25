@@ -1,0 +1,73 @@
+---
+id: mcp
+title: "Model Context Protocol endpoint"
+description: "Streamable HTTP transport, stateless, with JSON responses. Point an MCP"
+sidebar_label: "Model Context Protocol endpoint"
+hide_title: true
+hide_table_of_contents: true
+api: eJztVs1u20YQfpXBXmobNOW4vZQpCihuijpoEsFWEBSWEY3Ikbjxcnezs5SsCgL6EH3CPkkxS8pWLKOHHnqqLpLI+dtvvvlmN8p5Chi1s5eVKlRTepWpiAtWxY0aXgIya45oI6vbTFXEZdBezFWhrmMgbHBmCH4Zj0cQA1r2LsQMOGIkQ8wZrHSs4c31+3cQiL2zTJzDyGkbAS28vRhNbGk0yd8IsdYMWFWBmEFbjoQVuDmUaIy2C9ARZmuo0VYvYRqdMzwwmuN0YrvSZsQQawJcojapsmSUwarWZQ1oDDhr1hAIqxzeEVUsVQxHlxDdHdmJlXJdGwGrRlvAsiTml4DJ4zT5JkNYuXDHOVyTrSZ2OixL8rEA9N7oMuE5+MzOZhDpPg5oSTaecsJrmsOvutGRKogOXpyfQaAvLXHkifUUoNG2jQTpJzUzCvnEqkz1Rq9ctVbFJv3VgSpVxNBSpkpnI9kor57WIM+4rKlB+RXXnlSh3OwzlVE9bekwder0anQB5/kZNMSMCwJkqGiuLVUC/9uLUV9QV8GNkjTBlypTDcXaVcIVH4RaURNL2p3FYwUcg7YLlSmybSNBzvMzdbvNlK72rLSNtKBwUOj7RkeBcO4CIFgX9bw/s9o+VPFcsntsvJFHj+wRD48BGz4EaJs+ctqeu2JyfnYmX19XNK7pEbydufrXnenSnp+dH2YafnVeWCEnnvpI1UuwDmbCkW2mvjt7cej8VjN3UGi7RCNg29YYQcZLO8EFCLR0d4mfd2S79ynct4fhpqWraAqMa4ZVvS5g2pT+J80ye9UUjtD2k1QjS9kQ2yA0SoPu7HGWHMaS6KonlHiBcQttgYl5d8SWqTqW6sRhKDGT1xSOZOC7oZQk+4N7nCcczr9/pl3OQYN2/TB9artHHOUdy3R4jLUq1AC9HnTayBSWFEQeN6oNRhWqjtFzMRjMsTHa5j3D8tI1B6z9zbUB3MrCz8kWKvLGrRuhx/ZWYpdt0HGdgs8IA4VhKwXc3O6/vhbKdEzcN3pgkBQklSYzVfRGz8y6p8DOounR6kE8mnYn+eQxfsrzfJpBGQhl2rRN6rqimSiddGNi8aFLbz6OYR5cA9PR++sxJNCwjfUgNXOawysXa8BAwCL3EomxIVjhuhANbWPtgv49sbqAV6lq+CEV9eNUVFA6JHNz9aiFr3fzvCcxSUk6HTnba+newO/Nu8TUdu4Sfjomaei7MxxdqkxJtzvAyjYEadVTIF8vKax3Le34AXTvHadlpBmuXl+P045pbUUBpoLMFP76489HDNIGqmli3XyuS40GGjfThgBttcM7zUAOH2WhItw8273bo0FFSzKivSx5jid27Voo0cKs1aaC9Y6DSVq73c+AC5R1272dY6PN+hvuD5NP7MQOjYFeykAzcOl8tw1OThbBtb5fVlxrf3JSwC7nw7btDhJ0pIl9iGMh+TIcpZSa+Dh5zsg4u4DosuQWawokWa0TsgAG16bHGLudmY4uy5jg5oPIWwJ2OLo8hKPbGG2sycZeQbNUkaxogaJLKeudKuiHmRP7sqQKDSbdtphm662ryMCFHOg+wii46EpngGzl5YrzlCubx3Xw//Xpv7w+9dKYwnmDOrUz6femF/kbhV7LDab0cn2pZQEUN2qzmSHTh2C2W3n8paUg+nybqSUGLRglec5UTVhRSNJ9R2tVqIuu06djSS3mppUSDi4B22zn0cHwj7a3e4ImKqsyNeuvhI2rxCfgSm5nuFKFUplyiXlpWaRnG2XQLlpciG0XUz5/A6WzOTY=
+sidebar_class_name: "post api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Model Context Protocol endpoint"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/mcp"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Streamable HTTP transport, stateless, with JSON responses. Point an MCP
+client at this address instead of calling it by hand; `tools/list`
+describes the available tools, which all only read. Needs an API token
+without admin access; a read-only token works. Send
+`Accept: application/json, text/event-stream`. Limited to 120 requests
+per minute per member.
+
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./mcp.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./mcp.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

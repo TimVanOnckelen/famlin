@@ -21,6 +21,7 @@ const sidebars: SidebarsConfig = {
         'gift-lists',
         'family-wiki',
         'calendar-subscription',
+        'ai-assistants',
       ],
     },
     {

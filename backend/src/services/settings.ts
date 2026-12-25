@@ -67,6 +67,8 @@ export interface ServerSettings {
   // ...and may do so through Immich's own SSO login instead of an API key.
   immichPersonalSsoEnabled: boolean
   localMediaPath: string
+  // AI assistants may connect over MCP (routes/mcp.ts, issue #665).
+  mcpEnabled: boolean
   // Daily GitHub release check behind the admin "update available" notice
   // (services/updateCheck.ts). Nothing about the instance is sent.
   updateCheckEnabled: boolean
@@ -149,6 +151,7 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'immichPersonalEnabled',
   'immichPersonalSsoEnabled',
   'localMediaPath',
+  'mcpEnabled',
   'updateCheckEnabled',
   'backupIncludeMedia',
   'backupEnabled',
@@ -214,7 +217,8 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
     key === 'backupIncludeMedia' ||
     key === 'ntfyEnabled' ||
     key === 'immichPersonalEnabled' ||
-    key === 'immichPersonalSsoEnabled'
+    key === 'immichPersonalSsoEnabled' ||
+    key === 'mcpEnabled'
   ) {
     return value === 'true'
   }
@@ -292,6 +296,7 @@ async function loadAllSettings(): Promise<ServerSettings> {
     immichPersonalEnabled: parseValue('immichPersonalEnabled', map.get('immichPersonalEnabled') || 'false'),
     immichPersonalSsoEnabled: parseValue('immichPersonalSsoEnabled', map.get('immichPersonalSsoEnabled') || 'false'),
     localMediaPath: parseValue('localMediaPath', map.get('localMediaPath') || ''),
+    mcpEnabled: parseValue('mcpEnabled', map.get('mcpEnabled') || 'false'),
     updateCheckEnabled: parseValue('updateCheckEnabled', map.get('updateCheckEnabled') ?? 'true'),
     backupIncludeMedia: parseValue('backupIncludeMedia', map.get('backupIncludeMedia') ?? 'true'),
     backupEnabled: parseValue('backupEnabled', map.get('backupEnabled') || 'false'),

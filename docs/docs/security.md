@@ -76,6 +76,16 @@ Personal API tokens for scripts and integrations are deliberately **not** revoke
 
 Treat every token like a password. See [Using the API](/developers/api).
 
+### AI assistants
+
+[AI assistants](./ai-assistants.md) connect at `/api/mcp`, which is **off** until an admin turns it on. Once it is on:
+
+- Every request needs a member's API token. Login sessions and tokens with admin access are refused.
+- Everything an assistant asks for goes through the same API routes as any other request with that token, so family and circle membership, read-only tokens and rate limits apply unchanged.
+- Gift lists are left out everywhere: the feed, search, single posts, photos, "On this day" and notifications. Private messages, email addresses and exact coordinates are left out too. This limits the assistant, not the token: whoever holds the token can still read gift lists you take part in through the ordinary API.
+- **What the assistant reads leaves your server** for the company that runs it. Famlin has no control over what happens to it there.
+- **Prompt injection is limited, not prevented.** A post or comment can contain text that an assistant takes for an instruction. Famlin tells assistants to treat family content as content, and a read-only token means Famlin itself can't be changed, but an assistant that can also send mail or browse could still be talked into passing on what it read.
+
 ### Calendar subscription links
 
 A member's [calendar subscription](./calendar-subscription.md) link is a secret URL: calendar apps can't sign in, so the link itself is the credential, and anyone who has it can read the titles, times and places of that member's family events and their own replies — never comments or photos. Subscribing stores the link with a third party: Google, Apple or Microsoft fetch the feed from their own servers. Calendar links:

@@ -1,0 +1,88 @@
+import type { FastifyInstance } from 'fastify'
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
+import { getT } from '../i18n/index.js'
+import { createRestClient } from '../services/mcp/api.js'
+import { buildMcpServer } from '../services/mcp/tools.js'
+import { getAllSettings } from '../services/settings.js'
+
+// The MCP endpoint for AI assistants (issue #665): Streamable HTTP, stateless,
+// plain JSON responses. Off until an admin turns on the `mcpEnabled` setting.
+//
+// Only ordinary API tokens get in. A session is a full login that must not end
+// up in an assistant's configuration, and a token with admin access would hand
+// the whole server to whatever text the assistant happens to read.
+export default async function mcpRoutes(fastify: FastifyInstance) {
+  fastify.post(
+    '/',
+    {
+      preHandler: [fastify.authenticate],
+      config: {
+        // Every MCP call is a POST, reading included. What a tool does goes
+        // through the REST routes with the same token, where a read-only
+        // token (and READ_ONLY mode) is still refused any change.
+        allowReadOnlyToken: true,
+        rateLimit: {
+          max: 120,
+          timeWindow: '1 minute',
+          hook: 'preHandler',
+          keyGenerator: (request) => `mcp:${request.user?.id ?? request.ip}`,
+        },
+      },
+    },
+    async (request, reply) => {
+      const t = getT(request)
+      const settings = await getAllSettings()
+      if (!settings.mcpEnabled) {
+        return reply.status(403).send({ error: t('errors.mcpDisabled'), code: 'mcpDisabled' })
+      }
+      if (request.authMethod !== 'api-token') {
+        return reply.status(403).send({ error: t('errors.mcpTokenRequired'), code: 'mcpTokenRequired' })
+      }
+      if (request.user!.isAdmin) {
+        return reply.status(403).send({ error: t('errors.mcpAdminToken'), code: 'mcpAdminToken' })
+      }
+
+      const server = buildMcpServer({
+        api: createRestClient(request),
+        userId: request.user!.id,
+        publicUrl: settings.publicUrl,
+        log: request.log,
+      })
+      const transport = new WebStandardStreamableHTTPServerTransport({
+        sessionIdGenerator: undefined,
+        enableJsonResponse: true,
+      })
+      await server.connect(transport)
+      try {
+        // Only the headers matter to the transport; the body is already parsed.
+        const headers = new Headers()
+        for (const [name, value] of Object.entries(request.headers)) {
+          if (typeof value === 'string') headers.set(name, value)
+        }
+        const response = await transport.handleRequest(
+          new Request('http://famlin/api/mcp', { method: 'POST', headers }),
+          {
+            parsedBody: request.body,
+          }
+        )
+        reply.status(response.status).header('cache-control', 'no-store')
+        response.headers.forEach((value, name) => reply.header(name, value))
+        return reply.send(await response.text())
+      } finally {
+        await server.close()
+      }
+    }
+  )
+
+  // Stateless: no server-sent stream to open and no session to end. 405 is
+  // how the MCP specification tells a client that.
+  fastify.route({
+    method: ['GET', 'DELETE'],
+    url: '/',
+    handler: async (request, reply) =>
+      reply
+        .status(405)
+        .header('allow', 'POST')
+        .send({ error: getT(request)('errors.mcpPostOnly') }),
+  })
+}

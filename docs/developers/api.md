@@ -40,6 +40,12 @@ Things to know:
 - A request authenticated with a token **cannot create new tokens** (`403`) — a leaked token can't mint replacements for itself and outlive revocation. Token creation always requires an interactive login session.
 - Token management is web-only by design; the mobile app has no token screen.
 
+### AI assistants (MCP)
+
+When an admin has turned on **Allow AI assistants**, the server also speaks [MCP](https://modelcontextprotocol.io) at `POST /api/mcp` (Streamable HTTP, stateless, JSON responses), so an MCP client can discover typed tools instead of calling REST. It takes the same bearer token, but only an API token without admin access: anything else gets a `403` with `code` `mcpDisabled`, `mcpTokenRequired` or `mcpAdminToken`. A read-only token works. The limit is 120 requests per minute per member, and the REST calls a tool makes count towards the ordinary limit of your address.
+
+Tools: `me`, `list_families`, `list_posts`, `get_post`, `list_comments`, `search_posts`, `on_this_day`, `unread_notifications` and `view_photo`. All of them only read. Setup and what is left out: [Connect an AI assistant](/docs/ai-assistants).
+
 ### Session tokens
 
 Alternatively, [`POST /api/auth/login`](./api-reference/login) with your email and password returns a JWT valid for 30 days — this is what the apps themselves use. It's fine for quick experiments, but for anything long-lived prefer a personal access token: session tokens expire, and all of them are invalidated whenever you change your password.

@@ -90,6 +90,7 @@ export interface ServerSettings {
   immichMirrorApiKeySet: boolean
   localMediaPath: string
   updateCheckEnabled: boolean
+  mcpEnabled: boolean
   // Maps for post locations: OpenStreetMap (default), an own tile server, or off.
   mapProvider: 'openstreetmap' | 'custom' | 'off'
   mapTileUrl: string
