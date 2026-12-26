@@ -23,7 +23,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { LoginScreen } from '@/screens/LoginScreen'
 import { InviteScreen } from '@/screens/InviteScreen'
 import { colors } from '@/constants/colors'
-import { ActivityIndicator, View, AppState, Alert } from 'react-native'
+import { ActivityIndicator, View, AppState, Alert, Platform, TurboModuleRegistry } from 'react-native'
 import { initApiBaseUrl, setUnauthorizedHandler, setStorageAdapter, setLanguageResolver } from '@/api/client'
 import { fetchMe } from '@/api/auth'
 import { usePushNotifications } from '@/hooks/usePushNotifications'
@@ -42,6 +42,12 @@ import { useOutboxDrain } from '@/hooks/useOutboxDrain'
 import type { User } from '@/types'
 
 const Stack = createNativeStackNavigator()
+
+// On Android, GestureHandlerRootView reads `globalThis._RNGH_MODULE_ID`, which
+// gesture-handler's native module only sets when it is first loaded. With
+// inline requires (metro.config.js) nothing loads it before the first render,
+// and the root view then crashes the app at launch (issue #674). Load it here.
+if (Platform.OS === 'android') TurboModuleRegistry.get('RNGestureHandlerModule')
 
 // Must run before any @famlin/api-client call that touches storage
 // (initApiBaseUrl/loadToken below, or any request through the shared axios
