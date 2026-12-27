@@ -38,6 +38,11 @@ test('Portuguese (Portugal) devices start in pt-PT with European Portuguese plur
 })
 
 test.each([
+  ['it-IT', 'it', 'Nuova password'],
+  ['it_CH', 'it', 'Nuova password'],
+  ['ru-RU', 'ru', 'Новый пароль'],
+  ['de_AT', 'de', 'Neues Passwort'],
+  ['de-CH', 'de', 'Neues Passwort'],
   ['pt-BR', 'pt-BR', 'Nova senha'],
   ['pt-PT', 'pt-PT', 'Nova palavra-passe'],
   ['pt', 'pt-PT', 'Nova palavra-passe'],
@@ -46,6 +51,18 @@ test.each([
   await initI18nLanguage()
   expect(i18n.language).toBe(locale)
   expect(i18n.t('profile.newPassword')).toBe(passwordLabel)
+})
+
+test('Russian uses the correct minute forms including teens', async () => {
+  deviceLocales('ru')
+  await initI18nLanguage()
+  expect([1, 2, 5, 11, 21].map((count) => i18n.t('relativeTime.minutesAgo', { count }))).toEqual([
+    '1 минуту назад',
+    '2 минуты назад',
+    '5 минут назад',
+    '11 минут назад',
+    '21 минуту назад',
+  ])
 })
 
 test('Spanish devices start in Spanish with Spanish plurals', async () => {
@@ -67,7 +84,7 @@ test('French devices start in French with French plurals', async () => {
 })
 
 test('picks the first supported language in the device preference order', async () => {
-  deviceLocales('de', 'nl', 'en')
+  deviceLocales('sv', 'nl', 'en')
   await initI18nLanguage()
   expect(i18n.language).toBe('nl')
 })
@@ -80,7 +97,7 @@ test('persisted selection takes precedence over device language', async () => {
 
 test('unsupported saved and device languages fall back to English', async () => {
   jest.mocked(getLanguage).mockResolvedValue('invalid')
-  deviceLocales('de')
+  deviceLocales('sv')
   await initI18nLanguage()
   expect(i18n.language).toBe('en')
 })

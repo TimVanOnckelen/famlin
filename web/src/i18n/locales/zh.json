@@ -256,7 +256,10 @@
       "pt-PT": "Português (Portugal)",
       "pt-BR": "Português (Brasil)",
       "fr": "Français",
-      "es": "Español"
+      "es": "Español",
+      "ru": "Русский",
+      "de": "Deutsch",
+      "it": "Italiano"
     },
     "notifyNewStory": "限时动态（仅推送）",
     "myGiftLists": "我的礼物清单",

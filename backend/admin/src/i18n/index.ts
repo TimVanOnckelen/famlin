@@ -8,8 +8,11 @@ import ptPT from './locales/pt-PT.json'
 import ptBR from './locales/pt-BR.json'
 import fr from './locales/fr.json'
 import es from './locales/es.json'
+import ru from './locales/ru.json'
+import de from './locales/de.json'
+import it from './locales/it.json'
 
-export const SUPPORTED_LANGUAGES = ['en', 'nl', 'zh', 'pt-PT', 'pt-BR', 'fr', 'es'] as const
+export const SUPPORTED_LANGUAGES = ['en', 'nl', 'zh', 'pt-PT', 'pt-BR', 'fr', 'es', 'ru', 'de', 'it'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 // Endonyms — shown as-is regardless of the current UI language.
 export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
@@ -20,6 +23,9 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   'pt-BR': 'Português (Brasil)',
   fr: 'Français',
   es: 'Español',
+  ru: 'Русский',
+  de: 'Deutsch',
+  it: 'Italiano',
 }
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'en'
 
@@ -33,6 +39,9 @@ const resources = {
   'pt-BR': { translation: ptBR },
   fr: { translation: fr },
   es: { translation: es },
+  ru: { translation: ru },
+  de: { translation: de },
+  it: { translation: it },
 }
 
 // Exact tag first, then primary subtag — plain pt resolves to pt-PT.

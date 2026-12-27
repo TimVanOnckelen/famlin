@@ -90,7 +90,7 @@ npm --prefix mobile test
 ### i18n
 - **No hardcoded UI strings** — add keys to `en.json`, then to every other locale file
 - **Structured keys** — use dot notation (`errors.unauthorized`, `labels.groupName`)
-- **All locales** — every new string needs all seven (`en`, `nl`, `zh`, `pt-PT`, `pt-BR`, `fr`, `es`); run `npm run check:locales`
+- **All locales** — every new string needs all ten (`en`, `nl`, `zh`, `pt-PT`, `pt-BR`, `fr`, `es`, `ru`, `de`, `it`); run `npm run check:locales`
 
 ### Shared UI and tokens
 
