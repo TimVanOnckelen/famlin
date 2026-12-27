@@ -26,6 +26,98 @@ describe('PostDetailModal', () => {
     expect(screen.getByPlaceholderText('Write a comment…')).toBeInTheDocument()
   })
 
+  it('opens the selected photo alongside comments and allows stepping back', async () => {
+    vi.mocked(fetchPost).mockResolvedValue(makePost({ uploadedAssetUrls: ['/one.jpg', '/two.jpg'] }))
+    const { container } = renderWithQueryClient(
+      <PostDetailModal postId="post-7" initialMediaIndex={1} onClose={() => {}} />
+    )
+    expect(await screen.findByPlaceholderText('Write a comment…')).toBeInTheDocument()
+    const photo = () => container.querySelector('.post-detail-modal-media img')
+    expect(photo()).toHaveAttribute('src', 'http://localhost:3000/two.jpg')
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(photo()).toHaveAttribute('src', 'http://localhost:3000/one.jpg')
+  })
+
+  it('wraps in both directions with the pane buttons and arrow keys', async () => {
+    vi.mocked(fetchPost).mockResolvedValue(makePost({ uploadedAssetUrls: ['/one.jpg', '/two.jpg', '/three.jpg'] }))
+    renderWithQueryClient(<PostDetailModal postId="post-7" onClose={() => {}} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Previous photo' }))
+    expect(screen.getByText('3 / 3')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Next photo' }))
+    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByText('3 / 3')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+  })
+
+  it('keeps comments open when dismissing the full photo', async () => {
+    vi.mocked(fetchPost).mockResolvedValue(makePost({ uploadedAssetUrls: ['/one.jpg'] }))
+    const onClose = vi.fn()
+    const { container } = renderWithQueryClient(<PostDetailModal postId="post-7" onClose={onClose} />)
+    const composer = await screen.findByPlaceholderText('Write a comment…')
+    const pane = container.querySelector<HTMLElement>('.post-detail-modal-media')!
+    expect(within(pane).queryByRole('button')).toBeNull()
+    vi.spyOn(pane, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 541, 390))
+    await userEvent.click(pane.querySelector('img')!)
+    const placeholder = container.querySelector('.post-detail-modal-media')!
+    expect(placeholder).toBeEmptyDOMElement()
+    expect(placeholder).toHaveStyle({ width: '541px', height: '390px' })
+    const viewer = container.querySelector('.lightbox')!
+    await userEvent.click(viewer)
+    expect(placeholder).not.toBeInTheDocument()
+    expect(container.querySelector('.lightbox')).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+    expect(composer).toBeInTheDocument()
+  })
+
+  it('keeps the last fullscreen photo on media click and Escape', async () => {
+    vi.mocked(fetchPost).mockResolvedValue(makePost({ uploadedAssetUrls: ['/one.jpg', '/two.jpg'] }))
+    const onClose = vi.fn()
+    const { container } = renderWithQueryClient(<PostDetailModal postId="post-7" onClose={onClose} />)
+    await screen.findByPlaceholderText('Write a comment…')
+    const photo = () => container.querySelector('.post-detail-modal-media img')!
+    await userEvent.click(photo())
+    await userEvent.click(screen.getByRole('button', { name: '›' }))
+    await userEvent.click(container.querySelector('.lightbox img')!)
+    expect(photo()).toHaveAttribute('src', 'http://localhost:3000/two.jpg')
+    await userEvent.click(photo())
+    await userEvent.keyboard('{ArrowLeft}{Escape}')
+    expect(photo()).toHaveAttribute('src', 'http://localhost:3000/one.jpg')
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('keeps one player and its playback position across both layouts', async () => {
+    vi.mocked(fetchPost).mockResolvedValue(makePost({ uploadedAssetUrls: ['/one.mp4', '/two.mp4'] }))
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+    const { container, unmount } = renderWithQueryClient(<PostDetailModal postId="post-7" onClose={() => {}} />)
+    try {
+      await screen.findByPlaceholderText('Write a comment…')
+      const video = container.querySelector('video')!
+      video.currentTime = 17
+      await userEvent.click(screen.getByRole('button', { name: 'Expand video' }))
+      expect(container.querySelector('.lightbox video')).toBe(video)
+      expect(container.querySelectorAll('video')).toHaveLength(1)
+      await userEvent.click(screen.getByRole('button', { name: 'Exit full-screen video' }))
+      expect(container.querySelector('.post-detail-modal-media video')).toBe(video)
+      expect(video.currentTime).toBe(17)
+      expect(play).toHaveBeenCalledTimes(1)
+      expect(pause).not.toHaveBeenCalled()
+      await userEvent.click(screen.getByRole('button', { name: 'Expand video' }))
+      await userEvent.keyboard('{ArrowRight}')
+      expect(pause.mock.instances).toContain(video)
+      const second = container.querySelector('.lightbox video')!
+      expect(second).toHaveAttribute('src', 'http://localhost:3000/two.mp4')
+      await userEvent.click(container.querySelector('.lightbox')!)
+      expect(container.querySelector('.post-detail-modal-media video')).toBe(second)
+    } finally {
+      unmount()
+      play.mockRestore()
+      pause.mockRestore()
+    }
+  })
+
   it('closes on Escape', async () => {
     vi.mocked(fetchPost).mockResolvedValue(makePost({ id: 'post-7' }))
     const onClose = vi.fn()

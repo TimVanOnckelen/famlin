@@ -69,10 +69,14 @@ function PhotoCollage({ assetUrls, onSelect }: { assetUrls: string[]; onSelect: 
       className="post-collage-tile"
       role="button"
       tabIndex={0}
-      onClick={() => onSelect(index)}
+      onClick={(event) => {
+        event.stopPropagation()
+        onSelect(index)
+      }}
       onKeyDown={(event) => {
         if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
           event.preventDefault()
+          event.stopPropagation()
           onSelect(index)
         }
       }}
@@ -160,6 +164,7 @@ export function PostCard({
   onOpenTrip,
   onOpenAlbum,
   onOpenGiftList,
+  onOpenMedia,
   showComments = false,
   onDeleted,
 }: {
@@ -172,6 +177,7 @@ export function PostCard({
   // feed shows only the comment-count line (clicking it opens that page) —
   // there is no inline expand/collapse any more (issue: web redesign phase 2).
   showComments?: boolean
+  onOpenMedia?: (index: number) => void
   // Called once the post was deleted from the detail view (where the
   // edit/delete actions live), so the page/modal can navigate away.
   onDeleted?: () => void
@@ -209,7 +215,13 @@ export function PostCard({
 
   return (
     <UploadProcessingContext.Provider value={post.uploadProcessing}>
-      <DefaultPostCard post={post} showGroup={showGroup} showComments={showComments} onDeleted={onDeleted} />
+      <DefaultPostCard
+        post={post}
+        showGroup={showGroup}
+        onOpenMedia={onOpenMedia}
+        showComments={showComments}
+        onDeleted={onDeleted}
+      />
     </UploadProcessingContext.Provider>
   )
 }
@@ -217,12 +229,14 @@ export function PostCard({
 function DefaultPostCard({
   post,
   showGroup = false,
+  onOpenMedia,
   showComments = false,
   onDeleted,
 }: {
   post: Post
   showGroup?: boolean
   showComments?: boolean
+  onOpenMedia?: (index: number) => void
   onDeleted?: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -233,6 +247,8 @@ function DefaultPostCard({
   // never looked up here.
   const TypeCardBody = postTypeRenderers[post.type]?.CardBody
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+
+  const openMedia = onOpenMedia ?? setLightboxIndex
 
   const reactMutation = useReactToPost(post)
   const favoriteMutation = useToggleFavorite(post)
@@ -309,13 +325,16 @@ function DefaultPostCard({
         {hasPhotos && heroUrl && (
           <div className="post-hero">
             {isCollage ? (
-              <PhotoCollage assetUrls={post.uploadedAssetUrls} onSelect={setLightboxIndex} />
+              <PhotoCollage assetUrls={post.uploadedAssetUrls} onSelect={openMedia} />
             ) : (
               <UploadMedia
                 url={post.uploadedAssetUrls[0]}
                 thumbnail={isVideoUrl(post.uploadedAssetUrls[0])}
                 className="post-hero-media post-hero-clickable"
-                onClick={() => setLightboxIndex(0)}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  openMedia(0)
+                }}
               />
             )}
             <div className="post-hero-chip">

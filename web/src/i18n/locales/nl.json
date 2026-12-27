@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Live Photo pauzeren",
     "playLivePhoto": "Live Photo afspelen",
     "playVideo": "Video afspelen",
+    "expandVideo": "Video vergroten",
+    "shrinkVideo": "Volledig scherm verlaten",
     "processing": "Media wordt verwerkt…",
     "processingFailed": "Verwerken van media mislukt",
     "limits": {

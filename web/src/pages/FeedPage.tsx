@@ -412,6 +412,7 @@ export function FeedPage({
                     <PostCard
                       post={post}
                       showGroup={showGroupOnCards}
+                      onOpenMedia={(index) => openPostModal(post.id, index)}
                       onOpenTrip={onOpenTrip}
                       onOpenAlbum={onOpenAlbum}
                       onOpenGiftList={onOpenGiftList}

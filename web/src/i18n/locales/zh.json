@@ -12,6 +12,8 @@
     "pauseLivePhoto": "暂停实况照片",
     "playLivePhoto": "播放实况照片",
     "playVideo": "播放视频",
+    "expandVideo": "放大视频",
+    "shrinkVideo": "退出全屏播放",
     "processing": "媒体正在处理中…",
     "processingFailed": "媒体处理失败",
     "limits": {

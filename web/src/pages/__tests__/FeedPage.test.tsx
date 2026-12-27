@@ -224,6 +224,27 @@ describe('FeedPage', () => {
       expect(probe.textContent).toContain('backgroundLocation')
     })
 
+    it.each([
+      { urls: ['/one.jpg'], selector: '.post-hero-media', index: 0 },
+      { urls: ['/one.jpg', '/two.jpg'], selector: '.post-collage-tile + .post-collage-tile img', index: 1 },
+      { urls: ['/one.jpg', '/two.mp4'], selector: '.media-video-preview', index: 1 },
+    ])('opens the post modal at the selected attachment in $urls', async ({ urls, selector, index }) => {
+      vi.mocked(fetchPosts).mockResolvedValue({ items: [makePost({ uploadedAssetUrls: urls })], nextCursor: null })
+      renderWithQueryClient(
+        <>
+          <FeedPage user={makeUser()} onOpenProfile={() => {}} onLogout={() => {}} />
+          <LocationProbe />
+        </>
+      )
+      const card = await screen.findByRole('article')
+      await userEvent.click(card.querySelector(selector)!)
+      const probe = screen.getByTestId('location-probe')
+      expect(probe.textContent).toContain('/posts/post-1')
+      expect(probe.textContent).toContain('backgroundLocation')
+      expect(probe.textContent).toContain(`"mediaIndex":${index}`)
+      expect(within(card).queryByRole('dialog')).toBeNull()
+    })
+
     it('clicking the comment count also opens the detail modal', async () => {
       const user = userEvent.setup()
       renderWithQueryClient(

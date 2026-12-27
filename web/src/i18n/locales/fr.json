@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Mettre en pause la Live Photo",
     "playLivePhoto": "Lire la Live Photo",
     "playVideo": "Lire la vidéo",
+    "expandVideo": "Agrandir la vidéo",
+    "shrinkVideo": "Quitter le plein écran",
     "processing": "Média en cours de traitement…",
     "processingFailed": "Le traitement du média a échoué",
     "limits": {

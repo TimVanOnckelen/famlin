@@ -478,11 +478,13 @@ function JoinRoute({ user }: { user: User | null }) {
 }
 
 function PostDetailModalRoute() {
+  const { state } = useLocation()
   const { postId } = useParams<{ postId: string }>()
   const navigate = useNavigate()
   const nav = useAppNavigation()
   return (
     <PostDetailModal
+      initialMediaIndex={state?.mediaIndex}
       postId={postId!}
       onClose={() => navigate(-1)}
       onOpenTrip={(id) => nav.toTrip(id, { replace: true })}
