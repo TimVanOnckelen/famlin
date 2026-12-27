@@ -7,9 +7,7 @@ import { fetchPost } from '@famlin/api-client'
 import { Icon } from '@/components/Icon'
 import { PostCard } from '@/components/PostCard'
 import { Lightbox } from '@/components/Lightbox'
-import { UploadMedia } from '@/components/UploadMedia'
 import { useModalFocus } from '@/hooks/useModalFocus'
-import { isVideoUrl } from '@/utils/media'
 import './PostDetailModal.css'
 
 // The feed's post-detail view (phase 2 of the web redesign): opened over the
@@ -24,12 +22,14 @@ import './PostDetailModal.css'
 // shows a trip/album in two-pane form.
 export function PostDetailModal({
   postId,
+  initialMediaIndex = 0,
   onClose,
   onOpenTrip,
   onOpenAlbum,
   onOpenGiftList,
 }: {
   postId: string
+  initialMediaIndex?: number
   onClose: () => void
   onOpenTrip?: (postId: string) => void
   onOpenAlbum?: (postId: string) => void
@@ -37,11 +37,9 @@ export function PostDetailModal({
 }) {
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLDivElement>(null)
-  useModalFocus(dialogRef, onClose)
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-  // One photo at a time in the media pane, like mobile's swipeable viewer;
-  // ←/→ step through it (unless focus is in the comment composer).
-  const [mediaIndex, setMediaIndex] = useState(0)
+  const [mediaBounds, setMediaBounds] = useState<DOMRect | null>(null)
+  const expanded = mediaBounds !== null
+  useModalFocus(dialogRef, onClose, !expanded)
 
   // Same ['post', postId] key PostDetailPage/TripDetailPage/AlbumDetailPage
   // use, and the one patchPostInCaches updates, so reactions/favorites made
@@ -62,22 +60,13 @@ export function PostDetailModal({
     (postQuery.error.response?.status === 404 || postQuery.error.response?.status === 403)
 
   const hasMedia = !!post && post.uploadedAssetUrls.length > 0 && post.type !== 'TRIP' && post.type !== 'ALBUM'
-  const mediaCount = hasMedia ? post.uploadedAssetUrls.length : 0
-
-  useEffect(() => {
-    if (mediaCount < 2 || lightboxIndex !== null) return
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null
-      if (target && target.closest('input, textarea, [contenteditable="true"]')) return
-      if (e.key === 'ArrowLeft') setMediaIndex((i) => Math.max(0, i - 1))
-      else if (e.key === 'ArrowRight') setMediaIndex((i) => Math.min(mediaCount - 1, i + 1))
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [mediaCount, lightboxIndex])
-
   const content = (
-    <div className="modal-overlay post-detail-overlay" onClick={onClose}>
+    <div
+      className="modal-overlay post-detail-overlay"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
       <div
         className={`post-detail-modal${hasMedia ? ' post-detail-modal-with-media' : ''}`}
         ref={dialogRef}
@@ -85,9 +74,14 @@ export function PostDetailModal({
         aria-modal
         aria-label={t('postDetail.title')}
         tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="post-detail-modal-close" onClick={onClose} aria-label={t('common.close')}>
+        <button
+          type="button"
+          inert={expanded}
+          className="post-detail-modal-close"
+          onClick={onClose}
+          aria-label={t('common.close')}
+        >
           <Icon name="x" size={20} strokeWidth={2.5} />
         </button>
 
@@ -108,53 +102,31 @@ export function PostDetailModal({
           </div>
         )}
 
+        {/* The fixed viewer leaves the flex layout. Reserve its previous space
+            so the comment column stays put, including on stacked layouts. */}
+        {mediaBounds && (
+          <div
+            className="post-detail-modal-media"
+            aria-hidden="true"
+            style={{ flex: 'none', width: mediaBounds.width, height: mediaBounds.height }}
+          />
+        )}
+
         {post && hasMedia && (
-          <div className="post-detail-modal-media">
-            {(() => {
-              const urls = post.uploadedAssetUrls
-              const url = urls[mediaIndex] ?? urls[0]
-              return (
-                <>
-                  <UploadMedia
-                    key={`${url}-${lightboxIndex !== null}`}
-                    url={url}
-                    autoPlay={lightboxIndex === null}
-                    className="post-detail-modal-media-item"
-                    onClick={isVideoUrl(url) ? undefined : () => setLightboxIndex(mediaIndex)}
-                  />
-                  {urls.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        className="post-detail-media-nav post-detail-media-prev"
-                        aria-label={t('postDetail.prevPhoto')}
-                        disabled={mediaIndex === 0}
-                        onClick={() => setMediaIndex((i) => Math.max(0, i - 1))}
-                      >
-                        <Icon name="chevron-left" size={22} />
-                      </button>
-                      <button
-                        type="button"
-                        className="post-detail-media-nav post-detail-media-next"
-                        aria-label={t('postDetail.nextPhoto')}
-                        disabled={mediaIndex === urls.length - 1}
-                        onClick={() => setMediaIndex((i) => Math.min(urls.length - 1, i + 1))}
-                      >
-                        <Icon name="chevron-right" size={22} />
-                      </button>
-                      <span className="post-detail-media-counter">
-                        {mediaIndex + 1} / {urls.length}
-                      </span>
-                    </>
-                  )}
-                </>
-              )
-            })()}
-          </div>
+          <Lightbox
+            assetUrls={post.uploadedAssetUrls}
+            initialIndex={initialMediaIndex}
+            expanded={expanded}
+            onExpand={setMediaBounds}
+            onClose={() => setMediaBounds(null)}
+          />
         )}
 
         {post && (
-          <div className={`post-detail-modal-body${hasMedia ? ' post-detail-modal-body-with-media' : ''}`}>
+          <div
+            inert={expanded}
+            className={`post-detail-modal-body${hasMedia ? ' post-detail-modal-body-with-media' : ''}`}
+          >
             <PostCard
               post={post}
               showGroup
@@ -167,14 +139,6 @@ export function PostDetailModal({
           </div>
         )}
       </div>
-
-      {post && lightboxIndex !== null && (
-        <Lightbox
-          assetUrls={post.uploadedAssetUrls}
-          initialIndex={lightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
-      )}
     </div>
   )
   return <UploadProcessingContext.Provider value={post?.uploadProcessing}>{content}</UploadProcessingContext.Provider>

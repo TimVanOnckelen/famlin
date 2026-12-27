@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Pausar Live Photo",
     "playLivePhoto": "Reproduzir Live Photo",
     "playVideo": "Reproduzir vídeo",
+    "expandVideo": "Ampliar vídeo",
+    "shrinkVideo": "Sair da tela cheia",
     "processing": "Processando o arquivo…",
     "processingFailed": "Não foi possível processar o arquivo",
     "limits": {

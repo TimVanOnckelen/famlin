@@ -157,3 +157,7 @@
 .lightbox .live-photo > video {
   object-fit: contain;
 }
+
+.lightbox .live-photo-open {
+  cursor: zoom-out;
+}

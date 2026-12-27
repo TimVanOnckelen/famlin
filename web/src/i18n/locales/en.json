@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Pause Live Photo",
     "playLivePhoto": "Play Live Photo",
     "playVideo": "Play video",
+    "expandVideo": "Expand video",
+    "shrinkVideo": "Exit full-screen video",
     "processing": "Media is processing…",
     "processingFailed": "Media processing failed",
     "limits": {

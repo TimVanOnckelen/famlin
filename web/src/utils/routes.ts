@@ -126,7 +126,8 @@ export function useAppNavigation() {
 export function useOpenPostModal() {
   const navigate = useNavigate()
   const location = useLocation()
-  return (postId: string) => navigate(paths.post(postId), { state: { backgroundLocation: location } })
+  return (postId: string, mediaIndex?: number) =>
+    navigate(paths.post(postId), { state: { backgroundLocation: location, mediaIndex } })
 }
 
 const RETURN_TO_KEY = 'famlin.web.returnTo'
