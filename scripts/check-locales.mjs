@@ -40,15 +40,28 @@ for (const dir of LOCALE_DIRS) {
   for (const file of languages) {
     const label = `${dir}/${file}`
     const translated = load(path.join(abs, file))
-    for (const key of Object.keys(source)) {
+    const expected = { ...source }
+    // Russian _one also covers 21, 31, etc. Preserve the count even when English omits it.
+    if (file === 'ru.json') {
+      for (const [key, value] of Object.entries(source)) {
+        if (!key.endsWith('_other')) continue
+        const singular = key.replace(/_other$/, '_one')
+        if (singular in source && !placeholders(source[singular]).split(',').includes('count')) {
+          expected[singular] += ' {{count}}'
+        }
+        expected[key.replace(/_other$/, '_few')] = value
+        expected[key.replace(/_other$/, '_many')] = value
+      }
+    }
+    for (const key of Object.keys(expected)) {
       if (!(key in translated)) problems.push(`${label}: missing "${key}"`)
       else if (typeof translated[key] !== 'string' || !translated[key].trim()) problems.push(`${label}: empty "${key}"`)
-      else if (placeholders(translated[key]) !== placeholders(source[key])) {
+      else if (placeholders(translated[key]) !== placeholders(expected[key])) {
         problems.push(`${label}: placeholder mismatch in "${key}"`)
       }
     }
     for (const key of Object.keys(translated)) {
-      if (!(key in source)) problems.push(`${label}: extra key "${key}" not in en.json`)
+      if (!(key in expected)) problems.push(`${label}: extra key "${key}" not in en.json`)
     }
     console.log(`${label}: ${Object.keys(translated).length} keys checked`)
   }

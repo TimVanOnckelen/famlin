@@ -256,7 +256,10 @@
       "pt-PT": "Português (Portugal)",
       "pt-BR": "Português (Brasil)",
       "fr": "Français",
-      "es": "Español"
+      "es": "Español",
+      "ru": "Русский",
+      "de": "Deutsch",
+      "it": "Italiano"
     },
     "notifyNewStory": "Historias (solo push)",
     "myGiftLists": "Mis listas de regalos",

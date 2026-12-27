@@ -175,14 +175,14 @@ from one family's feed still shows all families.
 
 ## Internationalization
 
-The mobile app, the web app, and the admin UI use `i18next` + `react-i18next`; the backend uses plain `i18next` for error messages, notifications, and server-rendered pages. Supported languages are English (`en`), Dutch (`nl`), Simplified Chinese (`zh`), European Portuguese (`pt-PT`), Brazilian Portuguese (`pt-BR`), French (`fr`), and Spanish (`es`). Locales live in:
+The mobile app, the web app, and the admin UI use `i18next` + `react-i18next`; the backend uses plain `i18next` for error messages, notifications, and server-rendered pages. Supported languages are English (`en`), Dutch (`nl`), Simplified Chinese (`zh`), European Portuguese (`pt-PT`), Brazilian Portuguese (`pt-BR`), French (`fr`), Spanish (`es`), Russian (`ru`), German (`de`), and Italian (`it`). Locales live in:
 
-- `mobile/src/i18n/locales/{en,nl,zh,pt-PT,pt-BR,fr,es}.json`
-- `web/src/i18n/locales/{en,nl,zh,pt-PT,pt-BR,fr,es}.json`
-- `backend/admin/src/i18n/locales/{en,nl,zh,pt-PT,pt-BR,fr,es}.json`
-- `backend/src/i18n/locales/{en,nl,zh,pt-PT,pt-BR,fr,es}.json`
+- `mobile/src/i18n/locales/{en,nl,zh,pt-PT,pt-BR,fr,es,ru,de,it}.json`
+- `web/src/i18n/locales/{en,nl,zh,pt-PT,pt-BR,fr,es,ru,de,it}.json`
+- `backend/admin/src/i18n/locales/{en,nl,zh,pt-PT,pt-BR,fr,es,ru,de,it}.json`
+- `backend/src/i18n/locales/{en,nl,zh,pt-PT,pt-BR,fr,es,ru,de,it}.json`
 
-`en.json` is the source, the others are translations. `fallbackLng` is `en`. Device, browser and `Accept-Language` tags are matched exactly first, then by primary subtag. An explicit `pt-BR` selects Brazilian Portuguese, while plain `pt` still selects `pt-PT`. The regional tags let i18next apply the plural rules for the selected locale. Every client sends its current UI language as `Accept-Language` on API requests, so backend error messages come back in the language the user picked. `npm run check:locales` (repo root) verifies every translation has exactly the keys and `{{placeholders}}` of its `en.json`.
+`en.json` is the source, the others are translations. `fallbackLng` is `en`. Device, browser and `Accept-Language` tags are matched exactly first, then by primary subtag. An explicit `pt-BR` selects Brazilian Portuguese, while plain `pt` still selects `pt-PT`. The regional tags let i18next apply the plural rules for the selected locale. Every client sends its current UI language as `Accept-Language` on API requests, so backend error messages come back in the language the user picked. `npm run check:locales` (repo root) checks keys and `{{placeholders}}` against `en.json`. Russian also requires `_few` and `_many` forms with the same placeholders as `_other`. Include `{{count}}` in Russian `_one` forms because they also cover 21, 31, and similar counts.
 
 ## Photos and uploads
 

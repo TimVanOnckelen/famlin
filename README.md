@@ -61,7 +61,7 @@ Famlin is a small social network for one family (or a few related ones): share u
 - **Your brand, your look** — your family's name, color and logo, plus extra themes from a theme catalog.
 - **Family admins** — let a trusted member manage their own family's settings, invites and circles.
 - **Integrations** — a personal API with access tokens, and signed outbound webhooks (Home Assistant, n8n, …).
-- **Multilingual** — English, Dutch, Simplified Chinese, European and Brazilian Portuguese, French and Spanish.
+- **Multilingual** — English, Dutch, Simplified Chinese, European and Brazilian Portuguese, French, Spanish, Russian, German, and Italian.
 
 📖 Full documentation: **[famlin.app/docs](https://famlin.app/docs)** · 🌐 Website: **[famlin.app](https://famlin.app)** · 📝 [Changelog](CHANGELOG.md)
 

@@ -8,8 +8,11 @@ import ptPT from './locales/pt-PT.json' with { type: 'json' }
 import ptBR from './locales/pt-BR.json' with { type: 'json' }
 import fr from './locales/fr.json' with { type: 'json' }
 import es from './locales/es.json' with { type: 'json' }
+import ru from './locales/ru.json' with { type: 'json' }
+import de from './locales/de.json' with { type: 'json' }
+import it from './locales/it.json' with { type: 'json' }
 
-export const SUPPORTED_LANGUAGES = ['en', 'nl', 'zh', 'pt-PT', 'pt-BR', 'fr', 'es'] as const
+export const SUPPORTED_LANGUAGES = ['en', 'nl', 'zh', 'pt-PT', 'pt-BR', 'fr', 'es', 'ru', 'de', 'it'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'en'
 
@@ -21,6 +24,9 @@ const resources = {
   'pt-BR': { translation: ptBR },
   fr: { translation: fr },
   es: { translation: es },
+  ru: { translation: ru },
+  de: { translation: de },
+  it: { translation: it },
 }
 
 i18n.init({

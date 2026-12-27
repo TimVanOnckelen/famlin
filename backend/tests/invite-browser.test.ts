@@ -40,6 +40,9 @@ describe('invitation browser entrypoint', () => {
     ['zh', '在浏览器中继续'],
     ['pt-PT', 'Continuar no navegador'],
     ['fr', 'Continuer dans le navigateur'],
+    ['it', 'Continua nel browser'],
+    ['ru', 'Продолжить в браузере'],
+    ['de', 'Im Browser fortfahren'],
   ] as const)('offers the browser hand-off in %s', async (language, label) => {
     await updateSettings({ defaultLanguage: language })
     const response = await app.inject({ method: 'GET', url: `/invite/${token}` })
