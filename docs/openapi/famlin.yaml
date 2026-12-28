@@ -41,7 +41,8 @@ tags:
   - name: AI assistants
     description: |
       A Model Context Protocol (MCP) endpoint for AI assistants. Off until an
-      admin turns on the `mcpEnabled` setting.
+      admin turns on the `mcpEnabled` setting. Read-only unless the admin also
+      turns on `mcpWriteEnabled`.
   - name: Navigation links
     description: |
       Admin-configured links to the family's other services (server feature
@@ -1124,10 +1125,19 @@ paths:
       description: |
         Streamable HTTP transport, stateless, with JSON responses. Point an MCP
         client at this address instead of calling it by hand; `tools/list`
-        describes the available tools, which all only read. Needs an API token
-        without admin access; a read-only token works. Send
+        describes the available tools. By default they all only read. When the
+        `mcpWriteEnabled` setting is on, the token is not read-only and the
+        server is not in read-only mode, the list also has tools that write as
+        the token's owner: `add_comment`, `set_reaction`, `vote_poll`,
+        `rsvp_event`, `set_favorite` and `create_post` (a text-only update,
+        poll or event in one family). Posts and comments they create carry the
+        `via` label of the token. Needs an API token without admin access; a
+        read-only token works for reading. Send
         `Accept: application/json, text/event-stream`. Limited to 120 requests
-        per minute per member.
+        per minute per member. The tools that write have their own limits per
+        member: 20 calls a minute, counting calls that change nothing, and 5
+        new posts per 10 minutes. Past either one the tool result is an error
+        that says how many seconds to wait.
       requestBody:
         required: true
         content:
@@ -6002,6 +6012,13 @@ paths:
                   type: boolean
                   default: false
                   description: Let members connect AI assistants over MCP (`/api/mcp`).
+                mcpWriteEnabled:
+                  type: boolean
+                  default: false
+                  description: >-
+                    Let connected AI assistants also write (comment, react,
+                    vote, RSVP, favorite, create text posts) with a token that
+                    is not read-only. Has no effect while `mcpEnabled` is off.
                 immichPersonalEnabled:
                   type: boolean
                   default: false

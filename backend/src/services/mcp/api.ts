@@ -13,17 +13,29 @@ export class McpToolError extends Error {}
 
 export interface RestClient {
   get<T>(path: string, query?: Record<string, string | number | undefined>): Promise<T>
+  // A change. The REST route decides again, for this token, whether it is
+  // allowed: a read-only token and READ_ONLY mode are refused there.
+  post<T>(path: string, body?: object): Promise<T>
   // The bytes of a media path, or null when it is larger than maxBytes.
   getMedia(path: string, maxBytes: number): Promise<Buffer | null>
 }
 
 export function createRestClient(request: FastifyRequest): RestClient {
-  const send = async (path: string, query?: Record<string, string>, payloadAsStream = false) => {
+  const send = async (
+    path: string,
+    {
+      query,
+      body,
+      payloadAsStream = false,
+    }: { query?: Record<string, string>; body?: object; payloadAsStream?: boolean }
+  ) => {
+    const method = body ? 'POST' : 'GET'
     const response = await request.server.inject({
-      method: 'GET',
+      method,
       payloadAsStream,
       url: path,
       query,
+      payload: body,
       headers: {
         authorization: request.headers.authorization,
         // Tool answers are English only. A translated refusal would also tell a
@@ -35,7 +47,7 @@ export function createRestClient(request: FastifyRequest): RestClient {
       remoteAddress: request.ip,
     })
     if (response.statusCode >= 500 && response.statusCode !== 503) {
-      throw new Error(`GET ${path} answered ${response.statusCode}`)
+      throw new Error(`${method} ${path} answered ${response.statusCode}`)
     }
     if (response.statusCode >= 400) {
       let message: unknown
@@ -54,11 +66,14 @@ export function createRestClient(request: FastifyRequest): RestClient {
       const defined = Object.entries(query).flatMap(([key, value]) =>
         value === undefined ? [] : [[key, String(value)] as const]
       )
-      return (await send(path, Object.fromEntries(defined))).json()
+      return (await send(path, { query: Object.fromEntries(defined) })).json()
+    },
+    async post(path, body = {}) {
+      return (await send(path, { body })).json()
     },
     async getMedia(path, maxBytes) {
       // Counted while reading: a proxied photo may come without a length.
-      const stream = (await send(path, undefined, true)).stream()
+      const stream = (await send(path, { payloadAsStream: true })).stream()
       const chunks: Buffer[] = []
       let size = 0
       for await (const chunk of stream) {

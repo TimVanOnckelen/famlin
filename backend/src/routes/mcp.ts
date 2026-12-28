@@ -1,12 +1,13 @@
 import type { FastifyInstance } from 'fastify'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server'
 import { getT } from '../i18n/index.js'
-import { createRestClient } from '../services/mcp/api.js'
+import { McpToolError, createRestClient } from '../services/mcp/api.js'
 import { buildMcpServer } from '../services/mcp/tools.js'
 import { getAllSettings } from '../services/settings.js'
 
 // The MCP endpoint for AI assistants (issue #665): Streamable HTTP, stateless,
-// plain JSON responses. Off until an admin turns on the `mcpEnabled` setting.
+// plain JSON responses. Off until an admin turns on the `mcpEnabled` setting;
+// the tools that change something need `mcpWriteEnabled` as well.
 //
 // Only ordinary API tokens get in. A session is a full login that must not end
 // up in an assistant's configuration, and a token with admin access would hand
@@ -16,6 +17,26 @@ export default async function mcpRoutes(fastify: FastifyInstance) {
   // bad token never reaches it. This per-address one (same numbers as app.ts's
   // global limit, which the route's own limit replaces) comes first.
   const checkPerIpLimit = fastify.createRateLimit({ max: 300, timeWindow: '1 minute' })
+
+  // The REST routes for posting and commenting have no limit of their own
+  // beyond the general one per address: a person only types so fast. An
+  // assistant caught in a loop doesn't, and every post notifies the whole
+  // family, so write tools get a small budget per member. Reading is not
+  // counted.
+  const checkWriteLimit = fastify.createRateLimit({
+    max: 20,
+    timeWindow: '1 minute',
+    keyGenerator: (request) => `mcp-write:${request.user!.id}`,
+  })
+  // A post is the loudest thing an assistant can do: the whole family is
+  // notified and it can't be taken back here. Far fewer of those.
+  const checkPostLimit = fastify.createRateLimit({
+    max: 5,
+    timeWindow: '10 minutes',
+    keyGenerator: (request) => `mcp-post:${request.user!.id}`,
+  })
+  // Same test as plugins/readOnly.ts, at the same moment.
+  const serverReadOnly = process.env.READ_ONLY === 'true'
 
   fastify.post(
     '/',
@@ -37,9 +58,10 @@ export default async function mcpRoutes(fastify: FastifyInstance) {
       // A tool call is a few ids and a search text.
       bodyLimit: 64 * 1024,
       config: {
-        // Every MCP call is a POST, reading included. What a tool does goes
-        // through the REST routes with the same token, where a read-only
-        // token (and READ_ONLY mode) is still refused any change.
+        // Every MCP call is a POST, reading included. What a tool does, a
+        // write tool's change too, goes through the REST routes with the same
+        // token, where a read-only token (and READ_ONLY mode) is still
+        // refused any change.
         changesNothing: true,
         rateLimit: {
           max: 120,
@@ -68,11 +90,28 @@ export default async function mcpRoutes(fastify: FastifyInstance) {
         })
       }
 
+      const settings = await getAllSettings()
+      const spend = (check: typeof checkWriteLimit, message: string) => async () => {
+        const limit = await check(request)
+        if (!limit.isAllowed && limit.isExceeded) {
+          throw new McpToolError(`${message}. Try again in ${limit.ttlInSeconds} seconds.`)
+        }
+      }
+      // Whether this caller gets the write tools at all. Not what stops a
+      // change: a tool's call to the REST route is refused there for a
+      // read-only token and in READ_ONLY mode, whatever is listed here.
+      const canWrite = settings.mcpWriteEnabled && !request.readOnlyToken && !serverReadOnly
       const server = buildMcpServer({
         api: createRestClient(request),
         userId: request.user!.id,
-        publicUrl: (await getAllSettings()).publicUrl,
+        publicUrl: settings.publicUrl,
         log: request.log,
+        writeLimits: canWrite
+          ? {
+              change: spend(checkWriteLimit, 'Too many changes in a short time'),
+              post: spend(checkPostLimit, 'Too many new posts in a short time'),
+            }
+          : null,
       })
       const transport = new WebStandardStreamableHTTPServerTransport({
         sessionIdGenerator: undefined,

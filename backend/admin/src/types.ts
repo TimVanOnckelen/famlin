@@ -91,6 +91,8 @@ export interface ServerSettings {
   localMediaPath: string
   updateCheckEnabled: boolean
   mcpEnabled: boolean
+  // Write tools for AI assistants; only has an effect while mcpEnabled is on.
+  mcpWriteEnabled: boolean
   // Maps for post locations: OpenStreetMap (default), an own tile server, or off.
   mapProvider: 'openstreetmap' | 'custom' | 'off'
   mapTileUrl: string
