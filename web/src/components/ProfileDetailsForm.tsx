@@ -1,3 +1,7 @@
+import { FormField } from '@famlin/ui/common/form-field'
+import { Input } from '@famlin/ui/input'
+import { Button } from '@famlin/ui/button'
+import { SectionCard } from '@famlin/ui/common/section-card'
 import { useState, type FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -49,91 +53,86 @@ export function ProfileDetailsForm({ user, onSaved }: { user: User; onSaved: (us
       })
   }
   return (
-    <section className="profile-section" aria-labelledby="profile-details-title">
-      <h2 className="profile-section-title" id="profile-details-title">
-        {t('profile.detailsTitle')}
-      </h2>
-      <form className="profile-password-form" onSubmit={submit}>
-        <label className="field">
-          <span className="field-label">{t('profile.displayName')}</span>
-          <input
-            className="field-input"
-            name="name"
-            autoComplete="name"
-            value={name}
-            maxLength={100}
-            required
-            disabled={mutation.isPending}
-            onChange={(event) => {
-              setName(event.target.value)
-              mutation.reset()
-            }}
-          />
-        </label>
-        <label className="field">
-          <span className="field-label">{t('profile.emailAddress')}</span>
-          <input
-            className="field-input"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            maxLength={254}
-            required
-            disabled={mutation.isPending}
-            aria-invalid={
-              error && isAxiosError(mutation.error) && mutation.error.response?.status === 409 ? true : undefined
-            }
-            onChange={(event) => {
-              setEmail(event.target.value)
-              mutation.reset()
-            }}
-          />
-        </label>
-        {needsPassword && (
-          <label className="field">
-            <span className="field-label">{t('profile.currentPassword')}</span>
-            <input
-              className="field-input"
-              name="currentPassword"
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              maxLength={200}
+    <section aria-labelledby="profile-details-title">
+      <SectionCard title={<h2 id="profile-details-title">{t('profile.detailsTitle')}</h2>}>
+        <form className="flex flex-col gap-4" onSubmit={submit}>
+          <FormField htmlFor="ProfileDetailsForm-displayName" label={t('profile.displayName')}>
+            <Input
+              id="ProfileDetailsForm-displayName"
+              name="name"
+              autoComplete="name"
+              value={name}
+              maxLength={100}
               required
               disabled={mutation.isPending}
-              aria-invalid={passwordRejected ? true : undefined}
-              aria-describedby="profile-details-password-hint"
               onChange={(event) => {
-                setCurrentPassword(event.target.value)
+                setName(event.target.value)
                 mutation.reset()
               }}
             />
-          </label>
-        )}
-        {needsPassword && (
-          <p className="field-hint" id="profile-details-password-hint">
-            {t('profile.emailChangePassword')}
-          </p>
-        )}
-        {error && (
-          <p className="profile-error" role="alert">
-            {error}
-          </p>
-        )}
-        {mutation.isSuccess && (
-          <p className="profile-password-success" role="status">
-            {t('profile.detailsSaved')}
-          </p>
-        )}
-        <button
-          className="btn btn-primary"
-          type="submit"
-          disabled={!changed || !name.trim() || mutation.isPending || (needsPassword && !currentPassword)}
-        >
-          {mutation.isPending ? t('common.loading') : t('profile.saveDetails')}
-        </button>
-      </form>
+          </FormField>
+          <FormField htmlFor="ProfileDetailsForm-emailAddress" label={t('profile.emailAddress')}>
+            <Input
+              id="ProfileDetailsForm-emailAddress"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              maxLength={254}
+              required
+              disabled={mutation.isPending}
+              aria-invalid={
+                error && isAxiosError(mutation.error) && mutation.error.response?.status === 409 ? true : undefined
+              }
+              onChange={(event) => {
+                setEmail(event.target.value)
+                mutation.reset()
+              }}
+            />
+          </FormField>
+          {needsPassword && (
+            <FormField htmlFor="ProfileDetailsForm-currentPassword" label={t('profile.currentPassword')}>
+              <Input
+                id="ProfileDetailsForm-currentPassword"
+                name="currentPassword"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                maxLength={200}
+                required
+                disabled={mutation.isPending}
+                aria-invalid={passwordRejected ? true : undefined}
+                aria-describedby="profile-details-password-hint"
+                onChange={(event) => {
+                  setCurrentPassword(event.target.value)
+                  mutation.reset()
+                }}
+              />
+            </FormField>
+          )}
+          {needsPassword && (
+            <p className="field-hint" id="profile-details-password-hint">
+              {t('profile.emailChangePassword')}
+            </p>
+          )}
+          {error && (
+            <p className="profile-error" role="alert">
+              {error}
+            </p>
+          )}
+          {mutation.isSuccess && (
+            <p className="profile-password-success" role="status">
+              {t('profile.detailsSaved')}
+            </p>
+          )}
+          <Button
+            type="submit"
+            disabled={!changed || !name.trim() || mutation.isPending || (needsPassword && !currentPassword)}
+          >
+            {mutation.isPending ? t('common.loading') : t('profile.saveDetails')}
+          </Button>
+        </form>
+      </SectionCard>
     </section>
   )
 }

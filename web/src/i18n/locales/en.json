@@ -204,6 +204,8 @@
     "failed": "Your changes couldn't be saved. Try again."
   },
   "profile": {
+    "connections": "Connections",
+    "securityAndData": "Security and data",
     "detailsTitle": "Personal details",
     "displayName": "Name",
     "emailAddress": "Email address",

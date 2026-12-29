@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Button, buttonVariants } from '../src/button'
 import { UserAvatar } from '../src/common/user-avatar'
 import { AuthShell } from '../src/common/auth-shell'
 import { SelectField } from '../src/common/select-field'
@@ -20,6 +21,24 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../src/tabs'
 
 describe('shared presentation', () => {
+  it('exposes the same theme hooks on actions and links without styling ghost controls as raised buttons', () => {
+    render(
+      <>
+        <Button>Save</Button>
+        <Button variant="ghost">Profile</Button>
+        <a href="/" className={buttonVariants()}>
+          Open
+        </a>
+      </>
+    )
+    for (const label of ['Save', 'Open']) {
+      const classes = screen.getByText(label).classList
+      expect(classes.contains('ui-button-primary')).toBe(true)
+      expect(classes.contains('ui-button-surface')).toBe(true)
+    }
+    expect(screen.getByText('Profile').classList.contains('ui-button-surface')).toBe(false)
+  })
+
   it('accepts a consumer logo and children', () => {
     render(
       <AuthShell logo={<span>Family logo</span>}>

@@ -40,12 +40,14 @@
 /* ── Raised (panels, cards, buttons) ────────────────────────────────────── */
 [data-style='bevel'] .post-card-inner,
 [data-style='bevel'] .side-panel-section,
-[data-style='bevel'] .profile-section,
-[data-style='bevel'] .modal-card,
+[data-style='bevel'] [data-slot='card'],
+[data-style='bevel']
+  :is(.modal-card, [data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='drawer-popup']),
 [data-style='bevel'] .post-detail-modal,
 [data-style='bevel'] .user-menu-dropdown,
+[data-style='bevel'] [data-slot='switch-thumb'],
 [data-style='bevel'] .theme-option,
-[data-style='bevel'] .btn,
+[data-style='bevel'] :is(.btn, .ui-button-surface),
 [data-style='bevel'] .filter-chip,
 [data-style='bevel'] .action-btn,
 [data-style='bevel'] .feed-members-button,
@@ -57,8 +59,9 @@
 }
 [data-style='bevel'] .post-card-inner,
 [data-style='bevel'] .side-panel-section,
-[data-style='bevel'] .profile-section,
-[data-style='bevel'] .modal-card,
+[data-style='bevel'] [data-slot='card'],
+[data-style='bevel']
+  :is(.modal-card, [data-slot='dialog-content'], [data-slot='alert-dialog-content'], [data-slot='drawer-popup']),
 [data-style='bevel'] .post-detail-modal,
 [data-style='bevel'] .user-menu-dropdown {
   box-shadow: var(--b95-raised-shadow);
@@ -66,13 +69,16 @@
 
 /* Buttons: grey faces like the design's .btn; the primary action keeps a navy
    face so it stays the obvious one. */
+[data-style='bevel'] [data-slot='button'],
 [data-style='bevel'] .btn {
-  height: 32px;
-  padding: 0 14px;
   font-size: 13px;
   font-weight: 700;
 }
-[data-style='bevel'] .btn-primary {
+[data-style='bevel'] .btn {
+  height: 32px;
+  padding: 0 14px;
+}
+[data-style='bevel'] :is(.btn-primary, .ui-button-primary) {
   background: var(--fam-primary);
   color: var(--b95-hi);
   border-color: var(--fam-primary-light) var(--b95-dk) var(--b95-dk) var(--fam-primary-light);
@@ -80,13 +86,14 @@
     inset 1px 1px var(--fam-primary-light),
     inset -1px -1px var(--fam-primary-dark);
 }
-[data-style='bevel'] .btn-secondary,
+[data-style='bevel'] :is(.btn-secondary, .ui-button-secondary),
+[data-style='bevel'] [data-slot='switch-thumb'],
 [data-style='bevel'] .action-btn,
 [data-style='bevel'] .feed-members-button {
   background: var(--fam-surface);
   color: var(--fam-text-title);
 }
-[data-style='bevel'] .btn:hover:not(:disabled),
+[data-style='bevel'] :is(.btn, .ui-button-surface):hover:not(:disabled),
 [data-style='bevel'] .filter-chip:hover,
 [data-style='bevel'] .action-btn:hover,
 [data-style='bevel'] .feed-members-button:hover {
@@ -94,16 +101,16 @@
   background: var(--fam-surface);
   color: var(--fam-text-title);
 }
-[data-style='bevel'] .btn-primary:hover:not(:disabled) {
+[data-style='bevel'] :is(.btn-primary, .ui-button-primary):hover:not(:disabled) {
   background: var(--fam-primary-dark);
   color: var(--b95-hi);
 }
-[data-style='bevel'] .btn:disabled {
+[data-style='bevel'] :is(.btn, .ui-button-surface):disabled {
   opacity: 1;
   color: var(--b95-sh);
   text-shadow: 1px 1px var(--b95-hi);
 }
-[data-style='bevel'] .btn-primary:disabled {
+[data-style='bevel'] :is(.btn-primary, .ui-button-primary):disabled {
   background: var(--fam-surface);
 }
 [data-style='bevel'] .action-btn,
@@ -113,19 +120,19 @@
   padding: 3px 10px;
   font-size: 13px;
 }
-[data-style='bevel'] .btn:focus-visible,
+[data-style='bevel'] :is(.btn, .ui-button-surface):focus-visible,
 [data-style='bevel'] .filter-chip:focus-visible,
 [data-style='bevel'] .action-btn:focus-visible,
 [data-style='bevel'] .feed-members-button:focus-visible {
   outline: 1px dotted var(--b95-dk);
   outline-offset: -5px;
 }
-[data-style='bevel'] .btn-primary:focus-visible {
+[data-style='bevel'] :is(.btn-primary, .ui-button-primary):focus-visible {
   outline-color: var(--b95-hi);
 }
 
 /* ── Sunken / pressed (pressed buttons, selected chips, text fields) ────── */
-[data-style='bevel'] .btn:active:not(:disabled),
+[data-style='bevel'] :is(.btn, .ui-button-surface):active:not(:disabled),
 [data-style='bevel'] .filter-chip-active,
 [data-style='bevel'] .filter-chip-active:hover,
 [data-style='bevel'] .action-btn-active,
@@ -150,12 +157,13 @@
   color: var(--fam-text-title);
   font-weight: 800;
 }
-[data-style='bevel'] .btn-primary:active:not(:disabled) {
+[data-style='bevel'] :is(.btn-primary, .ui-button-primary):active:not(:disabled) {
   box-shadow:
     inset 1px 1px var(--fam-primary-dark),
     inset -1px -1px var(--fam-primary-light);
 }
-[data-style='bevel'] .field-input,
+[data-style='bevel'] :is(.field-input, [data-slot='input'], [data-slot='select-trigger'], [data-slot='textarea']),
+[data-style='bevel'] [data-slot='select-content'],
 [data-style='bevel'] .modal-textarea,
 [data-style='bevel']
   :is(input[type='text'], input[type='email'], input[type='password'], input[type='search'], textarea, select) {
@@ -167,13 +175,26 @@
   background: var(--b95-window);
   color: var(--fam-text-title);
 }
-[data-style='bevel'] .field-input:focus,
+[data-style='bevel'] :is(.field-input, [data-slot='input'], [data-slot='select-trigger'], [data-slot='textarea']):focus,
 [data-style='bevel'] .modal-textarea:focus {
   border-color: var(--b95-sh) var(--b95-hi) var(--b95-hi) var(--b95-sh);
   box-shadow:
     inset 1px 1px var(--b95-dk),
     inset -1px -1px var(--b95-lt),
     0 0 0 2px var(--fam-primary);
+}
+
+[data-style='bevel'] [data-slot='switch'] {
+  border: 1px solid;
+  border-color: var(--b95-sunken-border);
+  box-shadow: var(--b95-sunken-shadow);
+}
+[data-style='bevel'] [data-slot='switch'][data-unchecked] {
+  background: var(--b95-window);
+}
+[data-style='bevel'] [data-slot='select-item'][data-highlighted] {
+  background: var(--fam-primary);
+  --accent-foreground: var(--b95-hi);
 }
 
 /* ── The window (≥721px) ────────────────────────────────────────────────── */
@@ -265,13 +286,16 @@
   [data-style='bevel'] .sidebar {
     top: 21px;
     height: calc(100vh - 21px - 26px - 3px);
+  }
+  [data-style='bevel'] .sidebar-panel {
+    padding: 8px;
+    gap: 10px;
+    border-radius: var(--r-lg);
+    box-sizing: border-box;
     background: var(--b95-window);
     border: 1px solid;
     border-color: var(--b95-sunken-border);
     box-shadow: var(--b95-sunken-shadow);
-    padding: 8px;
-    gap: 10px;
-    box-sizing: border-box;
   }
 }
 [data-style='bevel'] .sidebar-item {

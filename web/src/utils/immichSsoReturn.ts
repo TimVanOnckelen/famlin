@@ -9,7 +9,9 @@ export function captureImmichSsoReturn() {
   const { hash, pathname, search } = window.location
   if (!hash.startsWith(PREFIX)) return
   pending = hash.slice(PREFIX.length)
-  window.history.replaceState(window.history.state, '', pathname + search)
+  const params = new URLSearchParams(search)
+  params.set('section', 'connections')
+  window.history.replaceState(window.history.state, '', pathname + '?' + params)
 }
 
 // Hands the query over once.

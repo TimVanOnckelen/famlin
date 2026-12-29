@@ -73,6 +73,11 @@ export function useAppNavigation() {
         navigate({ pathname: paths.chat, search: search.toString() })
       },
       toProfile: () => navigate(paths.profile),
+      toProfileSection: (section: string, replace = false) =>
+        navigate(
+          { pathname: paths.profile, search: section === 'profile' ? '' : new URLSearchParams({ section }).toString() },
+          { replace }
+        ),
       toThemes: () => navigate(paths.themes),
       toFavorites: () => navigate(paths.favorites),
       toNotifications: () => navigate(paths.notifications),

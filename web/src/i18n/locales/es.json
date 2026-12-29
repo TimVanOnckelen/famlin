@@ -204,6 +204,8 @@
     "failed": "No se pudieron guardar tus cambios. Inténtalo de nuevo."
   },
   "profile": {
+    "connections": "Conexiones",
+    "securityAndData": "Seguridad y datos",
     "detailsTitle": "Datos personales",
     "displayName": "Nombre",
     "emailAddress": "Dirección de correo electrónico",

@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Metti in pausa la Live Photo",
     "playLivePhoto": "Riproduci Live Photo",
     "playVideo": "Riproduci video",
+    "expandVideo": "Espandi video",
+    "shrinkVideo": "Esci dalla modalità a schermo intero",
     "processing": "Elaborazione dei contenuti multimediali…",
     "processingFailed": "Elaborazione dei contenuti multimediali non riuscita",
     "limits": {
@@ -202,6 +204,8 @@
     "failed": "Impossibile salvare le modifiche. Riprova."
   },
   "profile": {
+    "connections": "Connessioni",
+    "securityAndData": "Sicurezza e dati",
     "detailsTitle": "Dati personali",
     "displayName": "Nome",
     "emailAddress": "Indirizzo email",

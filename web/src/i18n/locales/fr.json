@@ -204,6 +204,8 @@
     "failed": "Tes modifications n'ont pas pu être enregistrées. Réessaie."
   },
   "profile": {
+    "connections": "Connexions",
+    "securityAndData": "Sécurité et données",
     "detailsTitle": "Informations personnelles",
     "displayName": "Nom",
     "emailAddress": "Adresse e-mail",

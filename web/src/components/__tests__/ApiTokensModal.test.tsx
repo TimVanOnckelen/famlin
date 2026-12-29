@@ -1,12 +1,13 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createApiToken, fetchApiTokens } from '@famlin/api-client'
+import { createApiToken, fetchApiTokens, revokeApiToken } from '@famlin/api-client'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { renderWithQueryClient } from '@/test/fixtures'
 
 vi.mock('@famlin/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@famlin/api-client')>()),
   fetchApiTokens: vi.fn(),
+  revokeApiToken: vi.fn(),
   createApiToken: vi.fn(),
 }))
 
@@ -41,4 +42,23 @@ describe('ApiTokensModal', () => {
       expect(createApiToken).toHaveBeenCalledWith({ name: 'photo frame', expiresInDays: undefined, readOnly: true })
     )
   })
+})
+
+it('keeps the token modal open on Escape and revokes only after confirmation', async () => {
+  const user = userEvent.setup()
+  const close = vi.fn()
+  vi.mocked(fetchApiTokens).mockResolvedValue([
+    { id: 't1', name: 'Laptop', tokenPreview: 'abc', createdAt: '2026-01-01', expiresAt: null, lastUsedAt: null },
+  ])
+  renderWithQueryClient(<ApiTokensModal onClose={close} />)
+  const revoke = await screen.findByRole('button', { name: 'Revoke' })
+  await user.click(revoke)
+  expect(await screen.findByRole('alertdialog')).toHaveTextContent('Laptop')
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  expect(close).not.toHaveBeenCalled()
+  expect(revokeApiToken).not.toHaveBeenCalled()
+  await user.click(revoke)
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Revoke' }))
+  await waitFor(() => expect(revokeApiToken).toHaveBeenCalledWith('t1'))
 })

@@ -1,3 +1,8 @@
+import { ConfirmDialog } from '@famlin/ui/common/confirm-dialog'
+import { StateMessage } from '@famlin/ui/common/state-message'
+import { Input } from '@famlin/ui/input'
+import { Button, buttonVariants } from '@famlin/ui/button'
+import { SectionCard } from '@famlin/ui/common/section-card'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -57,18 +62,12 @@ export function CalendarFeedSection({ serverInfo }: { serverInfo: ServerInfo | n
     },
   })
 
+  const [action, setAction] = useState<'regenerate' | 'revoke' | null>(null)
+  const busy = createMutation.isPending || revokeMutation.isPending
   if (!supported) return null
 
   const status = statusQuery.data
   const formatDate = (value: string) => new Date(value).toLocaleDateString(i18n.language)
-
-  function regenerate() {
-    if (window.confirm(t('calendarFeed.regenerateConfirm'))) createMutation.mutate()
-  }
-
-  function turnOff() {
-    if (window.confirm(t('calendarFeed.revokeConfirm'))) revokeMutation.mutate()
-  }
 
   async function copyUrl() {
     if (!created) return
@@ -85,96 +84,98 @@ export function CalendarFeedSection({ serverInfo }: { serverInfo: ServerInfo | n
         : null
 
   return (
-    <section className="profile-section">
-      <h2 className="profile-section-title">{t('calendarFeed.title')}</h2>
-      <p className="profile-setting-desc">{t('calendarFeed.description')}</p>
+    <section>
+      <SectionCard title={<h2>{t('calendarFeed.title')}</h2>}>
+        <p className="profile-setting-desc">{t('calendarFeed.description')}</p>
 
-      {error && (
-        <div className="profile-error" role="alert">
-          {error}
-        </div>
-      )}
+        {error && (
+          <StateMessage variant="error" className="p-0">
+            {error}
+          </StateMessage>
+        )}
 
-      {statusQuery.isLoading && <p className="profile-setting-desc">{t('common.loading')}</p>}
+        {statusQuery.isLoading && <p className="profile-setting-desc">{t('common.loading')}</p>}
 
-      {created && (
-        <div className="calendar-feed-created" role="status">
-          <label className="calendar-feed-url-label" htmlFor="calendar-feed-url">
-            {t('calendarFeed.urlLabel')}
-          </label>
-          <div className="calendar-feed-url-row">
-            <input
-              id="calendar-feed-url"
-              ref={urlInputRef}
-              className="field-input calendar-feed-url"
-              value={created.url}
-              readOnly
-              onFocus={(e) => e.currentTarget.select()}
-            />
-            <button type="button" className="btn btn-secondary" onClick={copyUrl}>
-              {copied ? t('calendarFeed.copied') : t('calendarFeed.copy')}
-            </button>
+        {created && (
+          <div className="calendar-feed-created" role="status">
+            <label className="calendar-feed-url-label" htmlFor="calendar-feed-url">
+              {t('calendarFeed.urlLabel')}
+            </label>
+            <div className="calendar-feed-url-row">
+              <Input
+                id="calendar-feed-url"
+                ref={urlInputRef}
+                className="calendar-feed-url"
+                value={created.url}
+                readOnly
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <Button type="button" variant="secondary" onClick={copyUrl}>
+                {copied ? t('calendarFeed.copied') : t('calendarFeed.copy')}
+              </Button>
+            </div>
+            <p className="calendar-feed-warning">{t('calendarFeed.shownOnce')}</p>
+            <a className={buttonVariants({ className: 'calendar-feed-open' })} href={created.webcalUrl}>
+              <Icon name="calendar" size={16} />
+              {t('calendarFeed.openInApp')}
+            </a>
           </div>
-          <p className="calendar-feed-warning">{t('calendarFeed.shownOnce')}</p>
-          <a className="btn btn-primary calendar-feed-open" href={created.webcalUrl}>
+        )}
+
+        {status && !status.enabled && !created && (
+          <Button type="button" onClick={() => createMutation.mutate()} disabled={createMutation.isPending}>
             <Icon name="calendar" size={16} />
-            {t('calendarFeed.openInApp')}
-          </a>
-        </div>
-      )}
+            {createMutation.isPending ? t('common.loading') : t('calendarFeed.create')}
+          </Button>
+        )}
 
-      {status && !status.enabled && !created && (
-        <button
-          type="button"
-          className="btn btn-primary calendar-feed-action"
-          onClick={() => createMutation.mutate()}
-          disabled={createMutation.isPending}
-        >
-          <Icon name="calendar" size={16} />
-          {createMutation.isPending ? t('common.loading') : t('calendarFeed.create')}
-        </button>
-      )}
+        {status?.enabled && (
+          <>
+            <div className="calendar-feed-meta">
+              {status.createdAt && <span>{t('calendarFeed.createdAt', { date: formatDate(status.createdAt) })}</span>}
+              <span>
+                {status.lastUsedAt
+                  ? t('calendarFeed.lastUsed', { date: formatDate(status.lastUsedAt) })
+                  : t('calendarFeed.neverUsed')}
+              </span>
+            </div>
+            <div className="calendar-feed-actions">
+              <Button type="button" variant="secondary" onClick={() => setAction('regenerate')} disabled={busy}>
+                {t('calendarFeed.regenerate')}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setAction('revoke')} disabled={busy}>
+                {t('calendarFeed.revoke')}
+              </Button>
+            </div>
+          </>
+        )}
 
-      {status?.enabled && (
-        <>
-          <div className="calendar-feed-meta">
-            {status.createdAt && <span>{t('calendarFeed.createdAt', { date: formatDate(status.createdAt) })}</span>}
-            <span>
-              {status.lastUsedAt
-                ? t('calendarFeed.lastUsed', { date: formatDate(status.lastUsedAt) })
-                : t('calendarFeed.neverUsed')}
-            </span>
-          </div>
-          <div className="calendar-feed-actions">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={regenerate}
-              disabled={createMutation.isPending || revokeMutation.isPending}
-            >
-              {t('calendarFeed.regenerate')}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={turnOff}
-              disabled={createMutation.isPending || revokeMutation.isPending}
-            >
-              {t('calendarFeed.revoke')}
-            </button>
-          </div>
-        </>
-      )}
-
-      <details className="calendar-feed-help">
-        <summary>{t('calendarFeed.howTo')}</summary>
-        <ul>
-          <li>{t('calendarFeed.howToGoogle')}</li>
-          <li>{t('calendarFeed.howToApple')}</li>
-          <li>{t('calendarFeed.howToOutlook')}</li>
-        </ul>
-        <p className="profile-setting-desc">{t('calendarFeed.howToNote')}</p>
-      </details>
+        <details className="calendar-feed-help">
+          <summary>{t('calendarFeed.howTo')}</summary>
+          <ul>
+            <li>{t('calendarFeed.howToGoogle')}</li>
+            <li>{t('calendarFeed.howToApple')}</li>
+            <li>{t('calendarFeed.howToOutlook')}</li>
+          </ul>
+          <p className="profile-setting-desc">{t('calendarFeed.howToNote')}</p>
+        </details>
+        <ConfirmDialog
+          open={action !== null}
+          onOpenChange={(open) => {
+            if (!open) setAction(null)
+          }}
+          title={t('calendarFeed.title')}
+          description={t(action === 'regenerate' ? 'calendarFeed.regenerateConfirm' : 'calendarFeed.revokeConfirm')}
+          confirmLabel={t(action === 'regenerate' ? 'calendarFeed.regenerate' : 'calendarFeed.revoke')}
+          cancelLabel={t('common.cancel')}
+          busy={busy}
+          onConfirm={() => {
+            if (!action || busy) return
+            const mutation = action === 'regenerate' ? createMutation : revokeMutation
+            mutation.mutate(undefined, { onSettled: () => setAction(null) })
+          }}
+        />
+      </SectionCard>
     </section>
   )
 }

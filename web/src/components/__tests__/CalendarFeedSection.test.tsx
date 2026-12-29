@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
 import { renderWithQueryClient } from '@/test/fixtures'
@@ -73,19 +73,19 @@ describe('CalendarFeedSection', () => {
       lastUsedAt: '2026-11-20T10:00:00.000Z',
     })
     vi.mocked(createCalendarFeed).mockResolvedValue(created)
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
 
     renderWithQueryClient(<CalendarFeedSection serverInfo={supported} />)
     expect(await screen.findByText(/^Last used/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Regenerate link' }))
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('old link stops working'))
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('old link stops working')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(createCalendarFeed).not.toHaveBeenCalled()
 
     await user.click(screen.getByRole('button', { name: 'Regenerate link' }))
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Regenerate link' }))
     expect(await screen.findByLabelText('Your subscription link')).toHaveValue(feedUrl)
     expect(createCalendarFeed).toHaveBeenCalledTimes(1)
-    confirm.mockRestore()
   })
 
   it('turns the subscription off after confirming', async () => {
@@ -94,15 +94,14 @@ describe('CalendarFeedSection', () => {
       .mockResolvedValueOnce({ enabled: true, createdAt: '2026-10-01T10:00:00.000Z', lastUsedAt: null })
       .mockResolvedValue({ enabled: false, createdAt: null, lastUsedAt: null })
     vi.mocked(revokeCalendarFeed).mockResolvedValue()
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     renderWithQueryClient(<CalendarFeedSection serverInfo={supported} />)
     await user.click(await screen.findByRole('button', { name: 'Turn off' }))
 
+    await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Turn off' }))
     await waitFor(() => expect(revokeCalendarFeed).toHaveBeenCalled())
     expect(await screen.findByRole('button', { name: 'Create subscription link' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Turn off' })).not.toBeInTheDocument()
-    confirm.mockRestore()
   })
 
   it('shows an error when creating fails', async () => {

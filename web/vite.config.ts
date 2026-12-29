@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
@@ -35,7 +36,7 @@ function watchLivereload(): Plugin | false {
 }
 
 export default defineConfig({
-  plugins: [react(), watchLivereload()],
+  plugins: [react(), tailwindcss(), watchLivereload()],
   resolve: {
     // Mirror tsconfig.json's "@/*" → "src/*" paths — Vite doesn't read
     // tsconfig path mappings itself.
