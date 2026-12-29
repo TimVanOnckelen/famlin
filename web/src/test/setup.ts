@@ -13,3 +13,15 @@ vi.mock('@/utils/videoDuration', () => ({ videoDuration: vi.fn(async () => 0) })
 // jsdom has no layout, so window.scrollTo only logs "Not implemented"; the
 // virtualized feed calls it when it scrolls a card into the rendered window.
 window.scrollTo = () => {}
+
+// Base UI responsive dialogs use matchMedia. Tests can override the default desktop viewport.
+window.matchMedia ??= (media) => ({
+  media,
+  matches: media.startsWith('(min-width:'),
+  onchange: null,
+  addListener: () => {},
+  removeListener: () => {},
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  dispatchEvent: () => true,
+})

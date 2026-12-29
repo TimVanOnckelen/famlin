@@ -204,6 +204,8 @@
     "failed": "Je wijzigingen konden niet worden opgeslagen. Probeer het opnieuw."
   },
   "profile": {
+    "connections": "Verbindingen",
+    "securityAndData": "Beveiliging en gegevens",
     "detailsTitle": "Persoonlijke gegevens",
     "displayName": "Naam",
     "emailAddress": "E-mailadres",

@@ -22,6 +22,7 @@ import { useThemeLayout } from '@/hooks/useThemeLayout'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { useNavLinks } from '@/hooks/useNavLinks'
 import { NavLinkAnchor } from '@/components/NavLinkAnchor'
+import { SidebarMenu, SidebarMenuItem } from './SidebarMenu'
 import './AppShell.css'
 
 export type NavView =
@@ -274,76 +275,64 @@ export function AppShell({
         <div className="shell-menu-backdrop" aria-hidden onClick={() => setMenuOpen(false)} />
       )}
 
-      <nav id="app-sidebar" className={`sidebar${menuOpen ? ' sidebar-open' : ''}`} aria-label={brandName}>
-        <div className="sidebar-brand">
-          <BrandIcon size={32} />
-          <span className="sidebar-wordmark">{brandName}</span>
-        </div>
+      <SidebarMenu
+        id="app-sidebar"
+        className={`sidebar${menuOpen ? ' sidebar-open' : ''}`}
+        label={brandName}
+        header={
+          <>
+            <div className="sidebar-brand">
+              <BrandIcon size={32} />
+              <span className="sidebar-wordmark">{brandName}</span>
+            </div>
 
-        {hasTopBar && searchNav && (
-          <button type="button" className="social-search" onClick={searchNav}>
-            <Icon name="search" size={16} />
-            <span className="social-search-label">{t('social.search.placeholder', { name: brandName })}</span>
-          </button>
-        )}
+            {hasTopBar && searchNav && (
+              <button type="button" className="social-search" onClick={searchNav}>
+                <Icon name="search" size={16} />
+                <span className="social-search-label">{t('social.search.placeholder', { name: brandName })}</span>
+              </button>
+            )}
+          </>
+        }
+        actions={
+          <>
+            {navLinks.length > 0 && (
+              <ul className="sidebar-nav sidebar-links" aria-label={t('navLinks.title')}>
+                {navLinks.map((link) => (
+                  <li key={link.id}>
+                    <NavLinkAnchor link={link} className="sidebar-item" labelClassName="sidebar-label" />
+                  </li>
+                ))}
+              </ul>
+            )}
 
-        <ul className="sidebar-nav">
-          {navItems
-            .filter((item) => item.show)
-            .map((item) => (
-              <li key={item.view} className={item.view === 'search' ? 'sidebar-nav-search' : undefined}>
-                <button
-                  type="button"
-                  className={`sidebar-item${active === item.view ? ' sidebar-item-active' : ''}`}
-                  onClick={item.onClick ?? (() => {})}
-                  aria-current={active === item.view ? 'page' : undefined}
-                  aria-label={item.label}
-                  title={t('shortcuts.hint', { label: item.label, keys: item.keys })}
-                >
-                  <Icon name={item.icon} size={20} />
-                  <span className="sidebar-label">{item.label}</span>
-                  {item.badge && <span className="sidebar-item-badge" aria-hidden />}
-                </button>
-              </li>
-            ))}
-        </ul>
+            {onNewPost && (
+              <button
+                type="button"
+                className="btn btn-primary sidebar-new-post"
+                onClick={() => {
+                  setMenuOpen(false)
+                  onNewPost()
+                }}
+                title={t('shortcuts.hint', { label: t('feed.newPost'), keys: 'n' })}
+              >
+                <Icon name="plus" size={18} color="white" strokeWidth={2.5} />
+                <span className="sidebar-label">{t('feed.newPost')}</span>
+              </button>
+            )}
 
-        {navLinks.length > 0 && (
-          <ul className="sidebar-nav sidebar-links" aria-label={t('navLinks.title')}>
-            {navLinks.map((link) => (
-              <li key={link.id}>
-                <NavLinkAnchor link={link} className="sidebar-item" labelClassName="sidebar-label" />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {onNewPost && (
-          <button
-            type="button"
-            className="btn btn-primary sidebar-new-post"
-            onClick={() => {
-              setMenuOpen(false)
-              onNewPost()
-            }}
-            title={t('shortcuts.hint', { label: t('feed.newPost'), keys: 'n' })}
-          >
-            <Icon name="plus" size={18} color="white" strokeWidth={2.5} />
-            <span className="sidebar-label">{t('feed.newPost')}</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          className="sidebar-shortcuts-hint"
-          onClick={() => setShortcutsOpen(true)}
-          title={t('shortcuts.openHelp')}
-        >
-          <kbd className="shortcut-key">?</kbd>
-          <span className="sidebar-label">{t('shortcuts.openHelp')}</span>
-        </button>
-
-        <div className="sidebar-footer">
+            <button
+              type="button"
+              className="sidebar-shortcuts-hint"
+              onClick={() => setShortcutsOpen(true)}
+              title={t('shortcuts.openHelp')}
+            >
+              <kbd className="shortcut-key">?</kbd>
+              <span className="sidebar-label">{t('shortcuts.openHelp')}</span>
+            </button>
+          </>
+        }
+        footer={
           <UserMenu
             user={user}
             onProfile={onProfile}
@@ -351,8 +340,23 @@ export function AppShell({
             onApiTokens={() => setApiTokensOpen(true)}
             onLogout={onLogout}
           />
-        </div>
-      </nav>
+        }
+      >
+        {navItems
+          .filter((item) => item.show)
+          .map((item) => (
+            <SidebarMenuItem
+              key={item.view}
+              className={item.view === 'search' ? 'sidebar-nav-search' : undefined}
+              label={item.label}
+              icon={item.icon}
+              active={active === item.view}
+              onClick={item.onClick}
+              badge={item.badge}
+              title={t('shortcuts.hint', { label: item.label, keys: item.keys })}
+            />
+          ))}
+      </SidebarMenu>
       <header className="mobile-header">
         <div className="mobile-header-brand">
           <BrandIcon size={30} />

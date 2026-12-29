@@ -1,27 +1,20 @@
-/* Design tokens — from design/Famlin Styleguide.dc.html (Deep Teal palette).
+/* Shared palette and typography come from @famlin/design-tokens via shared-ui.css.
+   These web-specific tokens extend the Deep Teal palette.
    These values ARE the default `famlin` theme (issue #542). A member's theme
    sets data-theme / data-style / data-scheme on <html> (public/theme-boot.js,
    utils/theme.ts) and overrides tokens under those selectors only, so a page
    without the attributes renders exactly these values. Shape, elevation and
    type therefore go through variables too (radii, shadows, fonts): style
    new rules with them rather than with literal px/rgba/font names.
-   Keep values in sync with that file; it is the source of truth.
    Per-family branding (issue #164) overrides the brand + semantic tokens
    below (see utils/branding.ts) — so outside this file, use these variables
    rather than hardcoding a brand, milestone, circle or trip hex. */
 :root {
-  --fam-primary: #006e94;
-  --fam-primary-dark: #005480;
-  --fam-primary-light: #318ea2;
   /* --fam-primary as an "r, g, b" triplet, for rgba(var(--fam-primary-rgb), a). */
   --fam-primary-rgb: 0, 110, 148;
-  --fam-grad: linear-gradient(150deg, #318ea2, #005480);
-  --fam-primary-tint: #daf3fe;
-  --fam-accent: #ed835e;
   /* Text on an accent-tinted surface (the poll chip). */
   --fam-accent-ink: #a8492a;
   --fam-update-bg: #fbe2d4;
-  --fam-milestone: #eeb154;
   --fam-milestone-bg: #fff3dd;
   --fam-milestone-bg-strong: #ffe6c0;
   --fam-milestone-light: #ffe6ad;
@@ -45,15 +38,9 @@
   --fam-circle-dark: #a8482c;
   --fam-circle-tint: #fdeae2;
 
-  --fam-bg: #edf7fb;
   /* Login screen background — the page background, or a soft gradient of
      the family's brand when branding is set (never a photo: it's public). */
   --fam-login-bg: var(--fam-bg);
-  --fam-surface: #ffffff;
-  --fam-border: #d9e3e7;
-  --fam-text-muted: #597784;
-  --fam-text-body: #233036;
-  --fam-text-title: #0f222a;
 
   /* Destructive actions (account deletion) — same token the admin UI uses. */
   --fam-danger: #e05a4c;
@@ -76,7 +63,7 @@
   /* The ring a focused text field or chip draws. */
   --fam-focus-ring: 0 0 0 3px var(--fam-primary-tint);
 
-  --fam-font-body: 'Nunito', system-ui, sans-serif;
+  --fam-font-body: var(--fam-font-family), system-ui, sans-serif;
   --fam-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 

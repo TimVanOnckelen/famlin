@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Live Photo anhalten",
     "playLivePhoto": "Live Photo abspielen",
     "playVideo": "Video abspielen",
+    "expandVideo": "Video vergrößern",
+    "shrinkVideo": "Vollbildmodus verlassen",
     "processing": "Medien werden verarbeitet…",
     "processingFailed": "Medienverarbeitung fehlgeschlagen",
     "limits": {
@@ -202,6 +204,8 @@
     "failed": "Ihre Änderungen konnten nicht gespeichert werden. Versuchen Sie es noch einmal."
   },
   "profile": {
+    "connections": "Verbindungen",
+    "securityAndData": "Sicherheit und Daten",
     "detailsTitle": "Persönliche Angaben",
     "displayName": "Name",
     "emailAddress": "E-Mail-Adresse",

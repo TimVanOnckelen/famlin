@@ -1,0 +1,77 @@
+/* Preflight would reset every legacy page. Only normalize shared controls. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import '@famlin/ui/styles.css';
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '../../packages/ui/src';
+@source './pages/ProfilePage.tsx';
+@source './components/*Section.tsx';
+@source './components/ProfileDetailsForm.tsx';
+@source './components/AppearanceSummary.tsx';
+@custom-variant dark (&:where([data-scheme='dark'], [data-scheme='dark'] *));
+
+:root {
+  --radius: var(--r-lg);
+  --fam-font-sans: var(--fam-font-body);
+  --shadow: var(--shadow-raised);
+  --shadow-sm: var(--shadow-card);
+  --muted: var(--fam-bg);
+}
+@layer base {
+  :where([data-slot], [data-slot]::after, [data-slot]::before) {
+    border: 0 solid var(--border);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  :where(button[data-slot], input[data-slot], [data-slot] button) {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+  :where(button[data-slot]:enabled, [data-slot] button:enabled) {
+    cursor: pointer;
+  }
+  :where([data-slot] p, [data-slot] h2) {
+    margin: 0;
+  }
+}
+body:has([data-slot='drawer-viewport']) {
+  position: relative;
+}
+:where([data-slot='alert-dialog-overlay'], [data-slot='dialog-overlay'], [data-slot='drawer-overlay']) {
+  z-index: 2100;
+}
+:where([data-slot='alert-dialog-content'], [data-slot='dialog-content'], [data-slot='drawer-viewport']) {
+  z-index: 2101;
+}
+:where([data-slot='alert-dialog-content'], [data-slot='dialog-content'], [data-slot='drawer-popup']) button {
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  padding-block: var(--fam-space-2);
+}
+
+/* Use the web theme's independent shape tokens, including in portals. */
+:where(.ui-button-surface, [data-slot='switch'], [data-slot='switch-thumb'], [data-slot='badge']) {
+  border-radius: var(--r-pill);
+}
+:where([data-slot='input'], [data-slot='select-trigger'], [data-slot='textarea']) {
+  border-radius: var(--r-input);
+}
+[data-slot='select-item'] {
+  border-radius: var(--r-sm);
+}
+[data-slot='switch-thumb'] {
+  background: var(--fam-white);
+  box-shadow: var(--shadow-knob);
+}
+/* The trigger shows only the current label. Allow wider options in the portal. */
+[data-slot='select-content'] {
+  width: max-content;
+  min-width: var(--anchor-width);
+  max-width: var(--available-width);
+  --accent-foreground: var(--fam-text-title);
+  box-shadow: var(--shadow-raised);
+  border: 1px solid var(--fam-border);
+}

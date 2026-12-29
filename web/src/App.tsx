@@ -270,6 +270,8 @@ function AppRoutes({ user }: { user: User }) {
           path={paths.profile}
           element={
             <ProfilePage
+              section={searchParams.get('section')}
+              onSectionChange={nav.toProfileSection}
               user={user}
               onBack={nav.toFeed}
               onOpenGiftList={nav.toGiftList}
@@ -290,7 +292,7 @@ function AppRoutes({ user }: { user: User }) {
           element={
             <ThemeStorePage
               user={user}
-              onBack={nav.toProfile}
+              onBack={() => nav.toProfileSection('settings', true)}
               onFeed={nav.toFeed}
               onPhotos={nav.toPhotos}
               onChat={nav.toChat}

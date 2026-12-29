@@ -204,6 +204,8 @@
     "failed": "Não foi possível guardar as alterações. Tenta outra vez."
   },
   "profile": {
+    "connections": "Ligações",
+    "securityAndData": "Segurança e dados",
     "detailsTitle": "Dados pessoais",
     "displayName": "Nome",
     "emailAddress": "Endereço de email",

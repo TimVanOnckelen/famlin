@@ -3,7 +3,7 @@
 `packages/design-tokens` owns the JSON token source, typed TypeScript exports,
 and committed generated CSS. It has no React or browser dependency.
 `packages/ui` owns browser primitives and application-independent compositions.
-Admin is the first consumer; web and mobile have not been migrated.
+Admin and the web profile use the shared browser components. Mobile still uses native components.
 
 ## Install and validate
 
@@ -53,7 +53,7 @@ The package root and `@famlin/design-tokens/native` export the same resolved,
 readonly TypeScript values with literal types. For example, a future React Native
 consumer can use `tokens.color.primary` as `backgroundColor` and
 `tokens.radius.control` as `borderRadius` directly in `StyleSheet.create`.
-No CSS parsing or React/browser dependency is required. Mobile is not migrated here.
+No CSS parsing or React/browser dependency is required. Mobile still uses its own theme adapter.
 
 Shadows and gradients are structured design data, not complete React Native styles:
 platform adapters choose supported shadow/gradient APIs. Font loading and browser
@@ -127,14 +127,31 @@ Add its explicit export to `package.json` and use relative imports within the
 package, following the existing components. Admin's CLI aliases also point to
 the shared package. Do not import application modules into UI.
 
-## Connect web later
+## Incremental web migration
 
-Add a dependency on `@famlin/ui` and `@famlin/design-tokens`. Import
-`@famlin/ui/styles.css` after `tailwindcss` in the application stylesheet and
-explicitly register the library with `@source '../../packages/ui/src'` (path
-relative to that stylesheet). Keep reset, body and page layout styles in the
-application. Tailwind's [source registration documentation](https://tailwindcss.com/docs/detecting-classes-in-source-files)
-explains scanning dependencies. Load Nunito in the application as admin does.
+Web uses the same Vite plugin and UI package as admin. The web entry point
+loads `web/src/shared-ui.css` before the existing app and theme styles.
+It imports Tailwind theme and utilities without global Preflight so that
+legacy controls retain their styles. Register new migrated views with
+`@source` and keep control resets limited to shared slots, including portals.
+Use the runtime color, radius, shadow and font tokens so that brand and
+theme changes reach both the page and its dialogs. Extend the existing
+`data-style` rules in `web/src/themes/styles/` using shared `data-slot`
+selectors. Button variants expose `ui-button-surface` and a primary,
+secondary or destructive class through `buttonVariants`, so links styled as
+buttons get the same treatment. Keep navigation and other ghost actions
+separate from raised buttons.
+
+Use `SidebarMenu` and `SidebarMenuItem` for web section navigation. Both
+AppShell and nested menus share the panel, list, items and footer. Place
+secondary actions such as logout in the footer so the list can clip its
+first and last rows to the theme radius. Scope global navigation layout
+rules to the shell's `.sidebar` so inner menus keep their labels.
+
+Use the profile as a reference. Its sections stay mounted to preserve drafts
+and one-time links across navigation and viewport changes. The router passes
+the selected section and navigation callback to the page. Confirmations use
+`ConfirmDialog` and the typed account deletion form uses `ResponsiveDialog`.
 
 Workspace consumers share the root React/React DOM installation; admin needs no React type path overrides or Vite dedupe configuration. No JavaScript library build is required: Vite consumes TS/TSX source exports.
 

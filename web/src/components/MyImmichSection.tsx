@@ -1,3 +1,7 @@
+import { FormField } from '@famlin/ui/common/form-field'
+import { Input } from '@famlin/ui/input'
+import { Button } from '@famlin/ui/button'
+import { SectionCard } from '@famlin/ui/common/section-card'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -55,96 +59,91 @@ export function MyImmichSection() {
   const failedRemove = connection.disconnect?.mode === 'remove'
 
   return (
-    <section className="profile-section my-immich">
-      <h2 className="profile-section-title">{t('myImmich.title')}</h2>
-
-      {connection.account && (
-        <dl className="my-immich-account">
-          <dt>{t('myImmich.account')}</dt>
-          <dd>
-            {connection.account.name} ({connection.account.email})
-          </dd>
-          {connection.keyPreview && (
-            <>
-              <dt>{t('myImmich.apiKey')}</dt>
-              <dd>…{connection.keyPreview}</dd>
-            </>
-          )}
-          <dt>{t('myImmich.shared')}</dt>
-          <dd>{t('myImmich.itemCount', { count: connection.sharedCount })}</dd>
-        </dl>
-      )}
-
-      {!connection.enabled && <p className="profile-setting-desc">{t('myImmich.turnedOff')}</p>}
-
-      {sso && (
-        <p className={sso.tone === 'alert' ? 'profile-error' : 'profile-setting-desc'} role={sso.tone}>
-          {sso.text}
-        </p>
-      )}
-
-      {status === 'disconnected' && connection.enabled && (
-        <>
-          <p className="profile-setting-desc">{t('myImmich.description')}</p>
-          <ConnectOptions sso={connection.ssoAvailable} />
-        </>
-      )}
-
-      {status === 'reconnect' && connection.enabled && (
-        <>
-          <p className="profile-error" role="alert">
-            {t(connection.ssoAvailable ? 'myImmich.reconnectMessageSso' : 'myImmich.reconnectMessage')}
-          </p>
-          <ConnectOptions sso={connection.ssoAvailable} />
-        </>
-      )}
-
-      {(status === 'connected' || status === 'reconnect') && (
-        <Disconnect connection={connection} busy={busy} onConfirm={run} />
-      )}
-
-      {status === 'disconnecting' && (
-        <p className="profile-setting-desc" role="status">
-          {t('myImmich.disconnecting', { count: connection.disconnect?.remaining ?? 0 })}
-        </p>
-      )}
-
-      {status === 'disconnectFailed' && (
-        <>
-          <p className="profile-error" role="alert">
-            {t(failedRemove ? 'myImmich.failedRemove' : 'myImmich.failedKeep', {
-              count: connection.disconnect?.failed ?? 0,
-            })}
-          </p>
-          {!failedRemove && <p className="profile-setting-desc">{t('myImmich.skipHint')}</p>}
-          <div className="my-immich-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy}
-              onClick={() => run(failedRemove ? 'remove' : 'keep')}
-            >
-              {t('myImmich.tryAgain')}
-            </button>
-            {!failedRemove && (
+    <section>
+      <SectionCard className="my-immich" title={<h2>{t('myImmich.title')}</h2>}>
+        {connection.account && (
+          <dl className="my-immich-account">
+            <dt>{t('myImmich.account')}</dt>
+            <dd>
+              {connection.account.name} ({connection.account.email})
+            </dd>
+            {connection.keyPreview && (
               <>
-                <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => run('keep', true)}>
-                  {t('myImmich.finishWithout')}
-                </button>
-                <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => run('remove')}>
-                  {t('myImmich.removeShared')}
-                </button>
+                <dt>{t('myImmich.apiKey')}</dt>
+                <dd>…{connection.keyPreview}</dd>
               </>
             )}
-          </div>
-        </>
-      )}
+            <dt>{t('myImmich.shared')}</dt>
+            <dd>{t('myImmich.itemCount', { count: connection.sharedCount })}</dd>
+          </dl>
+        )}
 
-      {disconnect.isError && (
-        <p className="profile-error" role="alert">
-          {personalImmichError(disconnect.error, t)}
-        </p>
-      )}
+        {!connection.enabled && <p className="profile-setting-desc">{t('myImmich.turnedOff')}</p>}
+
+        {sso && (
+          <p className={sso.tone === 'alert' ? 'profile-error' : 'profile-setting-desc'} role={sso.tone}>
+            {sso.text}
+          </p>
+        )}
+
+        {status === 'disconnected' && connection.enabled && (
+          <>
+            <p className="profile-setting-desc">{t('myImmich.description')}</p>
+            <ConnectOptions sso={connection.ssoAvailable} />
+          </>
+        )}
+
+        {status === 'reconnect' && connection.enabled && (
+          <>
+            <p className="profile-error" role="alert">
+              {t(connection.ssoAvailable ? 'myImmich.reconnectMessageSso' : 'myImmich.reconnectMessage')}
+            </p>
+            <ConnectOptions sso={connection.ssoAvailable} />
+          </>
+        )}
+
+        {(status === 'connected' || status === 'reconnect') && (
+          <Disconnect connection={connection} busy={busy} onConfirm={run} />
+        )}
+
+        {status === 'disconnecting' && (
+          <p className="profile-setting-desc" role="status">
+            {t('myImmich.disconnecting', { count: connection.disconnect?.remaining ?? 0 })}
+          </p>
+        )}
+
+        {status === 'disconnectFailed' && (
+          <>
+            <p className="profile-error" role="alert">
+              {t(failedRemove ? 'myImmich.failedRemove' : 'myImmich.failedKeep', {
+                count: connection.disconnect?.failed ?? 0,
+              })}
+            </p>
+            {!failedRemove && <p className="profile-setting-desc">{t('myImmich.skipHint')}</p>}
+            <div className="my-immich-actions">
+              <Button type="button" disabled={busy} onClick={() => run(failedRemove ? 'remove' : 'keep')}>
+                {t('myImmich.tryAgain')}
+              </Button>
+              {!failedRemove && (
+                <>
+                  <Button type="button" variant="secondary" disabled={busy} onClick={() => run('keep', true)}>
+                    {t('myImmich.finishWithout')}
+                  </Button>
+                  <Button type="button" variant="secondary" disabled={busy} onClick={() => run('remove')}>
+                    {t('myImmich.removeShared')}
+                  </Button>
+                </>
+              )}
+            </div>
+          </>
+        )}
+
+        {disconnect.isError && (
+          <p className="profile-error" role="alert">
+            {personalImmichError(disconnect.error, t)}
+          </p>
+        )}
+      </SectionCard>
     </section>
   )
 }
@@ -203,18 +202,18 @@ function ConnectOptions({ sso }: { sso?: boolean }) {
     <>
       <p className="my-immich-warning">{t('myImmich.originalWarning')}</p>
       <div className="my-immich-actions">
-        <button type="button" className="btn btn-primary" disabled={start.isPending} onClick={() => start.mutate()}>
+        <Button type="button" disabled={start.isPending} onClick={() => start.mutate()}>
           {start.isPending ? t('common.loading') : t('myImmich.connectSso')}
-        </button>
+        </Button>
       </div>
       {start.isError && (
         <p className="profile-error" role="alert">
           {personalImmichError(start.error, t)}
         </p>
       )}
-      <button type="button" className="my-immich-link" aria-expanded={useKey} onClick={() => setUseKey(!useKey)}>
+      <Button type="button" className="my-immich-link" aria-expanded={useKey} onClick={() => setUseKey(!useKey)}>
         {t('myImmich.useApiKey')}
-      </button>
+      </Button>
       {useKey && <KeyForm />}
     </>
   )
@@ -279,10 +278,9 @@ function KeyForm({ warn = false }: { warn?: boolean }) {
         ))}
       </ul>
       {warn && <p className="my-immich-warning">{t('myImmich.originalWarning')}</p>}
-      <label className="field">
-        <span className="field-label">{t('myImmich.apiKey')}</span>
-        <input
-          className="field-input"
+      <FormField htmlFor="MyImmichSection-apiKey" label={t('myImmich.apiKey')}>
+        <Input
+          id="MyImmichSection-apiKey"
           type="password"
           autoComplete="off"
           spellCheck={false}
@@ -292,19 +290,19 @@ function KeyForm({ warn = false }: { warn?: boolean }) {
             setResult(null)
           }}
         />
-      </label>
+      </FormField>
       {result && (
         <p className={result.ok ? 'profile-setting-desc' : 'profile-error'} role={result.ok ? 'status' : 'alert'}>
           {result.text}
         </p>
       )}
       <div className="my-immich-actions">
-        <button type="button" className="btn btn-secondary" disabled={disabled} onClick={() => test.mutate()}>
+        <Button type="button" variant="secondary" disabled={disabled} onClick={() => test.mutate()}>
           {test.isPending ? t('common.loading') : t('myImmich.test')}
-        </button>
-        <button type="submit" className="btn btn-primary" disabled={disabled}>
+        </Button>
+        <Button type="submit" disabled={disabled}>
           {connect.isPending ? t('common.loading') : t('myImmich.connect')}
-        </button>
+        </Button>
       </div>
     </form>
   )
@@ -325,15 +323,15 @@ function Disconnect({
   if (!choosing) {
     return (
       <div className="my-immich-actions">
-        <button
+        <Button
           type="button"
-          className="btn btn-secondary"
+          variant="secondary"
           disabled={busy}
           // With nothing shared there is nothing to choose.
           onClick={() => (connection.sharedCount > 0 ? setChoosing(true) : onConfirm('keep'))}
         >
           {t('myImmich.disconnect')}
-        </button>
+        </Button>
       </div>
     )
   }
@@ -343,16 +341,16 @@ function Disconnect({
       <p className="profile-setting-desc">{t('myImmich.disconnectQuestion', { count: connection.sharedCount })}</p>
       {(['keep', 'remove'] as const).map((mode) => (
         <div key={mode}>
-          <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => onConfirm(mode)}>
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => onConfirm(mode)}>
             {t(mode === 'keep' ? 'myImmich.keepShared' : 'myImmich.removeShared')}
-          </button>
+          </Button>
           <p className="profile-setting-desc">{t(mode === 'keep' ? 'myImmich.keepHint' : 'myImmich.removeHint')}</p>
         </div>
       ))}
       <div className="my-immich-actions">
-        <button type="button" className="btn btn-secondary" onClick={() => setChoosing(false)}>
+        <Button type="button" variant="secondary" onClick={() => setChoosing(false)}>
           {t('common.cancel')}
-        </button>
+        </Button>
       </div>
     </div>
   )

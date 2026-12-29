@@ -204,6 +204,8 @@
     "failed": "无法保存你的更改，请重试。"
   },
   "profile": {
+    "connections": "连接",
+    "securityAndData": "安全与数据",
     "detailsTitle": "个人信息",
     "displayName": "姓名",
     "emailAddress": "电子邮箱地址",

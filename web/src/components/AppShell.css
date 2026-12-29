@@ -24,10 +24,6 @@
 
 /* ── Sidebar (wide screens) ─────────────────────────────────────────────── */
 
-.sidebar {
-  display: none;
-}
-
 .mobile-header {
   display: none;
 }
@@ -45,17 +41,13 @@
   }
 
   .sidebar {
-    display: flex;
-    flex-direction: column;
     flex-shrink: 0;
     position: sticky;
     top: 0;
     height: 100vh;
     width: 240px;
-    background: var(--fam-surface);
     border-right: 1px solid var(--fam-border);
     padding: 20px 16px;
-    gap: 18px;
     z-index: 25;
     overflow-y: auto;
   }
@@ -91,67 +83,6 @@
   padding: 0 16px;
 }
 
-.sidebar-nav {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sidebar-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
-  border: none;
-  background: none;
-  border-radius: var(--r-md);
-  color: var(--fam-text-muted);
-  font-size: 15px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  position: relative;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.sidebar-links {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--fam-border);
-}
-
-a.sidebar-item {
-  text-decoration: none;
-  box-sizing: border-box;
-}
-
-.sidebar-item:hover {
-  background: var(--fam-primary-tint);
-  color: var(--fam-primary);
-}
-
-.sidebar-item-active {
-  background: var(--fam-primary-tint);
-  color: var(--fam-primary);
-}
-
-.sidebar-item-badge {
-  position: absolute;
-  left: 26px;
-  top: 6px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--fam-accent);
-  border: 2px solid var(--fam-surface);
-}
-
 .sidebar-shortcuts-hint {
   display: flex;
   align-items: center;
@@ -174,11 +105,6 @@ a.sidebar-item {
 .sidebar-shortcuts-hint:hover {
   background: var(--fam-primary-tint);
   color: var(--fam-primary);
-}
-
-.sidebar-footer {
-  border-top: 1px solid var(--fam-border);
-  padding-top: 12px;
 }
 
 /* ── Compact mobile header (≤720px) ─────────────────────────────────────── */
@@ -265,7 +191,7 @@ a.sidebar-item {
   }
 
   .sidebar-wordmark,
-  .sidebar-label,
+  :where(.sidebar) .sidebar-label,
   .user-menu-name-inline {
     display: none;
   }
@@ -278,7 +204,7 @@ a.sidebar-item {
     border-radius: 50%;
   }
 
-  .sidebar-item {
+  :where(.sidebar) .sidebar-item {
     justify-content: center;
     width: 44px;
     padding: 10px;

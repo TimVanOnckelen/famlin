@@ -56,7 +56,7 @@
 /* ── Cards: flat white, 8px, 1px shadow, no border ──────────────────────── */
 [data-style='social'] .post-card-inner,
 [data-style='social'] .side-panel-section,
-[data-style='social'] .profile-section {
+[data-style='social'] [data-slot='card'] {
   border-color: transparent;
   box-shadow: var(--shadow-card);
 }

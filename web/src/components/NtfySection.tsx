@@ -1,3 +1,7 @@
+import { StateMessage } from '@famlin/ui/common/state-message'
+import { Input } from '@famlin/ui/input'
+import { Button, buttonVariants } from '@famlin/ui/button'
+import { SectionCard } from '@famlin/ui/common/section-card'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -73,99 +77,99 @@ export function NtfySection({
   const appLink = topic ? ntfySubscribeLink(serverUrl, topic) : null
 
   return (
-    <section className="profile-section">
-      <h2 className="profile-section-title">{t('ntfy.title')}</h2>
-      <p className="profile-setting-desc">{t('ntfy.description', { host: ntfyServerHost(serverUrl) })}</p>
+    <section>
+      <SectionCard title={<h2>{t('ntfy.title')}</h2>}>
+        <p className="profile-setting-desc">{t('ntfy.description', { host: ntfyServerHost(serverUrl) })}</p>
 
-      {saveTopic.isError && (
-        <div className="profile-error" role="alert">
-          {t('ntfy.saveFailed')}
-        </div>
-      )}
+        {saveTopic.isError && (
+          <StateMessage variant="error" className="p-0">
+            {t('ntfy.saveFailed')}
+          </StateMessage>
+        )}
 
-      {editing ? (
-        <div className="calendar-feed-created">
-          <label className="calendar-feed-url-label" htmlFor="ntfy-topic">
-            {t('ntfy.topicLabel')}
-          </label>
-          <div className="calendar-feed-url-row">
-            <input
-              id="ntfy-topic"
-              className="field-input calendar-feed-url"
-              value={draft}
-              maxLength={64}
-              onChange={(e) => setDraft(e.target.value)}
-              aria-invalid={!draftValid}
-            />
-            <button type="button" className="btn btn-secondary" onClick={() => setDraft(randomTopic())}>
-              {t('ntfy.randomTopic')}
-            </button>
-          </div>
-          <p className="profile-setting-desc">{t('ntfy.topicHint')}</p>
-          <div className="calendar-feed-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!draftValid || saveTopic.isPending}
-              onClick={() => saveTopic.mutate(draft.trim())}
-            >
-              {saveTopic.isPending ? t('common.loading') : t('ntfy.save')}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setDraft(null)}>
-              {t('common.cancel')}
-            </button>
-          </div>
-        </div>
-      ) : topic ? (
-        <>
+        {editing ? (
           <div className="calendar-feed-created">
-            <span className="calendar-feed-url-label">{t('ntfy.subscribeTo')}</span>
+            <label className="calendar-feed-url-label" htmlFor="ntfy-topic">
+              {t('ntfy.topicLabel')}
+            </label>
             <div className="calendar-feed-url-row">
-              <input
-                className="field-input calendar-feed-url"
-                value={ntfyTopicUrl(serverUrl, topic)}
-                readOnly
-                aria-label={t('ntfy.topicLabel')}
-                onFocus={(e) => e.currentTarget.select()}
+              <Input
+                id="ntfy-topic"
+                className="calendar-feed-url"
+                value={draft}
+                maxLength={64}
+                onChange={(e) => setDraft(e.target.value)}
+                aria-invalid={!draftValid}
               />
-              <button type="button" className="btn btn-secondary" onClick={() => copy(ntfyTopicUrl(serverUrl, topic))}>
-                {copied ? t('calendarFeed.copied') : t('calendarFeed.copy')}
-              </button>
+              <Button type="button" variant="secondary" onClick={() => setDraft(randomTopic())}>
+                {t('ntfy.randomTopic')}
+              </Button>
             </div>
-            <p className="profile-setting-desc">{t('ntfy.subscribeHint')}</p>
-            {appLink && (
-              <a className="btn btn-primary calendar-feed-open" href={appLink}>
-                {t('ntfy.openInApp')}
-              </a>
+            <p className="profile-setting-desc">{t('ntfy.topicHint')}</p>
+            <div className="calendar-feed-actions">
+              <Button
+                type="button"
+                disabled={!draftValid || saveTopic.isPending}
+                onClick={() => saveTopic.mutate(draft.trim())}
+              >
+                {saveTopic.isPending ? t('common.loading') : t('ntfy.save')}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setDraft(null)}>
+                {t('common.cancel')}
+              </Button>
+            </div>
+          </div>
+        ) : topic ? (
+          <>
+            <div className="calendar-feed-created">
+              <span className="calendar-feed-url-label">{t('ntfy.subscribeTo')}</span>
+              <div className="calendar-feed-url-row">
+                <Input
+                  className="calendar-feed-url"
+                  value={ntfyTopicUrl(serverUrl, topic)}
+                  readOnly
+                  aria-label={t('ntfy.topicLabel')}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+                <Button type="button" variant="secondary" onClick={() => copy(ntfyTopicUrl(serverUrl, topic))}>
+                  {copied ? t('calendarFeed.copied') : t('calendarFeed.copy')}
+                </Button>
+              </div>
+              <p className="profile-setting-desc">{t('ntfy.subscribeHint')}</p>
+              {appLink && (
+                <a className={buttonVariants({ className: 'calendar-feed-open' })} href={appLink}>
+                  {t('ntfy.openInApp')}
+                </a>
+              )}
+            </div>
+            <div className="calendar-feed-actions">
+              <Button type="button" variant="secondary" onClick={() => test.mutate()} disabled={test.isPending}>
+                {test.isPending ? t('common.loading') : t('ntfy.sendTest')}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => setDraft(topic)}>
+                {t('ntfy.changeTopic')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => saveTopic.mutate(null)}
+                disabled={saveTopic.isPending}
+              >
+                {t('ntfy.turnOff')}
+              </Button>
+            </div>
+            {testResult && (
+              <p className="profile-setting-desc" role="status">
+                {testResult === 'ok' ? t('ntfy.testSent') : testResult}
+              </p>
             )}
-          </div>
-          <div className="calendar-feed-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => test.mutate()} disabled={test.isPending}>
-              {test.isPending ? t('common.loading') : t('ntfy.sendTest')}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setDraft(topic)}>
-              {t('ntfy.changeTopic')}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => saveTopic.mutate(null)}
-              disabled={saveTopic.isPending}
-            >
-              {t('ntfy.turnOff')}
-            </button>
-          </div>
-          {testResult && (
-            <p className="profile-setting-desc" role="status">
-              {testResult === 'ok' ? t('ntfy.testSent') : testResult}
-            </p>
-          )}
-        </>
-      ) : (
-        <button type="button" className="btn btn-primary calendar-feed-action" onClick={() => setDraft(randomTopic())}>
-          {t('ntfy.setUp')}
-        </button>
-      )}
+          </>
+        ) : (
+          <Button type="button" onClick={() => setDraft(randomTopic())}>
+            {t('ntfy.setUp')}
+          </Button>
+        )}
+      </SectionCard>
     </section>
   )
 }

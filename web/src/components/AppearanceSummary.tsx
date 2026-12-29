@@ -1,3 +1,5 @@
+import { Button } from '@famlin/ui/button'
+import { SectionCard } from '@famlin/ui/common/section-card'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { fetchThemes, localizedThemeText, resolveUiTheme, type ServerInfo, type User } from '@famlin/api-client'
@@ -32,17 +34,18 @@ export function AppearanceSummary({
   const name = localizedThemeText(current.name, i18n.language)
 
   return (
-    <section className="profile-section">
-      <h2 className="profile-section-title">{t('profile.appearance.title')}</h2>
-      <div className="profile-setting-row">
-        <div>
-          <div className="profile-setting-label">{t('profile.appearance.currentTheme', { name })}</div>
-          <div className="profile-setting-desc">{t('profile.appearance.description')}</div>
+    <section>
+      <SectionCard title={<h2>{t('profile.appearance.title')}</h2>}>
+        <div className="profile-setting-row">
+          <div>
+            <div className="profile-setting-label">{t('profile.appearance.currentTheme', { name })}</div>
+            <div className="profile-setting-desc">{t('profile.appearance.description')}</div>
+          </div>
+          <Button type="button" variant="secondary" onClick={onOpenThemes}>
+            {t('profile.appearance.change')}
+          </Button>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={onOpenThemes}>
-          {t('profile.appearance.change')}
-        </button>
-      </div>
+      </SectionCard>
     </section>
   )
 }

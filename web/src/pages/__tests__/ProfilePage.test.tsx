@@ -138,7 +138,9 @@ describe('ProfilePage', () => {
     await user.click(screen.getAllByRole('button', { name: 'Feed' })[0])
     expect(onBack).toHaveBeenCalled()
 
-    await user.click(screen.getByRole('button', { name: 'Log out' }))
+    await user.click(
+      within(screen.getByRole('navigation', { name: 'Profile' })).getByRole('button', { name: 'Log out' })
+    )
     expect(onLogout).toHaveBeenCalled()
   })
 })
@@ -238,4 +240,48 @@ describe('ProfilePage appearance', () => {
     await waitFor(() => expect(fetchThemes).toHaveBeenCalled())
     expect(screen.queryByText('Appearance')).not.toBeInTheDocument()
   })
+})
+
+it('uses a separate sidebar list for profile sections and keeps logout outside the selected rows', () => {
+  renderWithQueryClient(<ProfilePage user={makeUser()} section="security" onBack={vi.fn()} onLogout={vi.fn()} />)
+  const menu = within(screen.getByRole('navigation', { name: 'Profile' }))
+  const rows = within(menu.getByRole('list')).getAllByRole('listitem')
+  const last = within(rows[rows.length - 1]).getByRole('button')
+  expect(last).toHaveAttribute('aria-current', 'page')
+  expect(last).toHaveAttribute('aria-controls', 'profile-security')
+  expect(menu.getByRole('button', { name: 'Log out' }).closest('ul')).toBeNull()
+})
+
+it('selects a profile section and falls back when notifications are unavailable', async () => {
+  const change = vi.fn()
+  vi.mocked(fetchNotificationConfig).mockResolvedValue({ emailEnabled: false, pushEnabled: false })
+  renderWithQueryClient(
+    <ProfilePage
+      user={makeUser()}
+      section="notifications"
+      onSectionChange={change}
+      onBack={vi.fn()}
+      onLogout={vi.fn()}
+    />
+  )
+  await waitFor(() => expect(change).toHaveBeenCalledWith('profile', true))
+  const menu = within(screen.getByRole('navigation', { name: 'Profile' }))
+  expect(menu.queryByRole('button', { name: 'Notifications' })).toBeNull()
+  await userEvent.click(menu.getByRole('button', { name: 'Connections' }))
+  expect(change).toHaveBeenCalledWith('connections')
+})
+
+it('requires the localized confirmation word and clears it after cancellation', async () => {
+  const user = userEvent.setup()
+  renderWithQueryClient(<ProfilePage user={makeUser()} section="security" onBack={vi.fn()} onLogout={vi.fn()} />)
+  const open = screen.getByRole('button', { name: 'Delete my account' })
+  await user.click(open)
+  const dialog = within(await screen.findByRole('alertdialog'))
+  const remove = dialog.getByRole('button', { name: 'Permanently delete' })
+  expect(remove).toBeDisabled()
+  await user.type(dialog.getByRole('textbox'), 'delete')
+  expect(remove).toBeEnabled()
+  await user.click(dialog.getByRole('button', { name: 'Cancel' }))
+  await user.click(open)
+  expect(within(await screen.findByRole('alertdialog')).getByRole('textbox')).toHaveValue('')
 })

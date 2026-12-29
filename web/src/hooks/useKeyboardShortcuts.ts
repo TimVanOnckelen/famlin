@@ -53,7 +53,7 @@ export function useKeyboardShortcuts(handlers: KeyboardShortcutHandlers) {
       const tag = target?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || target?.isContentEditable) return
 
-      if (document.querySelector('.modal-overlay')) return
+      if (document.querySelector('.modal-overlay, [role=alertdialog], [role=listbox]')) return
 
       if (pendingG) {
         const next = NAV_KEYS[e.key]

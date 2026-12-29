@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Приостановить Live Photo",
     "playLivePhoto": "Воспроизвести Live Photo",
     "playVideo": "Воспроизвести видео",
+    "expandVideo": "Развернуть видео",
+    "shrinkVideo": "Выйти из полноэкранного режима",
     "processing": "Обработка медиа…",
     "processingFailed": "Не удалось обработать медиа",
     "limits": {
@@ -214,6 +216,8 @@
     "failed": "Не удалось сохранить изменения. Попробуйте ещё раз."
   },
   "profile": {
+    "connections": "Подключения",
+    "securityAndData": "Безопасность и данные",
     "detailsTitle": "Персональные данные",
     "displayName": "Имя",
     "emailAddress": "Адрес электронной почты",
