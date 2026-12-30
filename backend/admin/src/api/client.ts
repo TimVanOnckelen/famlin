@@ -387,10 +387,12 @@ export const api = {
       body: { code, redirectUri, codeVerifier },
     }),
 
-  loginWithPassword: (email: string, password: string) =>
+  // `totpCode`: the second step of an account with two-step verification.
+  // Without it such an account is refused with `code: 'twoFactorRequired'`.
+  loginWithPassword: (email: string, password: string, totpCode?: string) =>
     request<{ token: string; user: User }>('/api/auth/login', {
       method: 'POST',
-      body: { email, password },
+      body: { email, password, ...(totpCode ? { totpCode } : {}) },
     }),
 
   getMe: () => request<User>('/api/auth/me'),
@@ -696,6 +698,21 @@ export const api = {
       method: 'POST',
       body: data,
     }),
+
+  // Passkey sign-in, only while the admin has switched it on.
+  getPasskeyConfig: () => request<{ enabled: boolean }>('/api/auth/passkeys/config'),
+  startPasskeyLogin: () =>
+    request<{ challengeId: string; options: unknown }>('/api/auth/passkeys/login/options', { method: 'POST' }),
+  finishPasskeyLogin: (challengeId: string, response: unknown) =>
+    request<{ token: string; user: User }>('/api/auth/passkeys/login/verify', {
+      method: 'POST',
+      body: { challengeId, response },
+    }),
+  // Removes every passkey of a member (a lost or stolen device).
+  resetPasskeys: (userId: string) => request<void>(`/api/admin/users/${userId}/passkeys`, { method: 'DELETE' }),
+
+  // Turns a member's two-step verification off (lost phone and recovery codes).
+  resetTwoFactor: (userId: string) => request<void>(`/api/admin/users/${userId}/two-factor`, { method: 'DELETE' }),
 
   resetPassword: (userId: string, newPassword: string) =>
     request<void>(`/api/auth/reset-password/${userId}`, {

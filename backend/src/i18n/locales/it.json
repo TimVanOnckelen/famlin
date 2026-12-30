@@ -203,7 +203,19 @@
     "ntfyDisabled": "Notifiche ntfy non attive su questo server",
     "ntfyTopicMissing": "Scegli prima un argomento ntfy",
     "ntfyUnreachable": "Impossibile raggiungere il server ntfy",
-    "ntfyRejected": "Il server ntfy ha rifiutato il messaggio"
+    "ntfyRejected": "Il server ntfy ha rifiutato il messaggio",
+    "twoFactorRequired": "Inserisci il codice della tua app di autenticazione. Se questa app non ha un campo apposito, digita il codice a 6 cifre subito dopo la password oppure aggiorna l'app.",
+    "twoFactorInvalid": "Il codice non è corretto. Prova il codice più recente dell'app di autenticazione o un codice di recupero.",
+    "twoFactorLocked": "Troppi codici errati. Riprova tra 15 minuti.",
+    "twoFactorAlreadyEnabled": "La verifica in due passaggi è già attiva",
+    "twoFactorNotStarted": "Avvia prima la configurazione della verifica in due passaggi",
+    "twoFactorNotEnabled": "La verifica in due passaggi non è attiva",
+    "passkeysDisabled": "Le passkey non sono attive su questo server",
+    "passkeyFailed": "Impossibile verificare questa passkey. Riprova o accedi con la password.",
+    "passkeyChallengeExpired": "Ci è voluto troppo tempo. Riprova.",
+    "passkeyLimit": "Hai il numero massimo di passkey. Rimuovine prima una.",
+    "passkeyExists": "Questa passkey è già registrata",
+    "passkeysNeedPublicUrl": "Le passkey richiedono l'indirizzo pubblico di questo server: imposta prima \"Indirizzo pubblico\" su un indirizzo https:// con un nome di dominio (non un indirizzo IP). Per modificare o cancellare quell'indirizzo, disattiva prima le passkey."
   },
   "notifications": {
     "newPost": "{{author}} ha pubblicato in {{group}}: «{{excerpt}}»",

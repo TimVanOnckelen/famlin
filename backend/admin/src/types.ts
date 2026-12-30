@@ -19,6 +19,11 @@ export interface User {
   pushOnNewLike: boolean
   createdAt: string
   groups?: GroupRef[]
+  // Admin user list only: the member protects their password sign-in with
+  // two-step verification. Absent on older servers.
+  twoFactorEnabled?: boolean
+  // Admin user list only: how many passkeys the member has.
+  passkeyCount?: number
 }
 
 export interface Group {
@@ -93,6 +98,9 @@ export interface ServerSettings {
   mcpEnabled: boolean
   // Write tools for AI assistants; only has an effect while mcpEnabled is on.
   mcpWriteEnabled: boolean
+  // Passkey sign-in; needs `publicUrl` to be an https address. Absent on
+  // older servers.
+  passkeysEnabled?: boolean
   // Maps for post locations: OpenStreetMap (default), an own tile server, or off.
   mapProvider: 'openstreetmap' | 'custom' | 'off'
   mapTileUrl: string

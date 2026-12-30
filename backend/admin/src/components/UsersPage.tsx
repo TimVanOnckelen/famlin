@@ -185,6 +185,36 @@ export function UsersPage() {
     }
   }
 
+  // For a member who lost their phone and their recovery codes: afterwards
+  // their password alone signs them in, and they can set it up again.
+  const handleResetTwoFactor = async (user: User) => {
+    const confirmed = await dialogs.confirmAction(
+      t('users.resetTwoFactorConfirm', { name: user.name, email: user.email })
+    )
+    if (!confirmed) return
+    try {
+      await api.resetTwoFactor(user.id)
+      load()
+    } catch (error) {
+      await dialogs.showMessage(error instanceof Error ? error.message : t('common.error'))
+    }
+  }
+
+  // For a lost or stolen device: removes every passkey of the member. Their
+  // password still signs them in and they can add new passkeys.
+  const handleResetPasskeys = async (user: User) => {
+    const confirmed = await dialogs.confirmAction(
+      t('users.resetPasskeysConfirm', { name: user.name, email: user.email })
+    )
+    if (!confirmed) return
+    try {
+      await api.resetPasskeys(user.id)
+      load()
+    } catch (error) {
+      await dialogs.showMessage(error instanceof Error ? error.message : t('common.error'))
+    }
+  }
+
   const handleResetPassword = async (user: User) => {
     const saved = await dialogs.requestPassword(
       t('users.resetPasswordPrompt', { name: user.name, email: user.email }),
@@ -373,6 +403,30 @@ export function UsersPage() {
                     >
                       <Icon name="key" size={15} />
                     </Button>
+                    {!!user.passkeyCount && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="icon-button"
+                        title={t('users.resetPasskeys')}
+                        aria-label={t('users.resetPasskeys')}
+                        onClick={() => handleResetPasskeys(user)}
+                      >
+                        <Icon name="devices" size={15} />
+                      </Button>
+                    )}
+                    {user.twoFactorEnabled && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="icon-button"
+                        title={t('users.resetTwoFactor')}
+                        aria-label={t('users.resetTwoFactor')}
+                        onClick={() => handleResetTwoFactor(user)}
+                      >
+                        <Icon name="rotate-ccw" size={15} />
+                      </Button>
+                    )}
                     <Button
                       variant="destructive"
                       size="icon"

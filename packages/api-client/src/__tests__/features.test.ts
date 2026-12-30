@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ServerInfo } from '../auth'
+import { twoFactorErrorCode } from '../twoFactor'
 import {
   notificationLanguageToSync,
   IMPLICIT_BASELINE_FEATURES,
@@ -98,5 +99,16 @@ describe('notificationLanguageToSync', () => {
     expect(notificationLanguageToSync({ features: [] } as never, { language: null }, 'nl')).toBeNull()
     expect(notificationLanguageToSync(undefined, {}, 'nl')).toBeNull()
     expect(notificationLanguageToSync(supporting, null, 'nl')).toBeNull()
+  })
+})
+
+describe('twoFactorErrorCode', () => {
+  it("reads the server's reason for a refused sign-in", () => {
+    expect(twoFactorErrorCode({ response: { data: { code: 'twoFactorRequired' } } })).toBe('twoFactorRequired')
+    expect(twoFactorErrorCode({ response: { data: { code: 'currentPasswordIncorrect' } } })).toBe(
+      'currentPasswordIncorrect'
+    )
+    expect(twoFactorErrorCode({ response: { data: { code: 'readOnlyToken' } } })).toBeNull()
+    expect(twoFactorErrorCode(new Error('offline'))).toBeNull()
   })
 })

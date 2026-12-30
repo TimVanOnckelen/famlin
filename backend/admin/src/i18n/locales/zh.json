@@ -119,7 +119,13 @@
     "demoTitle": "演示",
     "demoText": "这是只读演示的管理面板。可以随意查看，但无法更改设置。",
     "demoCredentials": "登录账号：",
-    "useDemoLogin": "填入演示账号"
+    "useDemoLogin": "填入演示账号",
+    "codeLabel": "身份验证器应用中的验证码",
+    "codeHint": "无法使用该应用？请改为输入一个恢复码。",
+    "codeSubmit": "验证",
+    "codeBack": "返回",
+    "passkeyButton": "使用通行密钥登录",
+    "passkeyFailed": "操作未成功。请重试，或使用密码登录。"
   },
   "setup": {
     "title": "欢迎使用 Famlin",
@@ -242,7 +248,11 @@
     "passwordTooShort": "密码至少需要 8 个字符。",
     "passwordChanged": "已修改 {{name}} 的密码。",
     "password": "密码",
-    "clickToChange": "点击修改"
+    "clickToChange": "点击修改",
+    "resetTwoFactor": "重置两步验证",
+    "resetTwoFactorConfirm": "要关闭 {{name}}（{{email}}）的两步验证吗？在对方重新设置之前，仅凭密码即可登录。请仅在确认对方丢失手机时执行此操作。",
+    "resetPasskeys": "移除通行密钥",
+    "resetPasskeysConfirm": "要移除 {{name}}（{{email}}）的所有通行密钥吗？适用于设备丢失或被盗的情况。对方的密码仍然有效，并可添加新的通行密钥。"
   },
   "groups": {
     "title": "群组",
@@ -576,7 +586,20 @@
     "mapAttribution": "版权说明",
     "mapAttributionHint": "按照瓦片提供商的许可要求，显示在每张地图的角落。纯文本。",
     "mapGeocodingUrl": "地名查询（可选）",
-    "mapGeocodingUrlHint": "兼容 Nominatim 的服务器的 https 地址，用于在成员选择地点时建议名称。留空则不查询。"
+    "mapGeocodingUrlHint": "兼容 Nominatim 的服务器的 https 地址，用于在成员选择地点时建议名称。留空则不查询。",
+    "passkeys": "通行密钥",
+    "passkeysDesc": "允许成员使用指纹、面容、屏幕锁或安全密钥代替密码登录。默认关闭。",
+    "passkeysEnabled": "允许使用通行密钥",
+    "passkeysEnabledHint": "在登录界面添加“使用通行密钥登录”，并在每位成员的个人资料中添加“通行密钥”部分。",
+    "passkeysNeedAddress": "暂时无法开启通行密钥。请先将公开地址（常规）设置为带域名的 https:// 地址。通行密钥不支持普通 http 或 192.168.1.10 这样的 IP 地址。",
+    "passkeysBeforeTitle": "开启通行密钥之前",
+    "passkeysOnTitle": "已为 {{address}} 开启通行密钥",
+    "passkeysNoteAddress": "每个通行密钥都绑定到 {{address}}。如果服务器迁移到其他地址，所有通行密钥都会失效，成员需要重新添加。因此在通行密钥开启期间，Famlin 不允许更改公开地址。",
+    "passkeysNoteOptIn": "在成员自行添加通行密钥（网页应用的“个人资料”中）之前，对他们没有任何影响。密码和单点登录仍然有效。",
+    "passkeysNoteMobile": "使用通行密钥登录相当于两步验证，因此不会再要求输入两步验证码。在移动应用中，它会在手机浏览器中打开此服务器的页面，然后返回应用。",
+    "passkeysNoteOff": "之后关闭通行密钥会立即在所有位置隐藏它们。成员的通行密钥会保留，重新开启后即可再次使用。",
+    "passkeysConfirm": "要为 {{address}} 开启通行密钥吗？每个通行密钥都会绑定到此地址：通行密钥开启期间无法更改公开地址，之后迁移服务器会使所有通行密钥失效。是否添加由成员自行决定。别忘了保存。",
+    "publicUrlPasskeysWarning": "通行密钥已开启并绑定到此地址。如需更改，请先关闭通行密钥（访问控制）；之后所有现有通行密钥都会失效，成员需要重新添加。"
   },
   "media": {
     "peopleMapping": {

@@ -95,6 +95,7 @@ const EXPORT_SNAPSHOT_TIMEOUT_MS = 30 * 60_000
 
 type PageArgs = { take: number; orderBy: { id: 'asc' }; cursor?: { id: string }; skip?: number }
 // UploadSource is keyed on the upload, not on an `id`.
+type UserIdPageArgs = { take: number; orderBy: { userId: 'asc' }; cursor?: { userId: string }; skip?: number }
 type AssetKeyPageArgs = { take: number; orderBy: { assetKey: 'asc' }; cursor?: { assetKey: string }; skip?: number }
 
 // Writes one table to `file` as a JSON array, a batch at a time, and returns
@@ -338,6 +339,23 @@ async function buildFromSnapshot(
         },
         (source) => !liveOnlyKeys.has(source.assetKey)
       )
+      // Two-step verification that is switched on (never an unfinished
+      // setup), so a restore doesn't quietly leave accounts with a password
+      // alone. The secret stays encrypted with the JWT_SECRET-derived key: on
+      // a server with another secret the authenticator codes stop working and
+      // the member uses a recovery code or asks an admin to reset it.
+      await table('userTwoFactors', 'user-two-factor.json', async ({ cursor, ...page }) => {
+        const args: UserIdPageArgs = {
+          ...page,
+          orderBy: { userId: 'asc' },
+          ...(cursor ? { cursor: { userId: cursor.id } } : {}),
+        }
+        const rows = await tx.userTwoFactor.findMany({ ...args, where: { enabledAt: { not: null } } })
+        return rows.map((row) => ({ id: row.userId, ...row }))
+      })
+      // Passkeys: public keys only, nothing secret. Restored with the
+      // passwords, they keep working as long as the server keeps its address.
+      await table('passkeys', 'passkeys.json', (page) => tx.passkey.findMany(page))
     },
     { isolationLevel: 'RepeatableRead', maxWait: 30_000, timeout: EXPORT_SNAPSHOT_TIMEOUT_MS }
   )

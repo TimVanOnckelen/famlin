@@ -88,7 +88,11 @@
       "serverUnreachableTitle": "无法连接服务器",
       "serverUnreachableMessage": "无法连接此地址，请检查网址后重试。",
       "enterEmailAndPassword": "请输入邮箱和密码。"
-    }
+    },
+    "codeLabel": "身份验证器应用中的验证码",
+    "codeHint": "无法使用该应用？请改为输入一个恢复码。",
+    "passkeyButton": "使用通行密钥登录",
+    "passkeyFailed": "操作未成功。请重试，或使用密码登录。"
   },
   "invite": {
     "invitedTitle": "邀请你加入“{{group}}”！",

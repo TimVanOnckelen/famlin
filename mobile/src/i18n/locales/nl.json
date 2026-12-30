@@ -88,7 +88,11 @@
       "serverUnreachableTitle": "Kan server niet bereiken",
       "serverUnreachableMessage": "Kon geen verbinding maken met dit adres. Controleer de URL en probeer opnieuw.",
       "enterEmailAndPassword": "Vul je e-mailadres en wachtwoord in."
-    }
+    },
+    "codeLabel": "Code uit je authenticator-app",
+    "codeHint": "Geen toegang tot de app? Vul dan een van je herstelcodes in.",
+    "passkeyButton": "Aanmelden met een passkey",
+    "passkeyFailed": "Dat lukte niet. Probeer het opnieuw of meld je aan met je wachtwoord."
   },
   "invite": {
     "invitedTitle": "Je bent uitgenodigd voor \"{{group}}\"!",

@@ -119,7 +119,13 @@
     "demoTitle": "Demo",
     "demoText": "This is the read-only demo's admin panel. You can look around, but settings can't be changed.",
     "demoCredentials": "Sign in with:",
-    "useDemoLogin": "Fill in demo login"
+    "useDemoLogin": "Fill in demo login",
+    "codeLabel": "Code from your authenticator app",
+    "codeHint": "No access to the app? Enter one of your recovery codes instead.",
+    "codeSubmit": "Verify",
+    "codeBack": "Back",
+    "passkeyButton": "Sign in with a passkey",
+    "passkeyFailed": "That didn't work. Try again, or sign in with your password."
   },
   "setup": {
     "title": "Welcome to Famlin",
@@ -242,7 +248,11 @@
     "passwordTooShort": "Password must be at least 8 characters long.",
     "passwordChanged": "Password for {{name}} has been changed.",
     "password": "Password",
-    "clickToChange": "Click to change"
+    "clickToChange": "Click to change",
+    "resetTwoFactor": "Reset two-step verification",
+    "resetTwoFactorConfirm": "Turn off two-step verification for {{name}} ({{email}})? Their password alone will sign them in until they set it up again. Only do this for someone you know lost their phone.",
+    "resetPasskeys": "Remove passkeys",
+    "resetPasskeysConfirm": "Remove every passkey of {{name}} ({{email}})? Use this for a lost or stolen device. Their password still works, and they can add new passkeys."
   },
   "groups": {
     "title": "Groups",
@@ -576,7 +586,20 @@
     "mapAttribution": "Attribution",
     "mapAttributionHint": "Shown in the corner of every map, as your tile provider's licence requires. Plain text.",
     "mapGeocodingUrl": "Place name lookup (optional)",
-    "mapGeocodingUrlHint": "The https address of a Nominatim-compatible server, used to suggest a name when a member picks a place. Leave empty to skip the lookup."
+    "mapGeocodingUrlHint": "The https address of a Nominatim-compatible server, used to suggest a name when a member picks a place. Leave empty to skip the lookup.",
+    "passkeys": "Passkeys",
+    "passkeysDesc": "Let members sign in with their fingerprint, face, screen lock or a security key instead of a password. Off by default.",
+    "passkeysEnabled": "Allow passkeys",
+    "passkeysEnabledHint": "Adds \"Sign in with a passkey\" to the sign-in screens and a Passkeys section to every member's profile.",
+    "passkeysNeedAddress": "Passkeys can't be switched on yet. Set the public address (General) to an https:// address with a domain name first. They don't work over plain http or on an IP address such as 192.168.1.10.",
+    "passkeysBeforeTitle": "Before you switch passkeys on",
+    "passkeysOnTitle": "Passkeys are on for {{address}}",
+    "passkeysNoteAddress": "Every passkey is tied to {{address}}. If the server moves to another address, all passkeys stop working and members have to add new ones. Famlin therefore refuses to change the public address while passkeys are on.",
+    "passkeysNoteOptIn": "Nothing changes for members until they add a passkey themselves, in the web app under Profile. Passwords and single sign-on keep working.",
+    "passkeysNoteMobile": "A passkey sign-in counts as two steps, so it is not asked for a two-step verification code. In the mobile app it opens this server's page in the phone's browser and then returns to the app.",
+    "passkeysNoteOff": "Switching passkeys off later hides them everywhere at once. Members' passkeys are kept and work again when you switch them back on.",
+    "passkeysConfirm": "Switch passkeys on for {{address}}? Every passkey will be tied to this address: you can't change the public address while passkeys are on, and moving the server later makes all passkeys stop working. Members choose for themselves whether to add one. Remember to save.",
+    "publicUrlPasskeysWarning": "Passkeys are on and tied to this address. To change it, switch passkeys off first (Access control); every existing passkey then stops working and members have to add new ones."
   },
   "media": {
     "peopleMapping": {
