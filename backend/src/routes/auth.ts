@@ -2,6 +2,7 @@ import { isRecordNotFound, isUniqueConstraintViolation } from '../utils/prismaEr
 import { getRegistry, getThemeConfig, publicThemes, themeConfigFrom } from '../services/themes.js'
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import bcrypt from 'bcryptjs'
+import { isTwoFactorEnabled, verifyTwoFactorCode } from '../services/twoFactor.js'
 import crypto from 'crypto'
 import fs from 'fs'
 import fsp from 'fs/promises'
@@ -714,7 +715,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
 
   // Local email/password login
   fastify.post('/login', { config: { rateLimit: { max: 10, timeWindow: '15 minutes' } } }, async (request, reply) => {
-    const { email, password, inviteToken } = passwordLoginBodySchema.parse(request.body)
+    const { email, password, inviteToken, totpCode } = passwordLoginBodySchema.parse(request.body)
     const normalizedEmail = email.toLowerCase().trim()
     const t = getT(request)
 
@@ -729,9 +730,40 @@ export default async function authRoutes(fastify: FastifyInstance) {
       return reply.status(401).send({ error: t('errors.invalidEmailOrPassword') })
     }
 
-    const valid = await bcrypt.compare(password, user.passwordHash)
+    const twoFactor = await isTwoFactorEnabled(user.id)
+    let valid = await bcrypt.compare(password, user.passwordHash)
+    let code = totpCode
+    // An app from before two-step verification has no code field. There the
+    // member types the 6-digit code right after the password, in the
+    // password field. The extra comparison runs for every such password,
+    // with or without a second step on the account, so its timing doesn't
+    // tell someone without the password which accounts have one.
+    const appended = !valid && !totpCode ? /^(.+)(\d{6})$/s.exec(password) : null
+    if (appended) {
+      const prefixValid = await bcrypt.compare(appended[1], twoFactor ? user.passwordHash : DUMMY_PASSWORD_HASH)
+      if (twoFactor && prefixValid) {
+        valid = true
+        code = appended[2]
+      }
+    }
     if (!valid) {
       return reply.status(401).send({ error: t('errors.invalidEmailOrPassword') })
+    }
+
+    // The second step, only ever reached with the right password. Without a
+    // code the client is told to ask for one (`twoFactorRequired`) and sends
+    // the same request again with `totpCode`.
+    if (twoFactor) {
+      if (!code) {
+        return reply.status(401).send({ error: t('errors.twoFactorRequired'), code: 'twoFactorRequired' })
+      }
+      const check = await verifyTwoFactorCode(user.id, code)
+      if (check === 'locked') {
+        return reply.status(429).send({ error: t('errors.twoFactorLocked'), code: 'twoFactorLocked' })
+      }
+      if (check !== 'ok') {
+        return reply.status(401).send({ error: t('errors.twoFactorInvalid'), code: 'twoFactorInvalid' })
+      }
     }
 
     if (inviteToken) {

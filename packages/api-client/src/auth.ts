@@ -77,8 +77,16 @@ export async function exchangeOidcCode(
   return response.data
 }
 
-export async function loginWithPassword(email: string, password: string, inviteToken?: string): Promise<LoginResponse> {
-  const response = await api.post<LoginResponse>('/auth/login', { email, password, inviteToken })
+// `totpCode`: the second step for an account with two-step verification (a
+// code from the authenticator app or a recovery code). Without it such an
+// account is refused with `code: 'twoFactorRequired'` (see ./twoFactor).
+export async function loginWithPassword(
+  email: string,
+  password: string,
+  inviteToken?: string,
+  totpCode?: string
+): Promise<LoginResponse> {
+  const response = await api.post<LoginResponse>('/auth/login', { email, password, inviteToken, totpCode })
   return response.data
 }
 

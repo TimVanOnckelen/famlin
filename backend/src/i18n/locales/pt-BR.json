@@ -203,7 +203,19 @@
     "ntfyDisabled": "As notificações ntfy não estão ativadas neste servidor",
     "ntfyTopicMissing": "Escolha primeiro um tópico ntfy",
     "ntfyUnreachable": "Não foi possível acessar o servidor ntfy",
-    "ntfyRejected": "O servidor ntfy recusou a mensagem"
+    "ntfyRejected": "O servidor ntfy recusou a mensagem",
+    "twoFactorRequired": "Digite o código do seu aplicativo autenticador. Se este aplicativo não tiver um campo para isso, digite o código de 6 dígitos logo após a senha ou atualize o aplicativo.",
+    "twoFactorInvalid": "Esse código não está correto. Tente o código mais recente do aplicativo autenticador ou um código de recuperação.",
+    "twoFactorLocked": "Muitos códigos errados. Tente novamente em 15 minutos.",
+    "twoFactorAlreadyEnabled": "A verificação em duas etapas já está ativada",
+    "twoFactorNotStarted": "Comece primeiro a configurar a verificação em duas etapas",
+    "twoFactorNotEnabled": "A verificação em duas etapas não está ativada",
+    "passkeysDisabled": "As chaves de acesso não estão ativadas neste servidor",
+    "passkeyFailed": "Não foi possível verificar essa chave de acesso. Tente novamente ou entre com a senha.",
+    "passkeyChallengeExpired": "Demorou demais. Tente novamente.",
+    "passkeyLimit": "Você atingiu o número máximo de chaves de acesso. Remova uma primeiro.",
+    "passkeyExists": "Esta chave de acesso já está registrada",
+    "passkeysNeedPublicUrl": "As chaves de acesso precisam do endereço público deste servidor: defina primeiro a \"Endereço público\" com um endereço https:// com nome de domínio (não um endereço IP). Para alterar ou limpar esse endereço, desative primeiro as chaves de acesso."
   },
   "notifications": {
     "newPost": "{{author}} publicou em {{group}}: \"{{excerpt}}\"",

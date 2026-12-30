@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["currentPassword","code"],"properties":{"currentPassword":{"type":"string"},"code":{"type":"string","minLength":6,"maxLength":40,"description":"A 6-digit code from the authenticator app, or a recovery code."}},"title":"TwoFactorConfirmation"}}}}}

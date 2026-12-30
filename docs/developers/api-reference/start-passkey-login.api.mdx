@@ -1,0 +1,65 @@
+---
+id: start-passkey-login
+title: "Start a passkey sign-in"
+description: "Answers the WebAuthn request options to pass to"
+sidebar_label: "Start a passkey sign-in"
+hide_title: true
+hide_table_of_contents: true
+api: eJztV9tuGzcQ/ZUBXyIb65Wby0MXRQGlcVEHQWzEToPAMrIj7kjLmEtuOFzJqiCgH9Ev7JcUw13ZThQgL+1LkSdJuyRneM6ZM6ON8i0FjMa700oViiOGeI7MN7R+5RfGqUxFXLAqrtREa9+5qK4zxaS7YOJaFVfXmaqIdTCtHKIKNXG8osAQa4J3NJt0sXYQ6FNHHMGnVQzRQ4ssn1NXOlyaBUYfch2oIhcNWs4XFEcHJYycB+wjg2Fw2FBVpMNnwa+YwtRx7Vd9vLbPnMFEqL2tGOY+QKwNA1NYUjgAdBUglLpGa8kt6LQqUxZMroIZ6htYmVin0wJxZ2MOv6M1VTppbpYEjXFdJM7AO005lE+Pn5RTNyq1r6i4S+GFYZxZqsoDWNXGPsgNA4Gfz3N4g5GOrGlMpEoQeXw8dS0F+OHZLgbIz9PzfCo8BOLWOyZWxUY9Pj6Wj8+hv6wJNAVqvFvLgaGTfdq7SC7Kcmxba3Sie/yRZc9Gsa6pQfkW1y2pQvnZR9JRZaoNIo5o+ogPEHuwmGMwbqG+FMHFPpoDXY8YMCnkDtd9TNU2U4NSvpbX56HuNDbsyAAZXl6cvc4SZV9XV5mr7TZT0UQrRw+K/2XATm238vbp8ZN9jM8f0sgrE3VNlfD57yFNIfjwbYx/6xp0R4GwEqFlEAM6tihiWhpMmJcTramNR6/QLTpcUAk1YUUBRiW5clw6Wx4ktEW73454lr6ghQZ1bRzdBYeUMsgpOZRvTiYvPpy9fvW+hAbDDUu9SZEkPhBWwUSCmfX6hiqYkcaOKaXb16jIlsGIaWB15J1djytqPDS+IhgxEZTy5szZdQneQTnG1oyxi/W4P+DIuLmXi2WKbrFpE8V3SSXixY9MoEp8rYf7+l4NJ+nBoIHHP+5rQAoXUuEC3Wqiiqrv7P//2N9mqqFYe2mMredEFcZaFeo+5s7Vx1a65XjnWtIiJRlpnBvVBasKVcfYcjEez7GxxuVDcrn2zR7U730XwK8c/JrWQkWt9etG1LV90H4vRFK9amaEgYIY4QMiJaKkkpapYli0F20ibYYTtag1pbZ8Qw5GZZ/qhxbjhzzPywx0oCQx4xJlK5oBtu0B+DB1CEzMxjt4+e4S5sE3UJ6fXVzCPVoJpDKH5z7WvYGSiz352BCscF1MXSm38MH8keqngOcpa/gpJfVzKc1QqBGa010H3gaoJuenKlMCfX853YUguH156ZMlhfUO30F6dNt6Ju4HhjcnF5dyGnROaibprIS///zrPl95G2uaOj+fG22kNPxMer0MGQM2DB1TDu+kDSJcfRXp69G4oiVZsQGWOAdTt/YdaHQw64ytYL0ThHGRFv3AxoALNI5j/3aOjbHrR7tJJ5+6qZtYC4MtyfDE2rdSdGs4PFwE37XQUDOjwLVpDw8L2MWUqkv1119EKnbq7s5xkPYyjFJIQ3yQds7IereA6LO0LdYUKI1sXogFDL5LjzH2Y066eg4XRHD1lo1srROm+3D03tHFWtp376tZymgpD/qmL5n6IKYyVBYnpWSpdBtMHizTo0wnMuUC7kYyYLNwR2nW/Uwjm3tL/z7V/ldT7WBVkW7juLVoEmXJMDeD214pbI3KlPCfLLiPqDJlh38oO9e9zlQtPl1cqc1mhkxvg91u5fGnjsLwb2WJwcgd5Nc2U31LTDZ9Q2thOjVN8RC0naS218zFgu8agzic2m7/AecfrT0=
+sidebar_class_name: "post api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Start a passkey sign-in"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/api/auth/passkeys/login/options"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Answers the WebAuthn request options to pass to
+`navigator.credentials.get()` (no account is named: the browser
+shows the passkeys it holds for this server) and a `challengeId` to
+send back with the result. Valid for five minutes, once. `403`
+(`code: passkeysDisabled`) while passkeys are off. Rate-limited to 20
+per 15 minutes per IP.
+
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./start-passkey-login.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./start-passkey-login.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

@@ -52,6 +52,9 @@ export const SERVER_FEATURES = [
   'personalImmich', // unreleased after 0.14.0 — members' own Immich accounts: /api/personal-immich, GET /api/uploads/:assetKey/original (issue #660)
   'searchAllFamilies', // unreleased after 0.14.0 — GET /api/posts/search without groupId / with groupIds, comment + title matches, `searchMatch`
   'notificationLanguage', // unreleased after 0.14.0 — User.language (PATCH /api/auth/me `language`): notifications in the member's own language
+  'realtimeEvents', // unreleased after 0.14.0 — GET /api/events (Server-Sent Events: live signals for notifications and chat)
+  'twoFactorAuth', // unreleased after 0.14.0 — two-step verification for password sign-in: /api/auth/2fa, `totpCode` on POST /api/auth/login
+  'passkeys', // unreleased after 0.14.0 — passkey sign-in (opt-in setting `passkeysEnabled`): /api/auth/passkeys
 ] as const
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number]

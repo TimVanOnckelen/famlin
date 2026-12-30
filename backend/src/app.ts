@@ -56,6 +56,10 @@ import apiTokenRoutes from './routes/api-tokens.js'
 import mcpRoutes from './routes/mcp.js'
 import calendarRoutes from './routes/calendar.js'
 import notificationRoutes from './routes/notifications.js'
+import eventRoutes from './routes/events.js'
+import twoFactorRoutes from './routes/twoFactor.js'
+import passkeyRoutes from './routes/passkeys.js'
+import { closeAllRealtimeStreams } from './services/realtime.js'
 import uploadRoutes from './routes/uploads.js'
 import immichRoutes from './routes/immich.js'
 import mediaRoutes from './routes/media.js'
@@ -444,6 +448,8 @@ export async function buildApp() {
   await fastify.register(authPlugin)
 
   await fastify.register(authRoutes, { prefix: '/api/auth' })
+  await fastify.register(twoFactorRoutes, { prefix: '/api/auth/2fa' })
+  await fastify.register(passkeyRoutes, { prefix: '/api/auth/passkeys' })
   await fastify.register(adminRoutes, { prefix: '/api/admin' })
   await fastify.register(groupRoutes, { prefix: '/api/groups' })
   await fastify.register(familyAdminRoutes, { prefix: '/api/groups' })
@@ -466,6 +472,10 @@ export async function buildApp() {
   await fastify.register(mcpRoutes, { prefix: '/api/mcp' })
   await fastify.register(calendarRoutes, { prefix: '/api/calendar' })
   await fastify.register(notificationRoutes, { prefix: '/api/notifications' })
+  await fastify.register(eventRoutes, { prefix: '/api/events' })
+  // Open event streams never finish on their own, so close() would wait for
+  // them until the shutdown timeout.
+  fastify.addHook('preClose', async () => closeAllRealtimeStreams())
   await fastify.register(uploadRoutes, { prefix: '/api/uploads' })
   await fastify.register(immichRoutes, { prefix: '/api/immich' })
   await fastify.register(mediaRoutes, { prefix: '/api/media' })

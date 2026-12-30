@@ -22,6 +22,12 @@ export function getCurrentServerUrl(): string | null {
   return currentServerUrl
 }
 
+// The `/api` root requests go to, for the few calls made outside axios
+// (the event stream in ./realtime).
+export function getApiBaseUrl(): string | null {
+  return currentBaseUrl
+}
+
 // A short-lived, narrow-scope token (separate from the main session token)
 // used only to authorize GETs under /uploads — cached in memory so
 // getUploadUrl() can stay synchronous for use directly in <Image>/<Video>

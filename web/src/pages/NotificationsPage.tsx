@@ -1,3 +1,4 @@
+import { usePollInterval } from '@/hooks/useRealtime'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -42,10 +43,11 @@ export function NotificationsPage({
   const { t, i18n } = useTranslation()
   const client = useQueryClient()
   const [storyId, setStoryId] = useState<string | null>(null)
+  const pollInterval = usePollInterval(30000)
   const notifications = useQuery({
     queryKey: ['notifications'],
     queryFn: fetchNotifications,
-    refetchInterval: 30000,
+    refetchInterval: pollInterval,
   })
   const story = useQuery({
     queryKey: ['story', storyId],

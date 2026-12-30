@@ -1,0 +1,106 @@
+.two-factor-card {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.two-factor-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fam-text-muted);
+}
+
+.two-factor-status {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--fam-primary-tint);
+  color: var(--fam-text-title);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.two-factor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.two-factor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.two-factor-qr {
+  align-self: center;
+  border-radius: var(--r-md);
+  background: #fff;
+  padding: 8px;
+}
+
+.two-factor-secret {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--fam-text-muted);
+}
+
+.two-factor-secret code,
+.two-factor-codes code {
+  font-size: 15px;
+  color: var(--fam-text-title);
+  overflow-wrap: anywhere;
+}
+
+.two-factor-codes {
+  margin: 0;
+  padding: 12px 14px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  border: 1px solid var(--fam-border);
+  border-radius: var(--r-md);
+}
+
+.two-factor-close {
+  align-self: flex-start;
+}
+
+.passkey-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.passkey-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--fam-border);
+  border-radius: var(--r-md);
+}
+
+.passkey-list li > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--fam-text-muted);
+}
+
+.passkey-list strong {
+  font-size: 15px;
+  color: var(--fam-text-title);
+  overflow-wrap: anywhere;
+}

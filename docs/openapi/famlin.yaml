@@ -212,6 +212,16 @@ paths:
         password.
 
         Rate-limited to 10 attempts per 15 minutes per IP.
+
+        **Two-step verification** (server feature `twoFactorAuth`): an
+        account that switched it on is refused with `401` and
+        `code: twoFactorRequired` once the password is right. Ask for the
+        code and send the same request again with `totpCode`. A wrong code is
+        `401` with `code: twoFactorInvalid`; after 5 wrong codes in a row the
+        account's second step is locked for 15 minutes (`429`,
+        `code: twoFactorLocked`). A wrong password never reveals whether the
+        account has a second step. For clients without a code field, the
+        6-digit code may instead be appended to `password`.
       requestBody:
         required: true
         content:
@@ -225,6 +235,14 @@ paths:
                   format: email
                 password:
                   type: string
+                totpCode:
+                  type: string
+                  minLength: 6
+                  maxLength: 40
+                  description: |
+                    The second step: the current 6-digit code from the
+                    authenticator app, or a recovery code (used up by this).
+                    Ignored for an account without two-step verification.
                 inviteToken:
                   type: string
                   description: |
@@ -248,6 +266,467 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/RateLimited'
+
+  /api/auth/2fa:
+    get:
+      operationId: getTwoFactorStatus
+      tags: [Account]
+      summary: Two-step verification status
+      description: |
+        Whether your password sign-in asks for a code from an authenticator
+        app (TOTP, RFC 6238: SHA-1, 6 digits, 30 seconds). Server feature
+        `twoFactorAuth`. It guards the password sign-in only: signing in
+        through the family's identity provider or with Apple is not asked for
+        a code, and API tokens keep working.
+
+        Every `/api/auth/2fa` route needs a signed-in session; an API token
+        gets a `403`.
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/2fa/setup:
+    post:
+      operationId: startTwoFactorSetup
+      tags: [Account]
+      summary: Start setting up two-step verification
+      description: |
+        Step 1. Answers a new secret to add to an authenticator app. Nothing
+        is protected yet: `POST /api/auth/2fa/enable` with a code from the
+        app switches it on. Calling this again replaces the unconfirmed
+        secret. `409` (`code: twoFactorAlreadyEnabled`) when it is already
+        on, `400` for an account without a password, `403`
+        (`code: currentPasswordIncorrect`) for a wrong password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword]
+              properties:
+                currentPassword: { type: string }
+      responses:
+        '200':
+          description: The secret to add to the authenticator app
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secret:
+                    type: string
+                    description: Base32, for typing into the app by hand.
+                    example: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+                  otpauthUrl:
+                    type: string
+                    description: The same as an `otpauth://totp/...` link, to show as a QR code.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Two-step verification is already on
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/2fa/enable:
+    post:
+      operationId: enableTwoFactor
+      tags: [Account]
+      summary: Confirm a code and switch two-step verification on
+      description: |
+        Step 2. Answers ten one-time recovery codes, shown this once: each
+        signs you in a single time when the authenticator app is out of
+        reach. A wrong code is `403` (`code: twoFactorInvalid`); `409` when
+        setup was never started or it is already on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  description: The current 6-digit code from the authenticator app.
+                  example: '123456'
+      responses:
+        '200':
+          description: Switched on
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean, example: true }
+                  recoveryCodes:
+                    type: array
+                    items: { type: string, example: k7m2-x9qd-4hbn }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Setup not started, or already on
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/2fa/recovery-codes:
+    post:
+      operationId: regenerateTwoFactorRecoveryCodes
+      tags: [Account]
+      summary: Replace the recovery codes
+      description: |
+        Answers ten new recovery codes; the old ones stop working. Takes the
+        password and a code (from the app, or a recovery code).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorConfirmation'
+      responses:
+        '200':
+          description: The new recovery codes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recoveryCodes:
+                    type: array
+                    items: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Two-step verification is not on
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/2fa/disable:
+    post:
+      operationId: disableTwoFactor
+      tags: [Account]
+      summary: Switch two-step verification off
+      description: |
+        Takes the password and a code (from the app, or a recovery code), so
+        a session left open somewhere is not enough to remove the second
+        step. Someone who lost both the app and the recovery codes asks a
+        server admin to reset it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorConfirmation'
+      responses:
+        '200':
+          description: Switched off
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean, example: false }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/passkeys/config:
+    get:
+      operationId: getPasskeyConfig
+      tags: [Account]
+      summary: Whether passkey sign-in is offered
+      security: []
+      description: |
+        Passkeys (WebAuthn, server feature `passkeys`) are off until the
+        server's admin switches them on, and then opt-in per member. A
+        passkey only works at `origin`, the server's public address: a page
+        served from another address should not offer it.
+      responses:
+        '200':
+          description: Passkey configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled]
+                properties:
+                  enabled: { type: boolean }
+                  origin:
+                    type: string
+                    description: Only while enabled.
+                    example: https://famlin.example.com
+
+  /api/auth/passkeys/login/options:
+    post:
+      operationId: startPasskeyLogin
+      tags: [Account]
+      summary: Start a passkey sign-in
+      security: []
+      description: |
+        Answers the WebAuthn request options to pass to
+        `navigator.credentials.get()` (no account is named: the browser
+        shows the passkeys it holds for this server) and a `challengeId` to
+        send back with the result. Valid for five minutes, once. `403`
+        (`code: passkeysDisabled`) while passkeys are off. Rate-limited to 20
+        per 15 minutes per IP.
+      responses:
+        '200':
+          description: The ceremony to run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyCeremony'
+        '403':
+          description: Passkeys are switched off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/passkeys/login/verify:
+    post:
+      operationId: finishPasskeyLogin
+      tags: [Account]
+      summary: Finish a passkey sign-in
+      security: []
+      description: |
+        Verifies the browser's answer and signs the passkey's owner in. The
+        passkey must have verified the user (fingerprint, face, PIN), so this
+        sign-in is not asked for a two-step verification code. `401`
+        (`code: passkeyFailed`) for an unknown passkey or a bad signature,
+        `400` (`code: passkeyChallengeExpired`) for a challenge that is
+        unknown, expired or already used.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, response]
+              properties:
+                challengeId: { type: string }
+                response:
+                  type: object
+                  description: The `PublicKeyCredential` from `navigator.credentials.get()`, as JSON.
+                handoff:
+                  type: boolean
+                  description: |
+                    Answer `{ handoff }`, a one-time code to redeem at
+                    `POST /api/auth/oidc/mobile-handoff`, instead of the
+                    session. For the mobile app's sign-in through the browser.
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: Session JWT, valid 30 days. Absent with `handoff`.
+                  user:
+                    $ref: '#/components/schemas/User'
+                  handoff:
+                    type: string
+                    description: "Only with `handoff: true`."
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/passkeys:
+    get:
+      operationId: listPasskeys
+      tags: [Account]
+      summary: Your passkeys
+      description: |
+        Needs a signed-in session, like every route below: an API token gets
+        a `403`. Listed even while the admin has passkeys switched off, so
+        they can still be removed.
+      responses:
+        '200':
+          description: Your passkeys
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/passkeys/register/options:
+    post:
+      operationId: startPasskeyRegistration
+      tags: [Account]
+      summary: Start adding a passkey
+      description: |
+        Answers the WebAuthn creation options to pass to
+        `navigator.credentials.create()` and a `challengeId`. An account
+        with a password must confirm it (`403`,
+        `code: currentPasswordIncorrect`). At most 10 passkeys per member
+        (`409`, `code: passkeyLimit`).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                  description: Required when the account has a password.
+      responses:
+        '200':
+          description: The ceremony to run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyCeremony'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Wrong or missing password, passkeys switched off, or called with an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: The member already has the maximum number of passkeys
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/passkeys/register/verify:
+    post:
+      operationId: finishPasskeyRegistration
+      tags: [Account]
+      summary: Finish adding a passkey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, response, name]
+              properties:
+                challengeId: { type: string }
+                response:
+                  type: object
+                  description: The `PublicKeyCredential` from `navigator.credentials.create()`, as JSON.
+                name:
+                  type: string
+                  maxLength: 60
+                  description: Your own label for it.
+                  example: My laptop
+      responses:
+        '200':
+          description: The updated list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: "The passkey could not be verified (`code: passkeyFailed`), or no session"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/passkeys/{id}:
+    delete:
+      operationId: deletePasskey
+      tags: [Account]
+      summary: Remove one of your passkeys
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/auth/apple:
     post:
@@ -855,7 +1334,7 @@ paths:
                       `postIdempotency` (`idempotencyKey` on `POST
                       /api/posts`), `ntfyNotifications` (`GET
                       /api/notifications/ntfy`, `ntfyTopic` on `PATCH
-                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `personalImmich` (`/api/personal-immich`
+                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `realtimeEvents` (`GET /api/events`), `twoFactorAuth` (`/api/auth/2fa`, `totpCode` on `POST /api/auth/login`), `passkeys` (`/api/auth/passkeys`), `personalImmich` (`/api/personal-immich`
                       and `GET /api/uploads/{assetKey}/original`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
@@ -3686,6 +4165,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/events:
+    get:
+      operationId: streamEvents
+      tags: [Notifications]
+      summary: Live signals (Server-Sent Events)
+      description: |
+        A `text/event-stream` that stays open and tells an app that one of
+        your lists changed, so it can reload it at once instead of on its
+        next poll. Server feature `realtimeEvents`.
+
+        The stream starts with `event: ready`. After that every
+        `event: notification` carries a JSON `data` object naming what
+        happened: `type` is a notification type (`new_post`, `new_comment`,
+        `mention`, `new_like_post`, `new_chat_message`, `new_direct_message`,
+        `new_story`, ...), with `postId`, `storyId`, `chatConversationId` or
+        `chatGroupId` where they apply. A signal never contains content:
+        fetch what changed through the ordinary endpoints. You receive one
+        for exactly the events you get a notification for.
+
+        Lines starting with `:` are keep-alives. The server closes a stream
+        after 30 minutes; reconnect, as an `EventSource` does by itself.
+        Signals sent while you were disconnected are not replayed, so keep an
+        occasional poll. At most 8 streams per member are kept open: opening
+        another closes the oldest.
+
+        Send the session or API token in the `Authorization` header. The
+        browser `EventSource` API cannot do that; read the stream with
+        `fetch()` instead.
+      responses:
+        '200':
+          description: The event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: |
+                event: ready
+                data: {}
+
+                event: notification
+                data: {"type":"new_comment","postId":"cmb1x0a2b0001"}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   /api/notifications:
     get:
@@ -7511,6 +8034,64 @@ components:
             for the server's default language (server feature
             `notificationLanguage`).
           example: nl
+
+    PasskeyCeremony:
+      type: object
+      properties:
+        challengeId:
+          type: string
+          description: Send back with the browser's answer. Valid five minutes, once.
+        options:
+          type: object
+          description: WebAuthn options, as JSON, for `navigator.credentials`.
+
+    PasskeyList:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Whether the admin has passkeys switched on.
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              createdAt: { type: string, format: date-time }
+              lastUsedAt: { type: string, format: date-time, nullable: true }
+              backedUp:
+                type: boolean
+                description: Synced to the member's other devices by their password manager.
+              usable:
+                type: boolean
+                description: False for a passkey made for another address than the server has now.
+
+    TwoFactorStatus:
+      type: object
+      properties:
+        available:
+          type: boolean
+          description: False for an account without a password, which has nothing to protect with it.
+        enabled: { type: boolean }
+        enabledAt:
+          type: string
+          format: date-time
+          nullable: true
+        recoveryCodesLeft:
+          type: integer
+          description: Unused recovery codes, 0 while it is off.
+
+    TwoFactorConfirmation:
+      type: object
+      required: [currentPassword, code]
+      properties:
+        currentPassword: { type: string }
+        code:
+          type: string
+          minLength: 6
+          maxLength: 40
+          description: A 6-digit code from the authenticator app, or a recovery code.
 
     ThemeLayout:
       type: object

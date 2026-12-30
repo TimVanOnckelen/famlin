@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   fetchOidcConfig,
   loginWithPassword,
+  twoFactorErrorCode,
   OidcConfig,
   startBrowserOidcLogin,
   completeBrowserOidcLogin,
@@ -10,6 +11,8 @@ import {
   fetchServerInfo,
 } from '@famlin/api-client'
 import { BrandIcon } from '@/components/Logo'
+import { usePasskeysEnabled } from '@/hooks/usePasskeysEnabled'
+import { passkeyFailureKey, signInWithPasskey } from '@/utils/passkeys'
 import { useBranding } from '@/hooks/useBranding'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
@@ -52,9 +55,14 @@ export function LoginPage() {
   const ssoStarted = useRef(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // The second step of an account with two-step verification.
+  const [codeStep, setCodeStep] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isSsoLoading, setIsSsoLoading] = useState(false)
+  const [isPasskeyLoading, setIsPasskeyLoading] = useState(false)
+  const passkeysEnabled = usePasskeysEnabled()
   const [oidcConfig, setOidcConfig] = useState<OidcConfig | null>(null)
   // Same query key as ReadOnlyBanner, so signing in reuses the response.
   const { data: serverInfo } = useQuery({ queryKey: ['server-info'], queryFn: fetchServerInfo })
@@ -128,14 +136,37 @@ export function LoginPage() {
     }
   }
 
+  // No email first: the browser shows the passkeys it holds for this
+  // server and the chosen one says who is signing in.
+  async function handlePasskeyLogin() {
+    setError(null)
+    setIsPasskeyLoading(true)
+    try {
+      const result = await signInWithPasskey()
+      await setAuth(result.user, result.token)
+    } catch (err) {
+      // Closing the browser's prompt is not an error worth showing.
+      const key = passkeyFailureKey(err)
+      if (key) setError(t(key))
+    } finally {
+      setIsPasskeyLoading(false)
+    }
+  }
+
   async function handlePasswordLogin(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     setIsLoading(true)
     try {
-      const result = await loginWithPassword(email.trim(), password)
+      const result = await loginWithPassword(email.trim(), password, undefined, codeStep ? totpCode.trim() : undefined)
       await setAuth(result.user, result.token)
     } catch (err: any) {
+      // The password was right and the account has two-step verification:
+      // ask for the code and send the same sign-in again with it.
+      if (twoFactorErrorCode(err) === 'twoFactorRequired' && !codeStep) {
+        setCodeStep(true)
+        return
+      }
       setError(err.response?.data?.error || t('login.loginFailed'))
     } finally {
       setIsLoading(false)
@@ -177,39 +208,91 @@ export function LoginPage() {
 
         <div className="login-card">
           <form onSubmit={handlePasswordLogin} className="login-form">
-            <label className="field">
-              <span className="field-label">{t('login.emailLabel')}</span>
-              <input
-                className="field-input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t('login.emailPlaceholder')}
-                autoComplete="email"
-                required
-                autoFocus
-              />
-            </label>
+            {codeStep ? (
+              <>
+                <p className="login-code-intro">{t('login.codeIntro')}</p>
+                <label className="field">
+                  <span className="field-label">{t('login.codeLabel')}</span>
+                  <input
+                    className="field-input"
+                    type="text"
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    placeholder="123456"
+                    autoComplete="one-time-code"
+                    maxLength={40}
+                    required
+                    autoFocus
+                  />
+                  <span className="login-code-hint">{t('login.codeHint')}</span>
+                </label>
+              </>
+            ) : (
+              <>
+                <label className="field">
+                  <span className="field-label">{t('login.emailLabel')}</span>
+                  <input
+                    className="field-input"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t('login.emailPlaceholder')}
+                    autoComplete="email"
+                    required
+                    autoFocus
+                  />
+                </label>
 
-            <label className="field">
-              <span className="field-label">{t('login.passwordLabel')}</span>
-              <input
-                className="field-input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t('login.passwordPlaceholder')}
-                autoComplete="current-password"
-                required
-              />
-            </label>
+                <label className="field">
+                  <span className="field-label">{t('login.passwordLabel')}</span>
+                  <input
+                    className="field-input"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t('login.passwordPlaceholder')}
+                    autoComplete="current-password"
+                    required
+                  />
+                </label>
+              </>
+            )}
 
             <button className="btn btn-primary login-submit" type="submit" disabled={isLoading}>
-              {isLoading ? t('common.loading') : t('login.loginButton')}
+              {isLoading ? t('common.loading') : t(codeStep ? 'login.codeSubmit' : 'login.loginButton')}
             </button>
+            {codeStep && (
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => {
+                  setCodeStep(false)
+                  setTotpCode('')
+                  setError(null)
+                }}
+              >
+                {t('common.back')}
+              </button>
+            )}
           </form>
 
-          {oidcConfig?.enabled && (
+          {passkeysEnabled && !codeStep && (
+            <>
+              <div className="login-divider">
+                <span>{t('common.or')}</span>
+              </div>
+              <button
+                className="btn btn-secondary login-sso"
+                type="button"
+                onClick={handlePasskeyLogin}
+                disabled={isPasskeyLoading}
+              >
+                {isPasskeyLoading ? t('common.loading') : t('login.passkeyButton')}
+              </button>
+            </>
+          )}
+
+          {oidcConfig?.enabled && !codeStep && (
             <>
               <div className="login-divider">
                 <span>{t('common.or')}</span>

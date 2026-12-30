@@ -119,7 +119,13 @@
     "demoTitle": "Demo",
     "demoText": "Este es el panel de administración de la demo de solo lectura. Puedes echar un vistazo, pero no se pueden cambiar los ajustes.",
     "demoCredentials": "Inicia sesión con:",
-    "useDemoLogin": "Rellenar con el acceso de demo"
+    "useDemoLogin": "Rellenar con el acceso de demo",
+    "codeLabel": "Código de tu aplicación de autenticación",
+    "codeHint": "¿Sin acceso a la aplicación? Introduce uno de tus códigos de recuperación.",
+    "codeSubmit": "Verificar",
+    "codeBack": "Atrás",
+    "passkeyButton": "Iniciar sesión con una llave de acceso",
+    "passkeyFailed": "No ha funcionado. Inténtalo de nuevo o inicia sesión con tu contraseña."
   },
   "setup": {
     "title": "Te damos la bienvenida a Famlin",
@@ -242,7 +248,11 @@
     "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
     "passwordChanged": "Se ha cambiado la contraseña de {{name}}.",
     "password": "Contraseña",
-    "clickToChange": "Haz clic para cambiar"
+    "clickToChange": "Haz clic para cambiar",
+    "resetTwoFactor": "Restablecer la verificación en dos pasos",
+    "resetTwoFactorConfirm": "¿Desactivar la verificación en dos pasos de {{name}} ({{email}})? Hasta que la configure de nuevo, bastará con la contraseña para iniciar sesión. Hazlo solo por alguien que sepas que ha perdido el teléfono.",
+    "resetPasskeys": "Eliminar llaves de acceso",
+    "resetPasskeysConfirm": "¿Eliminar todas las llaves de acceso de {{name}} ({{email}})? Úsalo ante un dispositivo perdido o robado. Su contraseña sigue funcionando y puede añadir llaves de acceso nuevas."
   },
   "groups": {
     "title": "Grupos",
@@ -576,7 +586,20 @@
     "mapAttribution": "Atribución",
     "mapAttributionHint": "Se muestra en la esquina de cada mapa, como exige la licencia de tu proveedor de teselas. Texto sin formato.",
     "mapGeocodingUrl": "Búsqueda de nombres de lugares (opcional)",
-    "mapGeocodingUrlHint": "La dirección https de un servidor compatible con Nominatim, para sugerir un nombre cuando un miembro elige un lugar. Déjalo vacío para no buscar."
+    "mapGeocodingUrlHint": "La dirección https de un servidor compatible con Nominatim, para sugerir un nombre cuando un miembro elige un lugar. Déjalo vacío para no buscar.",
+    "passkeys": "Llaves de acceso",
+    "passkeysDesc": "Permite a los miembros iniciar sesión con huella, rostro, bloqueo de pantalla o una llave de seguridad en lugar de contraseña. Desactivado de forma predeterminada.",
+    "passkeysEnabled": "Permitir llaves de acceso",
+    "passkeysEnabledHint": "Añade «Iniciar sesión con una llave de acceso» a las pantallas de inicio de sesión y una sección Llaves de acceso al perfil de cada miembro.",
+    "passkeysNeedAddress": "Las llaves de acceso aún no se pueden activar. Configura primero la dirección pública (General) con una dirección https:// con nombre de dominio. No funcionan con http simple ni en una dirección IP como 192.168.1.10.",
+    "passkeysBeforeTitle": "Antes de activar las llaves de acceso",
+    "passkeysOnTitle": "Las llaves de acceso están activadas para {{address}}",
+    "passkeysNoteAddress": "Cada llave de acceso queda ligada a {{address}}. Si el servidor cambia de dirección, todas dejan de funcionar y los miembros tienen que añadir otras nuevas. Por eso Famlin se niega a cambiar la dirección pública mientras las llaves de acceso estén activadas.",
+    "passkeysNoteOptIn": "Nada cambia para los miembros hasta que añadan ellos mismos una llave de acceso, en la aplicación web en Perfil. Las contraseñas y el inicio de sesión único siguen funcionando.",
+    "passkeysNoteMobile": "Iniciar sesión con una llave de acceso cuenta como dos pasos, así que no se pide el código de verificación en dos pasos. En la aplicación móvil abre la página de este servidor en el navegador del teléfono y luego vuelve a la aplicación.",
+    "passkeysNoteOff": "Si desactivas las llaves de acceso más adelante, desaparecen de todas partes al instante. Las llaves de los miembros se conservan y vuelven a funcionar cuando las reactives.",
+    "passkeysConfirm": "¿Activar las llaves de acceso para {{address}}? Cada llave quedará ligada a esta dirección: no podrás cambiar la dirección pública mientras estén activadas, y mover el servidor más adelante hará que todas dejen de funcionar. Cada miembro decide si añade una. No olvides guardar.",
+    "publicUrlPasskeysWarning": "Las llaves de acceso están activadas y ligadas a esta dirección. Para cambiarla, desactívalas primero (Control de acceso); todas las llaves existentes dejarán de funcionar y los miembros tendrán que añadir otras nuevas."
   },
   "media": {
     "peopleMapping": {

@@ -22,6 +22,78 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/get-two-factor-status",
+          label: "Two-step verification status",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/start-two-factor-setup",
+          label: "Start setting up two-step verification",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/enable-two-factor",
+          label: "Confirm a code and switch two-step verification on",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/regenerate-two-factor-recovery-codes",
+          label: "Replace the recovery codes",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/disable-two-factor",
+          label: "Switch two-step verification off",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/get-passkey-config",
+          label: "Whether passkey sign-in is offered",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/start-passkey-login",
+          label: "Start a passkey sign-in",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/finish-passkey-login",
+          label: "Finish a passkey sign-in",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-passkeys",
+          label: "Your passkeys",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/start-passkey-registration",
+          label: "Start adding a passkey",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/finish-passkey-registration",
+          label: "Finish adding a passkey",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/delete-passkey",
+          label: "Remove one of your passkeys",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
           id: "api-reference/login-with-apple",
           label: "Log in with Sign in with Apple",
           className: "api-method post",
@@ -838,6 +910,12 @@ const sidebar: SidebarsConfig = {
       items: [
         {
           type: "doc",
+          id: "api-reference/stream-events",
+          label: "Live signals (Server-Sent Events)",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "api-reference/list-notifications",
           label: "List your notifications",
           className: "api-method get",
@@ -1460,6 +1538,30 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/user",
           label: "User",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/passkeyceremony",
+          label: "PasskeyCeremony",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/passkeylist",
+          label: "PasskeyList",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/twofactorstatus",
+          label: "TwoFactorStatus",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/twofactorconfirmation",
+          label: "TwoFactorConfirmation",
           className: "schema",
         },
         {

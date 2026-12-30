@@ -1,3 +1,4 @@
+import { usePollInterval } from '@/hooks/useRealtime'
 import { useEffect, useRef, useState } from 'react'
 import { InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -53,10 +54,13 @@ export function DirectMessagesChatPage(props: ChatPageProps) {
   const navigate = useNavigate()
   const pageActive = usePageActive()
   const [pickerOpen, setPickerOpen] = useState(false)
+  // Slower while the live stream (useRealtime) reports new messages itself.
+  const listPollInterval = usePollInterval(pageActive ? 30_000 : false)
+  const messagePollInterval = usePollInterval(pageActive ? 6000 : false)
   const conversations = useQuery({
     queryKey: ['chat-conversations'],
     queryFn: fetchChatConversations,
-    refetchInterval: pageActive ? 30_000 : false,
+    refetchInterval: listPollInterval,
   })
   const items = conversations.data?.items ?? []
   const sortedItems = [...items].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
@@ -84,7 +88,7 @@ export function DirectMessagesChatPage(props: ChatPageProps) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: selected !== null,
-    refetchInterval: pageActive ? 6000 : false,
+    refetchInterval: messagePollInterval,
   })
   const messages = [...(messagesQuery.data?.pages.flatMap((page) => page.items) ?? [])].reverse()
   const newestMessageId = messagesQuery.data?.pages[0]?.items[0]?.id

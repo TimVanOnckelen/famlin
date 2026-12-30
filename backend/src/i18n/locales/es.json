@@ -203,7 +203,19 @@
     "ntfyDisabled": "Las notificaciones de ntfy no están activadas en este servidor",
     "ntfyTopicMissing": "Elige primero un tema de ntfy",
     "ntfyUnreachable": "No se pudo contactar con el servidor de ntfy",
-    "ntfyRejected": "El servidor de ntfy rechazó el mensaje"
+    "ntfyRejected": "El servidor de ntfy rechazó el mensaje",
+    "twoFactorRequired": "Introduce el código de tu aplicación de autenticación. Si esta aplicación no tiene un campo para ello, escribe el código de 6 dígitos justo después de tu contraseña o actualiza la aplicación.",
+    "twoFactorInvalid": "Ese código no es correcto. Prueba el código más reciente de tu aplicación de autenticación o un código de recuperación.",
+    "twoFactorLocked": "Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos.",
+    "twoFactorAlreadyEnabled": "La verificación en dos pasos ya está activada",
+    "twoFactorNotStarted": "Empieza primero a configurar la verificación en dos pasos",
+    "twoFactorNotEnabled": "La verificación en dos pasos no está activada",
+    "passkeysDisabled": "Las llaves de acceso no están activadas en este servidor",
+    "passkeyFailed": "No se pudo verificar esa llave de acceso. Inténtalo de nuevo o inicia sesión con tu contraseña.",
+    "passkeyChallengeExpired": "Ha tardado demasiado. Inténtalo de nuevo.",
+    "passkeyLimit": "Tienes el número máximo de llaves de acceso. Elimina una primero.",
+    "passkeyExists": "Esta llave de acceso ya está registrada",
+    "passkeysNeedPublicUrl": "Las llaves de acceso necesitan la dirección pública de este servidor: configura primero la «Dirección pública» con una dirección https:// con nombre de dominio (no una dirección IP). Para cambiar o borrar esa dirección, desactiva primero las llaves de acceso."
   },
   "notifications": {
     "newPost": "{{author}} ha publicado en {{group}}: \"{{excerpt}}\"",

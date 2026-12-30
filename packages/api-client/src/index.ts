@@ -421,3 +421,31 @@ export {
   fetchPersonalImmichAlbumPhotos,
   sharePersonalImmichPhotos,
 } from './personalImmich'
+export { connectRealtime, parseSseBlocks, type RealtimeSignal, type RealtimeHandlers } from './realtime'
+export {
+  fetchTwoFactorStatus,
+  startTwoFactorSetup,
+  enableTwoFactor,
+  disableTwoFactor,
+  regenerateRecoveryCodes,
+  twoFactorErrorCode,
+  type TwoFactorStatus,
+  type TwoFactorSetup,
+  type TwoFactorErrorCode,
+} from './twoFactor'
+export {
+  fetchPasskeyConfig,
+  startPasskeyLogin,
+  finishPasskeyLogin,
+  finishPasskeyLoginForHandoff,
+  fetchPasskeys,
+  startPasskeyRegistration,
+  finishPasskeyRegistration,
+  deletePasskey,
+  passkeyErrorCode,
+  type Passkey,
+  type PasskeyList,
+  type PasskeyConfig,
+  type PasskeyCeremony,
+  type PasskeyErrorCode,
+} from './passkeys'

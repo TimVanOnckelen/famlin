@@ -6,6 +6,8 @@ import { FastifyInstance } from 'fastify'
 import { prisma } from '../db.js'
 import { emitDomainEvent } from '../events.js'
 import { invalidateSessionCache, requireAdmin, requireAdminSession } from '../plugins/auth.js'
+import { removeTwoFactor } from '../services/twoFactor.js'
+import { deleteAllPasskeys, passkeyOrigin } from '../services/passkeys.js'
 import {
   applySecretWriteRules,
   getAllSettings,
@@ -391,6 +393,8 @@ export default async function adminRoutes(fastify: FastifyInstance) {
           select: { group: { select: { id: true, name: true } } },
           orderBy: { group: { name: 'asc' } },
         },
+        twoFactor: { select: { enabledAt: true } },
+        _count: { select: { passkeys: true } },
       },
     })
 
@@ -398,8 +402,12 @@ export default async function adminRoutes(fastify: FastifyInstance) {
 
     // Flatten memberships into a plain `groups` array for the admin UI.
     return {
-      items: items.map(({ groupMemberships, ...user }) => ({
+      items: items.map(({ groupMemberships, twoFactor, _count, ...user }) => ({
         ...toSafeUser(user),
+        // Whether the member protects their password sign-in with a second
+        // step, so an admin can see who to help after a lost phone.
+        twoFactorEnabled: !!twoFactor?.enabledAt,
+        passkeyCount: _count.passkeys,
         groups: groupMemberships.map((m) => m.group),
       })),
       nextCursor,
@@ -461,6 +469,31 @@ export default async function adminRoutes(fastify: FastifyInstance) {
       if (isRecordNotFound(err)) return reply.status(404).send({ error: t('errors.userNotFound') })
       throw err
     }
+  })
+
+  // Turns a member's two-step verification off, for someone who lost their
+  // phone and their recovery codes. They sign in with their password alone
+  // again and can set it up anew. Signed-in admin only: an admin API token
+  // must not be able to strip the second step from an account.
+  fastify.delete('/users/:id/two-factor', async (request, reply) => {
+    if (requireAdminSession(request, reply)) return
+    const { id } = request.params as { id: string }
+    if (!(await prisma.user.findUnique({ where: { id }, select: { id: true } }))) {
+      return reply.status(404).send({ error: getT(request)('errors.userNotFound') })
+    }
+    await removeTwoFactor(id)
+    return { success: true }
+  })
+
+  // Removes every passkey of a member (a lost or stolen device). They sign
+  // in with their password again and can add new ones. Signed-in admin only.
+  fastify.delete('/users/:id/passkeys', async (request, reply) => {
+    if (requireAdminSession(request, reply)) return
+    const { id } = request.params as { id: string }
+    if (!(await prisma.user.findUnique({ where: { id }, select: { id: true } }))) {
+      return reply.status(404).send({ error: getT(request)('errors.userNotFound') })
+    }
+    return { success: true, removed: await deleteAllPasskeys(id) }
   })
 
   // The registered post types, for the admin UI's "allowed post types"
@@ -906,7 +939,21 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     if (requireAdmin(request, reply)) return
 
     const body = updateServerSettingsBodySchema.parse(request.body)
-    const updated = await updateSettings(applySecretWriteRules(body, await getAllSettings()))
+    const current = await getAllSettings()
+    // Passkeys are bound to one HTTPS address, the `publicUrl` setting. They
+    // can't be on without it, and it can't be taken away while they are on:
+    // the admin switches passkeys off first, knowingly.
+    const next = { ...current, ...body }
+    const nextOrigin = passkeyOrigin(String(next.publicUrl ?? ''))
+    // Moving to another hostname while they stay on would quietly break
+    // every existing passkey, so that also takes switching them off first.
+    const moved = current.passkeysEnabled && nextOrigin?.rpId !== passkeyOrigin(current.publicUrl)?.rpId
+    if (next.passkeysEnabled && (!nextOrigin || moved)) {
+      return reply
+        .status(400)
+        .send({ error: getT(request)('errors.passkeysNeedPublicUrl'), code: 'passkeysNeedPublicUrl' })
+    }
+    const updated = await updateSettings(applySecretWriteRules(body, current))
     // The Integrations overview's cached connection checks describe the old
     // settings.
     invalidateIntegrationChecks()

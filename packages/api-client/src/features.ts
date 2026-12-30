@@ -33,6 +33,9 @@ export type ServerFeature =
   | 'personalImmich' // after 0.14.0
   | 'searchAllFamilies' // after 0.14.0
   | 'notificationLanguage' // after 0.14.0
+  | 'realtimeEvents' // after 0.14.0
+  | 'twoFactorAuth' // after 0.14.0
+  | 'passkeys' // after 0.14.0
 
 // What a server that sends no `features` array is known to support.
 // Servers started advertising features after 0.8.7, so one without the

@@ -119,7 +119,13 @@
     "demoTitle": "Démo",
     "demoText": "Ceci est le panneau d'administration de la démo en lecture seule. Tu peux explorer, mais les réglages ne peuvent pas être modifiés.",
     "demoCredentials": "Connecte-toi avec :",
-    "useDemoLogin": "Remplir la connexion démo"
+    "useDemoLogin": "Remplir la connexion démo",
+    "codeLabel": "Code de votre application d'authentification",
+    "codeHint": "Pas d'accès à l'application ? Saisissez l'un de vos codes de récupération.",
+    "codeSubmit": "Vérifier",
+    "codeBack": "Retour",
+    "passkeyButton": "Se connecter avec une clé d'accès",
+    "passkeyFailed": "Cela n'a pas fonctionné. Réessayez ou connectez-vous avec votre mot de passe."
   },
   "setup": {
     "title": "Bienvenue sur Famlin",
@@ -242,7 +248,11 @@
     "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
     "passwordChanged": "Le mot de passe de {{name}} a été changé.",
     "password": "Mot de passe",
-    "clickToChange": "Clique pour changer"
+    "clickToChange": "Clique pour changer",
+    "resetTwoFactor": "Réinitialiser la validation en deux étapes",
+    "resetTwoFactorConfirm": "Désactiver la validation en deux étapes pour {{name}} ({{email}}) ? Jusqu'à ce qu'elle soit reconfigurée, le mot de passe suffira pour se connecter. Ne le faites que pour une personne dont vous savez qu'elle a perdu son téléphone.",
+    "resetPasskeys": "Supprimer les clés d'accès",
+    "resetPasskeysConfirm": "Supprimer toutes les clés d'accès de {{name}} ({{email}}) ? À utiliser pour un appareil perdu ou volé. Le mot de passe continue de fonctionner et de nouvelles clés d'accès peuvent être ajoutées."
   },
   "groups": {
     "title": "Groupes",
@@ -576,7 +586,20 @@
     "mapAttribution": "Attribution",
     "mapAttributionHint": "Affichée dans le coin de chaque carte, comme l'exige la licence de ton fournisseur de tuiles. Texte simple.",
     "mapGeocodingUrl": "Recherche de noms de lieux (facultatif)",
-    "mapGeocodingUrlHint": "L'adresse https d'un serveur compatible Nominatim, pour proposer un nom quand un membre choisit un lieu. Laisse vide pour ne pas rechercher."
+    "mapGeocodingUrlHint": "L'adresse https d'un serveur compatible Nominatim, pour proposer un nom quand un membre choisit un lieu. Laisse vide pour ne pas rechercher.",
+    "passkeys": "Clés d'accès",
+    "passkeysDesc": "Permet aux membres de se connecter avec leur empreinte, leur visage, le verrouillage de l'écran ou une clé de sécurité au lieu d'un mot de passe. Désactivé par défaut.",
+    "passkeysEnabled": "Autoriser les clés d'accès",
+    "passkeysEnabledHint": "Ajoute « Se connecter avec une clé d'accès » aux écrans de connexion et une section Clés d'accès au profil de chaque membre.",
+    "passkeysNeedAddress": "Les clés d'accès ne peuvent pas encore être activées. Définissez d'abord l'adresse publique (Général) sur une adresse https:// avec un nom de domaine. Elles ne fonctionnent ni en http simple ni sur une adresse IP comme 192.168.1.10.",
+    "passkeysBeforeTitle": "Avant d'activer les clés d'accès",
+    "passkeysOnTitle": "Les clés d'accès sont activées pour {{address}}",
+    "passkeysNoteAddress": "Chaque clé d'accès est liée à {{address}}. Si le serveur change d'adresse, toutes les clés d'accès cessent de fonctionner et les membres doivent en ajouter de nouvelles. Famlin refuse donc de modifier l'adresse publique tant que les clés d'accès sont activées.",
+    "passkeysNoteOptIn": "Rien ne change pour les membres tant qu'ils n'ajoutent pas eux-mêmes une clé d'accès, dans l'application web sous Profil. Les mots de passe et l'authentification unique continuent de fonctionner.",
+    "passkeysNoteMobile": "Une connexion par clé d'accès compte pour deux étapes : aucun code de validation en deux étapes n'est demandé. Dans l'application mobile, elle ouvre la page de ce serveur dans le navigateur du téléphone puis revient à l'application.",
+    "passkeysNoteOff": "Si vous désactivez les clés d'accès plus tard, elles disparaissent partout aussitôt. Celles des membres sont conservées et refonctionnent dès que vous les réactivez.",
+    "passkeysConfirm": "Activer les clés d'accès pour {{address}} ? Chaque clé d'accès sera liée à cette adresse : vous ne pourrez pas modifier l'adresse publique tant qu'elles sont activées, et déplacer le serveur plus tard les rendra toutes inutilisables. Chaque membre choisit d'en ajouter une ou non. N'oubliez pas d'enregistrer.",
+    "publicUrlPasskeysWarning": "Les clés d'accès sont activées et liées à cette adresse. Pour la modifier, désactivez-les d'abord (Contrôle d'accès) ; toutes les clés existantes cessent alors de fonctionner et les membres doivent en ajouter de nouvelles."
   },
   "media": {
     "peopleMapping": {

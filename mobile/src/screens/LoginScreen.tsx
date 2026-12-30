@@ -25,6 +25,8 @@ import { fonts } from '@/constants/fonts'
 import { elevation } from '@/constants/elevation'
 import { useAuthStore } from '@/stores/authStore'
 import { fetchOidcConfig, loginWithPassword, OidcConfig } from '@/api/auth'
+import { fetchPasskeyConfig, twoFactorErrorCode } from '@famlin/api-client'
+import { performPasskeyLogin, PasskeyCancelledError } from '@/utils/passkeyLogin'
 import { performOidcLogin, OidcCancelledError } from '@/utils/oidcLogin'
 import { useAppleSignInAvailable } from '@/utils/appleLogin'
 import { getServerUrl, setLanguage, setServerUrl as persistServerUrl } from '@/utils/storage'
@@ -62,6 +64,13 @@ export function LoginScreen() {
   const [ssoConfig, setSsoConfig] = useState<OidcConfig | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // The second step of an account with two-step verification, shown once
+  // the server asks for it.
+  const [codeStep, setCodeStep] = useState(false)
+  // Where the server's passkeys work, null while its admin has them off.
+  const [passkeyOrigin, setPasskeyOrigin] = useState<string | null>(null)
+  const [isPasskeyLoading, setIsPasskeyLoading] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
   const passwordInputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isSsoLoading, setIsSsoLoading] = useState(false)
@@ -103,6 +112,13 @@ export function LoginScreen() {
     try {
       const config = await fetchOidcConfig()
       setSsoConfig(config)
+      // Passkeys: only where the server's admin switched them on. A server
+      // from before passkeys answers 404, which simply hides the button.
+      setPasskeyOrigin(
+        await fetchPasskeyConfig()
+          .then((passkeys) => (passkeys.enabled && passkeys.origin ? passkeys.origin : null))
+          .catch(() => null)
+      )
       setServerUrlInput(normalized)
       await persistServerUrl(normalized)
       setStep('credentials')
@@ -143,6 +159,21 @@ export function LoginScreen() {
     setStep('server')
   }
 
+  async function handlePasskeyLogin() {
+    if (!passkeyOrigin) return
+    setApiBaseUrl(serverUrl)
+    setIsPasskeyLoading(true)
+    try {
+      const loginResult = await performPasskeyLogin(passkeyOrigin)
+      await setAuth(loginResult.user, loginResult.token, serverUrl)
+    } catch (err: any) {
+      if (err instanceof PasskeyCancelledError) return
+      Alert.alert(t('login.alerts.loginFailedTitle'), err.response?.data?.error || err.message || t('common.tryAgain'))
+    } finally {
+      setIsPasskeyLoading(false)
+    }
+  }
+
   async function handleSsoLogin() {
     setApiBaseUrl(serverUrl)
     setIsSsoLoading(true)
@@ -172,9 +203,15 @@ export function LoginScreen() {
     setApiBaseUrl(serverUrl)
     setIsLoading(true)
     try {
-      const result = await loginWithPassword(email.trim(), password)
+      const result = await loginWithPassword(email.trim(), password, undefined, totpCode.trim() || undefined)
       await setAuth(result.user, result.token, serverUrl)
     } catch (err: any) {
+      // The password was right and the account has two-step verification:
+      // show the code field and let them sign in again with it.
+      if (twoFactorErrorCode(err) === 'twoFactorRequired' && !codeStep) {
+        setCodeStep(true)
+        return
+      }
       Alert.alert(t('login.alerts.loginFailedTitle'), err.response?.data?.error || err.message || t('common.tryAgain'))
     } finally {
       setIsLoading(false)
@@ -302,6 +339,29 @@ export function LoginScreen() {
                 />
               </View>
 
+              {codeStep && (
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>{t('login.codeLabel')}</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={totpCode}
+                    onChangeText={setTotpCode}
+                    placeholder="123456"
+                    placeholderTextColor={colors.textMuted}
+                    textContentType="oneTimeCode"
+                    autoComplete="one-time-code"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoFocus
+                    returnKeyType="go"
+                    onSubmitEditing={() => {
+                      if (!isLoading) handlePasswordLogin()
+                    }}
+                  />
+                  <Text style={styles.codeHint}>{t('login.codeHint')}</Text>
+                </View>
+              )}
+
               <Button
                 variant="primary"
                 style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
@@ -311,7 +371,7 @@ export function LoginScreen() {
                 <Text style={styles.loginButtonText}>{isLoading ? t('common.loading') : t('login.loginButton')}</Text>
               </Button>
 
-              {(ssoConfig?.enabled || showApple) && (
+              {(ssoConfig?.enabled || showApple || passkeyOrigin) && (
                 <View style={styles.divider}>
                   <View style={styles.dividerLine} />
                   <Text style={styles.dividerText}>{t('common.or')}</Text>
@@ -326,6 +386,20 @@ export function LoginScreen() {
                 serverSupported={!!ssoConfig?.appleSignInEnabled}
                 onSuccess={(result) => setAuth(result.user, result.token, serverUrl)}
               />
+
+              {passkeyOrigin && (
+                <TouchableOpacity
+                  style={[styles.ssoButton, isPasskeyLoading && styles.ssoButtonDisabled]}
+                  onPress={handlePasskeyLogin}
+                  disabled={isPasskeyLoading}
+                  accessibilityRole="button"
+                >
+                  <Icon name="lock" size={20} color={isPasskeyLoading ? colors.textMuted : colors.textTitle} />
+                  <Text style={[styles.ssoButtonText, isPasskeyLoading && styles.ssoButtonTextDisabled]}>
+                    {isPasskeyLoading ? t('common.loading') : t('login.passkeyButton')}
+                  </Text>
+                </TouchableOpacity>
+              )}
 
               {ssoConfig?.enabled && (
                 <TouchableOpacity
@@ -489,6 +563,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textTitle,
     marginBottom: 8,
+  },
+  codeHint: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: colors.textMuted,
+    marginTop: 8,
   },
   input: {
     width: '100%',

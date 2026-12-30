@@ -1,0 +1,1 @@
+{"schema":{"type":"object","properties":{"challengeId":{"type":"string","description":"Send back with the browser's answer. Valid five minutes, once."},"options":{"type":"object","description":"WebAuthn options, as JSON, for `navigator.credentials`."}},"title":"PasskeyCeremony"},"schemaType":"response"}

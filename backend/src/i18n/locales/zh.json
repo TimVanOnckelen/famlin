@@ -203,7 +203,19 @@
     "ntfyDisabled": "此服务器未启用 ntfy 通知",
     "ntfyTopicMissing": "请先选择一个 ntfy 主题",
     "ntfyUnreachable": "无法连接 ntfy 服务器",
-    "ntfyRejected": "ntfy 服务器拒绝了该消息"
+    "ntfyRejected": "ntfy 服务器拒绝了该消息",
+    "twoFactorRequired": "请输入身份验证器应用中的验证码。如果此应用没有相应的输入框，请在密码后面直接输入 6 位验证码，或更新应用。",
+    "twoFactorInvalid": "验证码不正确。请尝试身份验证器应用中的最新验证码，或使用恢复码。",
+    "twoFactorLocked": "错误的验证码次数过多。请在 15 分钟后重试。",
+    "twoFactorAlreadyEnabled": "两步验证已开启",
+    "twoFactorNotStarted": "请先开始设置两步验证",
+    "twoFactorNotEnabled": "两步验证未开启",
+    "passkeysDisabled": "此服务器未开启通行密钥",
+    "passkeyFailed": "无法验证该通行密钥。请重试，或使用密码登录。",
+    "passkeyChallengeExpired": "操作超时，请重试。",
+    "passkeyLimit": "你的通行密钥数量已达上限。请先移除一个。",
+    "passkeyExists": "此通行密钥已注册",
+    "passkeysNeedPublicUrl": "通行密钥需要此服务器的公开地址：请先将“公开地址”设置为带域名（非 IP 地址）的 https:// 地址。如需更改或清除该地址，请先关闭通行密钥。"
   },
   "notifications": {
     "newPost": "{{author}} 在 {{group}} 发布了动态：“{{excerpt}}”",

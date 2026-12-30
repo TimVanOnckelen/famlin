@@ -23,7 +23,7 @@ export declare function loginWithApple(identityToken: string, fullName?: string,
 }): Promise<LoginResponse>;
 export declare function exchangeOidcMobileHandoff(code: string): Promise<LoginResponse>;
 export declare function exchangeOidcCode(code: string, redirectUri: string, codeVerifier: string, inviteToken?: string): Promise<LoginResponse>;
-export declare function loginWithPassword(email: string, password: string, inviteToken?: string): Promise<LoginResponse>;
+export declare function loginWithPassword(email: string, password: string, inviteToken?: string, totpCode?: string): Promise<LoginResponse>;
 export declare function fetchMe(): Promise<User & {
     groups: Group[];
 }>;

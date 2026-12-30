@@ -53,8 +53,11 @@ async function exchangeOidcCode(code, redirectUri, codeVerifier, inviteToken) {
     });
     return response.data;
 }
-async function loginWithPassword(email, password, inviteToken) {
-    const response = await client_1.api.post('/auth/login', { email, password, inviteToken });
+// `totpCode`: the second step for an account with two-step verification (a
+// code from the authenticator app or a recovery code). Without it such an
+// account is refused with `code: 'twoFactorRequired'` (see ./twoFactor).
+async function loginWithPassword(email, password, inviteToken, totpCode) {
+    const response = await client_1.api.post('/auth/login', { email, password, inviteToken, totpCode });
     return response.data;
 }
 async function fetchMe() {
