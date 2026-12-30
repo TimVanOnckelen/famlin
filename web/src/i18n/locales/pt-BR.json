@@ -52,7 +52,8 @@
     "codeIntro": "Esta conta usa a verificação em duas etapas.",
     "codeLabel": "Código do aplicativo autenticador",
     "codeHint": "Sem acesso ao aplicativo? Digite um dos seus códigos de recuperação.",
-    "codeSubmit": "Verificar"
+    "codeSubmit": "Verificar",
+    "passkeyButton": "Entrar com uma chave de acesso"
   },
   "favorites": {
     "title": "Favoritos",
@@ -1072,5 +1073,31 @@
     "wrongCode": "Esse código não está correto. Tente o código mais recente do aplicativo.",
     "locked": "Muitos códigos errados. Tente novamente em 15 minutos.",
     "failed": "Algo deu errado. Tente novamente."
+  },
+  "passkeys": {
+    "title": "Chaves de acesso",
+    "intro": "Entre com sua digital, seu rosto ou o bloqueio de tela em vez da senha. Uma chave de acesso fica no seu dispositivo ou no gerenciador de senhas; sua senha continua funcionando.",
+    "count": "Chaves de acesso: {{count}}",
+    "add": "Adicionar uma chave de acesso",
+    "create": "Criar chave de acesso",
+    "nameLabel": "Nome desta chave de acesso",
+    "namePlaceholder": "ex.: Meu notebook",
+    "added": "Adicionada em {{date}}",
+    "lastUsed": "usada pela última vez em {{date}}",
+    "neverUsed": "ainda não usada",
+    "remove": "Remover",
+    "removeNamed": "Remover a chave de acesso {{name}}",
+    "removeConfirm": "Remover a chave de acesso “{{name}}”? Você não poderá mais entrar com ela.",
+    "empty": "Você ainda não tem chaves de acesso.",
+    "unusable": "Não funciona mais: foi criada para um endereço anterior deste servidor. Remova-a e adicione uma nova.",
+    "disabledNote": "As chaves de acesso estão desativadas neste servidor. Entre com sua senha.",
+    "unsupportedBrowser": "Este navegador não é compatível com chaves de acesso. Tente outro navegador ou dispositivo.",
+    "failed": "Não funcionou. Tente novamente ou entre com sua senha.",
+    "limit": "Você atingiu o número máximo de chaves de acesso. Remova uma primeiro.",
+    "alreadyOnDevice": "Este dispositivo já tem uma chave de acesso para a sua conta.",
+    "mobileTitle": "Entrar no aplicativo",
+    "mobileIntro": "Use sua chave de acesso aqui; você volta ao aplicativo Famlin logo em seguida.",
+    "mobileDone": "Conectado. Você pode voltar ao aplicativo Famlin.",
+    "mobileReturn": "Voltar ao aplicativo"
   }
 }

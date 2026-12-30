@@ -379,6 +379,19 @@ describe('POST /api/auth/setup/restore', () => {
         lockedUntil: new Date('2026-07-03T10:15:00Z'),
       },
     })
+    await prisma.passkey.create({
+      data: {
+        userId: member.id,
+        credentialId: 'credential-1',
+        publicKey: 'cHVibGljLWtleQ',
+        counter: 7,
+        transports: ['internal', 'hybrid'],
+        backedUp: true,
+        rpId: 'famlin.example.com',
+        name: 'Phone',
+        lastUsedAt: new Date('2026-07-04T10:00:00Z'),
+      },
+    })
     // A photo shared from a member's own Immich (issue #660).
     await prisma.uploadSource.create({
       data: {
@@ -592,6 +605,7 @@ describe('POST /api/auth/setup/restore', () => {
       installedThemes: await prisma.installedTheme.findMany({ orderBy: { id: 'asc' } }),
       uploadSources: await prisma.uploadSource.findMany({ orderBy: { assetKey: 'asc' } }),
       userTwoFactors: await prisma.userTwoFactor.findMany({ orderBy: { userId: 'asc' } }),
+      passkeys: await prisma.passkey.findMany({ orderBy: { id: 'asc' } }),
       branding: await prisma.setting.findMany({
         where: { key: { startsWith: 'brand' } },
         orderBy: { key: 'asc' },
@@ -633,6 +647,7 @@ describe('POST /api/auth/setup/restore', () => {
       InstalledTheme: before.installedThemes,
       UploadSource: before.uploadSources,
       UserTwoFactor: before.userTwoFactors,
+      Passkey: before.passkeys,
     }
     expect(Object.keys(byTable).sort()).toEqual(
       Object.keys(ARCHIVE_ROW_SCHEMAS)

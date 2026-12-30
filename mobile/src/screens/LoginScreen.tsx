@@ -25,7 +25,8 @@ import { fonts } from '@/constants/fonts'
 import { elevation } from '@/constants/elevation'
 import { useAuthStore } from '@/stores/authStore'
 import { fetchOidcConfig, loginWithPassword, OidcConfig } from '@/api/auth'
-import { twoFactorErrorCode } from '@famlin/api-client'
+import { fetchPasskeyConfig, twoFactorErrorCode } from '@famlin/api-client'
+import { performPasskeyLogin, PasskeyCancelledError } from '@/utils/passkeyLogin'
 import { performOidcLogin, OidcCancelledError } from '@/utils/oidcLogin'
 import { useAppleSignInAvailable } from '@/utils/appleLogin'
 import { getServerUrl, setLanguage, setServerUrl as persistServerUrl } from '@/utils/storage'
@@ -66,6 +67,9 @@ export function LoginScreen() {
   // The second step of an account with two-step verification, shown once
   // the server asks for it.
   const [codeStep, setCodeStep] = useState(false)
+  // Where the server's passkeys work, null while its admin has them off.
+  const [passkeyOrigin, setPasskeyOrigin] = useState<string | null>(null)
+  const [isPasskeyLoading, setIsPasskeyLoading] = useState(false)
   const [totpCode, setTotpCode] = useState('')
   const passwordInputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -108,6 +112,13 @@ export function LoginScreen() {
     try {
       const config = await fetchOidcConfig()
       setSsoConfig(config)
+      // Passkeys: only where the server's admin switched them on. A server
+      // from before passkeys answers 404, which simply hides the button.
+      setPasskeyOrigin(
+        await fetchPasskeyConfig()
+          .then((passkeys) => (passkeys.enabled && passkeys.origin ? passkeys.origin : null))
+          .catch(() => null)
+      )
       setServerUrlInput(normalized)
       await persistServerUrl(normalized)
       setStep('credentials')
@@ -146,6 +157,21 @@ export function LoginScreen() {
 
   function handleChangeServer() {
     setStep('server')
+  }
+
+  async function handlePasskeyLogin() {
+    if (!passkeyOrigin) return
+    setApiBaseUrl(serverUrl)
+    setIsPasskeyLoading(true)
+    try {
+      const loginResult = await performPasskeyLogin(passkeyOrigin)
+      await setAuth(loginResult.user, loginResult.token, serverUrl)
+    } catch (err: any) {
+      if (err instanceof PasskeyCancelledError) return
+      Alert.alert(t('login.alerts.loginFailedTitle'), err.response?.data?.error || err.message || t('common.tryAgain'))
+    } finally {
+      setIsPasskeyLoading(false)
+    }
   }
 
   async function handleSsoLogin() {
@@ -345,7 +371,7 @@ export function LoginScreen() {
                 <Text style={styles.loginButtonText}>{isLoading ? t('common.loading') : t('login.loginButton')}</Text>
               </Button>
 
-              {(ssoConfig?.enabled || showApple) && (
+              {(ssoConfig?.enabled || showApple || passkeyOrigin) && (
                 <View style={styles.divider}>
                   <View style={styles.dividerLine} />
                   <Text style={styles.dividerText}>{t('common.or')}</Text>
@@ -360,6 +386,20 @@ export function LoginScreen() {
                 serverSupported={!!ssoConfig?.appleSignInEnabled}
                 onSuccess={(result) => setAuth(result.user, result.token, serverUrl)}
               />
+
+              {passkeyOrigin && (
+                <TouchableOpacity
+                  style={[styles.ssoButton, isPasskeyLoading && styles.ssoButtonDisabled]}
+                  onPress={handlePasskeyLogin}
+                  disabled={isPasskeyLoading}
+                  accessibilityRole="button"
+                >
+                  <Icon name="lock" size={20} color={isPasskeyLoading ? colors.textMuted : colors.textTitle} />
+                  <Text style={[styles.ssoButtonText, isPasskeyLoading && styles.ssoButtonTextDisabled]}>
+                    {isPasskeyLoading ? t('common.loading') : t('login.passkeyButton')}
+                  </Text>
+                </TouchableOpacity>
+              )}
 
               {ssoConfig?.enabled && (
                 <TouchableOpacity

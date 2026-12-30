@@ -123,7 +123,9 @@
     "codeLabel": "Code uit je authenticator-app",
     "codeHint": "Geen toegang tot de app? Vul dan een van je herstelcodes in.",
     "codeSubmit": "Controleren",
-    "codeBack": "Terug"
+    "codeBack": "Terug",
+    "passkeyButton": "Aanmelden met een passkey",
+    "passkeyFailed": "Dat lukte niet. Probeer het opnieuw of meld je aan met je wachtwoord."
   },
   "setup": {
     "title": "Welkom bij Famlin",
@@ -248,7 +250,9 @@
     "password": "Wachtwoord",
     "clickToChange": "Klik om te wijzigen",
     "resetTwoFactor": "Tweestapsverificatie resetten",
-    "resetTwoFactorConfirm": "Tweestapsverificatie uitschakelen voor {{name}} ({{email}})? Tot die het opnieuw instelt, volstaat het wachtwoord om aan te melden. Doe dit alleen voor iemand van wie je weet dat die de telefoon kwijt is."
+    "resetTwoFactorConfirm": "Tweestapsverificatie uitschakelen voor {{name}} ({{email}})? Tot die het opnieuw instelt, volstaat het wachtwoord om aan te melden. Doe dit alleen voor iemand van wie je weet dat die de telefoon kwijt is.",
+    "resetPasskeys": "Passkeys verwijderen",
+    "resetPasskeysConfirm": "Alle passkeys van {{name}} ({{email}}) verwijderen? Gebruik dit bij een verloren of gestolen toestel. Het wachtwoord blijft werken en er kunnen nieuwe passkeys worden toegevoegd."
   },
   "groups": {
     "title": "Groepen",
@@ -582,7 +586,20 @@
     "mapAttribution": "Bronvermelding",
     "mapAttributionHint": "Staat in de hoek van elke kaart, zoals de licentie van je tegelaanbieder vraagt. Gewone tekst.",
     "mapGeocodingUrl": "Plaatsnamen opzoeken (optioneel)",
-    "mapGeocodingUrlHint": "Het https-adres van een Nominatim-compatibele server, om een naam voor te stellen wanneer een lid een plaats kiest. Laat leeg om niet op te zoeken."
+    "mapGeocodingUrlHint": "Het https-adres van een Nominatim-compatibele server, om een naam voor te stellen wanneer een lid een plaats kiest. Laat leeg om niet op te zoeken.",
+    "passkeys": "Passkeys",
+    "passkeysDesc": "Laat leden zich aanmelden met vingerafdruk, gezicht, schermvergrendeling of een beveiligingssleutel in plaats van een wachtwoord. Standaard uit.",
+    "passkeysEnabled": "Passkeys toestaan",
+    "passkeysEnabledHint": "Voegt \"Aanmelden met een passkey\" toe aan de aanmeldschermen en een onderdeel Passkeys aan het profiel van elk lid.",
+    "passkeysNeedAddress": "Passkeys kunnen nog niet worden aangezet. Stel eerst het publieke adres (Algemeen) in op een https://-adres met een domeinnaam. Ze werken niet via gewoon http of op een IP-adres zoals 192.168.1.10.",
+    "passkeysBeforeTitle": "Voordat je passkeys aanzet",
+    "passkeysOnTitle": "Passkeys staan aan voor {{address}}",
+    "passkeysNoteAddress": "Elke passkey hangt vast aan {{address}}. Verhuist de server naar een ander adres, dan werken alle passkeys niet meer en moeten leden nieuwe toevoegen. Famlin weigert daarom het publieke adres te wijzigen zolang passkeys aanstaan.",
+    "passkeysNoteOptIn": "Voor leden verandert er niets tot ze zelf een passkey toevoegen, in de webapp onder Profiel. Wachtwoorden en single sign-on blijven werken.",
+    "passkeysNoteMobile": "Aanmelden met een passkey telt als twee stappen en vraagt dus geen code van tweestapsverificatie. In de mobiele app opent het de pagina van deze server in de browser van de telefoon en keert daarna terug naar de app.",
+    "passkeysNoteOff": "Zet je passkeys later uit, dan verdwijnen ze overal meteen. De passkeys van leden blijven bewaard en werken weer zodra je ze opnieuw aanzet.",
+    "passkeysConfirm": "Passkeys aanzetten voor {{address}}? Elke passkey hangt vast aan dit adres: je kunt het publieke adres niet wijzigen zolang passkeys aanstaan, en als de server later verhuist werken alle passkeys niet meer. Leden kiezen zelf of ze er een toevoegen. Vergeet niet op te slaan.",
+    "publicUrlPasskeysWarning": "Passkeys staan aan en hangen vast aan dit adres. Wil je het wijzigen, zet passkeys dan eerst uit (Toegangsbeheer); alle bestaande passkeys werken daarna niet meer en leden moeten nieuwe toevoegen."
   },
   "media": {
     "peopleMapping": {

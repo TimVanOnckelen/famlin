@@ -209,7 +209,13 @@
     "twoFactorLocked": "Too many wrong codes. Try again in 15 minutes.",
     "twoFactorAlreadyEnabled": "Two-step verification is already on",
     "twoFactorNotStarted": "Start setting up two-step verification first",
-    "twoFactorNotEnabled": "Two-step verification is not on"
+    "twoFactorNotEnabled": "Two-step verification is not on",
+    "passkeysDisabled": "Passkeys are not switched on for this server",
+    "passkeyFailed": "That passkey could not be verified. Try again, or sign in with your password.",
+    "passkeyChallengeExpired": "That took too long. Try again.",
+    "passkeyLimit": "You have the maximum number of passkeys. Remove one first.",
+    "passkeyExists": "This passkey is already registered",
+    "passkeysNeedPublicUrl": "Passkeys need the public address of this server: set \"Public address\" to an https:// address with a domain name (not an IP address) first. To change or clear that address, switch passkeys off first."
   },
   "notifications": {
     "newPost": "{{author}} posted in {{group}}: \"{{excerpt}}\"",

@@ -209,7 +209,13 @@
     "twoFactorLocked": "Trop de codes erronés. Réessayez dans 15 minutes.",
     "twoFactorAlreadyEnabled": "La validation en deux étapes est déjà activée",
     "twoFactorNotStarted": "Commencez d'abord la configuration de la validation en deux étapes",
-    "twoFactorNotEnabled": "La validation en deux étapes n'est pas activée"
+    "twoFactorNotEnabled": "La validation en deux étapes n'est pas activée",
+    "passkeysDisabled": "Les clés d'accès ne sont pas activées sur ce serveur",
+    "passkeyFailed": "Cette clé d'accès n'a pas pu être vérifiée. Réessayez ou connectez-vous avec votre mot de passe.",
+    "passkeyChallengeExpired": "Cela a pris trop de temps. Réessayez.",
+    "passkeyLimit": "Vous avez atteint le nombre maximal de clés d'accès. Supprimez-en une d'abord.",
+    "passkeyExists": "Cette clé d'accès est déjà enregistrée",
+    "passkeysNeedPublicUrl": "Les clés d'accès ont besoin de l'adresse publique de ce serveur : définissez d'abord «Adresse publique» sur une adresse https:// avec un nom de domaine (pas une adresse IP). Pour modifier ou effacer cette adresse, désactivez d'abord les clés d'accès."
   },
   "notifications": {
     "newPost": "{{author}} a publié dans {{group}} : « {{excerpt}} »",

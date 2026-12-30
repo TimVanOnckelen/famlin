@@ -31,6 +31,7 @@ import { ChatPage } from '@/pages/ChatPage'
 import { NotificationsPage } from '@/pages/NotificationsPage'
 import { SearchPage } from '@/pages/SearchPage'
 import { useRealtime } from '@/hooks/useRealtime'
+import { MobilePasskeyPage } from '@/pages/MobilePasskeyPage'
 import { MembersPage } from '@/pages/MembersPage'
 import { FavoritesPage } from '@/pages/FavoritesPage'
 import { TripDetailPage } from '@/pages/TripDetailPage'
@@ -144,6 +145,9 @@ export default function App() {
       <ScrollToTopOnNavigate />
       <Routes>
         <Route path="/join/:token" element={<JoinRoute user={user} />} />
+        {/* Opened by the mobile app in the system browser; the same page
+            whether or not this browser happens to be signed in. */}
+        <Route path="/mobile-passkey" element={<MobilePasskeyPage />} />
         <Route
           path="*"
           element={

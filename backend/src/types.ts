@@ -585,6 +585,9 @@ export const updateServerSettingsBodySchema = z.object({
   updateCheckEnabled: z.boolean().optional(),
   mcpEnabled: z.boolean().optional(),
   mcpWriteEnabled: z.boolean().optional(),
+  // Passkey sign-in. Refused by the route unless `publicUrl` is an https
+  // address (see passkeyOrigin() in services/passkeys.ts).
+  passkeysEnabled: z.boolean().optional(),
   immichPersonalEnabled: z.boolean().optional(),
   immichPersonalSsoEnabled: z.boolean().optional(),
   backupEnabled: z.boolean().optional(),

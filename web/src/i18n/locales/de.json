@@ -50,7 +50,8 @@
     "codeIntro": "Dieses Konto verwendet die Bestätigung in zwei Schritten.",
     "codeLabel": "Code aus deiner Authenticator-App",
     "codeHint": "Kein Zugriff auf die App? Gib stattdessen einen deiner Wiederherstellungscodes ein.",
-    "codeSubmit": "Bestätigen"
+    "codeSubmit": "Bestätigen",
+    "passkeyButton": "Mit einem Passkey anmelden"
   },
   "favorites": {
     "title": "Favoriten",
@@ -1070,5 +1071,31 @@
     "wrongCode": "Dieser Code stimmt nicht. Versuche den neuesten Code aus der App.",
     "locked": "Zu viele falsche Codes. Versuche es in 15 Minuten erneut.",
     "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "intro": "Melde dich mit Fingerabdruck, Gesicht oder Bildschirmsperre statt mit deinem Passwort an. Ein Passkey bleibt auf deinem Gerät oder in deinem Passwortmanager; dein Passwort funktioniert weiterhin.",
+    "count": "Passkeys: {{count}}",
+    "add": "Passkey hinzufügen",
+    "create": "Passkey erstellen",
+    "nameLabel": "Name für diesen Passkey",
+    "namePlaceholder": "z. B. Mein Laptop",
+    "added": "Hinzugefügt am {{date}}",
+    "lastUsed": "zuletzt verwendet am {{date}}",
+    "neverUsed": "noch nicht verwendet",
+    "remove": "Entfernen",
+    "removeNamed": "Passkey {{name}} entfernen",
+    "removeConfirm": "Den Passkey „{{name}}“ entfernen? Du kannst dich dann nicht mehr damit anmelden.",
+    "empty": "Du hast noch keine Passkeys.",
+    "unusable": "Funktioniert nicht mehr: für eine frühere Adresse dieses Servers erstellt. Entferne ihn und füge einen neuen hinzu.",
+    "disabledNote": "Passkeys sind auf diesem Server ausgeschaltet. Melde dich mit deinem Passwort an.",
+    "unsupportedBrowser": "Dieser Browser kann keine Passkeys verwenden. Versuche einen anderen Browser oder ein anderes Gerät.",
+    "failed": "Das hat nicht geklappt. Versuche es erneut oder melde dich mit deinem Passwort an.",
+    "limit": "Du hast die maximale Anzahl an Passkeys. Entferne zuerst einen.",
+    "alreadyOnDevice": "Dieses Gerät hat bereits einen Passkey für dein Konto.",
+    "mobileTitle": "In der App anmelden",
+    "mobileIntro": "Verwende hier deinen Passkey; danach kehrst du direkt zur Famlin-App zurück.",
+    "mobileDone": "Angemeldet. Du kannst zur Famlin-App zurückkehren.",
+    "mobileReturn": "Zurück zur App"
   }
 }

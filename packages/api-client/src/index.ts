@@ -433,3 +433,19 @@ export {
   type TwoFactorSetup,
   type TwoFactorErrorCode,
 } from './twoFactor'
+export {
+  fetchPasskeyConfig,
+  startPasskeyLogin,
+  finishPasskeyLogin,
+  finishPasskeyLoginForHandoff,
+  fetchPasskeys,
+  startPasskeyRegistration,
+  finishPasskeyRegistration,
+  deletePasskey,
+  passkeyErrorCode,
+  type Passkey,
+  type PasskeyList,
+  type PasskeyConfig,
+  type PasskeyCeremony,
+  type PasskeyErrorCode,
+} from './passkeys'

@@ -90,7 +90,9 @@
       "enterEmailAndPassword": "Vul je e-mailadres en wachtwoord in."
     },
     "codeLabel": "Code uit je authenticator-app",
-    "codeHint": "Geen toegang tot de app? Vul dan een van je herstelcodes in."
+    "codeHint": "Geen toegang tot de app? Vul dan een van je herstelcodes in.",
+    "passkeyButton": "Aanmelden met een passkey",
+    "passkeyFailed": "Dat lukte niet. Probeer het opnieuw of meld je aan met je wachtwoord."
   },
   "invite": {
     "invitedTitle": "Je bent uitgenodigd voor \"{{group}}\"!",

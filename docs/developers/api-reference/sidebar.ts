@@ -52,6 +52,48 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/get-passkey-config",
+          label: "Whether passkey sign-in is offered",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/start-passkey-login",
+          label: "Start a passkey sign-in",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/finish-passkey-login",
+          label: "Finish a passkey sign-in",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/list-passkeys",
+          label: "Your passkeys",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/start-passkey-registration",
+          label: "Start adding a passkey",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/finish-passkey-registration",
+          label: "Finish adding a passkey",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/delete-passkey",
+          label: "Remove one of your passkeys",
+          className: "api-method delete",
+        },
+        {
+          type: "doc",
           id: "api-reference/login-with-apple",
           label: "Log in with Sign in with Apple",
           className: "api-method post",
@@ -1496,6 +1538,18 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/user",
           label: "User",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/passkeyceremony",
+          label: "PasskeyCeremony",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/passkeylist",
+          label: "PasskeyList",
           className: "schema",
         },
         {

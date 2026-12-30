@@ -11,6 +11,8 @@ import {
   fetchServerInfo,
 } from '@famlin/api-client'
 import { BrandIcon } from '@/components/Logo'
+import { usePasskeysEnabled } from '@/hooks/usePasskeysEnabled'
+import { passkeyFailureKey, signInWithPasskey } from '@/utils/passkeys'
 import { useBranding } from '@/hooks/useBranding'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
@@ -59,6 +61,8 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isSsoLoading, setIsSsoLoading] = useState(false)
+  const [isPasskeyLoading, setIsPasskeyLoading] = useState(false)
+  const passkeysEnabled = usePasskeysEnabled()
   const [oidcConfig, setOidcConfig] = useState<OidcConfig | null>(null)
   // Same query key as ReadOnlyBanner, so signing in reuses the response.
   const { data: serverInfo } = useQuery({ queryKey: ['server-info'], queryFn: fetchServerInfo })
@@ -129,6 +133,23 @@ export function LoginPage() {
     } catch {
       setError(t('login.ssoLoginFailed'))
       setIsSsoLoading(false)
+    }
+  }
+
+  // No email first: the browser shows the passkeys it holds for this
+  // server and the chosen one says who is signing in.
+  async function handlePasskeyLogin() {
+    setError(null)
+    setIsPasskeyLoading(true)
+    try {
+      const result = await signInWithPasskey()
+      await setAuth(result.user, result.token)
+    } catch (err) {
+      // Closing the browser's prompt is not an error worth showing.
+      const key = passkeyFailureKey(err)
+      if (key) setError(t(key))
+    } finally {
+      setIsPasskeyLoading(false)
     }
   }
 
@@ -254,6 +275,22 @@ export function LoginPage() {
               </button>
             )}
           </form>
+
+          {passkeysEnabled && !codeStep && (
+            <>
+              <div className="login-divider">
+                <span>{t('common.or')}</span>
+              </div>
+              <button
+                className="btn btn-secondary login-sso"
+                type="button"
+                onClick={handlePasskeyLogin}
+                disabled={isPasskeyLoading}
+              >
+                {isPasskeyLoading ? t('common.loading') : t('login.passkeyButton')}
+              </button>
+            </>
+          )}
 
           {oidcConfig?.enabled && !codeStep && (
             <>

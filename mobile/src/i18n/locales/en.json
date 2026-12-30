@@ -90,7 +90,9 @@
       "enterEmailAndPassword": "Enter your email address and password."
     },
     "codeLabel": "Code from your authenticator app",
-    "codeHint": "No access to the app? Enter one of your recovery codes instead."
+    "codeHint": "No access to the app? Enter one of your recovery codes instead.",
+    "passkeyButton": "Sign in with a passkey",
+    "passkeyFailed": "That didn't work. Try again, or sign in with your password."
   },
   "invite": {
     "invitedTitle": "You're invited to join \"{{group}}\"!",

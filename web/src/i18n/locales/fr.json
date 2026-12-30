@@ -52,7 +52,8 @@
     "codeIntro": "Ce compte utilise la validation en deux étapes.",
     "codeLabel": "Code de votre application d'authentification",
     "codeHint": "Pas d'accès à l'application ? Saisissez l'un de vos codes de récupération.",
-    "codeSubmit": "Vérifier"
+    "codeSubmit": "Vérifier",
+    "passkeyButton": "Se connecter avec une clé d'accès"
   },
   "favorites": {
     "title": "Favoris",
@@ -1072,5 +1073,31 @@
     "wrongCode": "Ce code est incorrect. Essayez le dernier code de l'application.",
     "locked": "Trop de codes erronés. Réessayez dans 15 minutes.",
     "failed": "Une erreur s'est produite. Réessayez."
+  },
+  "passkeys": {
+    "title": "Clés d'accès",
+    "intro": "Connectez-vous avec votre empreinte, votre visage ou le verrouillage de l'écran au lieu de votre mot de passe. Une clé d'accès reste sur votre appareil ou dans votre gestionnaire de mots de passe ; votre mot de passe continue de fonctionner.",
+    "count": "Clés d'accès : {{count}}",
+    "add": "Ajouter une clé d'accès",
+    "create": "Créer la clé d'accès",
+    "nameLabel": "Nom de cette clé d'accès",
+    "namePlaceholder": "p. ex. Mon ordinateur",
+    "added": "Ajoutée le {{date}}",
+    "lastUsed": "utilisée pour la dernière fois le {{date}}",
+    "neverUsed": "pas encore utilisée",
+    "remove": "Supprimer",
+    "removeNamed": "Supprimer la clé d'accès {{name}}",
+    "removeConfirm": "Supprimer la clé d'accès « {{name}} » ? Vous ne pourrez plus vous connecter avec.",
+    "empty": "Vous n'avez pas encore de clé d'accès.",
+    "unusable": "Ne fonctionne plus : créée pour une ancienne adresse de ce serveur. Supprimez-la et ajoutez-en une nouvelle.",
+    "disabledNote": "Les clés d'accès sont désactivées sur ce serveur. Connectez-vous avec votre mot de passe.",
+    "unsupportedBrowser": "Ce navigateur ne prend pas en charge les clés d'accès. Essayez un autre navigateur ou appareil.",
+    "failed": "Cela n'a pas fonctionné. Réessayez ou connectez-vous avec votre mot de passe.",
+    "limit": "Vous avez atteint le nombre maximal de clés d'accès. Supprimez-en une d'abord.",
+    "alreadyOnDevice": "Cet appareil possède déjà une clé d'accès pour votre compte.",
+    "mobileTitle": "Connexion à l'application",
+    "mobileIntro": "Utilisez votre clé d'accès ici ; vous revenez ensuite directement à l'application Famlin.",
+    "mobileDone": "Connecté. Vous pouvez revenir à l'application Famlin.",
+    "mobileReturn": "Revenir à l'application"
   }
 }

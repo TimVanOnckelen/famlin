@@ -123,7 +123,9 @@
     "codeLabel": "Codice dell'app di autenticazione",
     "codeHint": "Non hai accesso all'app? Inserisci uno dei tuoi codici di recupero.",
     "codeSubmit": "Verifica",
-    "codeBack": "Indietro"
+    "codeBack": "Indietro",
+    "passkeyButton": "Accedi con una passkey",
+    "passkeyFailed": "Non ha funzionato. Riprova o accedi con la password."
   },
   "setup": {
     "title": "Ti diamo il benvenuto in Famlin",
@@ -248,7 +250,9 @@
     "password": "Password",
     "clickToChange": "Clicca per cambiare",
     "resetTwoFactor": "Reimposta la verifica in due passaggi",
-    "resetTwoFactorConfirm": "Disattivare la verifica in due passaggi per {{name}} ({{email}})? Finché non la riconfigura, basterà la password per accedere. Fallo solo per qualcuno che sai aver perso il telefono."
+    "resetTwoFactorConfirm": "Disattivare la verifica in due passaggi per {{name}} ({{email}})? Finché non la riconfigura, basterà la password per accedere. Fallo solo per qualcuno che sai aver perso il telefono.",
+    "resetPasskeys": "Rimuovi passkey",
+    "resetPasskeysConfirm": "Rimuovere tutte le passkey di {{name}} ({{email}})? Usalo per un dispositivo perso o rubato. La password continua a funzionare ed è possibile aggiungere nuove passkey."
   },
   "groups": {
     "title": "Gruppi",
@@ -580,7 +584,20 @@
     "mapAttribution": "Attribuzione",
     "mapAttributionHint": "Testo semplice mostrato nell’angolo di ogni mappa, come richiesto dalla licenza del fornitore delle tessere.",
     "mapGeocodingUrl": "Ricerca dei nomi dei luoghi (facoltativa)",
-    "mapGeocodingUrlHint": "Indirizzo HTTPS di un server compatibile con Nominatim che suggerisce il nome quando un membro sceglie un luogo. Lascia vuoto per disattivare la ricerca."
+    "mapGeocodingUrlHint": "Indirizzo HTTPS di un server compatibile con Nominatim che suggerisce il nome quando un membro sceglie un luogo. Lascia vuoto per disattivare la ricerca.",
+    "passkeys": "Passkey",
+    "passkeysDesc": "Permette ai membri di accedere con impronta, volto, blocco schermo o una chiave di sicurezza invece della password. Disattivato per impostazione predefinita.",
+    "passkeysEnabled": "Consenti le passkey",
+    "passkeysEnabledHint": "Aggiunge \"Accedi con una passkey\" alle schermate di accesso e una sezione Passkey al profilo di ogni membro.",
+    "passkeysNeedAddress": "Le passkey non possono ancora essere attivate. Imposta prima l'indirizzo pubblico (Generali) su un indirizzo https:// con un nome di dominio. Non funzionano su http semplice né su un indirizzo IP come 192.168.1.10.",
+    "passkeysBeforeTitle": "Prima di attivare le passkey",
+    "passkeysOnTitle": "Le passkey sono attive per {{address}}",
+    "passkeysNoteAddress": "Ogni passkey è legata a {{address}}. Se il server cambia indirizzo, tutte le passkey smettono di funzionare e i membri devono aggiungerne di nuove. Per questo Famlin rifiuta di modificare l'indirizzo pubblico finché le passkey sono attive.",
+    "passkeysNoteOptIn": "Per i membri non cambia nulla finché non aggiungono loro stessi una passkey, nell'app web in Profilo. Password e single sign-on continuano a funzionare.",
+    "passkeysNoteMobile": "L'accesso con passkey vale come due passaggi, quindi non viene chiesto il codice della verifica in due passaggi. Nell'app mobile apre la pagina di questo server nel browser del telefono e poi torna all'app.",
+    "passkeysNoteOff": "Se in seguito disattivi le passkey, spariscono subito ovunque. Le passkey dei membri vengono conservate e tornano a funzionare quando le riattivi.",
+    "passkeysConfirm": "Attivare le passkey per {{address}}? Ogni passkey sarà legata a questo indirizzo: non puoi modificare l'indirizzo pubblico finché le passkey sono attive, e spostare il server in seguito le renderà tutte inutilizzabili. Ogni membro sceglie se aggiungerne una. Ricorda di salvare.",
+    "publicUrlPasskeysWarning": "Le passkey sono attive e legate a questo indirizzo. Per modificarlo, disattivale prima (Controllo degli accessi); tutte le passkey esistenti smettono allora di funzionare e i membri devono aggiungerne di nuove."
   },
   "media": {
     "peopleMapping": {

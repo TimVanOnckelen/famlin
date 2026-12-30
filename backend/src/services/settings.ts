@@ -71,6 +71,9 @@ export interface ServerSettings {
   mcpEnabled: boolean
   // ...and may then also comment, react, vote, answer events and post.
   mcpWriteEnabled: boolean
+  // Passkey sign-in (services/passkeys.ts). Off by default: it only works
+  // over HTTPS on one fixed address, so it needs `publicUrl`.
+  passkeysEnabled: boolean
   // Daily GitHub release check behind the admin "update available" notice
   // (services/updateCheck.ts). Nothing about the instance is sent.
   updateCheckEnabled: boolean
@@ -155,6 +158,7 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'localMediaPath',
   'mcpEnabled',
   'mcpWriteEnabled',
+  'passkeysEnabled',
   'updateCheckEnabled',
   'backupIncludeMedia',
   'backupEnabled',
@@ -222,7 +226,8 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
     key === 'immichPersonalEnabled' ||
     key === 'immichPersonalSsoEnabled' ||
     key === 'mcpEnabled' ||
-    key === 'mcpWriteEnabled'
+    key === 'mcpWriteEnabled' ||
+    key === 'passkeysEnabled'
   ) {
     return value === 'true'
   }
@@ -302,6 +307,7 @@ async function loadAllSettings(): Promise<ServerSettings> {
     localMediaPath: parseValue('localMediaPath', map.get('localMediaPath') || ''),
     mcpEnabled: parseValue('mcpEnabled', map.get('mcpEnabled') || 'false'),
     mcpWriteEnabled: parseValue('mcpWriteEnabled', map.get('mcpWriteEnabled') || 'false'),
+    passkeysEnabled: parseValue('passkeysEnabled', map.get('passkeysEnabled') || 'false'),
     updateCheckEnabled: parseValue('updateCheckEnabled', map.get('updateCheckEnabled') ?? 'true'),
     backupIncludeMedia: parseValue('backupIncludeMedia', map.get('backupIncludeMedia') ?? 'true'),
     backupEnabled: parseValue('backupEnabled', map.get('backupEnabled') || 'false'),

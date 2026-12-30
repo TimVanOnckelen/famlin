@@ -123,7 +123,9 @@
     "codeLabel": "Código da aplicação de autenticação",
     "codeHint": "Sem acesso à aplicação? Introduza um dos seus códigos de recuperação.",
     "codeSubmit": "Verificar",
-    "codeBack": "Voltar"
+    "codeBack": "Voltar",
+    "passkeyButton": "Iniciar sessão com uma chave de acesso",
+    "passkeyFailed": "Não funcionou. Tente novamente ou inicie sessão com a palavra-passe."
   },
   "setup": {
     "title": "Bem-vindo ao Famlin",
@@ -248,7 +250,9 @@
     "password": "Palavra-passe",
     "clickToChange": "Clica para mudar",
     "resetTwoFactor": "Repor a verificação em dois passos",
-    "resetTwoFactorConfirm": "Desativar a verificação em dois passos de {{name}} ({{email}})? Até a configurar de novo, basta a palavra-passe para iniciar sessão. Faça isto apenas por alguém que sabe ter perdido o telemóvel."
+    "resetTwoFactorConfirm": "Desativar a verificação em dois passos de {{name}} ({{email}})? Até a configurar de novo, basta a palavra-passe para iniciar sessão. Faça isto apenas por alguém que sabe ter perdido o telemóvel.",
+    "resetPasskeys": "Remover chaves de acesso",
+    "resetPasskeysConfirm": "Remover todas as chaves de acesso de {{name}} ({{email}})? Use isto para um dispositivo perdido ou roubado. A palavra-passe continua a funcionar e é possível adicionar novas chaves de acesso."
   },
   "groups": {
     "title": "Grupos",
@@ -582,7 +586,20 @@
     "mapAttribution": "Atribuição",
     "mapAttributionHint": "Aparece no canto de cada mapa, como exige a licença do teu fornecedor de mosaicos. Texto simples.",
     "mapGeocodingUrl": "Procura de nomes de locais (opcional)",
-    "mapGeocodingUrlHint": "O endereço https de um servidor compatível com Nominatim, para sugerir um nome quando um membro escolhe um local. Deixa vazio para não procurar."
+    "mapGeocodingUrlHint": "O endereço https de um servidor compatível com Nominatim, para sugerir um nome quando um membro escolhe um local. Deixa vazio para não procurar.",
+    "passkeys": "Chaves de acesso",
+    "passkeysDesc": "Permite aos membros iniciar sessão com impressão digital, rosto, bloqueio de ecrã ou uma chave de segurança em vez de palavra-passe. Desativado por predefinição.",
+    "passkeysEnabled": "Permitir chaves de acesso",
+    "passkeysEnabledHint": "Adiciona \"Iniciar sessão com uma chave de acesso\" aos ecrãs de início de sessão e uma secção Chaves de acesso ao perfil de cada membro.",
+    "passkeysNeedAddress": "Ainda não é possível ativar as chaves de acesso. Defina primeiro o endereço público (Geral) com um endereço https:// com nome de domínio. Não funcionam em http simples nem num endereço IP como 192.168.1.10.",
+    "passkeysBeforeTitle": "Antes de ativar as chaves de acesso",
+    "passkeysOnTitle": "As chaves de acesso estão ativas para {{address}}",
+    "passkeysNoteAddress": "Cada chave de acesso fica ligada a {{address}}. Se o servidor mudar de endereço, todas deixam de funcionar e os membros têm de adicionar novas. Por isso, o Famlin recusa alterar o endereço público enquanto as chaves de acesso estiverem ativas.",
+    "passkeysNoteOptIn": "Nada muda para os membros até adicionarem eles próprios uma chave de acesso, na aplicação web em Perfil. As palavras-passe e o início de sessão único continuam a funcionar.",
+    "passkeysNoteMobile": "Iniciar sessão com uma chave de acesso conta como dois passos, pelo que não é pedido o código de verificação em dois passos. Na aplicação móvel, abre a página deste servidor no navegador do telemóvel e regressa depois à aplicação.",
+    "passkeysNoteOff": "Se desativar as chaves de acesso mais tarde, deixam de aparecer em todo o lado de imediato. As chaves dos membros são mantidas e voltam a funcionar quando as reativar.",
+    "passkeysConfirm": "Ativar as chaves de acesso para {{address}}? Cada chave fica ligada a este endereço: não pode alterar o endereço público enquanto estiverem ativas, e mudar o servidor mais tarde faz com que todas deixem de funcionar. Cada membro decide se adiciona uma. Não se esqueça de guardar.",
+    "publicUrlPasskeysWarning": "As chaves de acesso estão ativas e ligadas a este endereço. Para o alterar, desative-as primeiro (Controlo de acesso); todas as chaves existentes deixam então de funcionar e os membros têm de adicionar novas."
   },
   "media": {
     "peopleMapping": {

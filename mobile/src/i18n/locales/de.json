@@ -90,7 +90,9 @@
       "enterEmailAndPassword": "Geben Sie Ihre E-Mail-Adresse und Ihr Passwort ein."
     },
     "codeLabel": "Code aus deiner Authenticator-App",
-    "codeHint": "Kein Zugriff auf die App? Gib stattdessen einen deiner Wiederherstellungscodes ein."
+    "codeHint": "Kein Zugriff auf die App? Gib stattdessen einen deiner Wiederherstellungscodes ein.",
+    "passkeyButton": "Mit einem Passkey anmelden",
+    "passkeyFailed": "Das hat nicht geklappt. Versuche es erneut oder melde dich mit deinem Passwort an."
   },
   "invite": {
     "invitedTitle": "Sie wurden eingeladen, „{{group}}“ beizutreten!",

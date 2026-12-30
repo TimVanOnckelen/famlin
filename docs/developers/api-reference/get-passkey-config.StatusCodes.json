@@ -1,0 +1,1 @@
+{"responses":{"200":{"description":"Passkey configuration","content":{"application/json":{"schema":{"type":"object","required":["enabled"],"properties":{"enabled":{"type":"boolean"},"origin":{"type":"string","description":"Only while enabled.","example":"https://famlin.example.com"}}}}}}}}

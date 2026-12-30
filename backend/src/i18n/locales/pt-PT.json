@@ -209,7 +209,13 @@
     "twoFactorLocked": "Demasiados códigos errados. Tente novamente dentro de 15 minutos.",
     "twoFactorAlreadyEnabled": "A verificação em dois passos já está ativa",
     "twoFactorNotStarted": "Comece primeiro a configurar a verificação em dois passos",
-    "twoFactorNotEnabled": "A verificação em dois passos não está ativa"
+    "twoFactorNotEnabled": "A verificação em dois passos não está ativa",
+    "passkeysDisabled": "As chaves de acesso não estão ativas neste servidor",
+    "passkeyFailed": "Não foi possível verificar essa chave de acesso. Tente novamente ou inicie sessão com a palavra-passe.",
+    "passkeyChallengeExpired": "Demorou demasiado. Tente novamente.",
+    "passkeyLimit": "Atingiu o número máximo de chaves de acesso. Remova uma primeiro.",
+    "passkeyExists": "Esta chave de acesso já está registada",
+    "passkeysNeedPublicUrl": "As chaves de acesso precisam do endereço público deste servidor: defina primeiro o \"Endereço público\" com um endereço https:// com nome de domínio (não um endereço IP). Para alterar ou limpar esse endereço, desative primeiro as chaves de acesso."
   },
   "notifications": {
     "newPost": "{{author}} publicou em {{group}}: \"{{excerpt}}\"",
