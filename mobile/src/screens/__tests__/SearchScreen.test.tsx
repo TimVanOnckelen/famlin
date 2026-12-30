@@ -1,7 +1,7 @@
 import React from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fetchServerInfo, getGroupMediaAlbums, searchGroupPhotos, searchPosts } from '@famlin/api-client'
+import { fetchGroups, fetchServerInfo, getGroupMediaAlbums, searchGroupPhotos, searchPosts } from '@famlin/api-client'
 
 import { SearchScreen } from '@/screens/SearchScreen'
 import { resetServerFeatureCache } from '@/utils/serverFeatures'
@@ -30,6 +30,7 @@ jest.mock('expo-image', () => ({ Image: () => null }))
 jest.mock('@/api/uploads', () => ({ getUploadUrl: (path: string) => `https://famlin.test${path}?token=t` }))
 jest.mock('@famlin/api-client', () => ({
   ...jest.requireActual('@famlin/api-client'),
+  fetchGroups: jest.fn(),
   fetchServerInfo: jest.fn(),
   getGroupMediaAlbums: jest.fn(),
   searchGroupPhotos: jest.fn(),
@@ -153,5 +154,46 @@ describe('SearchScreen photo search', () => {
     ;(searchGroupPhotos as jest.Mock).mockResolvedValue({ items: [photo('a1')], nextCursor: null, searchable: true })
     await fireEvent.press(screen.getByText('common.tryAgain'))
     expect(await screen.findByTestId('photo-tile-a1')).toBeTruthy()
+  })
+})
+
+describe('SearchScreen across families', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    ;(fetchGroups as jest.Mock).mockResolvedValue([
+      { id: 'g1', name: 'Family' },
+      { id: 'g2', name: 'In-laws' },
+    ])
+  })
+  afterEach(async () => {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    })
+  })
+
+  it('offers no "all families" choice on a server without searchAllFamilies', async () => {
+    await renderScreen({ features: [], albums: [] })
+    await screen.findByPlaceholderText('search.placeholder')
+    expect(screen.queryByText('search.allFamilies')).toBeNull()
+    expect(fetchGroups).not.toHaveBeenCalled()
+  })
+
+  it('searches every family once chosen, and shows the comment that matched', async () => {
+    await renderScreen({ features: ['searchAllFamilies'], albums: [] })
+    ;(searchPosts as jest.Mock).mockResolvedValue({
+      items: [
+        {
+          id: 'p1',
+          content: 'Holiday',
+          searchMatch: { commentId: 'c1', excerpt: 'a lighthouse', author: { id: 'u2', name: 'Bob' } },
+        },
+      ],
+      nextCursor: null,
+    })
+    await fireEvent.changeText(await screen.findByPlaceholderText('search.placeholder'), 'lighthouse')
+    await waitFor(() => expect(searchPosts).toHaveBeenCalledWith({ groupId: 'g1', q: 'lighthouse', cursor: undefined }))
+    await fireEvent.press(await screen.findByText('search.allFamilies'))
+    await waitFor(() => expect(searchPosts).toHaveBeenCalledWith({ q: 'lighthouse', cursor: undefined }))
+    expect(await screen.findByText('search.matchedComment')).toBeTruthy()
   })
 })

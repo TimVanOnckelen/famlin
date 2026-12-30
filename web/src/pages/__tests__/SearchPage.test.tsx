@@ -7,6 +7,7 @@ import { makePost, makeUser, renderWithQueryClient } from '@/test/fixtures'
 import {
   fetchGroups,
   fetchServerInfo,
+  fetchWikiPages,
   getGroupMediaAlbums,
   searchGroupPhotos,
   searchPosts,
@@ -16,6 +17,7 @@ import {
 vi.mock('@famlin/api-client', async (original) => ({
   ...(await original<typeof import('@famlin/api-client')>()),
   fetchGroups: vi.fn(),
+  fetchWikiPages: vi.fn(),
   searchPosts: vi.fn(),
   searchGroupPhotos: vi.fn(),
   getGroupMediaAlbums: vi.fn(),
@@ -263,5 +265,56 @@ describe('photo search', () => {
     vi.mocked(searchGroupPhotos).mockResolvedValue({ items: [], nextCursor: null, searchable: false })
     renderPage('/search?q=unicorn&groupId=group-1&tab=photos')
     expect(await screen.findByText('This family has no linked photo albums to search.')).toBeInTheDocument()
+  })
+})
+
+describe('all families, comment matches and wiki pages', () => {
+  beforeEach(() => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({
+      version: '1.0.0',
+      readOnly: false,
+      branding: null,
+      features: ['searchAllFamilies', 'wiki'],
+    } as never)
+    vi.mocked(fetchWikiPages).mockResolvedValue({ items: [], nextCursor: null })
+  })
+
+  it('searches every family when "All families" is chosen', async () => {
+    renderPage('/search?q=beach&groupId=all')
+    expect(await screen.findByRole('button', { name: 'All families', pressed: true })).toBeInTheDocument()
+    await waitFor(() => expect(searchPosts).toHaveBeenCalledWith({ q: 'beach', cursor: undefined }))
+    expect(screen.getByTestId('location')).toHaveTextContent('groupId=all')
+  })
+
+  it('hides the option on a server without the feature', async () => {
+    vi.mocked(fetchServerInfo).mockResolvedValue({ version: '1.0.0', readOnly: false, branding: null } as never)
+    renderPage('/search?q=beach&groupId=all')
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('groupId=group-1'))
+    expect(screen.queryByRole('button', { name: 'All families' })).not.toBeInTheDocument()
+  })
+
+  it('shows the comment a post was found through', async () => {
+    vi.mocked(searchPosts).mockResolvedValue({
+      items: [
+        {
+          ...makePost(),
+          searchMatch: { commentId: 'c1', excerpt: 'what a lighthouse', author: { id: 'u2', name: 'Bob' } },
+        },
+      ],
+      nextCursor: null,
+    })
+    renderPage('/search?q=lighthouse&groupId=group-1')
+    expect(await screen.findByText('Bob commented: “what a lighthouse”')).toBeInTheDocument()
+  })
+
+  it('lists matching wiki pages with a link to each', async () => {
+    vi.mocked(fetchWikiPages).mockResolvedValue({
+      items: [{ id: 'w1', groupId: 'group-1', title: 'Wifi password', emoji: null, excerpt: 'Ask grandma' } as never],
+      nextCursor: null,
+    })
+    renderPage('/search?q=wifi&groupId=group-1')
+    const section = await screen.findByRole('region', { name: 'Wiki pages' })
+    expect(within(section).getByRole('link', { name: /Wifi password/ })).toHaveAttribute('href', '/wiki/w1')
+    expect(fetchWikiPages).toHaveBeenCalledWith({ groupId: 'group-1', q: 'wifi', take: 5 })
   })
 })

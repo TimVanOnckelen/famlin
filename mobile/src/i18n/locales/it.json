@@ -170,7 +170,10 @@
     "photosEmptyTitle": "Nessuna foto corrisponde a «{{query}}»",
     "photosErrorTitle": "Impossibile cercare le foto",
     "photosErrorSubtitle": "Qualcosa è andato storto. Riprova tra poco.",
-    "photosUnavailable": "Questa famiglia non ha album collegati in cui cercare."
+    "photosUnavailable": "Questa famiglia non ha album collegati in cui cercare.",
+    "allFamilies": "Tutte le famiglie",
+    "matchedComment": "{{name}} ha commentato: «{{excerpt}}»",
+    "titleAll": "Cerca"
   },
   "groupMembers": {
     "count_one": "{{count}} membro",

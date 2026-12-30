@@ -273,6 +273,14 @@ export interface Post {
         id: string;
         name: string;
     }[];
+    searchMatch?: {
+        commentId: string;
+        excerpt: string;
+        author: {
+            id: string;
+            name: string;
+        };
+    };
 }
 export interface Comment {
     id: string;

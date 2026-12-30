@@ -1,9 +1,11 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import { keepPreviousData, useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
 import {
   fetchGroups,
   fetchServerInfo,
+  fetchWikiPages,
   getGroupMediaAlbums,
   searchGroupPhotos,
   searchPosts,
@@ -17,13 +19,16 @@ import { Lightbox } from '@/components/Lightbox'
 import { PostCard } from '@/components/PostCard'
 import { PhotoTile } from '@/pages/PhotosPage'
 import { ScreenHeader } from '@/components/ScreenHeader'
-import { useOpenPostModal } from '@/utils/routes'
+import { paths, useOpenPostModal } from '@/utils/routes'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import './FeedPage.css'
 import './PhotosPage.css'
 import './SearchPage.css'
 
 export type SearchTab = 'posts' | 'photos'
+
+// The `groupId` URL value that means "every family I'm in".
+export const ALL_FAMILIES = 'all'
 
 export function SearchPage({
   user,
@@ -66,14 +71,23 @@ export function SearchPage({
   const openPostModal = useOpenPostModal()
   const groupsQuery = useQuery({ queryKey: ['groups'], queryFn: fetchGroups })
   const groups = groupsQuery.data ?? []
-  const family = groups.find((group) => group.id === groupId) ?? groups[0]
-  const familyId = family?.id
   const debouncedQuery = useDebouncedValue(query.trim())
   // Smart photo search (issue #421) only exists on servers advertising
   // `smartPhotoSearch`, and only searches a family's linked Immich albums — so
   // the Photos tab is hidden entirely unless both hold.
   const serverInfo = useQuery({ queryKey: ['server-info'], queryFn: fetchServerInfo })
   const photoSearchSupported = serverFeatureSupport(serverInfo.data, 'smartPhotoSearch') === 'supported'
+  // Searching every family at once needs a server with `searchAllFamilies`,
+  // and only means something with more than one family.
+  const allSupported = serverFeatureSupport(serverInfo.data, 'searchAllFamilies') === 'supported' && groups.length > 1
+  // An `all` link waits for both answers instead of falling back to the
+  // first family for a moment.
+  const allResolving = groupId === ALL_FAMILIES && (serverInfo.isPending || groupsQuery.isPending)
+  const searchAll = groupId === ALL_FAMILIES && allSupported
+  const family = searchAll || allResolving ? undefined : (groups.find((group) => group.id === groupId) ?? groups[0])
+  const familyId = family?.id
+  const scope = searchAll ? ALL_FAMILIES : (familyId ?? '')
+  const wikiSupported = serverFeatureSupport(serverInfo.data, 'wiki') === 'supported'
   const mediaAlbumsQuery = useQuery({
     queryKey: ['media-albums', familyId],
     queryFn: () => getGroupMediaAlbums(familyId!),
@@ -86,7 +100,7 @@ export function SearchPage({
     retry: 1,
   })
   const hasImmichAlbum = (mediaAlbumsQuery.data ?? []).some((album) => album.provider === 'immich')
-  const photosTabAvailable = photoSearchSupported && hasImmichAlbum
+  const photosTabAvailable = photoSearchSupported && hasImmichAlbum && !searchAll
   const albumsResolving =
     photoSearchSupported && !!familyId && (mediaAlbumsQuery.isPending || mediaAlbumsQuery.isPlaceholderData)
   // A `tab=photos` link waits for the capability checks instead of briefly
@@ -105,13 +119,24 @@ export function SearchPage({
   }, [familyId, groupId, query, tab, onSearchChange])
   const typing = query.trim() !== debouncedQuery
   const resultsQuery = useInfiniteQuery({
-    queryKey: ['posts', 'search', family?.id, debouncedQuery],
-    queryFn: ({ pageParam }) => searchPosts({ groupId: family!.id, q: debouncedQuery, cursor: pageParam ?? undefined }),
+    queryKey: ['posts', 'search', scope, debouncedQuery],
+    queryFn: ({ pageParam }) =>
+      searchPosts({ ...(searchAll ? {} : { groupId: familyId }), q: debouncedQuery, cursor: pageParam ?? undefined }),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
-    enabled: !!family && !!debouncedQuery && !typing && activeTab === 'posts' && !tabResolving,
+    enabled: !!scope && !!debouncedQuery && !typing && activeTab === 'posts' && !tabResolving,
   })
   const posts = resultsQuery.data?.pages.flatMap((page) => page.items) ?? []
+  // Wiki pages matching the same words, from the same families.
+  const wikiGroupIds = searchAll ? groups.map((group) => group.id) : familyId ? [familyId] : []
+  const wikiQueries = useQueries({
+    queries: wikiGroupIds.map((id) => ({
+      queryKey: ['wiki', 'search', id, debouncedQuery],
+      queryFn: () => fetchWikiPages({ groupId: id, q: debouncedQuery, take: 5 }),
+      enabled: wikiSupported && !!debouncedQuery && !typing && activeTab === 'posts' && !tabResolving,
+    })),
+  })
+  const wikiPages = wikiQueries.flatMap((result) => result.data?.items ?? [])
   const photosQuery = useInfiniteQuery({
     queryKey: ['media', 'search', familyId, debouncedQuery],
     queryFn: ({ pageParam }) => searchGroupPhotos(familyId!, debouncedQuery, { cursor: pageParam ?? undefined }),
@@ -125,7 +150,9 @@ export function SearchPage({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const active = activeTab === 'photos' ? photosQuery : resultsQuery
   const activeEmpty =
-    activeTab === 'photos' ? photosQuery.isSuccess && !photos.length : resultsQuery.isSuccess && !posts.length
+    activeTab === 'photos'
+      ? photosQuery.isSuccess && !photos.length
+      : resultsQuery.isSuccess && !posts.length && !wikiPages.length
   function openPost(event: MouseEvent<HTMLDivElement>, post: Post) {
     const target = (event.target as HTMLElement).closest(
       'button, a, input, textarea, select, video, [role="menu"], .shimmer-frame'
@@ -154,6 +181,16 @@ export function SearchPage({
       <div className="search-column">
         <ScreenHeader title={t('search.title')} />
         <div className="feed-filter" role="group" aria-label={t('search.family')}>
+          {allSupported && (
+            <button
+              type="button"
+              className={`filter-chip${searchAll ? ' filter-chip-active' : ''}`}
+              aria-pressed={searchAll}
+              onClick={() => onSearchChange(query, ALL_FAMILIES, 'posts')}
+            >
+              {t('search.allFamilies')}
+            </button>
+          )}
           {groups.map((group) => (
             <button
               key={group.id}
@@ -173,10 +210,10 @@ export function SearchPage({
               type="search"
               maxLength={200}
               value={query}
-              onChange={(event) => changeSearch(event.target.value, family?.id ?? '')}
+              onChange={(event) => changeSearch(event.target.value, scope)}
               aria-label={t(displayTab === 'photos' ? 'search.photosPlaceholder' : 'search.placeholder')}
               placeholder={t(displayTab === 'photos' ? 'search.photosPlaceholder' : 'search.placeholder')}
-              disabled={!family}
+              disabled={!scope}
             />
           </label>
           {photosTabAvailable && (
@@ -204,7 +241,9 @@ export function SearchPage({
               : tabResolving
                 ? t('common.loading')
                 : !query.trim()
-                  ? t(displayTab === 'photos' ? 'search.photosPrompt' : 'search.prompt')
+                  ? t(
+                      displayTab === 'photos' ? 'search.photosPrompt' : searchAll ? 'search.promptAll' : 'search.prompt'
+                    )
                   : typing || active.isLoading
                     ? t('common.loading')
                     : activeTab === 'photos' && !photosSearchable
@@ -226,10 +265,39 @@ export function SearchPage({
             </button>
           </div>
         )}
+        {activeTab === 'posts' && !typing && query.trim() && wikiPages.length > 0 && (
+          <section className="search-wiki" aria-label={t('search.wikiPages')}>
+            <h2>{t('search.wikiPages')}</h2>
+            <ul>
+              {wikiPages.map((page) => (
+                <li key={page.id}>
+                  <Link to={paths.wikiPage(page.id)}>
+                    <span aria-hidden="true">{page.emoji ?? '📄'}</span>
+                    <span className="search-wiki-text">
+                      <strong>{page.title}</strong>
+                      {page.excerpt && <span>{page.excerpt}</span>}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {activeTab === 'posts' && !typing && query.trim() && posts.length > 0 && (
           <div className="search-results">
             {posts.map((post) => (
               <div key={post.id} role="article" onClick={(event) => openPost(event, post)}>
+                {post.searchMatch && (
+                  <p className="search-match">
+                    <Icon name="message-square" size={16} />
+                    <span>
+                      {t('search.matchedComment', {
+                        name: post.searchMatch.author.name,
+                        excerpt: post.searchMatch.excerpt,
+                      })}
+                    </span>
+                  </p>
+                )}
                 <PostCard
                   post={post}
                   showGroup

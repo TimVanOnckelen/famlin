@@ -170,7 +170,10 @@
     "photosEmptyTitle": "Aucune photo ne correspond à « {{query}} »",
     "photosErrorTitle": "Impossible de rechercher des photos",
     "photosErrorSubtitle": "Un problème est survenu. Réessayez dans un instant.",
-    "photosUnavailable": "Cette famille n'a aucun album photo lié dans lequel rechercher."
+    "photosUnavailable": "Cette famille n'a aucun album photo lié dans lequel rechercher.",
+    "allFamilies": "Toutes les familles",
+    "matchedComment": "{{name}} a commenté : « {{excerpt}} »",
+    "titleAll": "Rechercher"
   },
   "groupMembers": {
     "count_one": "{{count}} membre",

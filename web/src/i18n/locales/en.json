@@ -601,7 +601,11 @@
     "photosHint": "Searches what's in your family's linked photo albums, like “beach” or “birthday cake”.",
     "photosPrompt": "Describe what's in the picture to find photos in this family's linked albums.",
     "photosNotSearchable": "This family has no linked photo albums to search.",
-    "photosEmpty": "No photos match “{{query}}”."
+    "photosEmpty": "No photos match “{{query}}”.",
+    "allFamilies": "All families",
+    "promptAll": "Enter a search term to find posts in all your families.",
+    "matchedComment": "{{name}} commented: “{{excerpt}}”",
+    "wikiPages": "Wiki pages"
   },
   "join": {
     "title": "Join your family",

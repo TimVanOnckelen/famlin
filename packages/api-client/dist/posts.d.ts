@@ -17,7 +17,8 @@ export declare function fetchAlbumPosts(params?: {
 export declare function fetchPost(postId: string): Promise<Post>;
 export declare function fetchOnThisDay(groupId: string): Promise<Post[]>;
 export interface SearchPostsParams {
-    groupId: string;
+    groupId?: string;
+    groupIds?: string[];
     q: string;
     cursor?: string;
 }

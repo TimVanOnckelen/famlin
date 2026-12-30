@@ -599,7 +599,11 @@
     "photosHint": "Cerca negli album collegati alla tua famiglia, ad esempio «spiaggia» o «torta di compleanno».",
     "photosPrompt": "Descrivi il contenuto della foto per cercarla negli album collegati a questa famiglia.",
     "photosNotSearchable": "Questa famiglia non ha album collegati in cui cercare.",
-    "photosEmpty": "Nessuna foto corrisponde a «{{query}}»."
+    "photosEmpty": "Nessuna foto corrisponde a «{{query}}».",
+    "allFamilies": "Tutte le famiglie",
+    "promptAll": "Inserisci un termine per trovare i post in tutte le tue famiglie.",
+    "matchedComment": "{{name}} ha commentato: «{{excerpt}}»",
+    "wikiPages": "Pagine wiki"
   },
   "join": {
     "title": "Entra nella tua famiglia",

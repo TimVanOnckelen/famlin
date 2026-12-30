@@ -405,7 +405,7 @@ const sidebar: SidebarsConfig = {
         {
           type: "doc",
           id: "api-reference/search-posts",
-          label: "Search posts in a group",
+          label: "Search posts",
           className: "api-method get",
         },
         {

@@ -65,13 +65,21 @@ export async function fetchOnThisDay(groupId: string): Promise<Post[]> {
 }
 
 export interface SearchPostsParams {
-  groupId: string
+  // One family. Leave both this and `groupIds` out to search every family the
+  // member belongs to — only on a server advertising `searchAllFamilies`
+  // (an older one answers 400 without `groupId`).
+  groupId?: string
+  // Several families, sent comma-separated; same feature as above.
+  groupIds?: string[]
   q: string
   cursor?: string
 }
 
 export async function searchPosts(params: SearchPostsParams): Promise<PostsPage> {
-  const response = await api.get<PostsPage>('/posts/search', { params })
+  const { groupIds, ...rest } = params
+  const response = await api.get<PostsPage>('/posts/search', {
+    params: { ...rest, ...(groupIds?.length ? { groupIds: groupIds.join(',') } : {}) },
+  })
   return response.data
 }
 

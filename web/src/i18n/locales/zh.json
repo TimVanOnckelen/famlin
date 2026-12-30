@@ -601,7 +601,11 @@
     "photosHint": "搜索家庭关联相册中照片的内容，例如“海滩”或“生日蛋糕”。",
     "photosPrompt": "描述照片中的内容，在此家庭的关联相册中查找照片。",
     "photosNotSearchable": "此家庭没有可搜索的关联相册。",
-    "photosEmpty": "没有与“{{query}}”匹配的照片。"
+    "photosEmpty": "没有与“{{query}}”匹配的照片。",
+    "allFamilies": "所有家庭",
+    "promptAll": "输入搜索词，在你所有的家庭中查找帖子。",
+    "matchedComment": "{{name}} 评论道：“{{excerpt}}”",
+    "wikiPages": "维基页面"
   },
   "join": {
     "title": "加入你的家庭",

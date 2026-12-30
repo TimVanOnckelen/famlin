@@ -170,7 +170,10 @@
     "photosEmptyTitle": "Geen foto's gevonden voor “{{query}}”",
     "photosErrorTitle": "Foto's zoeken is mislukt",
     "photosErrorSubtitle": "Er ging iets mis. Probeer het zo meteen opnieuw.",
-    "photosUnavailable": "Deze familie heeft geen gekoppelde fotoalbums om in te zoeken."
+    "photosUnavailable": "Deze familie heeft geen gekoppelde fotoalbums om in te zoeken.",
+    "allFamilies": "Alle families",
+    "matchedComment": "{{name}} reageerde: “{{excerpt}}”",
+    "titleAll": "Zoeken"
   },
   "groupMembers": {
     "count_one": "{{count}} lid",

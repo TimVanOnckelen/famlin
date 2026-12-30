@@ -723,8 +723,11 @@ export const adminStoriesQuerySchema = paginationQuerySchema.extend({
   authorId: z.string().optional(),
 })
 
+// `groupIds` (comma-separated) or the legacy `groupId` narrow the search;
+// neither = every family the caller belongs to (feature `searchAllFamilies`).
 export const searchPostsQuerySchema = paginationQuerySchema.extend({
-  groupId: z.string(),
+  groupId: z.string().optional(),
+  groupIds: z.string().optional(),
   q: z.string().trim().min(1).max(200),
   types: z.string().optional(),
 })

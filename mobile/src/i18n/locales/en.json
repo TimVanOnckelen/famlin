@@ -170,7 +170,10 @@
     "photosEmptyTitle": "No photos match “{{query}}”",
     "photosErrorTitle": "Couldn't search photos",
     "photosErrorSubtitle": "Something went wrong. Please try again in a moment.",
-    "photosUnavailable": "This family has no linked photo albums to search."
+    "photosUnavailable": "This family has no linked photo albums to search.",
+    "allFamilies": "All families",
+    "matchedComment": "{{name}} commented: “{{excerpt}}”",
+    "titleAll": "Search"
   },
   "groupMembers": {
     "count_one": "{{count}} member",

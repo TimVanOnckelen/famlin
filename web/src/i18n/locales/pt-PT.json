@@ -601,7 +601,11 @@
     "photosHint": "Pesquisa o que aparece nos álbuns de fotos ligados da tua família, como “praia” ou “bolo de aniversário”.",
     "photosPrompt": "Descreve o que está na imagem para encontrar fotos nos álbuns ligados desta família.",
     "photosNotSearchable": "Esta família não tem álbuns de fotos ligados para pesquisar.",
-    "photosEmpty": "Nenhuma foto corresponde a “{{query}}”."
+    "photosEmpty": "Nenhuma foto corresponde a “{{query}}”.",
+    "allFamilies": "Todas as famílias",
+    "promptAll": "Introduza um termo para procurar publicações em todas as suas famílias.",
+    "matchedComment": "{{name}} comentou: “{{excerpt}}”",
+    "wikiPages": "Páginas da wiki"
   },
   "join": {
     "title": "Junta-te à tua família",

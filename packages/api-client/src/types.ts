@@ -387,6 +387,9 @@ export interface Post {
   // cross-posted to several groups: every group it was shared with (including
   // this one). Other members never learn a post was cross-posted.
   sharedWithGroups?: { id: string; name: string }[]
+  // Search results only (GET /posts/search, feature `searchAllFamilies`): set
+  // when the post was found through a comment on it rather than its own text.
+  searchMatch?: { commentId: string; excerpt: string; author: { id: string; name: string } }
 }
 
 export interface Comment {

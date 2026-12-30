@@ -170,7 +170,10 @@
     "photosEmptyTitle": "Nenhuma foto corresponde a “{{query}}”",
     "photosErrorTitle": "Não foi possível pesquisar fotos",
     "photosErrorSubtitle": "Algo correu mal. Tenta novamente daqui a pouco.",
-    "photosUnavailable": "Esta família não tem álbuns de fotos ligados para pesquisar."
+    "photosUnavailable": "Esta família não tem álbuns de fotos ligados para pesquisar.",
+    "allFamilies": "Todas as famílias",
+    "matchedComment": "{{name}} comentou: “{{excerpt}}”",
+    "titleAll": "Pesquisar"
   },
   "groupMembers": {
     "count_one": "{{count}} membro",

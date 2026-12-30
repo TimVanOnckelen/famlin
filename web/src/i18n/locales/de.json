@@ -599,7 +599,11 @@
     "photosHint": "Sucht, was in den verknüpften Fotoalben Ihrer Familie ist, wie \"Strand\" oder \"Geburtstagstorte\".",
     "photosPrompt": "Beschreiben Sie, was auf dem Bild ist, um Fotos in den verlinkten Alben dieser Familie zu finden.",
     "photosNotSearchable": "Diese Familie hat keine verknüpften Fotoalben zur Suche.",
-    "photosEmpty": "Keine Fotos für „{{query}}“ gefunden."
+    "photosEmpty": "Keine Fotos für „{{query}}“ gefunden.",
+    "allFamilies": "Alle Familien",
+    "promptAll": "Gib einen Suchbegriff ein, um Beiträge in all deinen Familien zu finden.",
+    "matchedComment": "{{name}} hat kommentiert: „{{excerpt}}“",
+    "wikiPages": "Wiki-Seiten"
   },
   "join": {
     "title": "Ihrer Familie beitreten",

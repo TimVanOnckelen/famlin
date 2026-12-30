@@ -170,7 +170,10 @@
     "photosEmptyTitle": "Ninguna foto coincide con «{{query}}»",
     "photosErrorTitle": "No se pudieron buscar fotos",
     "photosErrorSubtitle": "Algo salió mal. Inténtalo de nuevo en un momento.",
-    "photosUnavailable": "Esta familia no tiene álbumes de fotos vinculados en los que buscar."
+    "photosUnavailable": "Esta familia no tiene álbumes de fotos vinculados en los que buscar.",
+    "allFamilies": "Todas las familias",
+    "matchedComment": "{{name}} comentó: «{{excerpt}}»",
+    "titleAll": "Buscar"
   },
   "groupMembers": {
     "count_one": "{{count}} miembro",

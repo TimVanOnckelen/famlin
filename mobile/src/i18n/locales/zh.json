@@ -170,7 +170,10 @@
     "photosEmptyTitle": "没有与“{{query}}”匹配的照片",
     "photosErrorTitle": "无法搜索照片",
     "photosErrorSubtitle": "出了点问题，请稍后再试。",
-    "photosUnavailable": "这个家庭没有可搜索的关联相册。"
+    "photosUnavailable": "这个家庭没有可搜索的关联相册。",
+    "allFamilies": "所有家庭",
+    "matchedComment": "{{name}} 评论道：“{{excerpt}}”",
+    "titleAll": "搜索"
   },
   "groupMembers": {
     "count_one": "{{count}} 位成员",
