@@ -103,11 +103,11 @@ export const emailChannel: NotificationChannel = {
     return field ? recipient[field] : false
   },
 
-  async send({ type, recipients, message, settings, postId }) {
+  async send({ type, recipients, message, language, settings, postId }) {
     const transporter = await createTransporter(settings, { pool: true })
     if (!transporter) return
 
-    const t = i18n.getFixedT(settings.defaultLanguage)
+    const t = i18n.getFixedT(language ?? settings.defaultLanguage)
     const brandName = resolveBrandSettings(settings).name
     const subject = brandName
       ? t('notifications.emailSubjectBranded', { name: brandName })

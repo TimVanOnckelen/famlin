@@ -16,6 +16,7 @@ import { useChatEntry } from '@/hooks/useChatEntry'
 import { fonts } from '../constants/fonts'
 import { elevation } from '../constants/elevation'
 import { uiLayout, uiStyle } from '../constants/uiStyle'
+import { useNotificationLanguageSync } from '../hooks/useNotificationLanguageSync'
 
 const Tab = createBottomTabNavigator()
 
@@ -62,6 +63,7 @@ export function MainTabs() {
   const social = uiLayout.current.mobileTabBar === 'top'
   const { t } = useTranslation()
   const navigation = useNavigation<any>()
+  useNotificationLanguageSync()
   const [activeTab, setActiveTab] = useState('Feed')
   const { showChat: chatAvailable, unreadTotal, openChat } = useChatEntry()
   // Social offers chat from the feed header (as in its design), so its tab row

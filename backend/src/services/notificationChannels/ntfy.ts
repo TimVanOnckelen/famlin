@@ -45,8 +45,11 @@ export async function publishToNtfy(
   }
 }
 
-export function ntfyTitle(settings: ServerSettings): string {
-  return resolveBrandSettings(settings).name || i18n.getFixedT(settings.defaultLanguage)('notifications.pushTitle')
+export function ntfyTitle(settings: ServerSettings, language?: string): string {
+  return (
+    resolveBrandSettings(settings).name ||
+    i18n.getFixedT(language ?? settings.defaultLanguage)('notifications.pushTitle')
+  )
 }
 
 export const ntfyChannel: NotificationChannel = {
@@ -60,8 +63,8 @@ export const ntfyChannel: NotificationChannel = {
     return !!recipient.ntfyTopic && recipient[PUSH_PREF_FIELD[type]]
   },
 
-  async send({ type, recipients, message, settings, postId }) {
-    const title = ntfyTitle(settings)
+  async send({ type, recipients, message, language, settings, postId }) {
+    const title = ntfyTitle(settings, language)
     const click = await resolveNotificationLink(settings.publicUrl, postId, type)
     await mapWithConcurrency(recipients, NTFY_MAX_CONCURRENCY, async (recipient) => {
       if (!recipient.ntfyTopic) return

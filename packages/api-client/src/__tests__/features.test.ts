@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ServerInfo } from '../auth'
 import {
+  notificationLanguageToSync,
   IMPLICIT_BASELINE_FEATURES,
   PRE_FEATURE_LIST_FEATURES,
   isNotFoundError,
@@ -79,5 +80,23 @@ describe('isNotFoundError', () => {
     expect(isNotFoundError({ response: { status: 500 } })).toBe(false)
     expect(isNotFoundError(new Error('network'))).toBe(false)
     expect(isNotFoundError(undefined)).toBe(false)
+  })
+})
+
+describe('notificationLanguageToSync', () => {
+  const supporting = { features: ['notificationLanguage'] } as never
+
+  it('reports the app language for a member who has none stored', () => {
+    expect(notificationLanguageToSync(supporting, { language: null }, 'nl')).toBe('nl')
+  })
+
+  it('leaves a stored language alone', () => {
+    expect(notificationLanguageToSync(supporting, { language: 'fr' }, 'nl')).toBeNull()
+  })
+
+  it('sends nothing to a server that cannot store it, or before the member is known', () => {
+    expect(notificationLanguageToSync({ features: [] } as never, { language: null }, 'nl')).toBeNull()
+    expect(notificationLanguageToSync(undefined, {}, 'nl')).toBeNull()
+    expect(notificationLanguageToSync(supporting, null, 'nl')).toBeNull()
   })
 })

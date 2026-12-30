@@ -215,6 +215,11 @@ export function ProfilePage({
   function handleLanguageChange(lang: SupportedLanguage) {
     i18nInstance.changeLanguage(lang)
     storeLanguage(lang)
+    // Notifications follow the language chosen here. Best effort: a failure
+    // only leaves them in the previous language.
+    if (serverFeatureSupport(serverInfo, 'notificationLanguage') === 'supported') {
+      updateMe({ language: lang }).catch(() => {})
+    }
   }
 
   return (

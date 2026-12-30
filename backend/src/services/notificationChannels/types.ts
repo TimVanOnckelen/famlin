@@ -64,6 +64,9 @@ export interface Recipient {
   pushOnGiftList: boolean
   // The member's ntfy topic, null = not subscribed (see ntfy.ts).
   ntfyTopic: string | null
+  // The language notifications are written in; null/absent = the server's
+  // defaultLanguage.
+  language?: string | null
 }
 
 export interface ChannelSendArgs {
@@ -72,6 +75,9 @@ export interface ChannelSendArgs {
   // channel for this type (see wants()) — send() delivers to all of them.
   recipients: Recipient[]
   message: string
+  // The language `message` is written in, for the channel's own text (push
+  // title, email subject). Omitted = the server's defaultLanguage.
+  language?: string
   settings: ServerSettings
   // null for event types with no associated post (currently only
   // new_media_assets, which is scoped to an album/group instead).

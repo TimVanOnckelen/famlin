@@ -1,6 +1,6 @@
 import { MAP_PROVIDERS, MAX_MAP_ATTRIBUTION_LENGTH, isValidGeocodingUrl, isValidTileUrl } from './services/maps.js'
 import { z } from 'zod'
-import { SUPPORTED_LANGUAGES } from './i18n/index.js'
+import { SUPPORTED_LANGUAGES, matchLanguage } from './i18n/index.js'
 import { MAX_NAV_LINKS, navLinkSchema } from './services/navLinks.js'
 
 // Matches exactly what routes/uploads.ts writes: /uploads/<uuid>.<allowed-ext>.
@@ -426,6 +426,16 @@ export const updateUserBodySchema = notificationPrefsSchema.extend({
   uiTheme: z.string().min(1).max(100).nullable().optional(),
   // The member's ntfy topic, or null to stop ntfy notifications.
   ntfyTopic: ntfyTopicSchema.nullable().optional(),
+  // The language the member's notifications are written in: any tag one of
+  // the supported languages matches (stored as that language's code), or
+  // null for the server's default.
+  language: z
+    .string()
+    .max(35)
+    .transform((tag) => matchLanguage(tag))
+    .refine((language) => language !== undefined, 'Unsupported language')
+    .nullable()
+    .optional(),
 })
 
 export const adminUpdateUserBodySchema = notificationPrefsSchema.extend({

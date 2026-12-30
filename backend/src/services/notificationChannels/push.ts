@@ -62,8 +62,18 @@ export function pushData(args: {
 // deliberately hides from callers that only iterate the generic channel
 // list.
 export async function sendPush(args: ChannelSendArgs): Promise<PushSendResult> {
-  const { recipients, message, settings, postId, storyId, chatConversationId, chatGroupId, type, triggeredByAdminId } =
-    args
+  const {
+    recipients,
+    message,
+    language,
+    settings,
+    postId,
+    storyId,
+    chatConversationId,
+    chatGroupId,
+    type,
+    triggeredByAdminId,
+  } = args
   const tokens = await prisma.pushToken.findMany({
     where: { userId: { in: recipients.map((r) => r.id) } },
   })
@@ -76,7 +86,8 @@ export async function sendPush(args: ChannelSendArgs): Promise<PushSendResult> {
     // The family name, when the admin set one (issue #164) — server-side, so
     // already-installed app versions show it too.
     const pushTitle =
-      resolveBrandSettings(settings).name || i18n.getFixedT(settings.defaultLanguage)('notifications.pushTitle')
+      resolveBrandSettings(settings).name ||
+      i18n.getFixedT(language ?? settings.defaultLanguage)('notifications.pushTitle')
     const messages: ExpoPushMessage[] = validTokens.map((t) => ({
       to: t.token,
       sound: 'default',

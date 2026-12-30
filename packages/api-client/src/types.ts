@@ -294,6 +294,10 @@ export interface User {
   // The member's ntfy topic (feature `ntfyNotifications`); null = not
   // subscribed. Missing = older server.
   ntfyTopic?: string | null
+  // The language the member's notifications are written in (feature
+  // `notificationLanguage`); null = the server's default. Missing = older
+  // server.
+  language?: string | null
 }
 
 export interface Group {
