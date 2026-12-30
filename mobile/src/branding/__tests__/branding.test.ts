@@ -9,7 +9,6 @@ jest.mock('@famlin/api-client', () => ({
   fetchServerInfo: () => mockFetchServerInfo(),
 }))
 
-// eslint-disable-next-line import/first
 import {
   __resetBrandingForTests,
   applyBrandingToColors,

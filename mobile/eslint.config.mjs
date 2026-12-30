@@ -1,14 +1,102 @@
 // ESLint flat config for the Expo / React Native app.
 //
 // mobile/ installs independently (see repo root AGENTS.md), so it carries
-// its own eslint + eslint-config-expo devDependencies rather than relying
-// on the root workspace's hoisted node_modules. `eslint-config-expo` is the
-// lightweight Expo-ecosystem-standard base (typescript-eslint + React +
-// react-hooks + platform globals), used here instead of hand-rolling the
-// same thing a second time.
+// its own eslint devDependencies rather than relying on the root workspace's
+// hoisted node_modules. The rules are the core, TypeScript and react-hooks
+// rules of eslint-config-expo, written out here: that preset also pulls in
+// eslint-plugin-import and eslint-plugin-react (about 145 packages), whose
+// useful checks (unresolved imports, undefined JSX names) tsc already does.
 import { defineConfig } from 'eslint/config'
-import expoConfig from 'eslint-config-expo/flat.js'
 import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import tseslint from 'typescript-eslint'
+
+const unusedVars = {
+  vars: 'all',
+  args: 'none',
+  ignoreRestSiblings: true,
+  caughtErrors: 'all',
+}
+
+const baseConfig = [
+  {
+    plugins: { 'react-hooks': reactHooks },
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      parserOptions: { ecmaFeatures: { impliedStrict: true, jsx: true } },
+      globals: {
+        ...globals.browser,
+        __DEV__: 'readonly',
+        ErrorUtils: 'readonly',
+        clearImmediate: 'readonly',
+        setImmediate: 'readonly',
+        process: 'readonly',
+        console: 'readonly',
+        exports: 'readonly',
+        global: 'readonly',
+        module: 'readonly',
+        require: 'readonly',
+      },
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      eqeqeq: ['warn', 'smart'],
+      'no-dupe-args': 'error',
+      'no-dupe-class-members': 'error',
+      'no-dupe-keys': 'error',
+      'no-duplicate-case': 'error',
+      'no-empty-character-class': 'warn',
+      'no-empty-pattern': 'warn',
+      'no-extend-native': 'warn',
+      'no-extra-bind': 'warn',
+      'no-redeclare': 'warn',
+      'no-undef': 'error',
+      'no-unreachable': 'warn',
+      'no-unsafe-negation': 'warn',
+      'no-unused-expressions': ['warn', { allowShortCircuit: true, enforceForJSX: true }],
+      'no-unused-labels': 'warn',
+      'no-unused-vars': ['warn', { ...unusedVars, caughtErrorsIgnorePattern: '^_' }],
+      'no-with': 'warn',
+      'unicode-bom': ['warn', 'never'],
+      'use-isnan': 'error',
+      'valid-typeof': 'error',
+      'no-var': 'error',
+    },
+  },
+  {
+    files: ['**/*.ts', '**/*.tsx'],
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    languageOptions: { parser: tseslint.parser },
+    rules: {
+      '@typescript-eslint/array-type': ['warn', { default: 'array' }],
+      '@typescript-eslint/no-empty-object-type': 'warn',
+      '@typescript-eslint/no-wrapper-object-types': 'warn',
+      '@typescript-eslint/consistent-type-assertions': [
+        'warn',
+        { assertionStyle: 'as', objectLiteralTypeAssertions: 'allow' },
+      ],
+      '@typescript-eslint/no-extra-non-null-assertion': 'warn',
+      'no-dupe-class-members': 'off',
+      '@typescript-eslint/no-dupe-class-members': 'error',
+      'no-redeclare': 'off',
+      '@typescript-eslint/no-redeclare': 'warn',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['warn', unusedVars],
+      'no-useless-constructor': 'off',
+      '@typescript-eslint/no-useless-constructor': 'warn',
+      'no-undef': 'off',
+      '@typescript-eslint/no-require-imports': [
+        'warn',
+        {
+          allow: [
+            '\\.(aac|aiff|avif|bmp|caf|db|gif|heic|html|jpeg|jpg|json|m4a|m4v|mov|mp3|mp4|mpeg|mpg|otf|pdf|png|psd|svg|ttf|wav|webm|webp|xml|yaml|yml|zip)$',
+          ],
+        },
+      ],
+    },
+  },
+]
 
 export default defineConfig([
   {
@@ -27,10 +115,10 @@ export default defineConfig([
       'android/**',
     ],
   },
-  expoConfig,
+  ...baseConfig,
   {
-    // Scoped to ts/tsx to match where eslint-config-expo registers the
-    // @typescript-eslint plugin — an unscoped override here would fail on
+    // Scoped to ts/tsx to match where the @typescript-eslint plugin is
+    // registered above — an unscoped override here would fail on
     // plain .js config files (babel.config.js, metro.config.js, ...) where
     // that plugin isn't registered.
     files: ['**/*.ts', '**/*.tsx'],
@@ -47,8 +135,8 @@ export default defineConfig([
     },
   },
   {
-    // React Compiler-derived react-hooks rules (bundled by eslint-config-expo
-    // via eslint-plugin-react-hooks' "recommended" preset) surface real,
+    // React Compiler-derived react-hooks rules (eslint-plugin-react-hooks'
+    // "recommended" preset) surface real,
     // pre-existing patterns across many screens (refs read during render,
     // setState-in-effect, one impure Date.now() call, one hook called from a
     // callback). Downgraded to warn rather than editing source here — see

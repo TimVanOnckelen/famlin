@@ -146,6 +146,6 @@ The Docker frontend stage uses one root workspace install and builds both fronte
 
 ## UI dependency policy
 
-`shadcn` is a development-only CLI/CSS build dependency. Production UI dependencies must not include the CLI toolchain. The shared `cn` helper uses `clsx` and `tailwind-merge`; import it relatively within the library. The Toaster accepts Sonner's `theme` prop (default `system`) and does not require a ThemeProvider or `next-themes`; each application chooses its theme explicitly.
+The `shadcn` CLI is not an installed dependency: run it with `npx shadcn` when adding a component. The variants and keyframes its components need are copied into `packages/ui/shadcn-tailwind.css` (refresh that file from the package's `dist/tailwind.css` when a newly added component needs a variant it lacks). Production UI dependencies must not include the CLI toolchain. The shared `cn` helper uses `clsx` and `tailwind-merge`; import it relatively within the library. The Toaster accepts Sonner's `theme` prop (default `system`) and does not require a ThemeProvider or `next-themes`; each application chooses its theme explicitly.
 
 The independent backend install uses `install-strategy=shallow` in `backend/.npmrc` to keep transitive tools such as Prisma Studio (and their React dependencies) below their owning packages. Preserve this isolation: `backend/admin` must resolve React from the root workspace, not a parent backend tooling installation. The backend lockfile retains the existing package versions with the nested layout.

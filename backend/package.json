@@ -12,7 +12,7 @@
     "postgres"
   ],
   "scripts": {
-    "dev": "nodemon",
+    "dev": "node scripts/dev.mjs",
     "build": "tsc && npm run build:admin",
     "build:admin": "npm run build --workspace=famlin-admin --prefix ..",
     "start": "node dist/server.js",
@@ -64,9 +64,6 @@
     "@types/yauzl": "^3.4.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
-    "node-addon-api": "8.9.2",
-    "node-gyp": "13.2.0",
-    "nodemon": "^3.1.14",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "^5.5.2",

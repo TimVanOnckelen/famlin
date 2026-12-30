@@ -1,7 +1,7 @@
 # Local development overlay — automatically merged by `docker compose up`.
-# Runs the backend with hot-reload (`nodemon`, see backend/nodemon.json)
+# Runs the backend with hot-reload (`npm run dev`, see backend/scripts/dev.mjs)
 # against the bind-mounted source, so saving a file in ./backend restarts the
-# server inside the container. nodemon also watches prisma/schema.prisma and
+# server inside the container. It also watches prisma/schema.prisma and
 # prisma/migrations/, rerunning `db:deploy && db:generate` before restarting
 # the server whenever either changes — so a new migration (your own, or one
 # that appeared via `git pull` while the container was already running) is
@@ -35,9 +35,9 @@ services:
       DATA_DIR: /app/data
       # Uncomment if file changes are not detected on your platform
       # (some macOS/Windows Docker setups need polling for bind-mount watches):
-      # CHOKIDAR_USEPOLLING: "true"
+      # DEV_WATCH_POLL: "1"
     # migrate + seed once, start the admin watch-build in the background, then
-    # hand off to nodemon (npm run dev), which takes over migrate+generate on
+    # hand off to the dev runner (npm run dev), which takes over migrate+generate on
     # every subsequent schema/migration change and restarts on src/ changes.
     command: >
       sh -c "
