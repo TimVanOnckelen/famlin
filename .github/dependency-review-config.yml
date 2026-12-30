@@ -23,6 +23,7 @@ allow-licenses:
   - CC0-1.0
   - CC-BY-4.0 # data only (caniuse-lite)
   - Python-2.0 # argparse
+  - PSF-2.0 # argparse 3 (js-yaml 5); the PSF part of Python-2.0 under its own SPDX id, permissive
   - Zlib
   - OFL-1.1 # fonts only (Nunito); bundling an unmodified font puts no terms on Famlin's code
 
