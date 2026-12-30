@@ -184,7 +184,10 @@
     "photosEmptyTitle": "По запросу «{{query}}» фото не найдено",
     "photosErrorTitle": "Не удалось выполнить поиск фото",
     "photosErrorSubtitle": "Что-то пошло не так. Попробуйте ещё раз.",
-    "photosUnavailable": "У этой семьи нет связанных фотоальбомов для поиска."
+    "photosUnavailable": "У этой семьи нет связанных фотоальбомов для поиска.",
+    "allFamilies": "Все семьи",
+    "matchedComment": "{{name}}: «{{excerpt}}»",
+    "titleAll": "Поиск"
   },
   "groupMembers": {
     "count_one": "{{count}} участник",

@@ -148,9 +148,26 @@ Google does not: its OAuth clients require a `client_secret` for the code→toke
 - `requireAdmin` returns a boolean and sends the 403 itself. Callers must `return` when it returns `true`.
 - The global error handler (`app.ts`) maps a thrown `ZodError` to a `400` and hides any other unhandled error behind a generic translated message — route handlers shouldn't leak `err.message` to the client for anything that isn't already a deliberately user-facing, translated string.
 
+## Post search
+
+`GET /api/posts/search` (`services/postSearch.ts`, server feature
+`searchAllFamilies`) searches the families named by `groupIds`/`groupId`, or
+every family the caller belongs to. A post matches on its `content` or
+`milestoneTag`, on `typeData.title`/`destination`/`location`, or on a comment
+(`content`, or a check-in's `metadata.place`). Those three are separate
+queries, each AND-composed with `visiblePostsWhereFor()` and paged with the
+same `(createdAt, id)` keyset, then merged: on its own each can use an index,
+which one query with a mixed `OR` cannot. A post found only through a comment
+carries `searchMatch` (`commentId`, `excerpt`, `author`).
+
+The `search_trgm_indexes` migration adds `pg_trgm` GIN indexes on
+`Post.content`, `Post.milestoneTag` and `Comment.content`. It skips them, with
+a notice in the migration output, on a database where the extension cannot be
+enabled; search then works without the speed-up.
+
 ## Web search
 
-The web app's `/search?q=…&groupId=…` page searches one family through
+The web app's `/search?q=…&groupId=…` page searches one family, or all of them with `groupId=all`, through
 `searchPosts()` (`GET /api/posts/search`), with a 300 ms typing debounce and
 cursor pagination. Query and family changes replace the current URL so a
 search can be refreshed or shared without adding a history entry for each

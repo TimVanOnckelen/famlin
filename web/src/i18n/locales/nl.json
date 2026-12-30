@@ -601,7 +601,11 @@
     "photosHint": "Zoekt op wat er te zien is in de gekoppelde fotoalbums van je familie, zoals “strand” of “verjaardagstaart”.",
     "photosPrompt": "Beschrijf wat er op de foto staat om foto's in de gekoppelde albums van deze familie te vinden.",
     "photosNotSearchable": "Deze familie heeft geen gekoppelde fotoalbums om te doorzoeken.",
-    "photosEmpty": "Geen foto's gevonden voor “{{query}}”."
+    "photosEmpty": "Geen foto's gevonden voor “{{query}}”.",
+    "allFamilies": "Alle families",
+    "promptAll": "Typ een zoekterm om berichten in al je families te vinden.",
+    "matchedComment": "{{name}} reageerde: “{{excerpt}}”",
+    "wikiPages": "Wikipagina's"
   },
   "join": {
     "title": "Word lid van je familie",

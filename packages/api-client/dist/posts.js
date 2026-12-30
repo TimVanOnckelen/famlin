@@ -49,7 +49,10 @@ async function fetchOnThisDay(groupId) {
     return response.data.items;
 }
 async function searchPosts(params) {
-    const response = await client_1.api.get('/posts/search', { params });
+    const { groupIds, ...rest } = params;
+    const response = await client_1.api.get('/posts/search', {
+        params: { ...rest, ...(groupIds?.length ? { groupIds: groupIds.join(',') } : {}) },
+    });
     return response.data;
 }
 async function fetchFavorites(cursor) {

@@ -261,6 +261,11 @@ model Post {
 
   @@unique([authorId, idempotencyKey, groupId])
   @@index([groupId, createdAt])
+  // pg_trgm indexes behind post search (services/postSearch.ts). Created by
+  // the search_trgm_indexes migration, which skips them where the extension
+  // can't be enabled.
+  @@index([content(ops: raw("gin_trgm_ops"))], type: Gin, map: "Post_content_trgm_idx")
+  @@index([milestoneTag(ops: raw("gin_trgm_ops"))], type: Gin, map: "Post_milestoneTag_trgm_idx")
   @@index([crossPostId])
   @@index([circleId])
   @@index([authorId])
@@ -329,6 +334,7 @@ model Comment {
 
   @@index([postId, createdAt])
   @@index([parentId])
+  @@index([content(ops: raw("gin_trgm_ops"))], type: Gin, map: "Comment_content_trgm_idx")
   @@index([authorId])
 }
 

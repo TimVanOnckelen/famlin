@@ -28,6 +28,7 @@ import { uiStyle } from '@/constants/uiStyle'
 import { useCursorPagination } from '@/hooks/useCursorPagination'
 import { useServerFeatureSupport } from '@/hooks/useServerInfo'
 import {
+  fetchGroups,
   getGroupMediaAlbums,
   searchGroupPhotos,
   searchPosts,
@@ -55,6 +56,14 @@ export function SearchScreen() {
   const [tab, setTab] = useState<SearchTab>('posts')
   const debouncedQuery = useDebouncedValue(queryInput.trim())
 
+  // "All families" searches every family the member is in at once: only on a
+  // server that can (`searchAllFamilies`), and only with more than one family.
+  const allSupported = useServerFeatureSupport('searchAllFamilies') === 'supported'
+  const { data: groups } = useQuery({ queryKey: ['groups'], queryFn: fetchGroups, enabled: allSupported })
+  const allAvailable = allSupported && (groups?.length ?? 0) > 1
+  const [allFamilies, setAllFamilies] = useState(false)
+  const searchAll = allAvailable && allFamilies
+
   // Smart photo search (issue #421) searches the family's linked Immich
   // albums, so it's only offered when the server has it and the family has
   // at least one Immich album (same cache key as the composer's album list).
@@ -64,7 +73,8 @@ export function SearchScreen() {
     queryFn: () => getGroupMediaAlbums(groupId),
     enabled: photoSearchSupported,
   })
-  const photosAvailable = photoSearchSupported && !!mediaAlbums?.some((album) => album.provider === 'immich')
+  const photosAvailable =
+    photoSearchSupported && !searchAll && !!mediaAlbums?.some((album) => album.provider === 'immich')
   const activeTab: SearchTab = photosAvailable ? tab : 'posts'
 
   const {
@@ -72,8 +82,8 @@ export function SearchScreen() {
     items: results,
     onEndReached: onPostsEndReached,
   } = useCursorPagination({
-    queryKey: ['postSearch', groupId, debouncedQuery],
-    queryFn: (cursor) => searchPosts({ groupId, q: debouncedQuery, cursor }),
+    queryKey: ['postSearch', searchAll ? 'all' : groupId, debouncedQuery],
+    queryFn: (cursor) => searchPosts({ ...(searchAll ? {} : { groupId }), q: debouncedQuery, cursor }),
     enabled: activeTab === 'posts' && debouncedQuery.length > 0,
   })
 
@@ -140,7 +150,11 @@ export function SearchScreen() {
 
   return (
     <KeyboardAvoidingSafeAreaView style={styles.container}>
-      <ScreenHeader title={t('search.title', { group: groupName })} onBack={() => navigation.goBack()} centered />
+      <ScreenHeader
+        title={searchAll ? t('search.titleAll') : t('search.title', { group: groupName })}
+        onBack={() => navigation.goBack()}
+        centered
+      />
 
       <View style={styles.searchBarContainer}>
         <View style={styles.searchRow}>
@@ -155,6 +169,30 @@ export function SearchScreen() {
             returnKeyType="search"
           />
         </View>
+
+        {allAvailable && (
+          <View style={styles.tabChips}>
+            {[false, true].map((all) => {
+              const selected = searchAll === all
+              const label = all ? t('search.allFamilies') : groupName
+              if (styledChips)
+                return (
+                  <FilterChip key={String(all)} label={label} active={selected} onPress={() => setAllFamilies(all)} />
+                )
+              return (
+                <TouchableOpacity
+                  key={String(all)}
+                  style={[styles.chip, selected && styles.chipActive]}
+                  onPress={() => setAllFamilies(all)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                >
+                  <Text style={[styles.chipText, selected && styles.chipTextActive]}>{label}</Text>
+                </TouchableOpacity>
+              )
+            })}
+          </View>
+        )}
 
         {photosAvailable && (
           <View style={styles.tabChips}>
@@ -210,7 +248,22 @@ export function SearchScreen() {
           data={results}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
-          renderItem={({ item }) => <PostCard post={item} />}
+          renderItem={({ item }) => (
+            <View>
+              {item.searchMatch && (
+                <View style={styles.match}>
+                  <Icon name="message-square" size={14} color={colors.textMuted} />
+                  <Text style={styles.matchText} numberOfLines={2}>
+                    {t('search.matchedComment', {
+                      name: item.searchMatch.author.name,
+                      excerpt: item.searchMatch.excerpt,
+                    })}
+                  </Text>
+                </View>
+              )}
+              <PostCard post={item} />
+            </View>
+          )}
           onEndReached={onPostsEndReached}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
@@ -277,6 +330,19 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: colors.white,
+  },
+  match: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    paddingHorizontal: 6,
+    paddingBottom: 6,
+  },
+  matchText: {
+    flex: 1,
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: colors.textMuted,
   },
   list: {
     padding: 12,

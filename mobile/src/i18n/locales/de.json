@@ -170,7 +170,10 @@
     "photosEmptyTitle": "Keine Fotos passen zu \"{{query}}\"",
     "photosErrorTitle": "Fotosuche fehlgeschlagen",
     "photosErrorSubtitle": "Etwas ist schief gelaufen. Bitte versuchen Sie es gleich noch einmal.",
-    "photosUnavailable": "Diese Familie hat keine verknüpften Fotoalben zur Suche."
+    "photosUnavailable": "Diese Familie hat keine verknüpften Fotoalben zur Suche.",
+    "allFamilies": "Alle Familien",
+    "matchedComment": "{{name}} hat kommentiert: „{{excerpt}}“",
+    "titleAll": "Suchen"
   },
   "groupMembers": {
     "count_one": "{{count}} Mitglied",

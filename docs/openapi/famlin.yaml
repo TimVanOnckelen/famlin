@@ -842,7 +842,7 @@ paths:
                       `postIdempotency` (`idempotencyKey` on `POST
                       /api/posts`), `ntfyNotifications` (`GET
                       /api/notifications/ntfy`, `ntfyTopic` on `PATCH
-                      /api/auth/me`), `personalImmich` (`/api/personal-immich`
+                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `personalImmich` (`/api/personal-immich`
                       and `GET /api/uploads/{assetKey}/original`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
@@ -2032,13 +2032,30 @@ paths:
     get:
       operationId: searchPosts
       tags: [Posts]
-      summary: Search posts in a group
-      description: Case-insensitive match on `content` and `milestoneTag`, within one group.
+      summary: Search posts
+      description: |
+        Case-insensitive search, newest first. A post matches when the words
+        appear in its `content` or `milestoneTag`, in a title-like field of
+        its type data (a trip's title or destination, an album's or gift
+        list's title, an event's location), or in a comment on it (a trip
+        check-in's place included).
+
+        With `groupId` or `groupIds` the search covers those families; with
+        neither it covers every family you belong to. Naming a family you are
+        not a member of is a `403`. A post cross-posted to several of your
+        families is returned once.
+
+        Servers without the `searchAllFamilies` feature require `groupId`,
+        match `content` and `milestoneTag` only and never send `searchMatch`.
       parameters:
         - name: groupId
           in: query
-          required: true
           schema: { type: string }
+          description: Search one family.
+        - name: groupIds
+          in: query
+          schema: { type: string }
+          description: Comma-separated family ids to search (feature `searchAllFamilies`).
         - name: q
           in: query
           required: true
@@ -7973,6 +7990,22 @@ components:
             and trip check-in photos) once Immich has recognized faces on
             their mirrored copy.
         favoritedByMe: { type: boolean }
+        searchMatch:
+          type: object
+          description: |
+            Only in `GET /api/posts/search` results (feature
+            `searchAllFamilies`), and only when the post was found through a
+            comment rather than its own text: the newest matching comment.
+          properties:
+            commentId: { type: string }
+            excerpt:
+              type: string
+              description: Up to about 160 characters of the comment around the match.
+            author:
+              type: object
+              properties:
+                id: { type: string }
+                name: { type: string }
         sharedWithGroups:
           type: array
           items:

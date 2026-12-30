@@ -32,6 +32,7 @@ import {
   dropLeadingCrossPostSiblings,
   postInclude,
 } from '../services/posts.js'
+import { searchVisiblePosts } from '../services/postSearch.js'
 import { getOnThisDayPosts } from '../services/onThisDay.js'
 import { paginationArgs, paginate } from '../services/pagination.js'
 import { copyMediaAssetsToUploads, CrossPostAssetCopyError } from '../services/media/copyAsset.js'
@@ -172,48 +173,43 @@ export default async function postRoutes(fastify: FastifyInstance) {
 
   // Registered before /:id so "search"/"on-this-day" aren't swallowed by the
   // dynamic :id param route.
-  //
-  // Both endpoints below are scoped to a single groupId, and cross-post
-  // creation (POST / above) creates at most one Post row per distinct target
-  // group — so a given crossPostId can never appear twice within one group's
-  // results, and dedupeByCrossPostId is a defensive no-op here today (unlike
-  // GET / and GET /favorites, which span every group a member belongs to and
-  // genuinely need it). Kept anyway so a future change that lets either
-  // endpoint span multiple groups doesn't silently reopen the duplicate-post
-  // privacy leak GET / already guards against.
+  // Search spans the same set of families the feed does: `groupIds`
+  // (comma-separated), the legacy single `groupId`, or neither = every family
+  // the caller belongs to. The matching and paging live in
+  // services/postSearch.ts.
   fastify.get('/search', { preHandler: [fastify.authenticate] }, async (request, reply) => {
-    const { groupId, q, types, cursor, take } = searchPostsQuerySchema.parse(request.query)
+    const t = getT(request)
+    const { groupId, groupIds, q, types, cursor, take } = searchPostsQuerySchema.parse(request.query)
     const wantedTypes = parsePostTypes(types)
     if (wantedTypes === null) {
-      return reply.status(400).send({ error: getT(request)('errors.unknownPostType') })
+      return reply.status(400).send({ error: t('errors.unknownPostType') })
     }
 
-    if (await requireGroupMember(request, reply, groupId)) return
+    const requested = groupIds ? [...new Set(groupIds.split(',').filter(Boolean))] : groupId ? [groupId] : null
+    const memberGroupIds = await getUserGroupIds(request.user!.id)
+    if (requested && (requested.length === 0 || requested.some((id) => !memberGroupIds.includes(id)))) {
+      return reply.status(403).send({ error: t('errors.notGroupMember') })
+    }
+    const effectiveGroupIds = requested ?? memberGroupIds
+    if (effectiveGroupIds.length === 0) return { items: [], nextCursor: null }
 
-    // AND-composed rather than merged: visiblePostsWhere already uses OR for
-    // the circle clause, so spreading it next to this OR would silently
-    // replace one of them and turn search into a circle-privacy leak.
-    const posts = await prisma.post.findMany({
-      where: {
-        AND: [
-          await visiblePostsWhereFor([groupId], request.user!.id),
-          {
-            OR: [
-              { content: { contains: q, mode: 'insensitive' } },
-              { milestoneTag: { contains: q, mode: 'insensitive' } },
-            ],
-          },
-          ...(wantedTypes ? [{ type: { in: wantedTypes } }] : []),
-        ],
-      },
-      include: postInclude(request.user!.id),
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      ...paginationArgs({ cursor, take }),
+    const { posts, nextCursor, matches } = await searchVisiblePosts({
+      userId: request.user!.id,
+      groupIds: effectiveGroupIds,
+      q,
+      types: wantedTypes,
+      cursor,
+      take,
     })
-
-    const { items, nextCursor } = paginate(posts, take)
-    const deduped = dedupeByCrossPostId(items)
-    return { items: await shapePostsWithPeople(deduped, request.user!.id), nextCursor }
+    const shaped = await shapePostsWithPeople(posts, request.user!.id)
+    return {
+      // shapePostsWithPeople keeps the order of `posts`.
+      items: shaped.map((post, index) => {
+        const searchMatch = matches.get(posts[index].id)
+        return searchMatch ? { ...post, searchMatch } : post
+      }),
+      nextCursor,
+    }
   })
 
   fastify.get('/on-this-day', { preHandler: [fastify.authenticate] }, async (request, reply) => {
