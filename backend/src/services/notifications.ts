@@ -1,4 +1,5 @@
 import { prisma } from '../db.js'
+import { publishRealtime } from './realtime.js'
 import { getAllSettings } from './settings.js'
 import i18n from '../i18n/index.js'
 import { notificationChannels } from './notificationChannels/index.js'
@@ -258,6 +259,13 @@ async function notify(options: NotifyOptions) {
         throw error
       }
     }
+
+    // Tell open apps right away (GET /api/events): everyone whose
+    // notification list just changed, bundled updates included.
+    void publishRealtime(
+      recipients.map((r) => r.id),
+      { type, postId, storyId, chatConversationId, chatGroupId }
+    )
 
     // Channels run in parallel and each failure is trapped, so one broken
     // delivery mechanism never blocks the others. Bundled (updated-in-place)

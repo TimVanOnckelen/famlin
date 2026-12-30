@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.api = void 0;
 exports.setApiBaseUrl = setApiBaseUrl;
 exports.getCurrentServerUrl = getCurrentServerUrl;
+exports.getApiBaseUrl = getApiBaseUrl;
 exports.setMediaToken = setMediaToken;
 exports.getCurrentMediaToken = getCurrentMediaToken;
 exports.initApiBaseUrl = initApiBaseUrl;
@@ -29,6 +30,11 @@ function setApiBaseUrl(serverUrl) {
 }
 function getCurrentServerUrl() {
     return currentServerUrl;
+}
+// The `/api` root requests go to, for the few calls made outside axios
+// (the event stream in ./realtime).
+function getApiBaseUrl() {
+    return currentBaseUrl;
 }
 // A short-lived, narrow-scope token (separate from the main session token)
 // used only to authorize GETs under /uploads — cached in memory so

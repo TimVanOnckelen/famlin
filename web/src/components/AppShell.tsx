@@ -1,6 +1,7 @@
 import { type CSSProperties, ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNotificationLanguageSync } from '@/hooks/useNotificationLanguageSync'
+import { usePollInterval } from '@/hooks/useRealtime'
 import { useQuery } from '@tanstack/react-query'
 import {
   User,
@@ -90,19 +91,21 @@ export function AppShell({
   // Same ['chat-unread'] cache key + `enabled: !!onChat` convention the old
   // top header/BottomNav used — skipped on ChatPage itself, which doesn't
   // pass onChat since it IS chat.
+  // Slower while the live stream (useRealtime) reports changes as they happen.
+  const pollInterval = usePollInterval(30000)
   const serverInfo = useQuery({ queryKey: ['server-info'], queryFn: fetchServerInfo })
   const directMessagesSupported = serverFeatureSupport(serverInfo.data, 'directMessages') === 'supported'
   const capabilityResolved = serverInfo.isSuccess || serverInfo.isError
   const legacyUnreadQuery = useQuery({
     queryKey: ['chat-unread'],
     queryFn: fetchChatUnreadCounts,
-    refetchInterval: 30000,
+    refetchInterval: pollInterval,
     enabled: !!onChat && capabilityResolved && !directMessagesSupported,
   })
   const conversationUnreadQuery = useQuery({
     queryKey: ['chat-unread-conversations'],
     queryFn: fetchChatConversationUnreadCounts,
-    refetchInterval: 30000,
+    refetchInterval: pollInterval,
     enabled: !!onChat && directMessagesSupported,
   })
   const hasUnreadChat = directMessagesSupported
@@ -132,7 +135,7 @@ export function AppShell({
   const notificationCount = useQuery({
     queryKey: ['unread-count'],
     queryFn: fetchUnreadNotificationCount,
-    refetchInterval: 30000,
+    refetchInterval: pollInterval,
     enabled: showNotificationsNav,
   })
   const hasUnreadNotifications = (notificationCount.data ?? 0) > 0

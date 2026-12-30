@@ -855,7 +855,7 @@ paths:
                       `postIdempotency` (`idempotencyKey` on `POST
                       /api/posts`), `ntfyNotifications` (`GET
                       /api/notifications/ntfy`, `ntfyTopic` on `PATCH
-                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `personalImmich` (`/api/personal-immich`
+                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `realtimeEvents` (`GET /api/events`), `personalImmich` (`/api/personal-immich`
                       and `GET /api/uploads/{assetKey}/original`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
@@ -3686,6 +3686,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /api/events:
+    get:
+      operationId: streamEvents
+      tags: [Notifications]
+      summary: Live signals (Server-Sent Events)
+      description: |
+        A `text/event-stream` that stays open and tells an app that one of
+        your lists changed, so it can reload it at once instead of on its
+        next poll. Server feature `realtimeEvents`.
+
+        The stream starts with `event: ready`. After that every
+        `event: notification` carries a JSON `data` object naming what
+        happened: `type` is a notification type (`new_post`, `new_comment`,
+        `mention`, `new_like_post`, `new_chat_message`, `new_direct_message`,
+        `new_story`, ...), with `postId`, `storyId`, `chatConversationId` or
+        `chatGroupId` where they apply. A signal never contains content:
+        fetch what changed through the ordinary endpoints. You receive one
+        for exactly the events you get a notification for.
+
+        Lines starting with `:` are keep-alives. The server closes a stream
+        after 30 minutes; reconnect, as an `EventSource` does by itself.
+        Signals sent while you were disconnected are not replayed, so keep an
+        occasional poll. At most 8 streams per member are kept open: opening
+        another closes the oldest.
+
+        Send the session or API token in the `Authorization` header. The
+        browser `EventSource` API cannot do that; read the stream with
+        `fetch()` instead.
+      responses:
+        '200':
+          description: The event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+              example: |
+                event: ready
+                data: {}
+
+                event: notification
+                data: {"type":"new_comment","postId":"cmb1x0a2b0001"}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   /api/notifications:
     get:

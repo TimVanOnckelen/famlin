@@ -30,6 +30,7 @@ import { PhotosPage } from '@/pages/PhotosPage'
 import { ChatPage } from '@/pages/ChatPage'
 import { NotificationsPage } from '@/pages/NotificationsPage'
 import { SearchPage } from '@/pages/SearchPage'
+import { useRealtime } from '@/hooks/useRealtime'
 import { MembersPage } from '@/pages/MembersPage'
 import { FavoritesPage } from '@/pages/FavoritesPage'
 import { TripDetailPage } from '@/pages/TripDetailPage'
@@ -183,6 +184,7 @@ export default function App() {
 // the full PostDetailPage, unchanged from before this existed.
 function AppRoutes({ user }: { user: User }) {
   const { logout } = useAuthStore()
+  useRealtime()
   const nav = useAppNavigation()
   const wikiShell: WikiShellProps = {
     user,

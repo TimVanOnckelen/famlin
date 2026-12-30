@@ -1,6 +1,7 @@
 import axios from 'axios';
 export declare function setApiBaseUrl(serverUrl: string): void;
 export declare function getCurrentServerUrl(): string | null;
+export declare function getApiBaseUrl(): string | null;
 export declare function setMediaToken(token: string | null): void;
 export declare function getCurrentMediaToken(): string | null;
 export declare function initApiBaseUrl(): Promise<void>;

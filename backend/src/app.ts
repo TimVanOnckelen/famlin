@@ -56,6 +56,8 @@ import apiTokenRoutes from './routes/api-tokens.js'
 import mcpRoutes from './routes/mcp.js'
 import calendarRoutes from './routes/calendar.js'
 import notificationRoutes from './routes/notifications.js'
+import eventRoutes from './routes/events.js'
+import { closeAllRealtimeStreams } from './services/realtime.js'
 import uploadRoutes from './routes/uploads.js'
 import immichRoutes from './routes/immich.js'
 import mediaRoutes from './routes/media.js'
@@ -466,6 +468,10 @@ export async function buildApp() {
   await fastify.register(mcpRoutes, { prefix: '/api/mcp' })
   await fastify.register(calendarRoutes, { prefix: '/api/calendar' })
   await fastify.register(notificationRoutes, { prefix: '/api/notifications' })
+  await fastify.register(eventRoutes, { prefix: '/api/events' })
+  // Open event streams never finish on their own, so close() would wait for
+  // them until the shutdown timeout.
+  fastify.addHook('preClose', async () => closeAllRealtimeStreams())
   await fastify.register(uploadRoutes, { prefix: '/api/uploads' })
   await fastify.register(immichRoutes, { prefix: '/api/immich' })
   await fastify.register(mediaRoutes, { prefix: '/api/media' })

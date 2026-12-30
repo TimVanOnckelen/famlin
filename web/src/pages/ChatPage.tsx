@@ -1,3 +1,4 @@
+import { usePollInterval } from '@/hooks/useRealtime'
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -127,10 +128,13 @@ function LegacyChatPage({
   const activeGroupId = selectedGroupId ?? (chatGroups.length > 0 ? chatGroups[0].id : null)
   const activeGroup = chatGroups.find((group) => group.id === activeGroupId) ?? null
 
+  // Slower while the live stream (useRealtime) reports new messages itself.
+  const unreadPollInterval = usePollInterval(30000)
+  const messagePollInterval = usePollInterval(pageActive ? 6000 : false)
   const unreadQuery = useQuery({
     queryKey: ['chat-unread'],
     queryFn: fetchChatUnreadCounts,
-    refetchInterval: 30000,
+    refetchInterval: unreadPollInterval,
   })
   const unreadByGroup = unreadQuery.data ?? {}
 
@@ -148,7 +152,7 @@ function LegacyChatPage({
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: !!activeGroupId,
     // A visible but unfocused browser window should not consume messages as read.
-    refetchInterval: pageActive ? 6000 : false,
+    refetchInterval: messagePollInterval,
   })
 
   // Pages come back newest-first (per page, and page-over-page); reverse the

@@ -15,6 +15,7 @@ import { runUpdateCheck } from './services/updateCheck.js'
 import { runThemeCatalogCheck } from './services/themeCatalogs/index.js'
 import { startMediaMirrorRun } from './services/mediaMirror.js'
 import { pruneWebhookDeliveries, startWebhookWorker } from './services/webhooks/queue.js'
+import { startRealtimeListener } from './services/realtime.js'
 import { runUploadScopeBackfill } from './services/uploadScopeBackfill.js'
 
 // Just under docker-compose.yml's stop_grace_period (30s).
@@ -182,6 +183,10 @@ async function start() {
   // buildApp(), so tests drive the worker explicitly.
   const stopWebhookWorker = startWebhookWorker(fastify.log)
 
+  // Live signals (GET /api/events) raised by another container sharing this
+  // database reach the streams held here through Postgres LISTEN/NOTIFY.
+  const stopRealtimeListener = startRealtimeListener(fastify.log)
+
   // Every 10 minutes: the opt-in Famlin -> Immich upload mirror (issue #420,
   // services/mediaMirror.ts). A run with nothing configured is a single
   // query.
@@ -224,6 +229,7 @@ async function start() {
     ])
       task.stop()
     stopWebhookWorker()
+    stopRealtimeListener()
     try {
       await fastify.close()
       await Promise.all([prisma.$disconnect(), storagePrisma.$disconnect()])

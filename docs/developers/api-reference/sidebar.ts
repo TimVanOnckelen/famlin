@@ -838,6 +838,12 @@ const sidebar: SidebarsConfig = {
       items: [
         {
           type: "doc",
+          id: "api-reference/stream-events",
+          label: "Live signals (Server-Sent Events)",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "api-reference/list-notifications",
           label: "List your notifications",
           className: "api-method get",
