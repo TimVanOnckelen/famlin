@@ -69,6 +69,8 @@ export interface ServerSettings {
   localMediaPath: string
   // AI assistants may connect over MCP (routes/mcp.ts, issue #665).
   mcpEnabled: boolean
+  // ...and may then also comment, react, vote, answer events and post.
+  mcpWriteEnabled: boolean
   // Daily GitHub release check behind the admin "update available" notice
   // (services/updateCheck.ts). Nothing about the instance is sent.
   updateCheckEnabled: boolean
@@ -152,6 +154,7 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'immichPersonalSsoEnabled',
   'localMediaPath',
   'mcpEnabled',
+  'mcpWriteEnabled',
   'updateCheckEnabled',
   'backupIncludeMedia',
   'backupEnabled',
@@ -218,7 +221,8 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
     key === 'ntfyEnabled' ||
     key === 'immichPersonalEnabled' ||
     key === 'immichPersonalSsoEnabled' ||
-    key === 'mcpEnabled'
+    key === 'mcpEnabled' ||
+    key === 'mcpWriteEnabled'
   ) {
     return value === 'true'
   }
@@ -297,6 +301,7 @@ async function loadAllSettings(): Promise<ServerSettings> {
     immichPersonalSsoEnabled: parseValue('immichPersonalSsoEnabled', map.get('immichPersonalSsoEnabled') || 'false'),
     localMediaPath: parseValue('localMediaPath', map.get('localMediaPath') || ''),
     mcpEnabled: parseValue('mcpEnabled', map.get('mcpEnabled') || 'false'),
+    mcpWriteEnabled: parseValue('mcpWriteEnabled', map.get('mcpWriteEnabled') || 'false'),
     updateCheckEnabled: parseValue('updateCheckEnabled', map.get('updateCheckEnabled') ?? 'true'),
     backupIncludeMedia: parseValue('backupIncludeMedia', map.get('backupIncludeMedia') ?? 'true'),
     backupEnabled: parseValue('backupEnabled', map.get('backupEnabled') || 'false'),

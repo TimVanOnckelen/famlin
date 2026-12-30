@@ -233,6 +233,13 @@ export function ServerSettingsPage() {
                   checked={form.mcpEnabled}
                   onCheckedChange={(checked) => updateField('mcpEnabled', checked)}
                 />
+                <SettingToggle
+                  title={t('serverSettings.mcpWriteEnabled')}
+                  hint={t('serverSettings.mcpWriteEnabledHint')}
+                  checked={form.mcpWriteEnabled}
+                  disabled={!form.mcpEnabled}
+                  onCheckedChange={(checked) => updateField('mcpWriteEnabled', checked)}
+                />
                 {form.mcpEnabled && (
                   <p className="hint">
                     {t('serverSettings.mcpAddress')} <code>{`${window.location.origin}/api/mcp`}</code>

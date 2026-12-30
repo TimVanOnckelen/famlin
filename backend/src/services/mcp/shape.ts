@@ -217,7 +217,7 @@ export function shapePostForMcp(post: RestPost, publicUrl: string, { full = fals
   }
 }
 
-function shapeComment(comment: RestComment) {
+export function shapeComment(comment: RestComment) {
   return {
     id: comment.id,
     author: person(comment.author),

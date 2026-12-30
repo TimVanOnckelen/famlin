@@ -484,6 +484,8 @@
     "mcpDesc": "Permite que os membros liguem um assistente de IA, como o Claude, através de MCP.",
     "mcpEnabled": "Permitir assistentes de IA",
     "mcpEnabledHint": "Desativado por predefinição. Um membro liga-se com o seu próprio token de API e o assistente pode ler as publicações, os comentários e as fotos que esse membro vê, mas não listas de presentes, conversas nem mensagens privadas. Esse conteúdo é então enviado à empresa por trás do assistente.",
+    "mcpWriteEnabled": "Permitir que os assistentes publiquem e reajam",
+    "mcpWriteEnabledHint": "Desativado por predefinição, e só funciona enquanto os assistentes estiverem permitidos. O assistente de um membro pode então comentar, reagir, votar em sondagens, responder a eventos, guardar favoritos e publicar textos, sondagens e eventos em nome desse membro. Precisa de um token de API que não seja só de leitura, e as publicações e os comentários que um assistente escreve ficam identificados com o nome público desse token. Não pode carregar fotos, nem editar ou eliminar nada.",
     "mcpAddress": "Endereço a indicar ao assistente:",
     "push": "Notificações push",
     "pushEnabled": "Ativar notificações push",

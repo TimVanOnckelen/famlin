@@ -1,16 +1,19 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { FastifyInstance } from 'fastify'
 import { randomUUID } from 'crypto'
 import fs from 'fs/promises'
 import path from 'path'
 import sharp from 'sharp'
-import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import { Client, InMemoryTransport, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import type { FastifyRequest } from 'fastify'
 import { buildApp } from '../src/app.js'
 import { uploadsDir } from '../src/config.js'
 import { prisma } from '../src/db.js'
 import { createUserToken } from '../src/plugins/auth.js'
 import { generateApiToken } from '../src/services/apiTokens.js'
+import { createRestClient, type RestClient } from '../src/services/mcp/api.js'
 import { MCP_POST_TYPES } from '../src/services/mcp/shape.js'
+import { buildMcpServer } from '../src/services/mcp/tools.js'
 import { listPostTypeHandlers } from '../src/services/postTypes/registry.js'
 import { updateSettings } from '../src/services/settings.js'
 
@@ -32,7 +35,10 @@ const photo = `/uploads/${randomUUID()}.jpg`
 const commentPhoto = `/uploads/${randomUUID()}.jpg`
 const giftPhoto = `/uploads/${randomUUID()}.jpg`
 
-async function makeToken(userId: string, data: { readOnly?: boolean; adminAccess?: boolean } = {}) {
+async function makeToken(
+  userId: string,
+  data: { readOnly?: boolean; adminAccess?: boolean; publicName?: string } = {}
+) {
   const { token, tokenHash, tokenPreview } = generateApiToken()
   await prisma.apiToken.create({ data: { userId, name: 'assistant', tokenHash, tokenPreview, ...data } })
   return token
@@ -51,8 +57,8 @@ function rpc(bearer: string | undefined, body: unknown, on = app, language?: str
   })
 }
 
-async function call(name: string, args: Record<string, unknown> = {}, bearer = token) {
-  const res = await rpc(bearer, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } })
+async function call(name: string, args: Record<string, unknown> = {}, bearer = token, on = app) {
+  const res = await rpc(bearer, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, on)
   expect(res.statusCode).toBe(200)
   const result = res.json().result as {
     isError?: boolean
@@ -682,6 +688,733 @@ describe('view_photo', () => {
     ]) {
       expect((await call('view_photo', { post_id: familyPost.id, url })).isError, url).toBe(true)
     }
+  })
+})
+
+const WRITE_TOOLS = ['add_comment', 'create_post', 'rsvp_event', 'set_favorite', 'set_reaction', 'vote_poll']
+
+describe('write tools', () => {
+  // Write tools have a small budget per member, so every test gets a server
+  // of its own.
+  let server: FastifyInstance
+  let poll: { id: string }
+  let event: { id: string }
+  let comment: { id: string }
+  let giftComment: { id: string }
+  let otherComment: { id: string }
+
+  const act = (name: string, args: Record<string, unknown>, bearer = token) => call(name, args, bearer, server)
+  const write = async (name: string, args: Record<string, unknown>, bearer = token) => {
+    const result = await act(name, args, bearer)
+    expect(result.isError, result.raw).toBeFalsy()
+    return JSON.parse(result.content[0].text!)
+  }
+  const refused = async (name: string, args: Record<string, unknown>, bearer = token) => {
+    const result = await act(name, args, bearer)
+    expect(result.isError, result.raw).toBe(true)
+    return result.content[0].text!
+  }
+  const toolNames = async (bearer = token, on = server) => {
+    const res = await rpc(bearer, { jsonrpc: '2.0', id: 1, method: 'tools/list' }, on)
+    return (res.json().result.tools as { name: string }[]).map((t) => t.name)
+  }
+  const instructions = async (bearer = token) => {
+    const res = await rpc(
+      bearer,
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } },
+      },
+      server
+    )
+    return res.json().result.instructions as string
+  }
+  // Every row a write tool could leave behind.
+  const rows = async () =>
+    (
+      await Promise.all([
+        prisma.post.count(),
+        prisma.comment.count(),
+        prisma.like.count(),
+        prisma.favorite.count(),
+        prisma.postInteraction.count(),
+      ])
+    ).join()
+
+  beforeAll(async () => {
+    const add = (extra: object) =>
+      prisma.post.create({ data: { groupId: FAMILY, authorId: bram.id, content: 'plans', ...extra } as never })
+    poll = await add({
+      type: 'POLL',
+      typeData: {
+        options: [
+          { id: 'a', text: 'Soup' },
+          { id: 'b', text: 'Pie' },
+        ],
+        closesAt: null,
+      },
+    })
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString()
+    event = await add({
+      type: 'EVENT',
+      typeData: { startsAt: tomorrow, endsAt: null, location: null, rsvpDeadline: null },
+    })
+    comment = await prisma.comment.create({ data: { postId: poll.id, authorId: bram.id, content: 'hungry' } })
+    giftComment = await prisma.comment.findFirstOrThrow({ where: { postId: giftPost.id } })
+    otherComment = await prisma.comment.create({ data: { postId: otherPost.id, authorId: bram.id, content: 'far' } })
+  })
+
+  beforeEach(async () => {
+    await updateSettings({ mcpWriteEnabled: true })
+    server = await buildApp()
+  })
+
+  afterEach(async () => {
+    await server.close()
+    await updateSettings({ mcpWriteEnabled: false })
+  })
+
+  describe('who gets them', () => {
+    it('nobody until an admin turns them on, and then they do not exist', async () => {
+      await updateSettings({ mcpWriteEnabled: false })
+      expect((await toolNames()).filter((name) => WRITE_TOOLS.includes(name))).toEqual([])
+      expect(await instructions()).not.toContain('create posts')
+
+      const before = await rows()
+      const res = await rpc(
+        token,
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'set_favorite', arguments: { post_id: familyPost.id, favorite: true } },
+        },
+        server
+      )
+      expect(JSON.stringify(res.json())).toMatch(/not found/i)
+      expect(await rows()).toBe(before)
+    })
+
+    it('is off on a new server', async () => {
+      await prisma.setting.deleteMany({ where: { key: 'mcpWriteEnabled' } })
+      const { __resetSettingsCacheForTests, getAllSettings } = await import('../src/services/settings.js')
+      __resetSettingsCacheForTests()
+      expect((await getAllSettings()).mcpWriteEnabled).toBe(false)
+    })
+
+    it('a token that may write, with instructions on when to', async () => {
+      const res = await rpc(token, { jsonrpc: '2.0', id: 1, method: 'tools/list' }, server)
+      const tools = (res.json().result.tools as { name: string; annotations: Record<string, boolean> }[]).filter((t) =>
+        WRITE_TOOLS.includes(t.name)
+      )
+      expect(tools.map((t) => t.name).sort()).toEqual(WRITE_TOOLS)
+      for (const tool of tools) {
+        expect(tool.annotations, tool.name).toMatchObject({
+          readOnlyHint: false,
+          destructiveHint: false,
+          openWorldHint: false,
+          idempotentHint: !['add_comment', 'create_post'].includes(tool.name),
+        })
+      }
+      expect(await instructions()).toContain('only when the member asks for it in this conversation')
+    })
+
+    it('not a read-only token', async () => {
+      const readOnly = await makeToken(anna.id, { readOnly: true })
+      expect((await toolNames(readOnly)).filter((name) => WRITE_TOOLS.includes(name))).toEqual([])
+      expect(await instructions(readOnly)).not.toContain('create posts')
+    })
+
+    it('a read-only token is refused by the REST API too, were it ever given the tools', async () => {
+      const readOnly = await makeToken(anna.id, { readOnly: true })
+      const request = {
+        server,
+        ip: '127.0.0.1',
+        headers: { authorization: `Bearer ${readOnly}` },
+      } as unknown as FastifyRequest
+      const mcp = buildMcpServer({
+        api: createRestClient(request),
+        userId: anna.id,
+        publicUrl: '',
+        log: server.log,
+        writeLimits: { change: async () => {}, post: async () => {} },
+      })
+      const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
+      const client = new Client({ name: 'test', version: '1.0.0' })
+      await Promise.all([mcp.connect(serverSide), client.connect(clientSide)])
+      const before = await rows()
+      try {
+        const attempts: [string, Record<string, unknown>][] = [
+          ['add_comment', { post_id: familyPost.id, text: 'no' }],
+          ['set_reaction', { post_id: familyPost.id, reaction: 'LOVE' }],
+          ['vote_poll', { post_id: poll.id, option_id: 'a' }],
+          ['rsvp_event', { post_id: event.id, answer: 'yes' }],
+          ['set_favorite', { post_id: familyPost.id, favorite: true }],
+          ['create_post', { family_id: FAMILY, text: 'no' }],
+        ]
+        for (const [name, args] of attempts) {
+          const result = await client.callTool({ name, arguments: args })
+          expect(result.isError, name).toBe(true)
+          expect(JSON.stringify(result.content), name).toContain('This API token is read-only')
+        }
+      } finally {
+        await client.close()
+      }
+      expect(await rows()).toBe(before)
+    })
+
+    it('nobody on a READ_ONLY demo server', async () => {
+      process.env.READ_ONLY = 'true'
+      const demo = await buildApp()
+      try {
+        const names = await toolNames(token, demo)
+        expect(names).toContain('list_posts')
+        expect(names.filter((name) => WRITE_TOOLS.includes(name))).toEqual([])
+      } finally {
+        await demo.close()
+      }
+    })
+
+    it('only so many changes a minute', async () => {
+      for (let i = 0; i < 20; i++) await write('set_favorite', { post_id: familyPost.id, favorite: false })
+      expect(await refused('set_favorite', { post_id: familyPost.id, favorite: false })).toContain('Too many changes')
+      // Reading goes on, and so does another member.
+      expect((await act('get_post', { post_id: familyPost.id })).isError).toBeFalsy()
+      await write('set_favorite', { post_id: familyPost.id, favorite: false }, await makeToken(bram.id))
+    })
+  })
+
+  describe('what they do', () => {
+    it('comments and replies, labelled as sent through an integration', async () => {
+      const named = await makeToken(anna.id, { publicName: 'Kitchen helper' })
+      const first = await write('add_comment', { post_id: poll.id, text: '  count me in  ' }, named)
+      expect(first.comment).toMatchObject({
+        author: { name: 'Anna' },
+        text: 'count me in',
+        postedByIntegration: { name: 'Kitchen helper' },
+      })
+      expect(first.audience).toMatchObject({ family: { id: FAMILY }, circleOnly: false })
+      expect(first.replyTo).toBeUndefined()
+
+      const reply = await write('add_comment', { post_id: poll.id, text: 'me too', reply_to: comment.id })
+      expect(reply.replyTo).toBe(comment.id)
+      expect(reply.comment.postedByIntegration).toEqual({ name: null })
+      const stored = await prisma.comment.findUniqueOrThrow({ where: { id: reply.comment.id } })
+      expect(stored).toMatchObject({ postId: poll.id, parentId: comment.id, authorId: anna.id, viaIntegration: true })
+
+      // A reply to a reply joins the same thread.
+      const deeper = await write('add_comment', { post_id: poll.id, text: 'and me', reply_to: reply.comment.id })
+      expect(deeper.replyTo).toBe(comment.id)
+    })
+
+    it('takes text only', async () => {
+      const before = await rows()
+      for (const extra of [{ attachmentUrls: [photo] }, { assetUrl: photo }, { mentionedUserIds: [bram.id] }]) {
+        await refused('add_comment', { post_id: familyPost.id, text: 'hi', ...extra })
+      }
+      await refused('add_comment', { post_id: familyPost.id, text: '   ' })
+      expect(await rows()).toBe(before)
+    })
+
+    it('sets a reaction, however often it is asked', async () => {
+      const mine = () => prisma.like.findMany({ where: { postId: familyPost.id, userId: anna.id } })
+      const set = async (reaction: string) =>
+        (await write('set_reaction', { post_id: familyPost.id, reaction })).post.myReaction
+
+      expect(await set('LOVE')).toBe('LOVE')
+      expect(await set('LOVE')).toBe('LOVE')
+      expect(await mine()).toMatchObject([{ type: 'LOVE' }])
+      expect(await set('WOW')).toBe('WOW')
+      expect(await mine()).toMatchObject([{ type: 'WOW' }])
+      expect(await set('none')).toBeNull()
+      expect(await set('none')).toBeNull()
+      expect(await mine()).toEqual([])
+      await refused('set_reaction', { post_id: familyPost.id, reaction: 'ANGRY' })
+    })
+
+    it('sets a reaction on a comment the same way', async () => {
+      const mine = () => prisma.like.findMany({ where: { commentId: comment.id, userId: anna.id } })
+      const set = async (reaction: string) =>
+        (await write('set_reaction', { post_id: poll.id, comment_id: comment.id, reaction })).comment
+
+      expect(await set('HAHA')).toMatchObject({ id: comment.id, myReaction: 'HAHA', reactions: { HAHA: 1 } })
+      expect((await set('HAHA')).myReaction).toBe('HAHA')
+      expect(await mine()).toMatchObject([{ type: 'HAHA' }])
+      expect((await set('none')).myReaction).toBeNull()
+      expect((await set('none')).myReaction).toBeNull()
+      expect(await mine()).toEqual([])
+      // The post itself was never reacted to.
+      expect(await prisma.like.count({ where: { postId: poll.id } })).toBe(0)
+    })
+
+    it('finds the reaction left on another copy of a cross-post', async () => {
+      const crossPostId = randomUUID()
+      const copy = (groupId: string) =>
+        prisma.post.create({ data: { groupId, authorId: bram.id, content: 'both', crossPostId } })
+      const [here, there] = [await copy(FAMILY), await copy(OTHER)]
+      const both = await makeToken(bram.id)
+      await prisma.like.create({ data: { postId: there.id, userId: bram.id, type: 'CARE' } })
+
+      const same = await write('set_reaction', { post_id: here.id, reaction: 'CARE' }, both)
+      expect(same.post.myReaction).toBe('CARE')
+      expect(await prisma.like.count({ where: { userId: bram.id, postId: { in: [here.id, there.id] } } })).toBe(1)
+      const none = await write('set_reaction', { post_id: here.id, reaction: 'none' }, both)
+      expect(none.post.myReaction).toBeNull()
+      expect(await prisma.like.count({ where: { userId: bram.id, postId: { in: [here.id, there.id] } } })).toBe(0)
+    })
+
+    it('votes in a poll, however often it is asked', async () => {
+      const vote = async (option_id: string) => (await write('vote_poll', { post_id: poll.id, option_id })).post.poll
+
+      expect(await vote('a')).toMatchObject({ myVoteOptionId: 'a', totalVotes: 1 })
+      expect(await vote('a')).toMatchObject({ myVoteOptionId: 'a', totalVotes: 1 })
+      expect(await vote('b')).toMatchObject({ myVoteOptionId: 'b', totalVotes: 1 })
+      expect(await vote('none')).toMatchObject({ myVoteOptionId: null, totalVotes: 0 })
+      expect(await vote('none')).toMatchObject({ myVoteOptionId: null, totalVotes: 0 })
+
+      expect(await refused('vote_poll', { post_id: poll.id, option_id: 'z' })).toContain('no such option')
+      expect(await refused('vote_poll', { post_id: event.id, option_id: 'a' })).toBe('This post is not a poll')
+      expect(await prisma.postInteraction.count({ where: { userId: anna.id } })).toBe(0)
+    })
+
+    it('refuses a vote in a closed poll, unless it is the vote that is there', async () => {
+      const closed = await prisma.post.create({
+        data: {
+          groupId: FAMILY,
+          authorId: bram.id,
+          type: 'POLL',
+          content: 'over',
+          typeData: {
+            options: [
+              { id: 'a', text: 'A' },
+              { id: 'b', text: 'B' },
+            ],
+            closesAt: '2020-01-01T00:00:00.000Z',
+          },
+        },
+      })
+      await prisma.postInteraction.create({
+        data: { postId: closed.id, userId: anna.id, key: 'vote', value: { optionId: 'a' } },
+      })
+      expect((await write('vote_poll', { post_id: closed.id, option_id: 'a' })).post.poll.myVoteOptionId).toBe('a')
+      expect(await refused('vote_poll', { post_id: closed.id, option_id: 'b' })).toBe('This poll is closed')
+      await prisma.post.delete({ where: { id: closed.id } })
+    })
+
+    it('answers an event, however often it is asked', async () => {
+      const answer = async (value: string) =>
+        (await write('rsvp_event', { post_id: event.id, answer: value })).post.event
+
+      expect(await answer('yes')).toMatchObject({ myRsvp: 'yes', responses: { yes: ['Anna'] } })
+      expect(await answer('yes')).toMatchObject({ myRsvp: 'yes' })
+      expect(await answer('maybe')).toMatchObject({ myRsvp: 'maybe', responses: { yes: [], maybe: ['Anna'] } })
+      expect(await answer('none')).toMatchObject({ myRsvp: null })
+      expect(await answer('none')).toMatchObject({ myRsvp: null })
+
+      expect(await refused('rsvp_event', { post_id: poll.id, answer: 'yes' })).toBe('This post is not an event')
+      expect(await prisma.postInteraction.count({ where: { userId: anna.id } })).toBe(0)
+    })
+
+    it('refuses an answer to a closed event, unless it changes nothing', async () => {
+      const closed = () =>
+        prisma.post.create({
+          data: {
+            groupId: FAMILY,
+            authorId: bram.id,
+            type: 'EVENT',
+            content: 'over',
+            typeData: { startsAt: '2020-01-01T00:00:00.000Z', endsAt: null, location: null, rsvpDeadline: null },
+          },
+        })
+      const [answered, unanswered] = [await closed(), await closed()]
+      await prisma.postInteraction.create({
+        data: { postId: answered.id, userId: anna.id, key: 'rsvp', value: 'yes' },
+      })
+      const before = await rows()
+      expect((await write('rsvp_event', { post_id: answered.id, answer: 'yes' })).post.event.myRsvp).toBe('yes')
+      expect((await write('rsvp_event', { post_id: unanswered.id, answer: 'none' })).post.event.myRsvp).toBeNull()
+      for (const [post, answer] of [
+        [answered, 'maybe'],
+        [answered, 'none'],
+        [unanswered, 'yes'],
+      ] as const) {
+        expect(await refused('rsvp_event', { post_id: post.id, answer })).toBe('RSVPs for this event are closed')
+      }
+      expect(await rows()).toBe(before)
+      await prisma.post.deleteMany({ where: { id: { in: [answered.id, unanswered.id] } } })
+    })
+
+    it('sets a favorite, however often it is asked', async () => {
+      const set = async (favorite: boolean) =>
+        (await write('set_favorite', { post_id: familyPost.id, favorite })).post.favorite
+      const stored = () => prisma.favorite.count({ where: { postId: familyPost.id, userId: anna.id } })
+
+      expect(await set(true)).toBe(true)
+      expect(await set(true)).toBe(true)
+      expect(await stored()).toBe(1)
+      expect(await set(false)).toBe(false)
+      expect(await set(false)).toBe(false)
+      expect(await stored()).toBe(0)
+    })
+
+    it('works on a post of a circle the member is in, and not on one of another circle', async () => {
+      const added = await write('add_comment', { post_id: circlePost.id, text: 'for us' })
+      expect(added.audience).toMatchObject({ circleOnly: true, circle: 'Grandparents' })
+      expect((await write('set_reaction', { post_id: circlePost.id, reaction: 'CARE' })).post.myReaction).toBe('CARE')
+      expect((await write('set_favorite', { post_id: circlePost.id, favorite: true })).post.favorite).toBe(true)
+      await write('set_reaction', { post_id: circlePost.id, reaction: 'none' })
+      await write('set_favorite', { post_id: circlePost.id, favorite: false })
+
+      const before = await rows()
+      const missing = await act('set_reaction', { post_id: 'nope', reaction: 'LIKE' })
+      expect((await act('set_reaction', { post_id: hiddenPost.id, reaction: 'LIKE' })).raw).toBe(missing.raw)
+      expect((await act('set_reaction', { post_id: otherPost.id, reaction: 'LIKE' })).isError).toBe(true)
+      expect(await rows()).toBe(before)
+    })
+  })
+
+  describe('create_post', () => {
+    it('posts an update to one whole family', async () => {
+      const { post } = await write('create_post', { family_id: FAMILY, text: 'Dinner at six' })
+      expect(post).toMatchObject({
+        type: 'UPDATE',
+        author: { name: 'Anna' },
+        text: 'Dinner at six',
+        audience: { family: { id: FAMILY }, circleOnly: false },
+        postedByIntegration: { name: null },
+        media: [],
+      })
+      expect(post.sharedWithFamilies).toBeUndefined()
+      const stored = await prisma.post.findUniqueOrThrow({ where: { id: post.id } })
+      expect(stored).toMatchObject({
+        groupId: FAMILY,
+        authorId: anna.id,
+        circleId: null,
+        crossPostId: null,
+        viaIntegration: true,
+        uploadedAssetUrls: [],
+      })
+    })
+
+    it('posts a poll and an event', async () => {
+      const { post: poll } = await write('create_post', {
+        family_id: FAMILY,
+        type: 'POLL',
+        text: 'Soup or pie?',
+        poll: { options: ['Soup', 'Pie'], closes_at: '2099-01-01T12:00:00+01:00' },
+      })
+      expect(poll.poll).toMatchObject({
+        closed: false,
+        closesAt: '2099-01-01T11:00:00.000Z',
+        options: [{ text: 'Soup' }, { text: 'Pie' }],
+      })
+      // The ids it returns are the ones to vote with.
+      const voted = await write('vote_poll', { post_id: poll.id, option_id: poll.poll.options[1].id })
+      expect(voted.post.poll.options[1].voters).toEqual(['Anna'])
+
+      const { post: event } = await write('create_post', {
+        family_id: FAMILY,
+        type: 'EVENT',
+        text: 'Birthday',
+        event: { starts_at: '2099-06-01T15:00:00+02:00', location: 'Garden' },
+      })
+      expect(event).toMatchObject({
+        type: 'EVENT',
+        text: 'Birthday',
+        event: { startsAt: '2099-06-01T13:00:00.000Z', location: 'Garden', closed: false, myRsvp: null },
+      })
+    })
+
+    it('wants the details that go with the type, and no others', async () => {
+      const before = await rows()
+      const poll = { options: ['a', 'b'] }
+      const event = { starts_at: '2099-06-01T15:00:00Z' }
+      for (const args of [
+        { type: 'POLL', text: 'q' },
+        { type: 'EVENT', text: 'q' },
+        { type: 'UPDATE', text: 'q', poll },
+        { type: 'POLL', text: 'q', poll, event },
+        { type: 'EVENT', text: 'q', poll },
+        { type: 'POLL', text: 'q', poll: { options: ['only one'] } },
+        { type: 'EVENT', text: 'q', event: { starts_at: 'tomorrow' } },
+        { type: 'EVENT', text: 'q', event: { ...event, ends_at: '2099-05-01T15:00:00Z' } },
+      ]) {
+        await refused('create_post', { family_id: FAMILY, ...args })
+      }
+      expect(await rows()).toBe(before)
+    })
+
+    it('has no way to reach a circle, several families, photos or another type', async () => {
+      const before = await rows()
+      const circle = await prisma.circle.findFirstOrThrow({ where: { name: 'Grandparents' } })
+      for (const extra of [
+        { circle_id: circle.id },
+        { circleId: circle.id },
+        { groupIds: [FAMILY] },
+        { family_ids: [FAMILY] },
+        { uploadedAssetUrls: [photo] },
+        { media: [photo] },
+        { type: 'MILESTONE' },
+        { type: 'TRIP' },
+        { type: 'ALBUM' },
+        { type: 'GIFT_LIST' },
+      ]) {
+        await refused('create_post', { family_id: FAMILY, text: 'hi', ...extra })
+      }
+      expect(await rows()).toBe(before)
+    })
+
+    it('refuses a family the member is not in, like one that does not exist', async () => {
+      const before = await rows()
+      const other = await refused('create_post', { family_id: OTHER, text: 'hi' })
+      expect(await refused('create_post', { family_id: 'nope', text: 'hi' })).toBe(other)
+      expect(await rows()).toBe(before)
+    })
+
+    it('refuses a type the family does not allow', async () => {
+      await prisma.group.create({
+        data: {
+          id: 'mcp-strict',
+          name: 'Strict',
+          allowedPostTypes: ['UPDATE', 'EVENT'],
+          members: { create: { userId: anna.id } },
+        },
+      })
+      const args = { family_id: 'mcp-strict', type: 'POLL', text: 'q', poll: { options: ['a', 'b'] } }
+      expect(await refused('create_post', args)).toBe('This post type is not allowed in this group')
+      expect(await prisma.post.count({ where: { groupId: 'mcp-strict' } })).toBe(0)
+      await write('create_post', { family_id: 'mcp-strict', text: 'fine' })
+      await prisma.group.delete({ where: { id: 'mcp-strict' } })
+    })
+
+    it('posts once when a call is repeated with its idempotency key', async () => {
+      const args = { family_id: FAMILY, text: 'Only once', idempotency_key: 'retry-12345' }
+      const first = await write('create_post', args)
+      const again = await write('create_post', args)
+      expect(again.post.id).toBe(first.post.id)
+      expect(await prisma.post.count({ where: { content: 'Only once' } })).toBe(1)
+    })
+
+    it('refuses a key that was used for a different post', async () => {
+      const args = { family_id: FAMILY, text: 'Dinner at six', idempotency_key: 'retry-67890' }
+      const first = await write('create_post', args)
+      // Same family, same type: only the text differs.
+      expect(await refused('create_post', { ...args, text: 'Dinner at seven' })).toBe(
+        'This idempotency_key was already used for another post'
+      )
+      const poll = { ...args, type: 'POLL', poll: { options: ['a', 'b'] } }
+      expect(await refused('create_post', poll)).toContain('already used')
+      await refused('create_post', { ...args, idempotency_key: 'short' })
+      expect(await prisma.post.count({ where: { authorId: anna.id, idempotencyKey: 'mcp-retry-67890' } })).toBe(1)
+      expect((await write('create_post', args)).post.id).toBe(first.post.id)
+    })
+
+    it('tells a poll or event with other details apart under one key', async () => {
+      const poll = { family_id: FAMILY, type: 'POLL', text: 'Which?', idempotency_key: 'poll-key-1' }
+      const first = await write('create_post', { ...poll, poll: { options: ['a', 'b'] } })
+      expect((await write('create_post', { ...poll, poll: { options: ['a', 'b'] } })).post.id).toBe(first.post.id)
+      expect(await refused('create_post', { ...poll, poll: { options: ['a', 'c'] } })).toContain('already used')
+
+      const event = { family_id: FAMILY, type: 'EVENT', text: 'Party', idempotency_key: 'event-key-1' }
+      const party = await write('create_post', { ...event, event: { starts_at: '2099-06-01T15:00:00+02:00' } })
+      // The same moment, written in another time zone.
+      const same = await write('create_post', { ...event, event: { starts_at: '2099-06-01T13:00:00Z' } })
+      expect(same.post.id).toBe(party.post.id)
+    })
+
+    it('without a key, every call is a post', async () => {
+      await write('create_post', { family_id: FAMILY, text: 'Twice' })
+      await write('create_post', { family_id: FAMILY, text: 'Twice' })
+      expect(await prisma.post.count({ where: { content: 'Twice' } })).toBe(2)
+    })
+
+    it('refuses dates in the past, and says what time it is', async () => {
+      const before = await rows()
+      const now = /It is now \d{4}-\d\d-\d\dT[\d:.]+Z \(UTC\)\.$/
+      const event = (extra: object) =>
+        refused('create_post', { family_id: FAMILY, type: 'EVENT', text: 'Party', event: extra })
+      const started = await event({ starts_at: '2020-06-01T15:00:00Z' })
+      expect(started).toContain('event.starts_at is in the past')
+      expect(started).toMatch(now)
+      expect(await event({ starts_at: '2099-06-01T15:00:00Z', rsvp_deadline: '2020-06-01T15:00:00Z' })).toContain(
+        'event.rsvp_deadline is in the past'
+      )
+      const poll = await refused('create_post', {
+        family_id: FAMILY,
+        type: 'POLL',
+        text: 'Which?',
+        poll: { options: ['a', 'b'], closes_at: '2020-06-01T15:00:00+02:00' },
+      })
+      expect(poll).toContain('poll.closes_at is in the past')
+      expect(poll).toMatch(now)
+      expect(await rows()).toBe(before)
+
+      const me = await write('me', {})
+      expect(Math.abs(Date.now() - new Date(me.now).getTime())).toBeLessThan(60_000)
+      expect(me.now).toMatch(/Z$/)
+    })
+
+    it('allows a few new posts, then asks to wait', async () => {
+      for (let i = 0; i < 5; i++) await write('create_post', { family_id: FAMILY, text: `Post ${i}` })
+      const text = await refused('create_post', { family_id: FAMILY, text: 'Post 5' })
+      expect(text).toMatch(/^Too many new posts in a short time\. Try again in \d+ seconds\.$/)
+      expect(await prisma.post.count({ where: { content: 'Post 5' } })).toBe(0)
+      // A call that is refused for what it asks does not use the budget up,
+      // other changes go on, and so does another member.
+      await write('set_favorite', { post_id: familyPost.id, favorite: false })
+      await write('create_post', { family_id: FAMILY, text: 'From Bram' }, await makeToken(bram.id))
+    })
+
+    it('reports a post that was made, also when it cannot be read back', async () => {
+      const real = createRestClient({
+        server,
+        ip: '127.0.0.1',
+        headers: { authorization: `Bearer ${token}` },
+      } as unknown as FastifyRequest)
+      let created = false
+      const api: RestClient = {
+        ...real,
+        post: async (path, body) => {
+          const answer = await real.post(path, body)
+          created = true
+          return answer as never
+        },
+        get: async (path, query) => {
+          if (created) throw new Error('database gone')
+          return real.get(path, query)
+        },
+      }
+      const mcp = buildMcpServer({
+        api,
+        userId: anna.id,
+        publicUrl: '',
+        log: { error: () => {} } as never,
+        writeLimits: { change: async () => {}, post: async () => {} },
+      })
+      const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
+      const client = new Client({ name: 'test', version: '1.0.0' })
+      await Promise.all([mcp.connect(serverSide), client.connect(clientSide)])
+      try {
+        const result = await client.callTool({
+          name: 'create_post',
+          arguments: { family_id: FAMILY, type: 'POLL', text: 'Read me back', poll: { options: ['a', 'b'] } },
+        })
+        expect(result.isError).toBeFalsy()
+        const answer = JSON.parse((result.content as { text: string }[])[0].text)
+        const stored = await prisma.post.findFirstOrThrow({ where: { content: 'Read me back' } })
+        expect(answer).toEqual({
+          post: {
+            id: stored.id,
+            type: 'POLL',
+            audience: { family: { id: FAMILY, name: 'Family' }, circleOnly: false },
+            text: 'Read me back',
+          },
+          note: 'The post was created. Use get_post for its details.',
+        })
+      } finally {
+        await client.close()
+      }
+    })
+
+    it("cannot be pointed at a post the member's own app sent", async () => {
+      // The mobile outbox sends a key with every post, gift lists included.
+      await prisma.post.update({
+        where: { id: giftPost.id },
+        data: { authorId: anna.id, idempotencyKey: 'outbox-key-1' },
+      })
+      try {
+        const { post } = await write('create_post', {
+          family_id: FAMILY,
+          text: 'Not the list',
+          idempotency_key: 'outbox-key-1',
+        })
+        expect(post.id).not.toBe(giftPost.id)
+        expect(post.text).toBe('Not the list')
+      } finally {
+        await prisma.post.update({ where: { id: giftPost.id }, data: { authorId: bram.id, idempotencyKey: null } })
+      }
+    })
+  })
+
+  describe('gift lists stay hidden from them', () => {
+    // Every write tool that takes a post id, with arguments that would work
+    // on a post of the right kind.
+    const attempts: [string, Record<string, unknown>][] = [
+      ['add_comment', { text: 'nice list' }],
+      ['set_reaction', { reaction: 'LOVE' }],
+      ['set_reaction', { reaction: 'none' }],
+      ['vote_poll', { option_id: 'a' }],
+      ['vote_poll', { option_id: 'none' }],
+      ['rsvp_event', { answer: 'yes' }],
+      ['rsvp_event', { answer: 'none' }],
+      ['set_favorite', { favorite: true }],
+      ['set_favorite', { favorite: false }],
+    ]
+
+    it('covers every write tool', async () => {
+      const takesPostId = new Set(attempts.map(([name]) => name))
+      expect([...takesPostId, 'create_post'].sort()).toEqual(WRITE_TOOLS)
+    })
+
+    it.each(attempts)('%s %o answers like a post that does not exist', async (name, args) => {
+      const before = await rows()
+      const hidden = await act(name, { post_id: giftPost.id, ...args })
+      const missing = await act(name, { post_id: 'nope', ...args })
+      expect(hidden.isError).toBe(true)
+      expect(hidden.raw).toBe(missing.raw)
+      expect(hidden.raw).toContain('Post not found')
+      expect(await rows()).toBe(before)
+    })
+
+    it('answers an id that is no id like a post that does not exist', async () => {
+      const before = await rows()
+      const odd = ['..', '.', '../groups', `${familyPost.id}/../${giftPost.id}`, '%2e%2e', 'a b', 'a?b']
+      const same = async (name: string, args: Record<string, unknown>, ids: string[]) => {
+        const missing = await act(name, { post_id: 'nope', ...args })
+        expect(missing.raw).toContain('Post not found')
+        for (const id of ids) expect((await act(name, { post_id: id, ...args })).raw, `${name} ${id}`).toBe(missing.raw)
+      }
+      await same('get_post', {}, odd)
+      await same('list_comments', {}, odd)
+      await same('view_photo', { url: photo }, odd)
+      await same('set_favorite', { favorite: true }, odd.slice(0, 3))
+      await same('add_comment', { text: 'hi' }, odd.slice(0, 3))
+
+      const reply = (reply_to: string) => act('add_comment', { post_id: familyPost.id, text: 'hi', reply_to })
+      expect((await reply('..')).raw).toBe((await reply('nope')).raw)
+      expect((await act('create_post', { family_id: '..', text: 'hi' })).isError).toBe(true)
+      expect((await act('on_this_day', { family_id: '..' })).isError).toBe(true)
+      expect(await rows()).toBe(before)
+    })
+
+    it('by comment id, with the same answer as a comment that does not exist', async () => {
+      const before = await rows()
+      for (const id of [giftComment.id, otherComment.id]) {
+        // On the gift list itself: the post is what is missing.
+        for (const args of [
+          { post_id: giftPost.id, text: 'hi', reply_to: id },
+          { post_id: 'nope', text: 'hi', reply_to: id },
+        ]) {
+          expect(await refused('add_comment', args)).toBe('Post not found')
+        }
+        // Through a post that can be read: no such comment there.
+        const reply = (reply_to: string) => act('add_comment', { post_id: familyPost.id, text: 'hi', reply_to })
+        expect((await reply(id)).raw).toBe((await reply('nope')).raw)
+        const react = (comment_id: string) =>
+          act('set_reaction', { post_id: familyPost.id, comment_id, reaction: 'LOVE' })
+        expect((await react(id)).raw).toBe((await react('nope')).raw)
+        expect((await react(id)).isError).toBe(true)
+      }
+      // A comment of another post the member can read is refused the same way.
+      const elsewhere = await refused('add_comment', { post_id: familyPost.id, text: 'hi', reply_to: comment.id })
+      expect(elsewhere).toBe('Comment not found on this post')
+      expect(await refused('set_reaction', { post_id: familyPost.id, comment_id: comment.id, reaction: 'LOVE' })).toBe(
+        elsewhere
+      )
+      expect(await rows()).toBe(before)
+    })
   })
 })
 

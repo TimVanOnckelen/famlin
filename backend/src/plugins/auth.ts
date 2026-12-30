@@ -35,11 +35,16 @@ declare module 'fastify' {
     // Set for API token requests only: the label for posts and comments the
     // request creates (services/integrationLabel.ts).
     via?: IntegrationLabel
+    // Set for API token requests only: whether the token is read-only. The
+    // refusal itself is in `authenticate`; this is for a route that offers
+    // less to such a token (routes/mcp.ts).
+    readOnlyToken?: boolean
   }
   interface FastifyContextConfig {
     // Lets a read-only API token, and READ_ONLY mode (plugins/readOnly.ts), use
     // this route although its method isn't a read. Only for a route that
-    // itself changes nothing (routes/mcp.ts).
+    // itself changes nothing (routes/mcp.ts): whatever it causes goes through
+    // other routes, where the token and the mode are checked again.
     changesNothing?: boolean
   }
   interface FastifyInstance {
@@ -416,6 +421,7 @@ const authPlugin: FastifyPluginAsync = async (fastify: FastifyInstance) => {
         request.user = verified.user
         request.authMethod = 'api-token'
         request.via = verified.via
+        request.readOnlyToken = verified.readOnly
         return
       }
 

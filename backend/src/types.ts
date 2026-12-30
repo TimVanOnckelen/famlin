@@ -571,6 +571,7 @@ export const updateServerSettingsBodySchema = z.object({
   localMediaPath: z.union([z.literal(''), z.string().regex(/^\//, 'Must be an absolute path').max(500)]).optional(),
   updateCheckEnabled: z.boolean().optional(),
   mcpEnabled: z.boolean().optional(),
+  mcpWriteEnabled: z.boolean().optional(),
   immichPersonalEnabled: z.boolean().optional(),
   immichPersonalSsoEnabled: z.boolean().optional(),
   backupEnabled: z.boolean().optional(),

@@ -484,6 +484,8 @@
     "mcpDesc": "Let members connect an AI assistant, such as Claude, over MCP.",
     "mcpEnabled": "Allow AI assistants",
     "mcpEnabledHint": "Off by default. A member connects with their own API token, and the assistant can read the posts, comments and photos that member can see, but no gift lists, chats or private messages. That content then goes to the company behind the assistant.",
+    "mcpWriteEnabled": "Let assistants post and react",
+    "mcpWriteEnabledHint": "Off by default, and only works while assistants are allowed. A member's assistant can then comment, react, vote in polls, answer events, save favorites and write text posts, polls and events in that member's name. It needs an API token that isn't read-only, and the posts and comments an assistant writes are labelled with that token's public name. It can't upload photos, or edit or delete anything.",
     "mcpAddress": "Address to give the assistant:",
     "push": "Push notifications",
     "pushEnabled": "Enable push notifications",
