@@ -90,7 +90,9 @@
       "enterEmailAndPassword": "Saisis ton adresse e-mail et ton mot de passe."
     },
     "codeLabel": "Code de votre application d'authentification",
-    "codeHint": "Pas d'accès à l'application ? Saisissez l'un de vos codes de récupération."
+    "codeHint": "Pas d'accès à l'application ? Saisissez l'un de vos codes de récupération.",
+    "passkeyButton": "Se connecter avec une clé d'accès",
+    "passkeyFailed": "Cela n'a pas fonctionné. Réessayez ou connectez-vous avec votre mot de passe."
   },
   "invite": {
     "invitedTitle": "Tu es invité à rejoindre « {{group}} » !",

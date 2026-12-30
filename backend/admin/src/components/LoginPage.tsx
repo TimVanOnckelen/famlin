@@ -4,6 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { startBrowserOidcLogin, completeBrowserOidcLogin, clearBrowserOidcLogin } from '@famlin/api-client'
 import { LanguageSelector } from './LanguageSelector'
 import { api, ApiError, OidcConfig, User } from '../api/client'
+import {
+  browserSupportsWebAuthn,
+  startAuthentication,
+  type PublicKeyCredentialRequestOptionsJSON,
+} from '@simplewebauthn/browser'
 import { AuthShell } from '@famlin/ui/common/auth-shell'
 import { FormField } from '@famlin/ui/common/form-field'
 import { Button } from '@famlin/ui/button'
@@ -28,6 +33,8 @@ export function LoginPage({ onLogin, notice }: { onLogin: (user: User) => void; 
   const [totpCode, setTotpCode] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSsoLoading, setIsSsoLoading] = useState(false)
+  const [isPasskeyLoading, setIsPasskeyLoading] = useState(false)
+  const [passkeysEnabled, setPasskeysEnabled] = useState(false)
   const [oidcConfig, setOidcConfig] = useState<OidcConfig | null>(null)
   const [readOnly, setReadOnly] = useState(false)
 
@@ -46,6 +53,13 @@ export function LoginPage({ onLogin, notice }: { onLogin: (user: User) => void; 
       .getOidcConfig()
       .then(setOidcConfig)
       .catch(() => setOidcConfig(null))
+    // Offered only where the admin switched passkeys on and the browser can.
+    if (browserSupportsWebAuthn()) {
+      api
+        .getPasskeyConfig()
+        .then((config) => setPasskeysEnabled(config.enabled))
+        .catch(() => {})
+    }
     api
       .getServerInfo()
       .then((info) => setReadOnly(info.readOnly === true))
@@ -101,6 +115,23 @@ export function LoginPage({ onLogin, notice }: { onLogin: (user: User) => void; 
     } catch {
       setError(t('login.ssoLoginFailed'))
       setIsSsoLoading(false)
+    }
+  }
+
+  const handlePasskeyLogin = async () => {
+    setError(null)
+    setIsPasskeyLoading(true)
+    try {
+      const { challengeId, options } = await api.startPasskeyLogin()
+      const credential = await startAuthentication({ optionsJSON: options as PublicKeyCredentialRequestOptionsJSON })
+      finishLogin(await api.finishPasskeyLogin(challengeId, credential))
+    } catch (err: any) {
+      // Closing the browser's passkey prompt is not an error worth showing.
+      if (err?.name !== 'NotAllowedError' && err?.name !== 'AbortError') {
+        setError(err instanceof ApiError ? err.message : t('login.passkeyFailed'))
+      }
+    } finally {
+      setIsPasskeyLoading(false)
     }
   }
 
@@ -215,6 +246,19 @@ export function LoginPage({ onLogin, notice }: { onLogin: (user: User) => void; 
           </Button>
         )}
       </form>
+      {passkeysEnabled && !codeStep && (
+        <>
+          <div className="relative py-2">
+            <Separator />
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-3 text-sm text-muted-foreground">
+              {t('common.or', { defaultValue: 'or' })}
+            </span>
+          </div>
+          <Button type="button" variant="secondary" size="lg" onClick={handlePasskeyLogin} disabled={isPasskeyLoading}>
+            {isPasskeyLoading ? t('common.loading') : t('login.passkeyButton')}
+          </Button>
+        </>
+      )}
       {oidcConfig?.enabled && (
         <>
           <div className="relative py-2">

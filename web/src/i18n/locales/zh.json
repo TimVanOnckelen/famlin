@@ -52,7 +52,8 @@
     "codeIntro": "此账户已开启两步验证。",
     "codeLabel": "身份验证器应用中的验证码",
     "codeHint": "无法使用该应用？请改为输入一个恢复码。",
-    "codeSubmit": "验证"
+    "codeSubmit": "验证",
+    "passkeyButton": "使用通行密钥登录"
   },
   "favorites": {
     "title": "收藏",
@@ -1072,5 +1073,31 @@
     "wrongCode": "验证码不正确。请尝试应用中的最新验证码。",
     "locked": "错误的验证码次数过多。请在 15 分钟后重试。",
     "failed": "出了点问题，请重试。"
+  },
+  "passkeys": {
+    "title": "通行密钥",
+    "intro": "使用指纹、面容或屏幕锁代替密码登录。通行密钥保存在你的设备或密码管理器中；你的密码仍然可用。",
+    "count": "通行密钥：{{count}}",
+    "add": "添加通行密钥",
+    "create": "创建通行密钥",
+    "nameLabel": "此通行密钥的名称",
+    "namePlaceholder": "例如：我的笔记本电脑",
+    "added": "添加于 {{date}}",
+    "lastUsed": "上次使用于 {{date}}",
+    "neverUsed": "尚未使用",
+    "remove": "移除",
+    "removeNamed": "移除通行密钥 {{name}}",
+    "removeConfirm": "要移除通行密钥“{{name}}”吗？之后将无法再用它登录。",
+    "empty": "你还没有通行密钥。",
+    "unusable": "已失效：它是为此服务器之前的地址创建的。请移除并添加新的通行密钥。",
+    "disabledNote": "此服务器已关闭通行密钥。请使用密码登录。",
+    "unsupportedBrowser": "此浏览器无法使用通行密钥。请尝试其他浏览器或设备。",
+    "failed": "操作未成功。请重试，或使用密码登录。",
+    "limit": "你的通行密钥数量已达上限。请先移除一个。",
+    "alreadyOnDevice": "此设备上已有你账户的通行密钥。",
+    "mobileTitle": "登录应用",
+    "mobileIntro": "请在此使用通行密钥；完成后会立即返回 Famlin 应用。",
+    "mobileDone": "已登录。你可以返回 Famlin 应用。",
+    "mobileReturn": "返回应用"
   }
 }

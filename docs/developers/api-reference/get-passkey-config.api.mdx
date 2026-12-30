@@ -1,0 +1,63 @@
+---
+id: get-passkey-config
+title: "Whether passkey sign-in is offered"
+description: "Passkeys (WebAuthn, server feature `passkeys`) are off until the"
+sidebar_label: "Whether passkey sign-in is offered"
+hide_title: true
+hide_table_of_contents: true
+api: eJzlVVFu3EYMvQoxP7ENVRv0UygKbAq3SH9i1A6MwmtkRxJ3NfGInAxHa6uLBXqInrAnKTjS2o4d5ALdH61Eckg+Pr7ZGw4YbXJM71tTmS2mCytyh+MvTBu3NYVJdiumujHLpuGBkrktjGAzRJdGU93cFqZFaaILeoapzBwucHKN9XJIHRUgGHcYYYM2DRFhHWaf9SnYiMCbDQyUnIfU4Yom7zcCtu0dgdy71HQoauyBqQBLrb4QcEg/OIKAEXrsa4wlLFc0nw5MfoR7jncCNsGao9s6WhcaCo85wlB714Bt24giFVgIdnssooVN5B4sceowHp1AOh58C8RJS8cILpUrMoWJKIFJUEy1Nz++fauPb6IDTUZ3mJA3hWmYElLSABuCd002LD6LRu2NNB32Vv+lMaCpDNefsUk55ZfBRWx1Qki29tjqhELUuSY3lXI0PMXXzB4tmUNhJlye2SRFRzr5r0v/kOHsnEeYzytNYfDB9sFrWJdSkGqx2NjeOypnQ9lwbw7TrzA9po5nnpnCBJs6U5mFDW5hh9QtjsRYNEf2TYNSAu7NEP3387ws+U8eIvA9wa/ZF1oMnsdegT48o/GlojshVaONGJW2zwDRjFpKdlPwstOrbEslojBZD7ZplCiJ75DgZD2V+inY9Kksy3UBTUSbsAVHmY33WIMN4RQ4rsiCoIhjgt+vryYCri8+XF7BE0yelcklvOPU5Q0SpDTx2vYI93asVrTWLji6vzKVKniXq4afclE/r5WxOhJHG869upTHOEO1vHhvCqPQT801Q4yK28umz3cYxyO+857jQ2DJC+sE/ji/vNLTYKAWI6y1izX8+/c/T/WqNW8+bzaucdZDz7XyTBd9xkZgECzh2mnHcPNNpG9PFi3u0Cv1RfOcrmjkARpLUA/OtzAeCeEo4XbaPgG7tY4kTdaN7Z0f38jcTLmiFS29h3lDwQlIwwFbqEc4O9tGHsKsPtK5cHZWwTFnFqCItp0aiS7hih7PIcixAic5pUM5zZE1eqYtJH4UuoialVgHCzbykD/btCJVvtx6CZeIcPNRnIZ2GdPXcMCGIyiDkNIsMUWuaKcfmGRKqZqJLcybJZkphQksqbdZKMjmPbjuMOviUXDFbUn12Mmki9i+pMv+Sej+1xfFLCwJH9IieOsywFne9rMo3hgbnCmMTisr5QTEdFWoNN4WpmNJ6rnf11bwY/SHg37+MmCcr+adjU6lWt8OhenQthizlt7hqJLVNBh0qXfWD1rRq8tHdfJRtX87vzKHw38WgOlh
+sidebar_class_name: "get api-method"
+info_path: developers/api-reference/famlin-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Whether passkey sign-in is offered"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/api/auth/passkeys/config"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Passkeys (WebAuthn, server feature `passkeys`) are off until the
+server's admin switches them on, and then opt-in per member. A
+passkey only works at `origin`, the server's public address: a page
+served from another address should not offer it.
+
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-passkey-config.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-passkey-config.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

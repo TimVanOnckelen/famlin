@@ -496,6 +496,238 @@ paths:
         '429':
           $ref: '#/components/responses/RateLimited'
 
+  /api/auth/passkeys/config:
+    get:
+      operationId: getPasskeyConfig
+      tags: [Account]
+      summary: Whether passkey sign-in is offered
+      security: []
+      description: |
+        Passkeys (WebAuthn, server feature `passkeys`) are off until the
+        server's admin switches them on, and then opt-in per member. A
+        passkey only works at `origin`, the server's public address: a page
+        served from another address should not offer it.
+      responses:
+        '200':
+          description: Passkey configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled]
+                properties:
+                  enabled: { type: boolean }
+                  origin:
+                    type: string
+                    description: Only while enabled.
+                    example: https://famlin.example.com
+
+  /api/auth/passkeys/login/options:
+    post:
+      operationId: startPasskeyLogin
+      tags: [Account]
+      summary: Start a passkey sign-in
+      security: []
+      description: |
+        Answers the WebAuthn request options to pass to
+        `navigator.credentials.get()` (no account is named: the browser
+        shows the passkeys it holds for this server) and a `challengeId` to
+        send back with the result. Valid for five minutes, once. `403`
+        (`code: passkeysDisabled`) while passkeys are off. Rate-limited to 20
+        per 15 minutes per IP.
+      responses:
+        '200':
+          description: The ceremony to run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyCeremony'
+        '403':
+          description: Passkeys are switched off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/passkeys/login/verify:
+    post:
+      operationId: finishPasskeyLogin
+      tags: [Account]
+      summary: Finish a passkey sign-in
+      security: []
+      description: |
+        Verifies the browser's answer and signs the passkey's owner in. The
+        passkey must have verified the user (fingerprint, face, PIN), so this
+        sign-in is not asked for a two-step verification code. `401`
+        (`code: passkeyFailed`) for an unknown passkey or a bad signature,
+        `400` (`code: passkeyChallengeExpired`) for a challenge that is
+        unknown, expired or already used.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, response]
+              properties:
+                challengeId: { type: string }
+                response:
+                  type: object
+                  description: The `PublicKeyCredential` from `navigator.credentials.get()`, as JSON.
+                handoff:
+                  type: boolean
+                  description: |
+                    Answer `{ handoff }`, a one-time code to redeem at
+                    `POST /api/auth/oidc/mobile-handoff`, instead of the
+                    session. For the mobile app's sign-in through the browser.
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: Session JWT, valid 30 days. Absent with `handoff`.
+                  user:
+                    $ref: '#/components/schemas/User'
+                  handoff:
+                    type: string
+                    description: "Only with `handoff: true`."
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/passkeys:
+    get:
+      operationId: listPasskeys
+      tags: [Account]
+      summary: Your passkeys
+      description: |
+        Needs a signed-in session, like every route below: an API token gets
+        a `403`. Listed even while the admin has passkeys switched off, so
+        they can still be removed.
+      responses:
+        '200':
+          description: Your passkeys
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/auth/passkeys/register/options:
+    post:
+      operationId: startPasskeyRegistration
+      tags: [Account]
+      summary: Start adding a passkey
+      description: |
+        Answers the WebAuthn creation options to pass to
+        `navigator.credentials.create()` and a `challengeId`. An account
+        with a password must confirm it (`403`,
+        `code: currentPasswordIncorrect`). At most 10 passkeys per member
+        (`409`, `code: passkeyLimit`).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword:
+                  type: string
+                  description: Required when the account has a password.
+      responses:
+        '200':
+          description: The ceremony to run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyCeremony'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Wrong or missing password, passkeys switched off, or called with an API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: The member already has the maximum number of passkeys
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/passkeys/register/verify:
+    post:
+      operationId: finishPasskeyRegistration
+      tags: [Account]
+      summary: Finish adding a passkey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, response, name]
+              properties:
+                challengeId: { type: string }
+                response:
+                  type: object
+                  description: The `PublicKeyCredential` from `navigator.credentials.create()`, as JSON.
+                name:
+                  type: string
+                  maxLength: 60
+                  description: Your own label for it.
+                  example: My laptop
+      responses:
+        '200':
+          description: The updated list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: "The passkey could not be verified (`code: passkeyFailed`), or no session"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/passkeys/{id}:
+    delete:
+      operationId: deletePasskey
+      tags: [Account]
+      summary: Remove one of your passkeys
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /api/auth/apple:
     post:
       operationId: loginWithApple
@@ -1102,7 +1334,7 @@ paths:
                       `postIdempotency` (`idempotencyKey` on `POST
                       /api/posts`), `ntfyNotifications` (`GET
                       /api/notifications/ntfy`, `ntfyTopic` on `PATCH
-                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `realtimeEvents` (`GET /api/events`), `twoFactorAuth` (`/api/auth/2fa`, `totpCode` on `POST /api/auth/login`), `personalImmich` (`/api/personal-immich`
+                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `realtimeEvents` (`GET /api/events`), `twoFactorAuth` (`/api/auth/2fa`, `totpCode` on `POST /api/auth/login`), `passkeys` (`/api/auth/passkeys`), `personalImmich` (`/api/personal-immich`
                       and `GET /api/uploads/{assetKey}/original`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
@@ -7802,6 +8034,38 @@ components:
             for the server's default language (server feature
             `notificationLanguage`).
           example: nl
+
+    PasskeyCeremony:
+      type: object
+      properties:
+        challengeId:
+          type: string
+          description: Send back with the browser's answer. Valid five minutes, once.
+        options:
+          type: object
+          description: WebAuthn options, as JSON, for `navigator.credentials`.
+
+    PasskeyList:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Whether the admin has passkeys switched on.
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              createdAt: { type: string, format: date-time }
+              lastUsedAt: { type: string, format: date-time, nullable: true }
+              backedUp:
+                type: boolean
+                description: Synced to the member's other devices by their password manager.
+              usable:
+                type: boolean
+                description: False for a passkey made for another address than the server has now.
 
     TwoFactorStatus:
       type: object

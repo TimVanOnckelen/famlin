@@ -209,7 +209,13 @@
     "twoFactorLocked": "错误的验证码次数过多。请在 15 分钟后重试。",
     "twoFactorAlreadyEnabled": "两步验证已开启",
     "twoFactorNotStarted": "请先开始设置两步验证",
-    "twoFactorNotEnabled": "两步验证未开启"
+    "twoFactorNotEnabled": "两步验证未开启",
+    "passkeysDisabled": "此服务器未开启通行密钥",
+    "passkeyFailed": "无法验证该通行密钥。请重试，或使用密码登录。",
+    "passkeyChallengeExpired": "操作超时，请重试。",
+    "passkeyLimit": "你的通行密钥数量已达上限。请先移除一个。",
+    "passkeyExists": "此通行密钥已注册",
+    "passkeysNeedPublicUrl": "通行密钥需要此服务器的公开地址：请先将“公开地址”设置为带域名（非 IP 地址）的 https:// 地址。如需更改或清除该地址，请先关闭通行密钥。"
   },
   "notifications": {
     "newPost": "{{author}} 在 {{group}} 发布了动态：“{{excerpt}}”",

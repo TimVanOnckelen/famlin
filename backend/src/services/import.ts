@@ -412,6 +412,20 @@ const userTwoFactorRow = z.object({
   createdAt: date,
 })
 
+const passkeyRow = z.object({
+  id,
+  userId: id,
+  credentialId: z.string().max(1024),
+  publicKey: z.string().max(4096),
+  counter: z.number().int().optional(),
+  transports: z.array(z.string().max(40)).max(10).optional(),
+  backedUp: z.boolean().optional(),
+  rpId: z.string().max(255),
+  name: z.string().max(60),
+  lastUsedAt: nullableDate,
+  createdAt: date,
+})
+
 // `id` in the archive is only the export's paging key; stripped here.
 const uploadSourceRow = z.object({
   assetKey: id,
@@ -527,6 +541,7 @@ const DATA_FILES = {
   uploads: { file: 'data/uploads.json', schema: z.array(uploadRow), required: false },
   uploadSources: { file: 'data/upload-sources.json', schema: z.array(uploadSourceRow), required: false },
   userTwoFactors: { file: 'data/user-two-factor.json', schema: z.array(userTwoFactorRow), required: false },
+  passkeys: { file: 'data/passkeys.json', schema: z.array(passkeyRow), required: false },
   highlights: { file: 'data/highlights.json', schema: z.array(highlightRow), required: false },
   branding: { file: 'data/branding.json', schema: z.array(brandingRow), required: false },
   settings: { file: 'data/settings.json', schema: z.array(settingRow), required: false },
@@ -575,6 +590,7 @@ export const ARCHIVE_ROW_SCHEMAS: Record<string, z.ZodObject> = {
   Upload: uploadRow,
   UploadSource: uploadSourceRow,
   UserTwoFactor: userTwoFactorRow,
+  Passkey: passkeyRow,
   Story: highlightRow,
   StoryReaction: storyReactionRow,
   Setting: settingRow,
@@ -920,6 +936,11 @@ async function insertAll(
     await tx.userTwoFactor.createMany({
       data: data.userTwoFactors.filter((row) => userIds.has(row.userId) && row.userId !== adminUserId),
     })
+    // Passkeys likewise: a way in, so only with the rest of the credentials,
+    // and not on an account someone else just took over.
+    await tx.passkey.createMany({
+      data: data.passkeys.filter((row) => userIds.has(row.userId) && row.userId !== adminUserId),
+    })
   }
 
   await tx.group.createMany({ data: data.groups.map(({ members: _members, ...g }) => g) })
@@ -1152,6 +1173,7 @@ export async function restoreArchive(opts: RestoreOptions): Promise<RestoreResul
     uploads: data.uploads.length,
     uploadSources: data.uploadSources.length,
     userTwoFactors: data.userTwoFactors.length,
+    passkeys: data.passkeys.length,
     highlights: data.highlights.length,
     branding: data.branding.length,
     settings: data.settings.length,

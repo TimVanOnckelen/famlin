@@ -209,7 +209,13 @@
     "twoFactorLocked": "Zu viele falsche Codes. Versuche es in 15 Minuten erneut.",
     "twoFactorAlreadyEnabled": "Die Bestätigung in zwei Schritten ist bereits aktiv",
     "twoFactorNotStarted": "Beginne zuerst mit der Einrichtung der Bestätigung in zwei Schritten",
-    "twoFactorNotEnabled": "Die Bestätigung in zwei Schritten ist nicht aktiv"
+    "twoFactorNotEnabled": "Die Bestätigung in zwei Schritten ist nicht aktiv",
+    "passkeysDisabled": "Passkeys sind auf diesem Server nicht aktiviert",
+    "passkeyFailed": "Dieser Passkey konnte nicht bestätigt werden. Versuche es erneut oder melde dich mit deinem Passwort an.",
+    "passkeyChallengeExpired": "Das hat zu lange gedauert. Versuche es erneut.",
+    "passkeyLimit": "Du hast die maximale Anzahl an Passkeys. Entferne zuerst einen.",
+    "passkeyExists": "Dieser Passkey ist bereits registriert",
+    "passkeysNeedPublicUrl": "Passkeys benötigen die öffentliche Adresse dieses Servers: Lege zuerst unter „Öffentliche Adresse“ eine https://-Adresse mit Domainnamen (keine IP-Adresse) fest. Um diese Adresse zu ändern oder zu löschen, schalte Passkeys zuerst aus."
   },
   "notifications": {
     "newPost": "{{author}} hat in „{{group}}“ gepostet: „{{excerpt}}“",

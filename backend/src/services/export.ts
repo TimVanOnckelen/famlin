@@ -353,6 +353,9 @@ async function buildFromSnapshot(
         const rows = await tx.userTwoFactor.findMany({ ...args, where: { enabledAt: { not: null } } })
         return rows.map((row) => ({ id: row.userId, ...row }))
       })
+      // Passkeys: public keys only, nothing secret. Restored with the
+      // passwords, they keep working as long as the server keeps its address.
+      await table('passkeys', 'passkeys.json', (page) => tx.passkey.findMany(page))
     },
     { isolationLevel: 'RepeatableRead', maxWait: 30_000, timeout: EXPORT_SNAPSHOT_TIMEOUT_MS }
   )

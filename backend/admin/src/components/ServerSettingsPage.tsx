@@ -14,6 +14,8 @@ import { SettingsCard } from './settings/SettingsCard'
 import { SettingsSaveBar } from './settings/SettingsSaveBar'
 import { useSettingsForm } from './settings/useSettingsForm'
 import type { ServerSettings } from '../types'
+import { Alert, AlertDescription } from '@famlin/ui/alert'
+import { useAdminDialogs } from './AdminDialogs'
 
 type SectionId = 'general' | 'branding' | 'access' | 'maps'
 
@@ -26,12 +28,27 @@ const LIMIT_FIELDS = [
 
 const MAP_PROVIDERS: ServerSettings['mapProvider'][] = ['openstreetmap', 'custom', 'off']
 
+// The hostname passkeys can be bound to, or null: see passkeyOrigin() in
+// backend/src/services/passkeys.ts.
+export function passkeyHost(publicUrl: string): string | null {
+  try {
+    const url = new URL(publicUrl)
+    const local = url.hostname === 'localhost'
+    if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) return null
+    if (/^\[.*\]$/.test(url.hostname) || /^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname)) return null
+    return url.hostname
+  } catch {
+    return null
+  }
+}
+
 // Server-wide settings that aren't a connection to another service. Sign-in
 // providers, email, push, photo sources and storage live under Integrations.
 export function ServerSettingsPage() {
   const { t } = useTranslation()
   const settingsForm = useSettingsForm()
   const { form, loadError, updateField, save } = settingsForm
+  const dialogs = useAdminDialogs()
   // `?section=access` opens a section directly (links from Integrations).
   const [searchParams] = useSearchParams()
   const requested = searchParams.get('section')
@@ -51,6 +68,22 @@ export function ServerSettingsPage() {
         {t('common.loading')}
       </StateMessage>
     )
+
+  // The address passkeys would be bound to: an https address with a name
+  // (http only for localhost). Mirrors passkeyOrigin() on the server, which
+  // refuses the setting without it.
+  const passkeyAddress = passkeyHost(form.publicUrl)
+
+  // Switching passkeys on is confirmed first, with what it means spelled out.
+  const togglePasskeys = async (checked: boolean) => {
+    if (checked) {
+      const confirmed = await dialogs.confirmAction(
+        t('serverSettings.passkeysConfirm', { address: passkeyAddress ?? '' })
+      )
+      if (!confirmed) return
+    }
+    updateField('passkeysEnabled', checked)
+  }
 
   const parseList = (value: string) =>
     value
@@ -152,6 +185,11 @@ export function ServerSettingsPage() {
                   </div>
                 )}
                 <p className="hint">{t('serverSettings.publicUrlHint')}</p>
+                {form.passkeysEnabled && (
+                  <Alert className="border-warning/20 bg-warning/10 text-left" role="status">
+                    <AlertDescription>{t('serverSettings.publicUrlPasskeysWarning')}</AlertDescription>
+                  </Alert>
+                )}
                 <div className="row">
                   <label style={{ flex: 1 }}>
                     {t('serverSettings.appStoreUrl')}
@@ -244,6 +282,45 @@ export function ServerSettingsPage() {
                   <p className="hint">
                     {t('serverSettings.mcpAddress')} <code>{`${window.location.origin}/api/mcp`}</code>
                   </p>
+                )}
+              </SettingsCard>
+            )}
+
+            {activeSection === 'access' && (
+              <SettingsCard icon="key" title={t('serverSettings.passkeys')} desc={t('serverSettings.passkeysDesc')}>
+                <SettingToggle
+                  title={t('serverSettings.passkeysEnabled')}
+                  hint={t('serverSettings.passkeysEnabledHint')}
+                  checked={!!form.passkeysEnabled}
+                  disabled={!form.passkeysEnabled && !passkeyAddress}
+                  onCheckedChange={togglePasskeys}
+                />
+                {!passkeyAddress && (
+                  <Alert variant="destructive" role="status">
+                    <AlertDescription>{t('serverSettings.passkeysNeedAddress')}</AlertDescription>
+                  </Alert>
+                )}
+                {passkeyAddress && (
+                  <Alert className="border-warning/20 bg-warning/10 text-left" role="status">
+                    <AlertDescription className="flex flex-col gap-2">
+                      <strong>
+                        {t(
+                          form.passkeysEnabled
+                            ? 'serverSettings.passkeysOnTitle'
+                            : 'serverSettings.passkeysBeforeTitle',
+                          {
+                            address: passkeyAddress,
+                          }
+                        )}
+                      </strong>
+                      <ul className="list-disc pl-5">
+                        <li>{t('serverSettings.passkeysNoteAddress', { address: passkeyAddress })}</li>
+                        <li>{t('serverSettings.passkeysNoteOptIn')}</li>
+                        <li>{t('serverSettings.passkeysNoteMobile')}</li>
+                        <li>{t('serverSettings.passkeysNoteOff')}</li>
+                      </ul>
+                    </AlertDescription>
+                  </Alert>
                 )}
               </SettingsCard>
             )}

@@ -126,6 +126,20 @@ Optionally restrict sign-ups with **Allowed email addresses** (`/admin` → Serv
 
 **Let assistants post and react** (right below it, off by default) decides whether an assistant may also write. While it is off, assistants are only offered reading. The switch decides what assistants are offered, not what a token can do: a token that isn't read-only can always write through the ordinary API, so a member who wants an assistant that can never write should give it a read-only token. While it is on, a member's assistant can comment, react, vote in polls, answer events, save favorites and write text posts, polls and events in that member's name, but only with an API token that isn't read-only. Its posts and comments are labelled "via" and the token's public name. It can't upload photos, post in a circle, or edit or delete anything. It does nothing while **Allow AI assistants** is off. Leave it off unless your family wants this: a post can contain text that misleads an assistant, and with writing allowed a misled assistant could post or answer in a member's name. See [Let it post and react](./ai-assistants.md#let-it-post-and-react).
 
+### Passkeys
+
+**Server settings → Access control → Passkeys → Allow passkeys** lets members sign in with their fingerprint, face, screen lock or a security key instead of their password. It is **off by default**, and switching it on changes nothing for a member until they add a passkey themselves (see [Passkeys](./security.md#passkeys)).
+
+![The Passkeys card in server settings, switched on, with the notes about the address, opting in, the mobile app and switching off](./img/admin-passkeys.png)
+
+Before you switch it on:
+
+- **Set the public address first** (General → Public address) to the `https://` address your family uses, with a domain name. Passkeys do not work over plain `http` or on an IP address such as `192.168.1.10`; the switch stays disabled, with a notice saying why, until the address is suitable.
+- **Every passkey is tied to that address.** Famlin asks you to confirm this when you switch passkeys on, and afterwards refuses to change or clear the public address while they are on. To move the server, switch passkeys off, change the address, and switch them back on: all existing passkeys then stop working and members add new ones. Their passwords keep working throughout.
+- **Open Famlin at that address.** A member who opens the web app at another address (a LAN address, for example) does not see the passkey button, because the browser would refuse every passkey there.
+
+Switching passkeys off hides them everywhere at once. Members' passkeys are kept and work again when you switch it back on.
+
 ## Saved secrets
 
 Five settings are credentials for other systems: the OIDC **Client secret**, the **SMTP password**, the Immich **API key**, the optional Immich **Upload key** and the optional ntfy **Access token**. Famlin stores them but never shows them again, not in the admin UI and not through the API. A stolen admin session therefore does not also hand over your mail account, your sign-in provider or your photo library.

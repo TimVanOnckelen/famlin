@@ -69,6 +69,20 @@ A member who signs in with a password can add a second step from **Profile → T
 - **Backups.** Two-step verification that is switched on is part of a Famlin backup and comes back with the passwords, so a restore doesn't leave accounts protected by a password alone. Restored onto a server with another `JWT_SECRET`, the note above applies. The account of the person who restores with a new password starts without it.
 - **Older apps.** A mobile app version from before this feature has no field for the code. There the member types the 6-digit code directly after their password, in the password field (`mypassword123456`); the app shows that instruction when it is needed. A session that was already signed in stays signed in when two-step verification is switched on.
 
+### Passkeys
+
+Passkeys are **opt-in twice**: off until an admin switches them on in **Server settings → Access control** (see [Passkeys](./admin-configuration.md#passkeys)), and then each member decides whether to add one, in the web app under **Profile → Passkeys**. Nobody is moved to passkeys automatically, and passwords and single sign-on keep working.
+
+![A member's passkeys in the web app: one passkey named "My laptop", with a button to add another](./img/passkeys-profile.png)
+
+- **What a passkey is.** A key pair made by the member's device or password manager. Famlin stores only the public key; the private key never leaves the device, so there is nothing on the server that signs someone in if it leaks.
+- **Signing in.** "Sign in with a passkey" on the sign-in screens of the web app and the admin panel. The device asks for its own unlock every time (Famlin requires user verification), which makes a passkey two factors in one: a passkey sign-in is not asked for a [two-step verification](#two-step-verification) code.
+- **Adding one** takes the account's password first, so a session left open somewhere is not enough to add a lasting way in. A member can have up to 10 and removes them in the same place.
+- **One address.** A passkey only works at the server's public address, and Famlin only accepts a signature made for it. That protects against look-alike sites, and it is why passkeys need HTTPS and a domain name and stop working when the server moves.
+- **The mobile app** opens the server's own sign-in page in the phone's browser, where the passkey is used, and gets a one-time code back that it exchanges for the session. The shared Famlin app cannot use passkeys directly, because a passkey belongs to each server's own address.
+- **Lost or stolen device.** The member removes that passkey from their profile, or an admin removes all of a member's passkeys on the **Users** page (signed-in admins only). The password still signs them in.
+- **Backups.** Passkeys are part of a Famlin backup (public keys only) and come back with the passwords. They work after a restore as long as the server keeps its address.
+
 ### Sessions and account removal
 
 Changing or resetting a password immediately invalidates the account's existing sessions. Deactivating an account does the same, so a stolen session token doesn't outlive either action.

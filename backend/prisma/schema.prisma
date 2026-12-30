@@ -38,6 +38,7 @@ model User {
   apiTokens                    ApiToken[]
   calendarFeedToken            CalendarFeedToken?
   twoFactor                    UserTwoFactor?
+  passkeys                     Passkey[]
   mediaPersonLinks             MediaPersonLink[]
   postInteractions             PostInteraction[]
   triggeredPushLogs            PushDeliveryLog[]
@@ -156,6 +157,45 @@ model UserTwoFactor {
   failedAttempts Int       @default(0)
   lockedUntil    DateTime?
   createdAt      DateTime  @default(now())
+}
+
+// A passkey (WebAuthn credential) a member signs in with instead of their
+// password (services/passkeys.ts), only while the admin has the
+// `passkeysEnabled` setting on. `publicKey` is the credential's COSE public
+// key, base64url: nothing here is secret, but a row is what lets its holder
+// sign in. `rpId` is the hostname it was created for; a passkey only works on
+// that hostname, so one made before the server moved is listed as unusable.
+// `counter` is the authenticator's signature counter (0 for most synced
+// passkeys), `name` the member's own label. Deleted with the user.
+model Passkey {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId String    @unique
+  publicKey    String
+  counter      Int       @default(0)
+  transports   String[]  @default([])
+  backedUp     Boolean   @default(false)
+  rpId         String
+  name         String
+  lastUsedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// One pending WebAuthn ceremony (purpose `register` or `login`): the
+// challenge the browser must sign. Single-use, five minutes, and in the
+// database so a ceremony can finish on another container than it started on.
+// Operational state: never exported.
+model PasskeyChallenge {
+  id        String   @id @default(cuid())
+  challenge String
+  purpose   String
+  userId    String?
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 model Group {

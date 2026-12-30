@@ -52,7 +52,8 @@
     "codeIntro": "Dit account gebruikt tweestapsverificatie.",
     "codeLabel": "Code uit je authenticator-app",
     "codeHint": "Geen toegang tot de app? Vul dan een van je herstelcodes in.",
-    "codeSubmit": "Controleren"
+    "codeSubmit": "Controleren",
+    "passkeyButton": "Aanmelden met een passkey"
   },
   "favorites": {
     "title": "Favorieten",
@@ -1072,5 +1073,31 @@
     "wrongCode": "Die code klopt niet. Probeer de nieuwste code uit je app.",
     "locked": "Te veel foute codes. Probeer het over 15 minuten opnieuw.",
     "failed": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "intro": "Meld je aan met je vingerafdruk, gezicht of schermvergrendeling in plaats van je wachtwoord. Een passkey blijft op je toestel of in je wachtwoordmanager; je wachtwoord blijft werken.",
+    "count": "Passkeys: {{count}}",
+    "add": "Passkey toevoegen",
+    "create": "Passkey aanmaken",
+    "nameLabel": "Naam voor deze passkey",
+    "namePlaceholder": "bv. Mijn laptop",
+    "added": "Toegevoegd op {{date}}",
+    "lastUsed": "laatst gebruikt op {{date}}",
+    "neverUsed": "nog niet gebruikt",
+    "remove": "Verwijderen",
+    "removeNamed": "Passkey {{name}} verwijderen",
+    "removeConfirm": "De passkey “{{name}}” verwijderen? Je kunt je er dan niet meer mee aanmelden.",
+    "empty": "Je hebt nog geen passkeys.",
+    "unusable": "Werkt niet meer: gemaakt voor een eerder adres van deze server. Verwijder hem en voeg een nieuwe toe.",
+    "disabledNote": "Passkeys staan uit op deze server. Meld je aan met je wachtwoord.",
+    "unsupportedBrowser": "Deze browser kan geen passkeys gebruiken. Probeer een andere browser of een ander toestel.",
+    "failed": "Dat lukte niet. Probeer het opnieuw of meld je aan met je wachtwoord.",
+    "limit": "Je hebt het maximale aantal passkeys. Verwijder er eerst een.",
+    "alreadyOnDevice": "Dit toestel heeft al een passkey voor je account.",
+    "mobileTitle": "Aanmelden in de app",
+    "mobileIntro": "Gebruik hier je passkey; daarna keer je meteen terug naar de Famlin-app.",
+    "mobileDone": "Aangemeld. Je kunt terug naar de Famlin-app.",
+    "mobileReturn": "Terug naar de app"
   }
 }

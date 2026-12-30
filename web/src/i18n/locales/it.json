@@ -50,7 +50,8 @@
     "codeIntro": "Questo account usa la verifica in due passaggi.",
     "codeLabel": "Codice dell'app di autenticazione",
     "codeHint": "Non hai accesso all'app? Inserisci uno dei tuoi codici di recupero.",
-    "codeSubmit": "Verifica"
+    "codeSubmit": "Verifica",
+    "passkeyButton": "Accedi con una passkey"
   },
   "favorites": {
     "title": "Preferiti",
@@ -1070,5 +1071,31 @@
     "wrongCode": "Il codice non è corretto. Prova il codice più recente dell'app.",
     "locked": "Troppi codici errati. Riprova tra 15 minuti.",
     "failed": "Qualcosa è andato storto. Riprova."
+  },
+  "passkeys": {
+    "title": "Passkey",
+    "intro": "Accedi con l'impronta, il volto o il blocco schermo invece della password. Una passkey resta sul tuo dispositivo o nel gestore di password; la password continua a funzionare.",
+    "count": "Passkey: {{count}}",
+    "add": "Aggiungi una passkey",
+    "create": "Crea passkey",
+    "nameLabel": "Nome di questa passkey",
+    "namePlaceholder": "es. Il mio portatile",
+    "added": "Aggiunta il {{date}}",
+    "lastUsed": "usata l'ultima volta il {{date}}",
+    "neverUsed": "non ancora usata",
+    "remove": "Rimuovi",
+    "removeNamed": "Rimuovi la passkey {{name}}",
+    "removeConfirm": "Rimuovere la passkey «{{name}}»? Non potrai più usarla per accedere.",
+    "empty": "Non hai ancora nessuna passkey.",
+    "unusable": "Non funziona più: creata per un indirizzo precedente di questo server. Rimuovila e aggiungine una nuova.",
+    "disabledNote": "Le passkey sono disattivate su questo server. Accedi con la password.",
+    "unsupportedBrowser": "Questo browser non supporta le passkey. Prova con un altro browser o dispositivo.",
+    "failed": "Non ha funzionato. Riprova o accedi con la password.",
+    "limit": "Hai il numero massimo di passkey. Rimuovine prima una.",
+    "alreadyOnDevice": "Questo dispositivo ha già una passkey per il tuo account.",
+    "mobileTitle": "Accedi all'app",
+    "mobileIntro": "Usa qui la tua passkey; subito dopo torni all'app Famlin.",
+    "mobileDone": "Accesso effettuato. Puoi tornare all'app Famlin.",
+    "mobileReturn": "Torna all'app"
   }
 }

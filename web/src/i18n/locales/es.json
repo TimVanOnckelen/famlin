@@ -52,7 +52,8 @@
     "codeIntro": "Esta cuenta usa la verificación en dos pasos.",
     "codeLabel": "Código de tu aplicación de autenticación",
     "codeHint": "¿Sin acceso a la aplicación? Introduce uno de tus códigos de recuperación.",
-    "codeSubmit": "Verificar"
+    "codeSubmit": "Verificar",
+    "passkeyButton": "Iniciar sesión con una llave de acceso"
   },
   "favorites": {
     "title": "Favoritos",
@@ -1072,5 +1073,31 @@
     "wrongCode": "Ese código no es correcto. Prueba el código más reciente de la aplicación.",
     "locked": "Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos.",
     "failed": "Algo ha salido mal. Inténtalo de nuevo."
+  },
+  "passkeys": {
+    "title": "Llaves de acceso",
+    "intro": "Inicia sesión con tu huella, tu rostro o el bloqueo de pantalla en lugar de la contraseña. Una llave de acceso se queda en tu dispositivo o en tu gestor de contraseñas; tu contraseña sigue funcionando.",
+    "count": "Llaves de acceso: {{count}}",
+    "add": "Añadir una llave de acceso",
+    "create": "Crear llave de acceso",
+    "nameLabel": "Nombre de esta llave de acceso",
+    "namePlaceholder": "p. ej. Mi portátil",
+    "added": "Añadida el {{date}}",
+    "lastUsed": "usada por última vez el {{date}}",
+    "neverUsed": "aún no usada",
+    "remove": "Eliminar",
+    "removeNamed": "Eliminar la llave de acceso {{name}}",
+    "removeConfirm": "¿Eliminar la llave de acceso «{{name}}»? Ya no podrás iniciar sesión con ella.",
+    "empty": "Aún no tienes llaves de acceso.",
+    "unusable": "Ya no funciona: se creó para una dirección anterior de este servidor. Elimínala y añade una nueva.",
+    "disabledNote": "Las llaves de acceso están desactivadas en este servidor. Inicia sesión con tu contraseña.",
+    "unsupportedBrowser": "Este navegador no puede usar llaves de acceso. Prueba con otro navegador o dispositivo.",
+    "failed": "No ha funcionado. Inténtalo de nuevo o inicia sesión con tu contraseña.",
+    "limit": "Tienes el número máximo de llaves de acceso. Elimina una primero.",
+    "alreadyOnDevice": "Este dispositivo ya tiene una llave de acceso para tu cuenta.",
+    "mobileTitle": "Iniciar sesión en la aplicación",
+    "mobileIntro": "Usa aquí tu llave de acceso; volverás a la aplicación Famlin justo después.",
+    "mobileDone": "Sesión iniciada. Puedes volver a la aplicación Famlin.",
+    "mobileReturn": "Volver a la aplicación"
   }
 }

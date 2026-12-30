@@ -123,7 +123,9 @@
     "codeLabel": "Código do aplicativo autenticador",
     "codeHint": "Sem acesso ao aplicativo? Digite um dos seus códigos de recuperação.",
     "codeSubmit": "Verificar",
-    "codeBack": "Voltar"
+    "codeBack": "Voltar",
+    "passkeyButton": "Entrar com uma chave de acesso",
+    "passkeyFailed": "Não funcionou. Tente novamente ou entre com sua senha."
   },
   "setup": {
     "title": "Bem-vindo ao Famlin",
@@ -248,7 +250,9 @@
     "password": "Senha",
     "clickToChange": "Clique para mudar",
     "resetTwoFactor": "Redefinir a verificação em duas etapas",
-    "resetTwoFactorConfirm": "Desativar a verificação em duas etapas de {{name}} ({{email}})? Até configurar de novo, basta a senha para entrar. Faça isso apenas para alguém que você sabe que perdeu o celular."
+    "resetTwoFactorConfirm": "Desativar a verificação em duas etapas de {{name}} ({{email}})? Até configurar de novo, basta a senha para entrar. Faça isso apenas para alguém que você sabe que perdeu o celular.",
+    "resetPasskeys": "Remover chaves de acesso",
+    "resetPasskeysConfirm": "Remover todas as chaves de acesso de {{name}} ({{email}})? Use isto para um dispositivo perdido ou roubado. A senha continua funcionando e é possível adicionar novas chaves de acesso."
   },
   "groups": {
     "title": "Grupos",
@@ -582,7 +586,20 @@
     "mapAttribution": "Atribuição",
     "mapAttributionHint": "Exibida no canto de cada mapa, como exige a licença do seu provedor de blocos. Texto simples.",
     "mapGeocodingUrl": "Busca de nomes de lugares (opcional)",
-    "mapGeocodingUrlHint": "O endereço https de um servidor compatível com Nominatim, para sugerir um nome quando um membro escolhe um lugar. Deixe vazio para não buscar."
+    "mapGeocodingUrlHint": "O endereço https de um servidor compatível com Nominatim, para sugerir um nome quando um membro escolhe um lugar. Deixe vazio para não buscar.",
+    "passkeys": "Chaves de acesso",
+    "passkeysDesc": "Permite que os membros entrem com digital, rosto, bloqueio de tela ou uma chave de segurança em vez de senha. Desativado por padrão.",
+    "passkeysEnabled": "Permitir chaves de acesso",
+    "passkeysEnabledHint": "Adiciona \"Entrar com uma chave de acesso\" às telas de login e uma seção Chaves de acesso ao perfil de cada membro.",
+    "passkeysNeedAddress": "Ainda não é possível ativar as chaves de acesso. Defina primeiro o endereço público (Geral) com um endereço https:// com nome de domínio. Elas não funcionam em http simples nem em um endereço IP como 192.168.1.10.",
+    "passkeysBeforeTitle": "Antes de ativar as chaves de acesso",
+    "passkeysOnTitle": "As chaves de acesso estão ativadas para {{address}}",
+    "passkeysNoteAddress": "Cada chave de acesso fica vinculada a {{address}}. Se o servidor mudar de endereço, todas deixam de funcionar e os membros precisam adicionar novas. Por isso, o Famlin se recusa a alterar o endereço público enquanto as chaves de acesso estiverem ativadas.",
+    "passkeysNoteOptIn": "Nada muda para os membros até que eles mesmos adicionem uma chave de acesso, no app web em Perfil. Senhas e login único continuam funcionando.",
+    "passkeysNoteMobile": "Entrar com uma chave de acesso conta como duas etapas, portanto não é pedido o código de verificação em duas etapas. No aplicativo móvel, abre a página deste servidor no navegador do celular e depois volta ao aplicativo.",
+    "passkeysNoteOff": "Se você desativar as chaves de acesso depois, elas somem de todos os lugares imediatamente. As chaves dos membros são mantidas e voltam a funcionar quando você as reativar.",
+    "passkeysConfirm": "Ativar as chaves de acesso para {{address}}? Cada chave fica vinculada a este endereço: você não pode alterar o endereço público enquanto elas estiverem ativadas, e mudar o servidor depois faz todas pararem de funcionar. Cada membro decide se adiciona uma. Não se esqueça de salvar.",
+    "publicUrlPasskeysWarning": "As chaves de acesso estão ativadas e vinculadas a este endereço. Para alterá-lo, desative-as primeiro (Controle de acesso); todas as chaves existentes deixam de funcionar e os membros precisam adicionar novas."
   },
   "media": {
     "peopleMapping": {

@@ -90,7 +90,9 @@
       "enterEmailAndPassword": "Introduce tu correo electrónico y tu contraseña."
     },
     "codeLabel": "Código de tu aplicación de autenticación",
-    "codeHint": "¿Sin acceso a la aplicación? Introduce uno de tus códigos de recuperación."
+    "codeHint": "¿Sin acceso a la aplicación? Introduce uno de tus códigos de recuperación.",
+    "passkeyButton": "Iniciar sesión con una llave de acceso",
+    "passkeyFailed": "No ha funcionado. Inténtalo de nuevo o inicia sesión con tu contraseña."
   },
   "invite": {
     "invitedTitle": "¡Te han invitado a unirte a \"{{group}}\"!",
