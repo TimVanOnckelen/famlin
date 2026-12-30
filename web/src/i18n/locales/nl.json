@@ -48,7 +48,11 @@
     "loginWithSso": "Inloggen met {{name}}",
     "loginFailed": "Inloggen mislukt. Controleer je e-mailadres en wachtwoord.",
     "ssoLoginFailed": "SSO-login is mislukt",
-    "invitationOnly": "Enkel beschikbaar voor familieleden met een uitnodiging"
+    "invitationOnly": "Enkel beschikbaar voor familieleden met een uitnodiging",
+    "codeIntro": "Dit account gebruikt tweestapsverificatie.",
+    "codeLabel": "Code uit je authenticator-app",
+    "codeHint": "Geen toegang tot de app? Vul dan een van je herstelcodes in.",
+    "codeSubmit": "Controleren"
   },
   "favorites": {
     "title": "Favorieten",
@@ -1037,5 +1041,36 @@
     "ssoConnected": "Je Immich-account is gekoppeld.",
     "ssoCancelled": "Het aanmelden is geannuleerd. Er is niets veranderd.",
     "ssoSignedOut": "Je was afgemeld, dus je Immich-account is niet gekoppeld. Meld je aan en probeer het opnieuw vanaf je profiel."
+  },
+  "twoFactor": {
+    "title": "Tweestapsverificatie",
+    "intro": "Vraag bij elke aanmelding, naast je wachtwoord, om een code uit een authenticator-app.",
+    "on": "Aan",
+    "off": "Uit",
+    "setUp": "Instellen",
+    "manage": "Beheren",
+    "statusOn": "Aan sinds {{date}}.",
+    "codesLeft": "Resterende herstelcodes: {{count}}",
+    "passwordIntro": "Bevestig je wachtwoord om te beginnen.",
+    "passwordLabel": "Je wachtwoord",
+    "continue": "Doorgaan",
+    "scanIntro": "Scan deze QR-code met een authenticator-app (zoals Aegis, 2FAS, Google Authenticator of je wachtwoordmanager) en vul daarna de 6-cijferige code in die de app toont.",
+    "qrAlt": "QR-code om dit account aan een authenticator-app toe te voegen",
+    "secretLabel": "Lukt scannen niet? Vul deze sleutel in de app in:",
+    "codeLabel": "6-cijferige code",
+    "turnOn": "Inschakelen",
+    "recoveryIntro": "Bewaar deze herstelcodes op een veilige plek. Met elke code kun je je één keer aanmelden als je je telefoon kwijt bent. Ze worden niet opnieuw getoond.",
+    "copyCodes": "Codes kopiëren",
+    "copied": "Gekopieerd",
+    "done": "Ik heb ze bewaard",
+    "newCodes": "Nieuwe herstelcodes",
+    "newCodesIntro": "Nieuwe herstelcodes vervangen de oude, die niet meer werken.",
+    "turnOff": "Uitschakelen",
+    "turnOffIntro": "Daarna meld je je weer aan met alleen je wachtwoord.",
+    "confirmCodeLabel": "Code uit je app, of een herstelcode",
+    "wrongPassword": "Dat wachtwoord klopt niet.",
+    "wrongCode": "Die code klopt niet. Probeer de nieuwste code uit je app.",
+    "locked": "Te veel foute codes. Probeer het over 15 minuten opnieuw.",
+    "failed": "Er ging iets mis. Probeer het opnieuw."
   }
 }

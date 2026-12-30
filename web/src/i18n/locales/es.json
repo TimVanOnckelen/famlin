@@ -48,7 +48,11 @@
     "loginWithSso": "Iniciar sesión con {{name}}",
     "loginFailed": "No se pudo iniciar sesión. Comprueba tu correo y tu contraseña.",
     "ssoLoginFailed": "No se pudo iniciar sesión con SSO",
-    "invitationOnly": "Solo disponible para miembros de la familia con invitación"
+    "invitationOnly": "Solo disponible para miembros de la familia con invitación",
+    "codeIntro": "Esta cuenta usa la verificación en dos pasos.",
+    "codeLabel": "Código de tu aplicación de autenticación",
+    "codeHint": "¿Sin acceso a la aplicación? Introduce uno de tus códigos de recuperación.",
+    "codeSubmit": "Verificar"
   },
   "favorites": {
     "title": "Favoritos",
@@ -1037,5 +1041,36 @@
     "ssoConnected": "Tu cuenta de Immich está conectada.",
     "ssoCancelled": "Se canceló el inicio de sesión. No ha cambiado nada.",
     "ssoSignedOut": "Se había cerrado tu sesión, así que tu cuenta de Immich no se conectó. Inicia sesión y vuelve a intentarlo desde tu perfil."
+  },
+  "twoFactor": {
+    "title": "Verificación en dos pasos",
+    "intro": "Pedir un código de una aplicación de autenticación, además de la contraseña, cada vez que inicias sesión.",
+    "on": "Activada",
+    "off": "Desactivada",
+    "setUp": "Configurar",
+    "manage": "Gestionar",
+    "statusOn": "Activada desde el {{date}}.",
+    "codesLeft": "Códigos de recuperación restantes: {{count}}",
+    "passwordIntro": "Confirma tu contraseña para empezar.",
+    "passwordLabel": "Tu contraseña",
+    "continue": "Continuar",
+    "scanIntro": "Escanea este código QR con una aplicación de autenticación (como Aegis, 2FAS, Google Authenticator o tu gestor de contraseñas) e introduce el código de 6 dígitos que muestra.",
+    "qrAlt": "Código QR para añadir esta cuenta a una aplicación de autenticación",
+    "secretLabel": "¿No puedes escanearlo? Introduce esta clave en la aplicación:",
+    "codeLabel": "Código de 6 dígitos",
+    "turnOn": "Activar",
+    "recoveryIntro": "Guarda estos códigos de recuperación en un lugar seguro. Cada uno te permite iniciar sesión una vez si pierdes el teléfono. No se volverán a mostrar.",
+    "copyCodes": "Copiar códigos",
+    "copied": "Copiado",
+    "done": "Los he guardado",
+    "newCodes": "Nuevos códigos de recuperación",
+    "newCodesIntro": "Los nuevos códigos de recuperación sustituyen a los anteriores, que dejan de funcionar.",
+    "turnOff": "Desactivar",
+    "turnOffIntro": "Después, bastará con tu contraseña para iniciar sesión.",
+    "confirmCodeLabel": "Código de la aplicación o un código de recuperación",
+    "wrongPassword": "Esa contraseña no es correcta.",
+    "wrongCode": "Ese código no es correcto. Prueba el código más reciente de la aplicación.",
+    "locked": "Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos.",
+    "failed": "Algo ha salido mal. Inténtalo de nuevo."
   }
 }

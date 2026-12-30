@@ -22,6 +22,36 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api-reference/get-two-factor-status",
+          label: "Two-step verification status",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "api-reference/start-two-factor-setup",
+          label: "Start setting up two-step verification",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/enable-two-factor",
+          label: "Confirm a code and switch two-step verification on",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/regenerate-two-factor-recovery-codes",
+          label: "Replace the recovery codes",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "api-reference/disable-two-factor",
+          label: "Switch two-step verification off",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "api-reference/login-with-apple",
           label: "Log in with Sign in with Apple",
           className: "api-method post",
@@ -1466,6 +1496,18 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "api-reference/schemas/user",
           label: "User",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/twofactorstatus",
+          label: "TwoFactorStatus",
+          className: "schema",
+        },
+        {
+          type: "doc",
+          id: "api-reference/schemas/twofactorconfirmation",
+          label: "TwoFactorConfirmation",
           className: "schema",
         },
         {

@@ -25,6 +25,7 @@ import { fonts } from '@/constants/fonts'
 import { elevation } from '@/constants/elevation'
 import { useAuthStore } from '@/stores/authStore'
 import { fetchOidcConfig, loginWithPassword, OidcConfig } from '@/api/auth'
+import { twoFactorErrorCode } from '@famlin/api-client'
 import { performOidcLogin, OidcCancelledError } from '@/utils/oidcLogin'
 import { useAppleSignInAvailable } from '@/utils/appleLogin'
 import { getServerUrl, setLanguage, setServerUrl as persistServerUrl } from '@/utils/storage'
@@ -62,6 +63,10 @@ export function LoginScreen() {
   const [ssoConfig, setSsoConfig] = useState<OidcConfig | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // The second step of an account with two-step verification, shown once
+  // the server asks for it.
+  const [codeStep, setCodeStep] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
   const passwordInputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isSsoLoading, setIsSsoLoading] = useState(false)
@@ -172,9 +177,15 @@ export function LoginScreen() {
     setApiBaseUrl(serverUrl)
     setIsLoading(true)
     try {
-      const result = await loginWithPassword(email.trim(), password)
+      const result = await loginWithPassword(email.trim(), password, undefined, totpCode.trim() || undefined)
       await setAuth(result.user, result.token, serverUrl)
     } catch (err: any) {
+      // The password was right and the account has two-step verification:
+      // show the code field and let them sign in again with it.
+      if (twoFactorErrorCode(err) === 'twoFactorRequired' && !codeStep) {
+        setCodeStep(true)
+        return
+      }
       Alert.alert(t('login.alerts.loginFailedTitle'), err.response?.data?.error || err.message || t('common.tryAgain'))
     } finally {
       setIsLoading(false)
@@ -301,6 +312,29 @@ export function LoginScreen() {
                   }}
                 />
               </View>
+
+              {codeStep && (
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>{t('login.codeLabel')}</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={totpCode}
+                    onChangeText={setTotpCode}
+                    placeholder="123456"
+                    placeholderTextColor={colors.textMuted}
+                    textContentType="oneTimeCode"
+                    autoComplete="one-time-code"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoFocus
+                    returnKeyType="go"
+                    onSubmitEditing={() => {
+                      if (!isLoading) handlePasswordLogin()
+                    }}
+                  />
+                  <Text style={styles.codeHint}>{t('login.codeHint')}</Text>
+                </View>
+              )}
 
               <Button
                 variant="primary"
@@ -489,6 +523,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textTitle,
     marginBottom: 8,
+  },
+  codeHint: {
+    fontFamily: fonts.regular,
+    fontSize: 13,
+    color: colors.textMuted,
+    marginTop: 8,
   },
   input: {
     width: '100%',

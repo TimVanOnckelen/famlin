@@ -401,6 +401,18 @@ const uploadRow = z.object({
 })
 
 // `id` in the archive is only the export's paging key; stripped here.
+const userTwoFactorRow = z.object({
+  userId: id,
+  secret: z.string().max(500),
+  enabledAt: nullableDate,
+  recoveryCodes: z.array(z.string().max(100)).max(50).optional(),
+  lastUsedStep: z.number().int().optional(),
+  failedAttempts: z.number().int().optional(),
+  lockedUntil: nullableDate.optional(),
+  createdAt: date,
+})
+
+// `id` in the archive is only the export's paging key; stripped here.
 const uploadSourceRow = z.object({
   assetKey: id,
   provider: z.string().max(40).optional(),
@@ -514,6 +526,7 @@ const DATA_FILES = {
   mediaPersonLinks: { file: 'data/media-person-links.json', schema: z.array(mediaPersonLinkRow), required: false },
   uploads: { file: 'data/uploads.json', schema: z.array(uploadRow), required: false },
   uploadSources: { file: 'data/upload-sources.json', schema: z.array(uploadSourceRow), required: false },
+  userTwoFactors: { file: 'data/user-two-factor.json', schema: z.array(userTwoFactorRow), required: false },
   highlights: { file: 'data/highlights.json', schema: z.array(highlightRow), required: false },
   branding: { file: 'data/branding.json', schema: z.array(brandingRow), required: false },
   settings: { file: 'data/settings.json', schema: z.array(settingRow), required: false },
@@ -561,6 +574,7 @@ export const ARCHIVE_ROW_SCHEMAS: Record<string, z.ZodObject> = {
   MediaMirror: mediaMirrorRow,
   Upload: uploadRow,
   UploadSource: uploadSourceRow,
+  UserTwoFactor: userTwoFactorRow,
   Story: highlightRow,
   StoryReaction: storyReactionRow,
   Setting: settingRow,
@@ -897,6 +911,17 @@ async function insertAll(
     adminUserId = adminUser.id
   }
 
+  // Two-step verification belongs with the password it guards: restored
+  // only when the passwords are. The account the person restoring just took
+  // over with a new password starts without it, or a lost authenticator
+  // would lock them out of the server they are recovering.
+  if (withCredentials) {
+    const userIds = new Set(data.users.map((user) => user.id))
+    await tx.userTwoFactor.createMany({
+      data: data.userTwoFactors.filter((row) => userIds.has(row.userId) && row.userId !== adminUserId),
+    })
+  }
+
   await tx.group.createMany({ data: data.groups.map(({ members: _members, ...g }) => g) })
   await tx.groupMember.createMany({ data: groupMembers })
   await tx.chatConversation.createMany({ data: restoredChatConversations })
@@ -1126,6 +1151,7 @@ export async function restoreArchive(opts: RestoreOptions): Promise<RestoreResul
     mediaPersonLinks: data.mediaPersonLinks.length,
     uploads: data.uploads.length,
     uploadSources: data.uploadSources.length,
+    userTwoFactors: data.userTwoFactors.length,
     highlights: data.highlights.length,
     branding: data.branding.length,
     settings: data.settings.length,

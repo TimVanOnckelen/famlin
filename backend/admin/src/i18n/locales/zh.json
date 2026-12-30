@@ -119,7 +119,11 @@
     "demoTitle": "演示",
     "demoText": "这是只读演示的管理面板。可以随意查看，但无法更改设置。",
     "demoCredentials": "登录账号：",
-    "useDemoLogin": "填入演示账号"
+    "useDemoLogin": "填入演示账号",
+    "codeLabel": "身份验证器应用中的验证码",
+    "codeHint": "无法使用该应用？请改为输入一个恢复码。",
+    "codeSubmit": "验证",
+    "codeBack": "返回"
   },
   "setup": {
     "title": "欢迎使用 Famlin",
@@ -242,7 +246,9 @@
     "passwordTooShort": "密码至少需要 8 个字符。",
     "passwordChanged": "已修改 {{name}} 的密码。",
     "password": "密码",
-    "clickToChange": "点击修改"
+    "clickToChange": "点击修改",
+    "resetTwoFactor": "重置两步验证",
+    "resetTwoFactorConfirm": "要关闭 {{name}}（{{email}}）的两步验证吗？在对方重新设置之前，仅凭密码即可登录。请仅在确认对方丢失手机时执行此操作。"
   },
   "groups": {
     "title": "群组",

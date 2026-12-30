@@ -19,6 +19,9 @@ export interface User {
   pushOnNewLike: boolean
   createdAt: string
   groups?: GroupRef[]
+  // Admin user list only: the member protects their password sign-in with
+  // two-step verification. Absent on older servers.
+  twoFactorEnabled?: boolean
 }
 
 export interface Group {

@@ -88,7 +88,9 @@
       "serverUnreachableTitle": "Serveur injoignable",
       "serverUnreachableMessage": "Impossible de se connecter à cette adresse. Vérifie l'URL et réessaie.",
       "enterEmailAndPassword": "Saisis ton adresse e-mail et ton mot de passe."
-    }
+    },
+    "codeLabel": "Code de votre application d'authentification",
+    "codeHint": "Pas d'accès à l'application ? Saisissez l'un de vos codes de récupération."
   },
   "invite": {
     "invitedTitle": "Tu es invité à rejoindre « {{group}} » !",

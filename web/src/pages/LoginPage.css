@@ -233,3 +233,14 @@
   border-color: var(--fam-primary);
   box-shadow: var(--fam-focus-ring);
 }
+
+.login-code-intro {
+  margin: 0;
+  color: var(--fam-text-muted);
+  line-height: 1.5;
+}
+
+.login-code-hint {
+  font-size: 13px;
+  color: var(--fam-text-muted);
+}

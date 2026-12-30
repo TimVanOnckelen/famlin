@@ -119,7 +119,11 @@
     "demoTitle": "Demo",
     "demoText": "Este es el panel de administración de la demo de solo lectura. Puedes echar un vistazo, pero no se pueden cambiar los ajustes.",
     "demoCredentials": "Inicia sesión con:",
-    "useDemoLogin": "Rellenar con el acceso de demo"
+    "useDemoLogin": "Rellenar con el acceso de demo",
+    "codeLabel": "Código de tu aplicación de autenticación",
+    "codeHint": "¿Sin acceso a la aplicación? Introduce uno de tus códigos de recuperación.",
+    "codeSubmit": "Verificar",
+    "codeBack": "Atrás"
   },
   "setup": {
     "title": "Te damos la bienvenida a Famlin",
@@ -242,7 +246,9 @@
     "passwordTooShort": "La contraseña debe tener al menos 8 caracteres.",
     "passwordChanged": "Se ha cambiado la contraseña de {{name}}.",
     "password": "Contraseña",
-    "clickToChange": "Haz clic para cambiar"
+    "clickToChange": "Haz clic para cambiar",
+    "resetTwoFactor": "Restablecer la verificación en dos pasos",
+    "resetTwoFactorConfirm": "¿Desactivar la verificación en dos pasos de {{name}} ({{email}})? Hasta que la configure de nuevo, bastará con la contraseña para iniciar sesión. Hazlo solo por alguien que sepas que ha perdido el teléfono."
   },
   "groups": {
     "title": "Grupos",

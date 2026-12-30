@@ -46,7 +46,11 @@
     "loginWithSso": "Accedi con {{name}}",
     "loginFailed": "Accesso non riuscito. Controlla email e password.",
     "ssoLoginFailed": "Accesso SSO non riuscito",
-    "invitationOnly": "Accesso riservato ai familiari con invito"
+    "invitationOnly": "Accesso riservato ai familiari con invito",
+    "codeIntro": "Questo account usa la verifica in due passaggi.",
+    "codeLabel": "Codice dell'app di autenticazione",
+    "codeHint": "Non hai accesso all'app? Inserisci uno dei tuoi codici di recupero.",
+    "codeSubmit": "Verifica"
   },
   "favorites": {
     "title": "Preferiti",
@@ -1035,5 +1039,36 @@
     "ssoConnected": "Account Immich collegato.",
     "ssoCancelled": "Accesso annullato. Nessuna modifica.",
     "ssoSignedOut": "La sessione è terminata e l’account Immich non è stato collegato. Accedi e riprova dal profilo."
+  },
+  "twoFactor": {
+    "title": "Verifica in due passaggi",
+    "intro": "Chiedi un codice di un'app di autenticazione, oltre alla password, a ogni accesso.",
+    "on": "Attiva",
+    "off": "Non attiva",
+    "setUp": "Configura",
+    "manage": "Gestisci",
+    "statusOn": "Attiva dal {{date}}.",
+    "codesLeft": "Codici di recupero rimasti: {{count}}",
+    "passwordIntro": "Conferma la password per iniziare.",
+    "passwordLabel": "La tua password",
+    "continue": "Continua",
+    "scanIntro": "Scansiona questo codice QR con un'app di autenticazione (come Aegis, 2FAS, Google Authenticator o il tuo gestore di password), poi inserisci il codice a 6 cifre che mostra.",
+    "qrAlt": "Codice QR per aggiungere questo account a un'app di autenticazione",
+    "secretLabel": "Non riesci a scansionarlo? Inserisci questa chiave nell'app:",
+    "codeLabel": "Codice a 6 cifre",
+    "turnOn": "Attiva",
+    "recoveryIntro": "Conserva questi codici di recupero in un posto sicuro. Ognuno ti fa accedere una volta se perdi il telefono. Non verranno mostrati di nuovo.",
+    "copyCodes": "Copia codici",
+    "copied": "Copiato",
+    "done": "Li ho salvati",
+    "newCodes": "Nuovi codici di recupero",
+    "newCodesIntro": "I nuovi codici di recupero sostituiscono i vecchi, che smettono di funzionare.",
+    "turnOff": "Disattiva",
+    "turnOffIntro": "Dopo, per accedere basterà la password.",
+    "confirmCodeLabel": "Codice dell'app o un codice di recupero",
+    "wrongPassword": "La password non è corretta.",
+    "wrongCode": "Il codice non è corretto. Prova il codice più recente dell'app.",
+    "locked": "Troppi codici errati. Riprova tra 15 minuti.",
+    "failed": "Qualcosa è andato storto. Riprova."
   }
 }

@@ -23,6 +23,7 @@ import { fonts } from '@/constants/fonts'
 import { elevation } from '@/constants/elevation'
 import { useAuthStore } from '@/stores/authStore'
 import { fetchOidcConfig, loginWithPassword } from '@/api/auth'
+import { twoFactorErrorCode } from '@famlin/api-client'
 import { performOidcLogin, OidcCancelledError } from '@/utils/oidcLogin'
 import { AppleSignInButton } from '@/components/AppleSignInButton'
 import { fetchInvitePreview, registerViaInvite, acceptInvite, InvitePreview } from '@/api/invites'
@@ -65,6 +66,9 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // The second step of an account with two-step verification.
+  const [codeStep, setCodeStep] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [ssoLoading, setSsoLoading] = useState(false)
   const [ssoEnabled, setSsoEnabled] = useState(false)
@@ -229,10 +233,15 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
     }
     setSubmitting(true)
     try {
-      const result = await loginWithPassword(email.trim(), password, token)
+      const result = await loginWithPassword(email.trim(), password, token, totpCode.trim() || undefined)
       await setAuth(result.user, result.token, inviteServer)
       onDone()
     } catch (err: any) {
+      // The account has two-step verification: show the code field.
+      if (twoFactorErrorCode(err) === 'twoFactorRequired' && !codeStep) {
+        setCodeStep(true)
+        return
+      }
       Alert.alert(t('invite.alerts.failedTitle'), err.response?.data?.error || err.message || t('common.tryAgain'))
     } finally {
       setSubmitting(false)
@@ -419,6 +428,24 @@ export function InviteScreen({ token, server, onDone }: InviteScreenProps) {
                       textContentType="password"
                     />
                   </View>
+                  {codeStep && (
+                    <View style={styles.inputGroup}>
+                      <Text style={styles.inputLabel}>{t('login.codeLabel')}</Text>
+                      <TextInput
+                        style={styles.input}
+                        value={totpCode}
+                        onChangeText={setTotpCode}
+                        placeholder="123456"
+                        placeholderTextColor={colors.textMuted}
+                        textContentType="oneTimeCode"
+                        autoComplete="one-time-code"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoFocus
+                      />
+                      <Text style={styles.inputLabel}>{t('login.codeHint')}</Text>
+                    </View>
+                  )}
                   <Button
                     variant="primary"
                     style={[styles.loginButton, submitting && styles.loginButtonDisabled]}

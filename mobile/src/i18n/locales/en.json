@@ -88,7 +88,9 @@
       "serverUnreachableTitle": "Can't reach server",
       "serverUnreachableMessage": "Could not connect to this address. Check the URL and try again.",
       "enterEmailAndPassword": "Enter your email address and password."
-    }
+    },
+    "codeLabel": "Code from your authenticator app",
+    "codeHint": "No access to the app? Enter one of your recovery codes instead."
   },
   "invite": {
     "invitedTitle": "You're invited to join \"{{group}}\"!",

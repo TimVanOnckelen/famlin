@@ -457,6 +457,9 @@ export const passwordLoginBodySchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
   inviteToken: z.string().optional(),
+  // The second step for an account with two-step verification: a 6-digit
+  // code from the authenticator app, or a recovery code.
+  totpCode: z.string().trim().min(6).max(40).optional(),
 })
 
 export const registerBodySchema = z.object({

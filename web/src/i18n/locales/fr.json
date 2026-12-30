@@ -48,7 +48,11 @@
     "loginWithSso": "Se connecter avec {{name}}",
     "loginFailed": "Connexion impossible. Vérifie ton e-mail et ton mot de passe.",
     "ssoLoginFailed": "La connexion SSO a échoué",
-    "invitationOnly": "Réservé aux membres de la famille invités"
+    "invitationOnly": "Réservé aux membres de la famille invités",
+    "codeIntro": "Ce compte utilise la validation en deux étapes.",
+    "codeLabel": "Code de votre application d'authentification",
+    "codeHint": "Pas d'accès à l'application ? Saisissez l'un de vos codes de récupération.",
+    "codeSubmit": "Vérifier"
   },
   "favorites": {
     "title": "Favoris",
@@ -1037,5 +1041,36 @@
     "ssoConnected": "Votre compte Immich est connecté.",
     "ssoCancelled": "La connexion a été annulée. Rien n’a changé.",
     "ssoSignedOut": "Vous étiez déconnecté, votre compte Immich n’a donc pas été connecté. Connectez-vous et réessayez depuis votre profil."
+  },
+  "twoFactor": {
+    "title": "Validation en deux étapes",
+    "intro": "Demander un code d'une application d'authentification, en plus du mot de passe, à chaque connexion.",
+    "on": "Activée",
+    "off": "Désactivée",
+    "setUp": "Configurer",
+    "manage": "Gérer",
+    "statusOn": "Activée depuis le {{date}}.",
+    "codesLeft": "Codes de récupération restants : {{count}}",
+    "passwordIntro": "Confirmez votre mot de passe pour commencer.",
+    "passwordLabel": "Votre mot de passe",
+    "continue": "Continuer",
+    "scanIntro": "Scannez ce code QR avec une application d'authentification (comme Aegis, 2FAS, Google Authenticator ou votre gestionnaire de mots de passe), puis saisissez le code à 6 chiffres qu'elle affiche.",
+    "qrAlt": "Code QR pour ajouter ce compte à une application d'authentification",
+    "secretLabel": "Impossible de scanner ? Saisissez cette clé dans l'application :",
+    "codeLabel": "Code à 6 chiffres",
+    "turnOn": "Activer",
+    "recoveryIntro": "Conservez ces codes de récupération en lieu sûr. Chacun permet de vous connecter une fois si vous perdez votre téléphone. Ils ne seront plus affichés.",
+    "copyCodes": "Copier les codes",
+    "copied": "Copié",
+    "done": "Je les ai enregistrés",
+    "newCodes": "Nouveaux codes de récupération",
+    "newCodesIntro": "Les nouveaux codes de récupération remplacent les anciens, qui ne fonctionnent plus.",
+    "turnOff": "Désactiver",
+    "turnOffIntro": "Ensuite, votre mot de passe suffira pour vous connecter.",
+    "confirmCodeLabel": "Code de l'application ou code de récupération",
+    "wrongPassword": "Ce mot de passe est incorrect.",
+    "wrongCode": "Ce code est incorrect. Essayez le dernier code de l'application.",
+    "locked": "Trop de codes erronés. Réessayez dans 15 minutes.",
+    "failed": "Une erreur s'est produite. Réessayez."
   }
 }

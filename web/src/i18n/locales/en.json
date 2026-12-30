@@ -48,7 +48,11 @@
     "loginWithSso": "Log in with {{name}}",
     "loginFailed": "Login failed. Check your email and password.",
     "ssoLoginFailed": "SSO login failed",
-    "invitationOnly": "Only available for family members with an invitation"
+    "invitationOnly": "Only available for family members with an invitation",
+    "codeIntro": "This account uses two-step verification.",
+    "codeLabel": "Code from your authenticator app",
+    "codeHint": "No access to the app? Enter one of your recovery codes instead.",
+    "codeSubmit": "Verify"
   },
   "favorites": {
     "title": "Favorites",
@@ -1037,5 +1041,36 @@
     "ssoConnected": "Your Immich account is connected.",
     "ssoCancelled": "Sign-in was cancelled. Nothing changed.",
     "ssoSignedOut": "You were signed out, so your Immich account wasn’t connected. Sign in and try again from your profile."
+  },
+  "twoFactor": {
+    "title": "Two-step verification",
+    "intro": "Ask for a code from an authenticator app, on top of your password, each time you sign in.",
+    "on": "On",
+    "off": "Off",
+    "setUp": "Set up",
+    "manage": "Manage",
+    "statusOn": "On since {{date}}.",
+    "codesLeft": "Recovery codes left: {{count}}",
+    "passwordIntro": "Confirm your password to start.",
+    "passwordLabel": "Your password",
+    "continue": "Continue",
+    "scanIntro": "Scan this QR code with an authenticator app (such as Aegis, 2FAS, Google Authenticator or your password manager), then enter the 6-digit code it shows.",
+    "qrAlt": "QR code to add this account to an authenticator app",
+    "secretLabel": "Can't scan it? Enter this key in the app:",
+    "codeLabel": "6-digit code",
+    "turnOn": "Turn on",
+    "recoveryIntro": "Save these recovery codes somewhere safe. Each one signs you in once if you lose your phone. They are not shown again.",
+    "copyCodes": "Copy codes",
+    "copied": "Copied",
+    "done": "I saved them",
+    "newCodes": "New recovery codes",
+    "newCodesIntro": "New recovery codes replace the old ones, which stop working.",
+    "turnOff": "Turn off",
+    "turnOffIntro": "After this, your password alone signs you in.",
+    "confirmCodeLabel": "Code from your app, or a recovery code",
+    "wrongPassword": "That password is not correct.",
+    "wrongCode": "That code is not correct. Try the newest code from your app.",
+    "locked": "Too many wrong codes. Try again in 15 minutes.",
+    "failed": "Something went wrong. Try again."
   }
 }

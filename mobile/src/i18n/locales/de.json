@@ -88,7 +88,9 @@
       "serverUnreachableTitle": "Server nicht erreichbar",
       "serverUnreachableMessage": "Konnte keine Verbindung zu dieser Adresse herstellen. Überprüfen Sie die URL und versuchen Sie es erneut.",
       "enterEmailAndPassword": "Geben Sie Ihre E-Mail-Adresse und Ihr Passwort ein."
-    }
+    },
+    "codeLabel": "Code aus deiner Authenticator-App",
+    "codeHint": "Kein Zugriff auf die App? Gib stattdessen einen deiner Wiederherstellungscodes ein."
   },
   "invite": {
     "invitedTitle": "Sie wurden eingeladen, „{{group}}“ beizutreten!",

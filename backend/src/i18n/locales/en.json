@@ -203,7 +203,13 @@
     "ntfyDisabled": "ntfy notifications aren't enabled on this server",
     "ntfyTopicMissing": "Choose an ntfy topic first",
     "ntfyUnreachable": "The ntfy server couldn't be reached",
-    "ntfyRejected": "The ntfy server refused the message"
+    "ntfyRejected": "The ntfy server refused the message",
+    "twoFactorRequired": "Enter the code from your authenticator app. If this app has no field for it, type the 6-digit code right after your password, or update the app.",
+    "twoFactorInvalid": "That code is not correct. Try the newest code from your authenticator app, or a recovery code.",
+    "twoFactorLocked": "Too many wrong codes. Try again in 15 minutes.",
+    "twoFactorAlreadyEnabled": "Two-step verification is already on",
+    "twoFactorNotStarted": "Start setting up two-step verification first",
+    "twoFactorNotEnabled": "Two-step verification is not on"
   },
   "notifications": {
     "newPost": "{{author}} posted in {{group}}: \"{{excerpt}}\"",

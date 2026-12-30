@@ -88,7 +88,9 @@
       "serverUnreachableTitle": "No se puede acceder al servidor",
       "serverUnreachableMessage": "No se pudo conectar a esta dirección. Comprueba la URL e inténtalo de nuevo.",
       "enterEmailAndPassword": "Introduce tu correo electrónico y tu contraseña."
-    }
+    },
+    "codeLabel": "Código de tu aplicación de autenticación",
+    "codeHint": "¿Sin acceso a la aplicación? Introduce uno de tus códigos de recuperación."
   },
   "invite": {
     "invitedTitle": "¡Te han invitado a unirte a \"{{group}}\"!",

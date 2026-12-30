@@ -119,7 +119,11 @@
     "demoTitle": "Demo",
     "demoText": "Dit is het beheerpaneel van de alleen-lezen demo. Je kunt rondkijken, maar instellingen kunnen niet worden gewijzigd.",
     "demoCredentials": "Log in met:",
-    "useDemoLogin": "Demo-login invullen"
+    "useDemoLogin": "Demo-login invullen",
+    "codeLabel": "Code uit je authenticator-app",
+    "codeHint": "Geen toegang tot de app? Vul dan een van je herstelcodes in.",
+    "codeSubmit": "Controleren",
+    "codeBack": "Terug"
   },
   "setup": {
     "title": "Welkom bij Famlin",
@@ -242,7 +246,9 @@
     "passwordTooShort": "Wachtwoord moet minstens 8 tekens lang zijn.",
     "passwordChanged": "Wachtwoord voor {{name}} is gewijzigd.",
     "password": "Wachtwoord",
-    "clickToChange": "Klik om te wijzigen"
+    "clickToChange": "Klik om te wijzigen",
+    "resetTwoFactor": "Tweestapsverificatie resetten",
+    "resetTwoFactorConfirm": "Tweestapsverificatie uitschakelen voor {{name}} ({{email}})? Tot die het opnieuw instelt, volstaat het wachtwoord om aan te melden. Doe dit alleen voor iemand van wie je weet dat die de telefoon kwijt is."
   },
   "groups": {
     "title": "Groepen",

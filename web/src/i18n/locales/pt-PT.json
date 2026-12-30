@@ -48,7 +48,11 @@
     "loginWithSso": "Iniciar sessão com {{name}}",
     "loginFailed": "Não foi possível iniciar sessão. Verifica o email e a palavra-passe.",
     "ssoLoginFailed": "O início de sessão por SSO falhou",
-    "invitationOnly": "Só para membros da família com convite"
+    "invitationOnly": "Só para membros da família com convite",
+    "codeIntro": "Esta conta usa a verificação em dois passos.",
+    "codeLabel": "Código da aplicação de autenticação",
+    "codeHint": "Sem acesso à aplicação? Introduza um dos seus códigos de recuperação.",
+    "codeSubmit": "Verificar"
   },
   "favorites": {
     "title": "Favoritos",
@@ -1037,5 +1041,36 @@
     "ssoConnected": "A sua conta Immich está ligada.",
     "ssoCancelled": "O início de sessão foi cancelado. Nada foi alterado.",
     "ssoSignedOut": "Tinha a sessão terminada, por isso a conta Immich não foi ligada. Inicie sessão e tente novamente no seu perfil."
+  },
+  "twoFactor": {
+    "title": "Verificação em dois passos",
+    "intro": "Pedir um código de uma aplicação de autenticação, além da palavra-passe, sempre que inicia sessão.",
+    "on": "Ativa",
+    "off": "Inativa",
+    "setUp": "Configurar",
+    "manage": "Gerir",
+    "statusOn": "Ativa desde {{date}}.",
+    "codesLeft": "Códigos de recuperação restantes: {{count}}",
+    "passwordIntro": "Confirme a sua palavra-passe para começar.",
+    "passwordLabel": "A sua palavra-passe",
+    "continue": "Continuar",
+    "scanIntro": "Leia este código QR com uma aplicação de autenticação (como Aegis, 2FAS, Google Authenticator ou o seu gestor de palavras-passe) e introduza o código de 6 dígitos que ela mostra.",
+    "qrAlt": "Código QR para adicionar esta conta a uma aplicação de autenticação",
+    "secretLabel": "Não consegue ler o código? Introduza esta chave na aplicação:",
+    "codeLabel": "Código de 6 dígitos",
+    "turnOn": "Ativar",
+    "recoveryIntro": "Guarde estes códigos de recuperação num local seguro. Cada um permite iniciar sessão uma vez se perder o telemóvel. Não voltam a ser mostrados.",
+    "copyCodes": "Copiar códigos",
+    "copied": "Copiado",
+    "done": "Já os guardei",
+    "newCodes": "Novos códigos de recuperação",
+    "newCodesIntro": "Os novos códigos de recuperação substituem os antigos, que deixam de funcionar.",
+    "turnOff": "Desativar",
+    "turnOffIntro": "Depois disto, basta a palavra-passe para iniciar sessão.",
+    "confirmCodeLabel": "Código da aplicação ou um código de recuperação",
+    "wrongPassword": "Essa palavra-passe não está correta.",
+    "wrongCode": "Esse código não está correto. Experimente o código mais recente da aplicação.",
+    "locked": "Demasiados códigos errados. Tente novamente dentro de 15 minutos.",
+    "failed": "Algo correu mal. Tente novamente."
   }
 }

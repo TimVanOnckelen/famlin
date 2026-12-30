@@ -212,6 +212,16 @@ paths:
         password.
 
         Rate-limited to 10 attempts per 15 minutes per IP.
+
+        **Two-step verification** (server feature `twoFactorAuth`): an
+        account that switched it on is refused with `401` and
+        `code: twoFactorRequired` once the password is right. Ask for the
+        code and send the same request again with `totpCode`. A wrong code is
+        `401` with `code: twoFactorInvalid`; after 5 wrong codes in a row the
+        account's second step is locked for 15 minutes (`429`,
+        `code: twoFactorLocked`). A wrong password never reveals whether the
+        account has a second step. For clients without a code field, the
+        6-digit code may instead be appended to `password`.
       requestBody:
         required: true
         content:
@@ -225,6 +235,14 @@ paths:
                   format: email
                 password:
                   type: string
+                totpCode:
+                  type: string
+                  minLength: 6
+                  maxLength: 40
+                  description: |
+                    The second step: the current 6-digit code from the
+                    authenticator app, or a recovery code (used up by this).
+                    Ignored for an account without two-step verification.
                 inviteToken:
                   type: string
                   description: |
@@ -246,6 +264,235 @@ paths:
                     $ref: '#/components/schemas/User'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/2fa:
+    get:
+      operationId: getTwoFactorStatus
+      tags: [Account]
+      summary: Two-step verification status
+      description: |
+        Whether your password sign-in asks for a code from an authenticator
+        app (TOTP, RFC 6238: SHA-1, 6 digits, 30 seconds). Server feature
+        `twoFactorAuth`. It guards the password sign-in only: signing in
+        through the family's identity provider or with Apple is not asked for
+        a code, and API tokens keep working.
+
+        Every `/api/auth/2fa` route needs a signed-in session; an API token
+        gets a `403`.
+      responses:
+        '200':
+          description: Status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/auth/2fa/setup:
+    post:
+      operationId: startTwoFactorSetup
+      tags: [Account]
+      summary: Start setting up two-step verification
+      description: |
+        Step 1. Answers a new secret to add to an authenticator app. Nothing
+        is protected yet: `POST /api/auth/2fa/enable` with a code from the
+        app switches it on. Calling this again replaces the unconfirmed
+        secret. `409` (`code: twoFactorAlreadyEnabled`) when it is already
+        on, `400` for an account without a password, `403`
+        (`code: currentPasswordIncorrect`) for a wrong password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword]
+              properties:
+                currentPassword: { type: string }
+      responses:
+        '200':
+          description: The secret to add to the authenticator app
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secret:
+                    type: string
+                    description: Base32, for typing into the app by hand.
+                    example: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+                  otpauthUrl:
+                    type: string
+                    description: The same as an `otpauth://totp/...` link, to show as a QR code.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Two-step verification is already on
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/2fa/enable:
+    post:
+      operationId: enableTwoFactor
+      tags: [Account]
+      summary: Confirm a code and switch two-step verification on
+      description: |
+        Step 2. Answers ten one-time recovery codes, shown this once: each
+        signs you in a single time when the authenticator app is out of
+        reach. A wrong code is `403` (`code: twoFactorInvalid`); `409` when
+        setup was never started or it is already on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  description: The current 6-digit code from the authenticator app.
+                  example: '123456'
+      responses:
+        '200':
+          description: Switched on
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean, example: true }
+                  recoveryCodes:
+                    type: array
+                    items: { type: string, example: k7m2-x9qd-4hbn }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Setup not started, or already on
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/2fa/recovery-codes:
+    post:
+      operationId: regenerateTwoFactorRecoveryCodes
+      tags: [Account]
+      summary: Replace the recovery codes
+      description: |
+        Answers ten new recovery codes; the old ones stop working. Takes the
+        password and a code (from the app, or a recovery code).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorConfirmation'
+      responses:
+        '200':
+          description: The new recovery codes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recoveryCodes:
+                    type: array
+                    items: { type: string }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Two-step verification is not on
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /api/auth/2fa/disable:
+    post:
+      operationId: disableTwoFactor
+      tags: [Account]
+      summary: Switch two-step verification off
+      description: |
+        Takes the password and a code (from the app, or a recovery code), so
+        a session left open somewhere is not enough to remove the second
+        step. Someone who lost both the app and the recovery codes asks a
+        server admin to reset it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorConfirmation'
+      responses:
+        '200':
+          description: Switched off
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled: { type: boolean, example: false }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Called with an API token instead of a signed-in session, a wrong
+            password (`code: currentPasswordIncorrect`) or a wrong code
+            (`code: twoFactorInvalid`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '429':
           $ref: '#/components/responses/RateLimited'
 
@@ -855,7 +1102,7 @@ paths:
                       `postIdempotency` (`idempotencyKey` on `POST
                       /api/posts`), `ntfyNotifications` (`GET
                       /api/notifications/ntfy`, `ntfyTopic` on `PATCH
-                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `realtimeEvents` (`GET /api/events`), `personalImmich` (`/api/personal-immich`
+                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `realtimeEvents` (`GET /api/events`), `twoFactorAuth` (`/api/auth/2fa`, `totpCode` on `POST /api/auth/login`), `personalImmich` (`/api/personal-immich`
                       and `GET /api/uploads/{assetKey}/original`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
@@ -7555,6 +7802,32 @@ components:
             for the server's default language (server feature
             `notificationLanguage`).
           example: nl
+
+    TwoFactorStatus:
+      type: object
+      properties:
+        available:
+          type: boolean
+          description: False for an account without a password, which has nothing to protect with it.
+        enabled: { type: boolean }
+        enabledAt:
+          type: string
+          format: date-time
+          nullable: true
+        recoveryCodesLeft:
+          type: integer
+          description: Unused recovery codes, 0 while it is off.
+
+    TwoFactorConfirmation:
+      type: object
+      required: [currentPassword, code]
+      properties:
+        currentPassword: { type: string }
+        code:
+          type: string
+          minLength: 6
+          maxLength: 40
+          description: A 6-digit code from the authenticator app, or a recovery code.
 
     ThemeLayout:
       type: object

@@ -46,7 +46,11 @@
     "loginWithSso": "Mit {{name}} anmelden",
     "loginFailed": "Login fehlgeschlagen. Überprüfen Sie Ihre E-Mail und Ihr Passwort.",
     "ssoLoginFailed": "SSO-Anmeldung fehlgeschlagen",
-    "invitationOnly": "Nur für Familienmitglieder mit Einladung verfügbar"
+    "invitationOnly": "Nur für Familienmitglieder mit Einladung verfügbar",
+    "codeIntro": "Dieses Konto verwendet die Bestätigung in zwei Schritten.",
+    "codeLabel": "Code aus deiner Authenticator-App",
+    "codeHint": "Kein Zugriff auf die App? Gib stattdessen einen deiner Wiederherstellungscodes ein.",
+    "codeSubmit": "Bestätigen"
   },
   "favorites": {
     "title": "Favoriten",
@@ -1035,5 +1039,36 @@
     "ssoConnected": "Ihr Immich-Konto ist verbunden.",
     "ssoCancelled": "Anmeldung abgebrochen. Keine Änderungen.",
     "ssoSignedOut": "Sie waren abgemeldet. Ihr Immich-Konto wurde daher nicht verbunden. Melden Sie sich an und versuchen Sie es in Ihrem Profil erneut."
+  },
+  "twoFactor": {
+    "title": "Bestätigung in zwei Schritten",
+    "intro": "Bei jeder Anmeldung zusätzlich zum Passwort einen Code aus einer Authenticator-App verlangen.",
+    "on": "Aktiv",
+    "off": "Aus",
+    "setUp": "Einrichten",
+    "manage": "Verwalten",
+    "statusOn": "Aktiv seit {{date}}.",
+    "codesLeft": "Verbleibende Wiederherstellungscodes: {{count}}",
+    "passwordIntro": "Bestätige dein Passwort, um zu beginnen.",
+    "passwordLabel": "Dein Passwort",
+    "continue": "Weiter",
+    "scanIntro": "Scanne diesen QR-Code mit einer Authenticator-App (etwa Aegis, 2FAS, Google Authenticator oder deinem Passwortmanager) und gib dann den angezeigten 6-stelligen Code ein.",
+    "qrAlt": "QR-Code, um dieses Konto einer Authenticator-App hinzuzufügen",
+    "secretLabel": "Scannen klappt nicht? Gib diesen Schlüssel in der App ein:",
+    "codeLabel": "6-stelliger Code",
+    "turnOn": "Aktivieren",
+    "recoveryIntro": "Bewahre diese Wiederherstellungscodes sicher auf. Mit jedem kannst du dich einmal anmelden, falls du dein Telefon verlierst. Sie werden nicht noch einmal angezeigt.",
+    "copyCodes": "Codes kopieren",
+    "copied": "Kopiert",
+    "done": "Ich habe sie gespeichert",
+    "newCodes": "Neue Wiederherstellungscodes",
+    "newCodesIntro": "Neue Wiederherstellungscodes ersetzen die alten, die dann nicht mehr funktionieren.",
+    "turnOff": "Deaktivieren",
+    "turnOffIntro": "Danach genügt dein Passwort allein zur Anmeldung.",
+    "confirmCodeLabel": "Code aus der App oder ein Wiederherstellungscode",
+    "wrongPassword": "Dieses Passwort stimmt nicht.",
+    "wrongCode": "Dieser Code stimmt nicht. Versuche den neuesten Code aus der App.",
+    "locked": "Zu viele falsche Codes. Versuche es in 15 Minuten erneut.",
+    "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
   }
 }

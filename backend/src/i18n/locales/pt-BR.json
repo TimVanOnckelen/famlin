@@ -203,7 +203,13 @@
     "ntfyDisabled": "As notificações ntfy não estão ativadas neste servidor",
     "ntfyTopicMissing": "Escolha primeiro um tópico ntfy",
     "ntfyUnreachable": "Não foi possível acessar o servidor ntfy",
-    "ntfyRejected": "O servidor ntfy recusou a mensagem"
+    "ntfyRejected": "O servidor ntfy recusou a mensagem",
+    "twoFactorRequired": "Digite o código do seu aplicativo autenticador. Se este aplicativo não tiver um campo para isso, digite o código de 6 dígitos logo após a senha ou atualize o aplicativo.",
+    "twoFactorInvalid": "Esse código não está correto. Tente o código mais recente do aplicativo autenticador ou um código de recuperação.",
+    "twoFactorLocked": "Muitos códigos errados. Tente novamente em 15 minutos.",
+    "twoFactorAlreadyEnabled": "A verificação em duas etapas já está ativada",
+    "twoFactorNotStarted": "Comece primeiro a configurar a verificação em duas etapas",
+    "twoFactorNotEnabled": "A verificação em duas etapas não está ativada"
   },
   "notifications": {
     "newPost": "{{author}} publicou em {{group}}: \"{{excerpt}}\"",

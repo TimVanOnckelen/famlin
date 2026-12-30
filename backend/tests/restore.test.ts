@@ -367,6 +367,18 @@ describe('POST /api/auth/setup/restore', () => {
       data: { assetKey: highlightKey, uploaderId: admin.id, bound: true, groupIds: [group.id] },
     })
     await prisma.upload.create({ data: { assetKey: liveKey, uploaderId: member.id, bound: true } })
+    // Two-step verification that is switched on travels with the passwords.
+    await prisma.userTwoFactor.create({
+      data: {
+        userId: member.id,
+        secret: 'v1.sealed-secret',
+        enabledAt: new Date('2026-07-03T10:00:00Z'),
+        recoveryCodes: ['hash-1', 'hash-2'],
+        lastUsedStep: 59000000,
+        failedAttempts: 2,
+        lockedUntil: new Date('2026-07-03T10:15:00Z'),
+      },
+    })
     // A photo shared from a member's own Immich (issue #660).
     await prisma.uploadSource.create({
       data: {
@@ -579,6 +591,7 @@ describe('POST /api/auth/setup/restore', () => {
       themeCatalogs: await prisma.themeCatalog.findMany({ orderBy: { id: 'asc' }, omit: { token: true } }),
       installedThemes: await prisma.installedTheme.findMany({ orderBy: { id: 'asc' } }),
       uploadSources: await prisma.uploadSource.findMany({ orderBy: { assetKey: 'asc' } }),
+      userTwoFactors: await prisma.userTwoFactor.findMany({ orderBy: { userId: 'asc' } }),
       branding: await prisma.setting.findMany({
         where: { key: { startsWith: 'brand' } },
         orderBy: { key: 'asc' },
@@ -619,6 +632,7 @@ describe('POST /api/auth/setup/restore', () => {
       ThemeCatalog: before.themeCatalogs,
       InstalledTheme: before.installedThemes,
       UploadSource: before.uploadSources,
+      UserTwoFactor: before.userTwoFactors,
     }
     expect(Object.keys(byTable).sort()).toEqual(
       Object.keys(ARCHIVE_ROW_SCHEMAS)
@@ -749,7 +763,10 @@ describe('POST /api/auth/setup/restore', () => {
       url: '/api/auth/login',
       payload: { email: 'member@example.com', password: 'member-password' },
     })
-    expect(memberLogin.statusCode).toBe(200)
+    // Their password still works, and so does their two-step verification:
+    // it asks for the code.
+    expect(memberLogin.statusCode).toBe(401)
+    expect(memberLogin.json().code).toBe('twoFactorRequired')
 
     // A token issued before the restore no longer authenticates.
     const stale = await app.inject({ method: 'GET', url: '/api/auth/me', headers: authHeader(member) })

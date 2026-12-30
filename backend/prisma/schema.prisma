@@ -37,6 +37,7 @@ model User {
   usedInvites                  Invite[]                      @relation("InviteUsedBy")
   apiTokens                    ApiToken[]
   calendarFeedToken            CalendarFeedToken?
+  twoFactor                    UserTwoFactor?
   mediaPersonLinks             MediaPersonLink[]
   postInteractions             PostInteraction[]
   triggeredPushLogs            PushDeliveryLog[]
@@ -134,6 +135,27 @@ model CalendarFeedToken {
   // Throttled like ApiToken.lastUsedAt (services/calendarFeed.ts).
   lastUsedAt DateTime?
   createdAt  DateTime  @default(now())
+}
+
+// Two-step verification for password sign-in (services/twoFactor.ts): a TOTP
+// authenticator app. One row per member who started setting it up; it only
+// counts once `enabledAt` is set. `secret` is the TOTP secret, AES-256-GCM
+// encrypted with a key derived from JWT_SECRET. `recoveryCodes` are SHA-256
+// hashes of the one-time codes shown once at setup, removed as they're used.
+// `lastUsedStep` is the newest 30-second step a code was accepted for, so a
+// code can't be replayed; `failedAttempts`/`lockedUntil` slow guessing down.
+// A credential: never exported or restored (two-step verification is off
+// after a restore), deleted with the user.
+model UserTwoFactor {
+  userId         String    @id
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret         String
+  enabledAt      DateTime?
+  recoveryCodes  String[]  @default([])
+  lastUsedStep   Int       @default(0)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime  @default(now())
 }
 
 model Group {

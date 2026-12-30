@@ -119,7 +119,11 @@
     "demoTitle": "Demo",
     "demoText": "This is the read-only demo's admin panel. You can look around, but settings can't be changed.",
     "demoCredentials": "Sign in with:",
-    "useDemoLogin": "Fill in demo login"
+    "useDemoLogin": "Fill in demo login",
+    "codeLabel": "Code from your authenticator app",
+    "codeHint": "No access to the app? Enter one of your recovery codes instead.",
+    "codeSubmit": "Verify",
+    "codeBack": "Back"
   },
   "setup": {
     "title": "Welcome to Famlin",
@@ -242,7 +246,9 @@
     "passwordTooShort": "Password must be at least 8 characters long.",
     "passwordChanged": "Password for {{name}} has been changed.",
     "password": "Password",
-    "clickToChange": "Click to change"
+    "clickToChange": "Click to change",
+    "resetTwoFactor": "Reset two-step verification",
+    "resetTwoFactorConfirm": "Turn off two-step verification for {{name}} ({{email}})? Their password alone will sign them in until they set it up again. Only do this for someone you know lost their phone."
   },
   "groups": {
     "title": "Groups",

@@ -11,6 +11,7 @@ import {
   fetchNotificationConfig,
   fetchServerInfo,
   updateMe,
+  fetchTwoFactorStatus,
   NotificationPrefs,
   serverFeatureSupport,
   User,
@@ -23,6 +24,7 @@ import { AppShell } from '@/components/AppShell'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { ApiTokensModal } from '@/components/ApiTokensModal'
 import { ConnectAppQr } from '@/components/ConnectAppQr'
+import { TwoFactorModal } from '@/components/TwoFactorModal'
 import { NavLinkAnchor } from '@/components/NavLinkAnchor'
 import { useNavLinks } from '@/hooks/useNavLinks'
 import { CalendarFeedSection } from '@/components/CalendarFeedSection'
@@ -211,6 +213,16 @@ export function ProfilePage({
       ? [{ labelKey: 'profile.notifyDirectMessage', pushKey: 'pushOnChitchat' as const }]
       : []),
   ]
+
+  // Two-step verification guards the password sign-in, so it is only offered
+  // to an account that has a password, on a server that supports it.
+  const twoFactorSupported = serverFeatureSupport(serverInfo, 'twoFactorAuth') === 'supported'
+  const [twoFactorOpen, setTwoFactorOpen] = useState(false)
+  const twoFactorStatus = useQuery({
+    queryKey: ['two-factor'],
+    queryFn: fetchTwoFactorStatus,
+    enabled: twoFactorSupported && !!user.hasPassword,
+  })
 
   function handleLanguageChange(lang: SupportedLanguage) {
     i18nInstance.changeLanguage(lang)
@@ -438,6 +450,24 @@ export function ProfilePage({
             </form>
           </section>
         )}
+
+        {user.hasPassword && twoFactorSupported && (
+          <section className="profile-section">
+            <h2 className="profile-section-title">{t('twoFactor.title')}</h2>
+            <div className="profile-setting-row">
+              <div>
+                <div className="profile-setting-label">
+                  {twoFactorStatus.data ? t(twoFactorStatus.data.enabled ? 'twoFactor.on' : 'twoFactor.off') : ''}
+                </div>
+                <div className="profile-setting-desc">{t('twoFactor.intro')}</div>
+              </div>
+              <button type="button" className="btn btn-secondary" onClick={() => setTwoFactorOpen(true)}>
+                {t(twoFactorStatus.data?.enabled ? 'twoFactor.manage' : 'twoFactor.setUp')}
+              </button>
+            </div>
+          </section>
+        )}
+        {twoFactorOpen && <TwoFactorModal onClose={() => setTwoFactorOpen(false)} />}
 
         <section className="profile-section">
           <h2 className="profile-section-title">{t('connectApp.title')}</h2>

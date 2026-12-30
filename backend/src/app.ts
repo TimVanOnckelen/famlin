@@ -57,6 +57,7 @@ import mcpRoutes from './routes/mcp.js'
 import calendarRoutes from './routes/calendar.js'
 import notificationRoutes from './routes/notifications.js'
 import eventRoutes from './routes/events.js'
+import twoFactorRoutes from './routes/twoFactor.js'
 import { closeAllRealtimeStreams } from './services/realtime.js'
 import uploadRoutes from './routes/uploads.js'
 import immichRoutes from './routes/immich.js'
@@ -446,6 +447,7 @@ export async function buildApp() {
   await fastify.register(authPlugin)
 
   await fastify.register(authRoutes, { prefix: '/api/auth' })
+  await fastify.register(twoFactorRoutes, { prefix: '/api/auth/2fa' })
   await fastify.register(adminRoutes, { prefix: '/api/admin' })
   await fastify.register(groupRoutes, { prefix: '/api/groups' })
   await fastify.register(familyAdminRoutes, { prefix: '/api/groups' })

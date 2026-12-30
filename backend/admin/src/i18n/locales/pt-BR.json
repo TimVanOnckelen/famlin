@@ -119,7 +119,11 @@
     "demoTitle": "Demonstração",
     "demoText": "Este é o painel de administração da demonstração somente leitura. Você pode explorar, mas as configurações não podem ser alteradas.",
     "demoCredentials": "Entre com:",
-    "useDemoLogin": "Preencher login de demonstração"
+    "useDemoLogin": "Preencher login de demonstração",
+    "codeLabel": "Código do aplicativo autenticador",
+    "codeHint": "Sem acesso ao aplicativo? Digite um dos seus códigos de recuperação.",
+    "codeSubmit": "Verificar",
+    "codeBack": "Voltar"
   },
   "setup": {
     "title": "Bem-vindo ao Famlin",
@@ -242,7 +246,9 @@
     "passwordTooShort": "A senha precisa ter pelo menos 8 caracteres.",
     "passwordChanged": "A senha de {{name}} foi alterada.",
     "password": "Senha",
-    "clickToChange": "Clique para mudar"
+    "clickToChange": "Clique para mudar",
+    "resetTwoFactor": "Redefinir a verificação em duas etapas",
+    "resetTwoFactorConfirm": "Desativar a verificação em duas etapas de {{name}} ({{email}})? Até configurar de novo, basta a senha para entrar. Faça isso apenas para alguém que você sabe que perdeu o celular."
   },
   "groups": {
     "title": "Grupos",

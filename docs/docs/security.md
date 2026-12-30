@@ -55,6 +55,20 @@ Restoring a backup brings back passwords as they were when it was taken. Anyone 
 
 The first-run screen can restore a backup only while the server has zero accounts, under the same protection as initial setup. It accepts an uploaded `.zip` — never executed, only parsed: rows are validated against Famlin's schema, file paths are checked against path traversal, and credential settings in an archive are refused. A legacy database dump (`.dump`) is only read from the backup volume's `db/` folder; it deliberately can't be uploaded. Restoring a dump runs SQL with Famlin's database privileges, so requiring server access to place the file prevents someone who merely reaches an unconfigured server from running an arbitrary dump.
 
+### Two-step verification
+
+A member who signs in with a password can add a second step from **Profile → Two-step verification** in the web app: a 6-digit code from an authenticator app (any TOTP app, such as Aegis, 2FAS, Google Authenticator or a password manager). After that, the web app, the mobile app and the admin panel ask for the code at every password sign-in. It is off until the member switches it on; there is no server setting to require it.
+
+![Setting up two-step verification in the web app: a QR code, the key to type by hand and a field for the 6-digit code](./img/two-step-verification-setup.png)
+
+- **What it covers.** The password sign-in only. Signing in through your identity provider (OIDC) or with Apple is not asked for a Famlin code: add the second step at the provider. API tokens and the calendar link keep working without a code, like they survive a password change, so treat them as the credentials they are.
+- **Recovery codes.** Setting it up shows ten one-time recovery codes, once. Each signs the member in a single time when the app is out of reach. New codes (which replace the old ones) and switching it off both take the password and a code.
+- **Guessing.** A code is only checked after the right password, so a wrong password never reveals whether an account has a second step. A code can be used once, and five wrong codes in a row lock the account's second step for 15 minutes.
+- **Lost phone and lost codes.** A server admin can reset a member's two-step verification on the **Users** page (signed-in admins only, not with an API token). The member then signs in with their password and sets it up again. An admin who locks themselves out needs another admin, or a recovery code: keep the codes somewhere safe.
+- **Storage.** The secret is stored encrypted with a key derived from `JWT_SECRET`; recovery codes are stored as hashes. If `JWT_SECRET` changes, authenticator codes stop working and members use a recovery code or ask an admin to reset.
+- **Backups.** Two-step verification that is switched on is part of a Famlin backup and comes back with the passwords, so a restore doesn't leave accounts protected by a password alone. Restored onto a server with another `JWT_SECRET`, the note above applies. The account of the person who restores with a new password starts without it.
+- **Older apps.** A mobile app version from before this feature has no field for the code. There the member types the 6-digit code directly after their password, in the password field (`mypassword123456`); the app shows that instruction when it is needed. A session that was already signed in stays signed in when two-step verification is switched on.
+
 ### Sessions and account removal
 
 Changing or resetting a password immediately invalidates the account's existing sessions. Deactivating an account does the same, so a stolen session token doesn't outlive either action.

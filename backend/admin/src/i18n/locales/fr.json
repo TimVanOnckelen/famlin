@@ -119,7 +119,11 @@
     "demoTitle": "Démo",
     "demoText": "Ceci est le panneau d'administration de la démo en lecture seule. Tu peux explorer, mais les réglages ne peuvent pas être modifiés.",
     "demoCredentials": "Connecte-toi avec :",
-    "useDemoLogin": "Remplir la connexion démo"
+    "useDemoLogin": "Remplir la connexion démo",
+    "codeLabel": "Code de votre application d'authentification",
+    "codeHint": "Pas d'accès à l'application ? Saisissez l'un de vos codes de récupération.",
+    "codeSubmit": "Vérifier",
+    "codeBack": "Retour"
   },
   "setup": {
     "title": "Bienvenue sur Famlin",
@@ -242,7 +246,9 @@
     "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
     "passwordChanged": "Le mot de passe de {{name}} a été changé.",
     "password": "Mot de passe",
-    "clickToChange": "Clique pour changer"
+    "clickToChange": "Clique pour changer",
+    "resetTwoFactor": "Réinitialiser la validation en deux étapes",
+    "resetTwoFactorConfirm": "Désactiver la validation en deux étapes pour {{name}} ({{email}}) ? Jusqu'à ce qu'elle soit reconfigurée, le mot de passe suffira pour se connecter. Ne le faites que pour une personne dont vous savez qu'elle a perdu son téléphone."
   },
   "groups": {
     "title": "Groupes",

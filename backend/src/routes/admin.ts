@@ -6,6 +6,7 @@ import { FastifyInstance } from 'fastify'
 import { prisma } from '../db.js'
 import { emitDomainEvent } from '../events.js'
 import { invalidateSessionCache, requireAdmin, requireAdminSession } from '../plugins/auth.js'
+import { removeTwoFactor } from '../services/twoFactor.js'
 import {
   applySecretWriteRules,
   getAllSettings,
@@ -391,6 +392,7 @@ export default async function adminRoutes(fastify: FastifyInstance) {
           select: { group: { select: { id: true, name: true } } },
           orderBy: { group: { name: 'asc' } },
         },
+        twoFactor: { select: { enabledAt: true } },
       },
     })
 
@@ -398,8 +400,11 @@ export default async function adminRoutes(fastify: FastifyInstance) {
 
     // Flatten memberships into a plain `groups` array for the admin UI.
     return {
-      items: items.map(({ groupMemberships, ...user }) => ({
+      items: items.map(({ groupMemberships, twoFactor, ...user }) => ({
         ...toSafeUser(user),
+        // Whether the member protects their password sign-in with a second
+        // step, so an admin can see who to help after a lost phone.
+        twoFactorEnabled: !!twoFactor?.enabledAt,
         groups: groupMemberships.map((m) => m.group),
       })),
       nextCursor,
@@ -461,6 +466,20 @@ export default async function adminRoutes(fastify: FastifyInstance) {
       if (isRecordNotFound(err)) return reply.status(404).send({ error: t('errors.userNotFound') })
       throw err
     }
+  })
+
+  // Turns a member's two-step verification off, for someone who lost their
+  // phone and their recovery codes. They sign in with their password alone
+  // again and can set it up anew. Signed-in admin only: an admin API token
+  // must not be able to strip the second step from an account.
+  fastify.delete('/users/:id/two-factor', async (request, reply) => {
+    if (requireAdminSession(request, reply)) return
+    const { id } = request.params as { id: string }
+    if (!(await prisma.user.findUnique({ where: { id }, select: { id: true } }))) {
+      return reply.status(404).send({ error: getT(request)('errors.userNotFound') })
+    }
+    await removeTwoFactor(id)
+    return { success: true }
   })
 
   // The registered post types, for the admin UI's "allowed post types"

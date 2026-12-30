@@ -185,6 +185,21 @@ export function UsersPage() {
     }
   }
 
+  // For a member who lost their phone and their recovery codes: afterwards
+  // their password alone signs them in, and they can set it up again.
+  const handleResetTwoFactor = async (user: User) => {
+    const confirmed = await dialogs.confirmAction(
+      t('users.resetTwoFactorConfirm', { name: user.name, email: user.email })
+    )
+    if (!confirmed) return
+    try {
+      await api.resetTwoFactor(user.id)
+      load()
+    } catch (error) {
+      await dialogs.showMessage(error instanceof Error ? error.message : t('common.error'))
+    }
+  }
+
   const handleResetPassword = async (user: User) => {
     const saved = await dialogs.requestPassword(
       t('users.resetPasswordPrompt', { name: user.name, email: user.email }),
@@ -373,6 +388,18 @@ export function UsersPage() {
                     >
                       <Icon name="key" size={15} />
                     </Button>
+                    {user.twoFactorEnabled && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="icon-button"
+                        title={t('users.resetTwoFactor')}
+                        aria-label={t('users.resetTwoFactor')}
+                        onClick={() => handleResetTwoFactor(user)}
+                      >
+                        <Icon name="rotate-ccw" size={15} />
+                      </Button>
+                    )}
                     <Button
                       variant="destructive"
                       size="icon"

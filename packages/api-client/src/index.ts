@@ -422,3 +422,14 @@ export {
   sharePersonalImmichPhotos,
 } from './personalImmich'
 export { connectRealtime, parseSseBlocks, type RealtimeSignal, type RealtimeHandlers } from './realtime'
+export {
+  fetchTwoFactorStatus,
+  startTwoFactorSetup,
+  enableTwoFactor,
+  disableTwoFactor,
+  regenerateRecoveryCodes,
+  twoFactorErrorCode,
+  type TwoFactorStatus,
+  type TwoFactorSetup,
+  type TwoFactorErrorCode,
+} from './twoFactor'

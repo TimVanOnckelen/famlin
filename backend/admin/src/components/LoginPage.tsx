@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { startBrowserOidcLogin, completeBrowserOidcLogin, clearBrowserOidcLogin } from '@famlin/api-client'
 import { LanguageSelector } from './LanguageSelector'
-import { api, OidcConfig, User } from '../api/client'
+import { api, ApiError, OidcConfig, User } from '../api/client'
 import { AuthShell } from '@famlin/ui/common/auth-shell'
 import { FormField } from '@famlin/ui/common/form-field'
 import { Button } from '@famlin/ui/button'
@@ -23,6 +23,9 @@ export function LoginPage({ onLogin, notice }: { onLogin: (user: User) => void; 
   const [error, setError] = useState<string | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  // The second step of an account with two-step verification.
+  const [codeStep, setCodeStep] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSsoLoading, setIsSsoLoading] = useState(false)
   const [oidcConfig, setOidcConfig] = useState<OidcConfig | null>(null)
@@ -106,9 +109,15 @@ export function LoginPage({ onLogin, notice }: { onLogin: (user: User) => void; 
     setError(null)
     setIsLoading(true)
     try {
-      const result = await api.loginWithPassword(email, password)
+      const result = await api.loginWithPassword(email, password, codeStep ? totpCode.trim() : undefined)
       finishLogin(result)
     } catch (err: any) {
+      // The password was right and the account has two-step verification:
+      // ask for the code and send the same sign-in again with it.
+      if (err instanceof ApiError && err.code === 'twoFactorRequired' && !codeStep) {
+        setCodeStep(true)
+        return
+      }
       setError(err.message || t('login.loginFailed'))
     } finally {
       setIsLoading(false)
@@ -152,28 +161,59 @@ export function LoginPage({ onLogin, notice }: { onLogin: (user: User) => void; 
         </Alert>
       )}
       <form className="flex flex-col gap-4 text-left" onSubmit={handlePasswordLogin}>
-        <FormField label={t('common.email')} htmlFor="login-email">
-          <Input
-            id="login-email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoFocus
-          />
-        </FormField>
-        <FormField label={t('common.password')} htmlFor="login-password">
-          <Input
-            id="login-password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </FormField>
+        {codeStep && (
+          <FormField label={t('login.codeLabel')} htmlFor="login-code" hint={t('login.codeHint')}>
+            <Input
+              id="login-code"
+              type="text"
+              value={totpCode}
+              onChange={(e) => setTotpCode(e.target.value)}
+              placeholder="123456"
+              autoComplete="one-time-code"
+              maxLength={40}
+              required
+              autoFocus
+            />
+          </FormField>
+        )}
+        <div className={codeStep ? 'hidden' : 'contents'}>
+          <FormField label={t('common.email')} htmlFor="login-email">
+            <Input
+              id="login-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoFocus
+            />
+          </FormField>
+          <FormField label={t('common.password')} htmlFor="login-password">
+            <Input
+              id="login-password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </FormField>
+        </div>
         <Button type="submit" size="lg" disabled={isLoading}>
-          {isLoading ? t('common.loading') : t('login.loginButton')}
+          {isLoading ? t('common.loading') : t(codeStep ? 'login.codeSubmit' : 'login.loginButton')}
         </Button>
+        {codeStep && (
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            onClick={() => {
+              setCodeStep(false)
+              setTotpCode('')
+              setError(null)
+            }}
+          >
+            {t('login.codeBack')}
+          </Button>
+        )}
       </form>
       {oidcConfig?.enabled && (
         <>

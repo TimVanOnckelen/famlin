@@ -203,7 +203,13 @@
     "ntfyDisabled": "ntfy-meldingen zijn niet ingeschakeld op deze server",
     "ntfyTopicMissing": "Kies eerst een ntfy-topic",
     "ntfyUnreachable": "De ntfy-server is niet bereikbaar",
-    "ntfyRejected": "De ntfy-server weigerde het bericht"
+    "ntfyRejected": "De ntfy-server weigerde het bericht",
+    "twoFactorRequired": "Voer de code uit je authenticator-app in. Heeft deze app daar geen veld voor, typ de 6-cijferige code dan direct achter je wachtwoord, of werk de app bij.",
+    "twoFactorInvalid": "Die code klopt niet. Probeer de nieuwste code uit je authenticator-app, of een herstelcode.",
+    "twoFactorLocked": "Te veel foute codes. Probeer het over 15 minuten opnieuw.",
+    "twoFactorAlreadyEnabled": "Tweestapsverificatie staat al aan",
+    "twoFactorNotStarted": "Begin eerst met het instellen van tweestapsverificatie",
+    "twoFactorNotEnabled": "Tweestapsverificatie staat niet aan"
   },
   "notifications": {
     "newPost": "{{author}} heeft geplaatst in {{group}}: \"{{excerpt}}\"",
