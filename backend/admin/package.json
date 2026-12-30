@@ -24,7 +24,7 @@
     "@famlin/ui": "*",
     "@fontsource/nunito": "6.0.0",
     "@tailwindcss/vite": "^4.3.4",
-    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query": "^5.108.10",
     "axios": "^1.23.0",
     "i18next": "^27.2.17",
     "lucide-react": "^1.96.0",
