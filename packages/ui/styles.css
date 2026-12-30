@@ -1,6 +1,6 @@
 @import '@famlin/design-tokens/css';
 @import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+@import './shadcn-tailwind.css';
 @source './src';
 
 @custom-variant dark (&:is(.dark *));

@@ -32,3 +32,4 @@ packages/design-tokens/src/generated.ts
 
 # Vendored Leaflet, written verbatim by mobile/scripts/vendor-leaflet.mjs.
 mobile/src/vendor/leaflet.generated.ts
+packages/ui/shadcn-tailwind.css

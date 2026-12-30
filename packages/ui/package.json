@@ -53,26 +53,25 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "class-variance-authority": "^0.7.1",
-    "sonner": "^2.0.8",
-    "tw-animate-css": "^1.5.0",
-    "lucide-react": "^1.96.0",
     "@famlin/design-tokens": "*",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.3"
+    "lucide-react": "^1.96.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.5.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "typescript": "^5.5.2",
-    "vitest": "^5.1.2",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "jsdom": "^31.3.0",
-    "shadcn": "^4.24.1"
+    "typescript": "^5.5.2",
+    "vitest": "^5.1.2"
   }
 }
