@@ -45,6 +45,7 @@ export interface UpdateMeBody extends NotificationPrefs {
     avatarUrl?: string | null;
     uiTheme?: string | null;
     ntfyTopic?: string | null;
+    language?: string | null;
 }
 export declare function updateMe(data: UpdateMeBody): Promise<User>;
 export declare function fetchNotificationConfig(): Promise<{

@@ -437,6 +437,19 @@ paths:
                     session: an API token gets a 403. Server feature
                     `ntfyNotifications`.
                   example: famlin-k3v9x0q2m7d1p8s4w6zt
+                language:
+                  type: string
+                  nullable: true
+                  maxLength: 35
+                  description: |
+                    The language notifications (push, email, ntfy and the
+                    in-app list) are written in for this member: any language
+                    tag one of the supported languages matches, stored as
+                    that language's code (`pt` becomes `pt-PT`), or `null`
+                    for the server's default. An unsupported language is a
+                    `400`. Server feature `notificationLanguage`; older
+                    servers ignore the field.
+                  example: nl
       responses:
         '200':
           description: Updated user
@@ -842,7 +855,7 @@ paths:
                       `postIdempotency` (`idempotencyKey` on `POST
                       /api/posts`), `ntfyNotifications` (`GET
                       /api/notifications/ntfy`, `ntfyTopic` on `PATCH
-                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `personalImmich` (`/api/personal-immich`
+                      /api/auth/me`), `searchAllFamilies` (`GET /api/posts/search` across families, comment and title matches), `notificationLanguage` (`language` on `PATCH /api/auth/me`), `personalImmich` (`/api/personal-immich`
                       and `GET /api/uploads/{assetKey}/original`).
                     example: [accountDeletion, circles, stories, memberExport, giftLists, uploadProcessing, livePhotos, deviceDiagnostics, wiki, diagnosticReports, giftListGuests, paginatedComments, configurableLimits, calendarFeed, uiThemes, commentKindFilter]
                   themes:
@@ -7490,6 +7503,14 @@ components:
           description: |
             The member's ntfy topic, `null` when not subscribed (server
             feature `ntfyNotifications`). Only ever returned to the member.
+        language:
+          type: string
+          nullable: true
+          description: |
+            The language this member's notifications are written in, `null`
+            for the server's default language (server feature
+            `notificationLanguage`).
+          example: nl
 
     ThemeLayout:
       type: object

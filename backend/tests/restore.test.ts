@@ -357,7 +357,7 @@ describe('POST /api/auth/setup/restore', () => {
     await prisma.group.update({ where: { id: group.id }, data: { storiesEnabled: false } })
     await prisma.user.update({
       where: { id: member.id },
-      data: { pushOnStory: true, uiTheme: 'famlin', ntfyTopic: 'famlin-restore' },
+      data: { pushOnStory: true, uiTheme: 'famlin', ntfyTopic: 'famlin-restore', language: 'nl' },
     })
     const highlightKey = crypto.randomUUID()
     const liveKey = crypto.randomUUID()
@@ -699,6 +699,7 @@ describe('POST /api/auth/setup/restore', () => {
     expect(await prisma.user.findUniqueOrThrow({ where: { id: member.id } })).toMatchObject({
       uiTheme: 'famlin',
       ntfyTopic: 'famlin-restore',
+      language: 'nl',
     })
     expect(fs.readFileSync(path.join(uploadsDir, 'branding', 'logo-0123456789abcdef.png'), 'utf8')).toBe('logo-bytes')
     fs.rmSync(path.join(uploadsDir, 'branding'), { recursive: true })

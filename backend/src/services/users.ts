@@ -40,5 +40,8 @@ export function sanitizeUser(user: User) {
     // The member's ntfy topic (null = not subscribed). Only ever returned to
     // the member themselves: on a public ntfy server it reads the messages.
     ntfyTopic: user.ntfyTopic,
+    // The language the member's notifications are written in, null = the
+    // server's default.
+    language: user.language,
   }
 }

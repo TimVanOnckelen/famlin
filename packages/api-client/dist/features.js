@@ -4,6 +4,7 @@ exports.PRE_FEATURE_LIST_FEATURES = exports.IMPLICIT_BASELINE_FEATURES = void 0;
 exports.serverSupports = serverSupports;
 exports.serverFeatureSupport = serverFeatureSupport;
 exports.isNotFoundError = isNotFoundError;
+exports.notificationLanguageToSync = notificationLanguageToSync;
 // What a server that sends no `features` array is known to support.
 // Servers started advertising features after 0.8.7, so one without the
 // field could be anything from the support-window floor (0.5.0) up to
@@ -64,4 +65,14 @@ function serverFeatureSupport(serverInfo, feature) {
 // that an older server doesn't have the endpoint at all.
 function isNotFoundError(error) {
     return error?.response?.status === 404;
+}
+// The language to report as the member's notification language, or null when
+// there is nothing to send: the server can't store one, or the member already
+// has one. An app calls this once it knows the server and the member, so
+// notifications follow the app's language from the first sign-in; a language
+// the member picks later is sent with updateMe({ language }) directly.
+function notificationLanguageToSync(serverInfo, user, appLanguage) {
+    if (!user || !appLanguage || user.language)
+        return null;
+    return serverSupports(serverInfo, 'notificationLanguage') ? appLanguage : null;
 }

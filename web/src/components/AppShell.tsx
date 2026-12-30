@@ -1,5 +1,6 @@
 import { type CSSProperties, ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNotificationLanguageSync } from '@/hooks/useNotificationLanguageSync'
 import { useQuery } from '@tanstack/react-query'
 import {
   User,
@@ -79,6 +80,7 @@ export function AppShell({
 }) {
   const { t } = useTranslation()
   const branding = useBranding()
+  useNotificationLanguageSync(user)
   const [apiTokensOpen, setApiTokensOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   // The slide-out menu of the `header` and `drawer` layouts (wide screens):

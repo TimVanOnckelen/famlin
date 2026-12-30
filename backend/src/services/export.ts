@@ -215,6 +215,7 @@ async function buildFromSnapshot(
             pushOnGiftList: true,
             uiTheme: true,
             ntfyTopic: true,
+            language: true,
           },
         })
       )

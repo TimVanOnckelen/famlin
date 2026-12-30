@@ -47,9 +47,8 @@ export function reactionEmoji(type: string): string {
 }
 
 // Maps each event to the i18next key (under `notifications.`) used to render
-// its message — always in the server's configured defaultLanguage, since
-// (unlike the client-only UI) there's no per-user language preference stored
-// server-side to render each recipient's copy in their own language.
+// its message, in the recipient's own language (User.language) or the
+// server's configured defaultLanguage when they never chose one.
 const MESSAGE_KEY: Record<NotifyType, string> = {
   new_post: 'notifications.newPost',
   new_comment: 'notifications.newComment',
@@ -121,6 +120,19 @@ interface NotifyOptions {
   bundleSince?: Date
 }
 
+// Recipients grouped by the language their notification is written in.
+export function groupByLanguage<T extends { language?: string | null }>(
+  recipients: T[],
+  defaultLanguage: string
+): Map<string, T[]> {
+  const groups = new Map<string, T[]>()
+  for (const recipient of recipients) {
+    const language = recipient.language || defaultLanguage
+    groups.set(language, [...(groups.get(language) ?? []), recipient])
+  }
+  return groups
+}
+
 async function notify(options: NotifyOptions) {
   const { type, senderId, params, recipientIds, bundleSince } = options
   const postId = options.postId ?? null
@@ -160,7 +172,7 @@ async function notify(options: NotifyOptions) {
     if (ids.length === 0) return
   }
 
-  const recipients: Recipient[] = await prisma.user.findMany({
+  const allRecipients: Recipient[] = await prisma.user.findMany({
     where: { id: { in: ids } },
     select: {
       id: true,
@@ -175,96 +187,106 @@ async function notify(options: NotifyOptions) {
       pushOnStory: true,
       pushOnGiftList: true,
       ntfyTopic: true,
+      language: true,
     },
   })
-  if (recipients.length === 0) return
+  if (allRecipients.length === 0) return
 
   const settings = await getAllSettings()
-  const t = i18n.getFixedT(settings.defaultLanguage)
-  const message = t(resolveMessageKey(type, params), params)
-
-  // Recipients who already have a bundle-eligible row get it updated
-  // instead of a new one created (and no channel delivery below) — everyone
-  // else falls through to the normal create + deliver path.
-  let updateRecipientIds = new Set<string>()
-  if (bundleSince && postId) {
-    const existing = await prisma.notification.findMany({
-      where: {
-        userId: { in: recipients.map((r) => r.id) },
-        type,
-        relatedPostId: postId,
-        createdAt: { gte: bundleSince },
-      },
-      select: { id: true, userId: true },
-    })
-    if (existing.length > 0) {
-      updateRecipientIds = new Set(existing.map((row) => row.userId))
-      await prisma.notification.updateMany({
-        where: { id: { in: existing.map((row) => row.id) } },
-        data: { message, readAt: null, createdAt: new Date() },
-      })
-    }
+  // Every recipient reads the notification in their own language
+  // (User.language, the server's defaultLanguage when they never chose one),
+  // so the fan-out below runs once per language in use.
+  for (const [language, recipients] of groupByLanguage(allRecipients, settings.defaultLanguage)) {
+    await deliver(recipients, language)
   }
 
-  const createRecipients = recipients.filter((r) => !updateRecipientIds.has(r.id))
+  async function deliver(recipients: Recipient[], language: string) {
+    const message = i18n.getFixedT(language)(resolveMessageKey(type, params), params)
 
-  // The in-app history row is written unconditionally (for non-bundled
-  // recipients) — channels below are the optional deliveries of it.
-  if (createRecipients.length > 0) {
-    try {
-      await prisma.notification.createMany({
-        data: createRecipients.map((r) => ({
-          userId: r.id,
+    // Recipients who already have a bundle-eligible row get it updated
+    // instead of a new one created (and no channel delivery below) — everyone
+    // else falls through to the normal create + deliver path.
+    let updateRecipientIds = new Set<string>()
+    if (bundleSince && postId) {
+      const existing = await prisma.notification.findMany({
+        where: {
+          userId: { in: recipients.map((r) => r.id) },
           type,
           relatedPostId: postId,
-          relatedStoryId: storyId,
-          relatedChatConversationId: chatConversationId,
-          message,
-        })),
+          createdAt: { gte: bundleSince },
+        },
+        select: { id: true, userId: true },
       })
-    } catch (error) {
-      // A private conversation can disappear between the access re-check and
-      // this insert (for example while either participant deletes an
-      // account). Treat that race as "no notification left to deliver";
-      // every other integrity error must still surface.
-      if (
-        chatConversationId &&
-        typeof error === 'object' &&
-        error !== null &&
-        (error as { code?: string }).code === 'P2003'
-      ) {
-        return
-      }
-      throw error
-    }
-  }
-
-  // Channels run in parallel and each failure is trapped, so one broken
-  // delivery mechanism never blocks the others. Bundled (updated-in-place)
-  // recipients deliberately get no second delivery — that's the whole point
-  // of bundling same-day check-ins into one notification instead of
-  // spamming one push per stop.
-  await Promise.all(
-    notificationChannels.map(async (channel) => {
-      if (!channel.isEnabled(settings)) return
-      const wanted = createRecipients.filter((r) => channel.wants(r, type))
-      if (wanted.length === 0) return
-      try {
-        await channel.send({
-          type,
-          recipients: wanted,
-          message,
-          settings,
-          postId,
-          storyId,
-          chatConversationId,
-          chatGroupId,
+      if (existing.length > 0) {
+        updateRecipientIds = new Set(existing.map((row) => row.userId))
+        await prisma.notification.updateMany({
+          where: { id: { in: existing.map((row) => row.id) } },
+          data: { message, readAt: null, createdAt: new Date() },
         })
-      } catch (err) {
-        console.error(`Notification channel "${channel.id}" failed`, err)
       }
-    })
-  )
+    }
+
+    const createRecipients = recipients.filter((r) => !updateRecipientIds.has(r.id))
+
+    // The in-app history row is written unconditionally (for non-bundled
+    // recipients) — channels below are the optional deliveries of it.
+    if (createRecipients.length > 0) {
+      try {
+        await prisma.notification.createMany({
+          data: createRecipients.map((r) => ({
+            userId: r.id,
+            type,
+            relatedPostId: postId,
+            relatedStoryId: storyId,
+            relatedChatConversationId: chatConversationId,
+            message,
+          })),
+        })
+      } catch (error) {
+        // A private conversation can disappear between the access re-check and
+        // this insert (for example while either participant deletes an
+        // account). Treat that race as "no notification left to deliver";
+        // every other integrity error must still surface.
+        if (
+          chatConversationId &&
+          typeof error === 'object' &&
+          error !== null &&
+          (error as { code?: string }).code === 'P2003'
+        ) {
+          return
+        }
+        throw error
+      }
+    }
+
+    // Channels run in parallel and each failure is trapped, so one broken
+    // delivery mechanism never blocks the others. Bundled (updated-in-place)
+    // recipients deliberately get no second delivery — that's the whole point
+    // of bundling same-day check-ins into one notification instead of
+    // spamming one push per stop.
+    await Promise.all(
+      notificationChannels.map(async (channel) => {
+        if (!channel.isEnabled(settings)) return
+        const wanted = createRecipients.filter((r) => channel.wants(r, type))
+        if (wanted.length === 0) return
+        try {
+          await channel.send({
+            type,
+            recipients: wanted,
+            message,
+            language,
+            settings,
+            postId,
+            storyId,
+            chatConversationId,
+            chatGroupId,
+          })
+        } catch (err) {
+          console.error(`Notification channel "${channel.id}" failed`, err)
+        }
+      })
+    )
+  }
 }
 
 // Notifies every other member of a group — used for events that concern the
@@ -407,6 +429,7 @@ export async function resendPostPush(postId: string, triggeredByAdminId: string)
       pushOnStory: true,
       pushOnGiftList: true,
       ntfyTopic: true,
+      language: true,
     },
   })
 
@@ -416,19 +439,23 @@ export async function resendPostPush(postId: string, triggeredByAdminId: string)
   }
 
   const params = { author: post.author.name, group: post.group.name, excerpt: excerptText(post.content) }
-  const t = i18n.getFixedT(settings.defaultLanguage)
-  const message = t(resolveMessageKey('new_post', params), params)
+  const totals = { tokenCount: 0, successCount: 0, failureCount: 0 }
+  for (const [language, inLanguage] of groupByLanguage(wanted, settings.defaultLanguage)) {
+    const result = await sendPush({
+      type: 'new_post',
+      recipients: inLanguage,
+      message: i18n.getFixedT(language)(resolveMessageKey('new_post', params), params),
+      language,
+      settings,
+      postId: post.id,
+      triggeredByAdminId,
+    })
+    totals.tokenCount += result.tokenCount
+    totals.successCount += result.successCount
+    totals.failureCount += result.failureCount
+  }
 
-  const result = await sendPush({
-    type: 'new_post',
-    recipients: wanted,
-    message,
-    settings,
-    postId: post.id,
-    triggeredByAdminId,
-  })
-
-  return { recipientCount: recipients.length, ...result }
+  return { recipientCount: recipients.length, ...totals }
 }
 
 // Notification history and the push delivery log grow by a row per recipient

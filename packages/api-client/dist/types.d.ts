@@ -201,6 +201,7 @@ export interface User {
     pushOnGiftList?: boolean;
     uiTheme?: string | null;
     ntfyTopic?: string | null;
+    language?: string | null;
 }
 export interface Group {
     id: string;

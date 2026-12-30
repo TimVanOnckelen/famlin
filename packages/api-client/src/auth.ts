@@ -113,6 +113,9 @@ export interface UpdateMeBody extends NotificationPrefs {
   // The member's ntfy topic, or null to stop ntfy notifications (feature
   // `ntfyNotifications`, see ./ntfy).
   ntfyTopic?: string | null
+  // The language notifications are written in, or null for the server's
+  // default (feature `notificationLanguage`).
+  language?: string | null
 }
 
 export async function updateMe(data: UpdateMeBody): Promise<User> {

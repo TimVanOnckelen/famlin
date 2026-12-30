@@ -99,6 +99,7 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
         pushOnChitchat: true,
         uiTheme: true,
         ntfyTopic: true,
+        language: true,
       },
     }),
     prisma.device.findMany({

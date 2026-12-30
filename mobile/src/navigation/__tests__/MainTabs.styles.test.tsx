@@ -5,6 +5,7 @@ import { MainTabs } from '../MainTabs'
 import { applyThemeTokens } from '@/themes'
 import { applyFixtureTheme, fixtureTokens } from '@/themes/fixtureThemes'
 
+jest.mock('@/hooks/useNotificationLanguageSync', () => ({ useNotificationLanguageSync: () => {} }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }))
 jest.mock('react-native-safe-area-context', () => ({

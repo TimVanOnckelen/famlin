@@ -55,6 +55,7 @@ export function ProfileScreen() {
   const { user, logout, updateUser } = useAuthStore()
   const availability = useProfileAvailability()
   const giftListsSupport = useServerFeatureSupport('giftLists')
+  const notificationLanguageSupported = useServerFeatureSupport('notificationLanguage') === 'supported'
   const theme = useThemeCatalog(i18nInstance.language || 'en')
   const [languageModalVisible, setLanguageModalVisible] = useState(false)
   const tabBarClearance = useTabBarClearance()
@@ -109,6 +110,9 @@ export function ProfileScreen() {
     await i18nInstance.changeLanguage(lang)
     await setLanguage(lang)
     setLanguageModalVisible(false)
+    // Notifications follow the language chosen here. Best effort: a failure
+    // only leaves them in the previous language.
+    if (notificationLanguageSupported) updateMe({ language: lang }).catch(() => {})
   }
 
   const open = (section: ProfileSection) => () => navigation.navigate('ProfileSection', { section })

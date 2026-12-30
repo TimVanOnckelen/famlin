@@ -39,7 +39,7 @@ i18n.init({
 })
 
 // Exact tag first, then primary subtag — plain pt resolves to pt-PT.
-function matchLanguage(tag: string): SupportedLanguage | undefined {
+export function matchLanguage(tag: string): SupportedLanguage | undefined {
   const lower = tag.trim().replace(/_/g, '-').toLowerCase()
   const primary = lower.split('-')[0]
   return (

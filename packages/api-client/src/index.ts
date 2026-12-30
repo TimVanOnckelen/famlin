@@ -54,6 +54,7 @@ export type { ServerFeature, FeatureSupport } from './features'
 export {
   serverSupports,
   serverFeatureSupport,
+  notificationLanguageToSync,
   isNotFoundError,
   IMPLICIT_BASELINE_FEATURES,
   PRE_FEATURE_LIST_FEATURES,
