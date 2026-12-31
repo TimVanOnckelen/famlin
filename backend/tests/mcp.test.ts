@@ -169,7 +169,7 @@ describe('who may connect', () => {
       return app.inject({
         method: 'PATCH',
         url: '/api/admin/settings',
-        headers: { authorization: `Bearer ${createUserToken(user)}` },
+        headers: { authorization: `Bearer ${await createUserToken(user)}` },
         payload,
       })
     }
@@ -220,7 +220,7 @@ describe('who may connect', () => {
 
   it('refuses a login session', async () => {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: bram.id } })
-    const res = await rpc(createUserToken(user), list)
+    const res = await rpc(await createUserToken(user), list)
     expect(res.statusCode).toBe(403)
     expect(res.json().code).toBe('mcpTokenRequired')
   })

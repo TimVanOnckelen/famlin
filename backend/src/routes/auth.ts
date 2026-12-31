@@ -230,7 +230,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
       request.log.warn({ err }, 'could not enable scheduled backups by default')
     }
 
-    const token = createUserToken({
+    const token = await createUserToken({
       id: user.id,
       email: user.email,
       name: user.name,
@@ -351,7 +351,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
     if (!result.adminUserId) return { restored: true, counts: result.counts }
 
     const user = await prisma.user.findUniqueOrThrow({ where: { id: result.adminUserId } })
-    const token = createUserToken({
+    const token = await createUserToken({
       id: user.id,
       email: user.email,
       name: user.name,
@@ -773,7 +773,7 @@ export default async function authRoutes(fastify: FastifyInstance) {
       }
     }
 
-    const token = createUserToken({
+    const token = await createUserToken({
       id: user.id,
       email: user.email,
       name: user.name,

@@ -46,14 +46,14 @@ beforeAll(async () => {
   await prisma.groupMember.create({ data: { groupId, userId: member.id } })
   await prisma.groupMember.create({ data: { groupId: otherGroupId, userId: outsider.id } })
 
-  sessionToken = createUserToken({
+  sessionToken = await createUserToken({
     id: member.id,
     email: member.email,
     name: member.name,
     isAdmin: false,
     tokenVersion: member.tokenVersion,
   })
-  outsiderSessionToken = createUserToken({
+  outsiderSessionToken = await createUserToken({
     id: outsider.id,
     email: outsider.email,
     name: outsider.name,
@@ -196,7 +196,7 @@ describe('admin access', () => {
     admin = await prisma.user.create({
       data: { email: `pat-admin-${runId}@test.local`, name: 'PAT Admin', isAdmin: true },
     })
-    adminSession = createUserToken({
+    adminSession = await createUserToken({
       id: admin.id,
       email: admin.email,
       name: admin.name,

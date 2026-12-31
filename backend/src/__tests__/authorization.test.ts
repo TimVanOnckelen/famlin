@@ -42,14 +42,14 @@ beforeAll(async () => {
   await prisma.groupMember.create({ data: { groupId: groupAId, userId: memberA.id } })
   await prisma.groupMember.create({ data: { groupId: groupBId, userId: memberB.id } })
 
-  tokenA = createUserToken({
+  tokenA = await createUserToken({
     id: memberA.id,
     email: memberA.email,
     name: memberA.name,
     isAdmin: false,
     tokenVersion: memberA.tokenVersion,
   })
-  tokenB = createUserToken({
+  tokenB = await createUserToken({
     id: memberB.id,
     email: memberB.email,
     name: memberB.name,
@@ -153,7 +153,7 @@ describe('multi-group feed filter', () => {
     const loner = await prisma.user.create({
       data: { email: `loner-${runId}@test.local`, name: 'No Groups' },
     })
-    const lonerToken = createUserToken({
+    const lonerToken = await createUserToken({
       id: loner.id,
       email: loner.email,
       name: loner.name,
@@ -271,7 +271,7 @@ describe('session invalidation', () => {
     const user = await prisma.user.create({
       data: { email: `deleted-${runId}@test.local`, name: 'Deleted' },
     })
-    const token = createUserToken({
+    const token = await createUserToken({
       id: user.id,
       email: user.email,
       name: user.name,
@@ -289,7 +289,7 @@ describe('session invalidation', () => {
     const user = await prisma.user.create({
       data: { email: `stale-token-${runId}@test.local`, name: 'Stale Token' },
     })
-    const staleToken = createUserToken({
+    const staleToken = await createUserToken({
       id: user.id,
       email: user.email,
       name: user.name,
