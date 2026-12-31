@@ -47,7 +47,7 @@ export function runStorageBackendContract(name: string, harness: ContractHarness
     it('round-trips a Buffer, a stream and a local file', async () => {
       await storage.put('a.jpg', Buffer.from('buffer body'))
       await storage.put('b.jpg', Readable.from([Buffer.from('stream '), Buffer.from('body')]))
-      // A stream that isn't Node core's Readable (archiver/unzipper hand out
+      // A stream that isn't Node core's Readable (unzipper hands out
       // `readable-stream` instances) must not be mistaken for `{ filePath }`.
       const foreign = (async function* () {
         yield Buffer.from('foreign body')

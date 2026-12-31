@@ -38,7 +38,6 @@
     "@prisma/client": "^7.10.1",
     "@simplewebauthn/server": "^14.2.1",
     "age-encryption": "0.4.0",
-    "archiver": "^8.0.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "expo-server-sdk": "^8.1.0",
@@ -51,16 +50,17 @@
     "pg": "^8.23.0",
     "sharp": "0.35.6",
     "yauzl": "^3.4.0",
+    "yazl": "^3.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@modelcontextprotocol/client": "^2.6.0",
-    "@types/archiver": "^8.0.0",
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/yauzl": "^3.4.0",
+    "@types/yazl": "^3.3.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "prisma": "^7.10.1",
@@ -79,9 +79,6 @@
     "deepmerge-ts": "^8.0.2",
     "mysql2": "^3.24.4",
     "minimatch@^10.0.0": "^11.0.1",
-    "readdir-glob": {
-      "minimatch": "^11.0.1"
-    },
     "effect": "^3.22.6"
   }
 }

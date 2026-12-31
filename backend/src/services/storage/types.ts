@@ -54,8 +54,8 @@ export interface StorageBackend {
   list(): AsyncIterable<StoredObjectInfo>
 }
 
-// Any readable stream or async iterable, not just Node core's Readable — archiver/unzipper
-// hand out `readable-stream` instances, which fail an instanceof check.
+// Any readable stream or async iterable, not just Node core's Readable — unzipper
+// hands out `readable-stream` instances, which fail an instanceof check.
 export type StorageBody = Buffer | NodeJS.ReadableStream | AsyncIterable<Uint8Array | string> | { filePath: string }
 
 // `end` is inclusive, like HTTP; omitted = to the end of the object.
