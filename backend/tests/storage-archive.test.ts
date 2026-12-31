@@ -3,7 +3,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { PassThrough, Readable, Writable } from 'node:stream'
 import { randomUUID } from 'node:crypto'
-import { ZipArchive } from 'archiver'
+import { ZipArchive } from '../src/services/zipArchive.js'
 import yauzl from 'yauzl'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { AddressInfo } from 'node:net'
@@ -89,7 +89,7 @@ describe('stored-object archive entries', () => {
 
   it('opens only a few objects at a time and closes them all on abort', async () => {
     const opened = fakeStorage()
-    const archive = new ZipArchive({ store: true })
+    const archive = new ZipArchive()
     // A consumer that never reads, like a stalled client.
     archive.pipe(new Writable({ highWaterMark: 1, write: () => {} }))
     archive.on('error', () => {})
@@ -106,7 +106,7 @@ describe('stored-object archive entries', () => {
 
   it('completes an archive with more entries than open slots', async () => {
     finiteStorage()
-    const archive = new ZipArchive({ store: true })
+    const archive = new ZipArchive()
     const zip = collect(archive)
     for (let i = 0; i < 20; i++) appendStoredObject(archive, `${i}.jpg`)
     await archive.finalize()
@@ -116,7 +116,7 @@ describe('stored-object archive entries', () => {
 
   it('fails the archive instead of crashing when an object is missing', async () => {
     finiteStorage(new Set(['3.jpg']))
-    const archive = new ZipArchive({ store: true })
+    const archive = new ZipArchive()
     const zip = collect(archive)
     for (let i = 0; i < 8; i++) appendStoredObject(archive, `${i}.jpg`)
     void archive.finalize().catch(() => {})
@@ -128,7 +128,7 @@ describe('stored-object archive entries', () => {
     // Fastify destroys the response stream (the archive) when the client goes
     // away, possibly before anything was read or finalize() was called.
     const opened = fakeStorage()
-    const archive = new ZipArchive({ store: true })
+    const archive = new ZipArchive()
     archive.on('error', () => {})
     for (let i = 0; i < 6; i++) appendStoredObject(archive, `${i}.jpg`)
     await tick()

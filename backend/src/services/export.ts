@@ -51,11 +51,11 @@
 //    photo is filtered out of the uploads/ directory below for the same
 //    reason.
 //
-// new ZipArchive({ store: true }) uses store (no deflate) rather than
+// new ZipArchive() uses store (no deflate) rather than
 // compression: most of the archive's bytes are already-compressed photos/
 // videos in uploads/, so compression buys little, and store mode keeps the
 // stream fast and the resulting file trivially predictable in tests.
-import { ZipArchive, type Archiver } from 'archiver'
+import { ZipArchive, type Archiver } from './zipArchive.js'
 import fs from 'fs'
 import fsp from 'node:fs/promises'
 import os from 'node:os'
@@ -82,7 +82,7 @@ export type MediaLocation = 'archive' | 'storage' | 'mirror'
 
 // This function does NOT call archive.finalize() — the caller (the export
 // route) owns finalizing once it has attached the archive to the response
-// stream, so headers can be sent before/while archiver produces bytes.
+// stream, so headers can be sent before/while the archive produces bytes.
 // `onError` is attached as soon as the archive exists: a media entry can fail
 // (and fail the archive) while the rest is still being built.
 // Rows read per query while spooling a table. Bounds the export's memory to
@@ -360,7 +360,7 @@ async function buildFromSnapshot(
     { isolationLevel: 'RepeatableRead', maxWait: 30_000, timeout: EXPORT_SNAPSHOT_TIMEOUT_MS }
   )
 
-  const archive: Archiver = new ZipArchive({ store: true })
+  const archive: Archiver = new ZipArchive()
   archive.on('error', onError)
   // The scratch files hold password hashes: gone as soon as the archive has
   // been read, failed or been abandoned (abort() destroys the stream).

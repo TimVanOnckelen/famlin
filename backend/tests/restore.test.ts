@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest'
 import type { FastifyInstance } from 'fastify'
-import { ZipArchive } from 'archiver'
+import { ZipArchive } from '../src/services/zipArchive.js'
 import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
@@ -54,7 +54,7 @@ function multipartBody(fields: Record<string, string>, archive?: Buffer) {
 }
 
 async function zipOf(entries: Record<string, string>): Promise<Buffer> {
-  const archive = new ZipArchive({ store: true })
+  const archive = new ZipArchive()
   const chunks: Buffer[] = []
   archive.on('data', (c: Buffer) => chunks.push(c))
   const done = new Promise<void>((resolve, reject) => {

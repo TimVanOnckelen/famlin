@@ -32,7 +32,7 @@
 //    referenced by the exported rows — in particular other groups' media.
 //
 // Same store-mode and "caller owns finalize()" contract as export.ts.
-import { ZipArchive, type Archiver } from 'archiver'
+import { ZipArchive, type Archiver } from './zipArchive.js'
 import { prisma } from '../db.js'
 import { getStorage } from './storage/registry.js'
 import { appendStoredObject } from './storage/archive.js'
@@ -270,7 +270,7 @@ export async function buildMemberExportArchive(userId: string, onError: (err: Er
     uploadFiles.push({ rel: file.key })
   }
 
-  const archive: Archiver = new ZipArchive({ store: true })
+  const archive: Archiver = new ZipArchive()
   archive.on('error', onError)
 
   const manifest = {

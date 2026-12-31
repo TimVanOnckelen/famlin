@@ -1448,7 +1448,7 @@ export default async function adminRoutes(fastify: FastifyInstance) {
     reply.header('content-disposition', `attachment; filename="${filename}"`)
     reply.header('cache-control', 'no-store')
 
-    // finalize() returns a promise (archiver v8) — fire it after attaching
+    // finalize() returns a promise — fire it after attaching
     // the archive to the response so bytes start streaming immediately;
     // a rejection is caught here in addition to the 'error' listener above
     // so it can never surface as an unhandled rejection.

@@ -1,13 +1,11 @@
 import { Readable, finished } from 'node:stream'
-import type { Archiver } from 'archiver'
+import type { Archiver } from '../zipArchive.js'
 import { getStorage } from './registry.js'
 
-// archiver.append() pipes every stream source into its own PassThrough at
-// append time, which starts reading it immediately — so a plain stream (or
-// Readable.from over an async generator) opens every stored object of the
-// export at once. Instead each entry waits for one of a few open slots,
-// granted in append order (the order archiver consumes entries in), so a
-// large library never holds thousands of S3 responses or file descriptors.
+// Each entry waits for one of a few open slots, granted in append order, so
+// a large library never holds thousands of S3 responses or file descriptors.
+// ZipArchive reads its sources one at a time, so in practice one is open; the
+// limit holds whatever reads these streams.
 const MAX_OPEN_OBJECTS = 4
 
 class OpenSlots {
@@ -34,9 +32,8 @@ class OpenSlots {
 
 interface ArchiveSources {
   slots: OpenSlots
-  // Entry sources not yet closed, so abortArchive() can release them:
-  // archiver's own abort() never destroys a source it is in the middle of
-  // reading.
+  // Entry sources not yet closed, so abortArchive() can release them: the
+  // archive's own abort() never destroys a source.
   open: Set<Readable>
 }
 
@@ -119,7 +116,7 @@ export function appendStoredObject(archive: Archiver, key: string): void {
   const readable = lazyStoredObjectStream(key, sources.slots)
   open.add(readable)
   readable.once('close', () => open.delete(readable))
-  // archiver pipes the source without listening for its errors, so an
+  // The archive pipes the source without listening for its errors, so an
   // unhandled 'error' here (media gone from storage, a storage stream
   // failure) would crash the process. Fail the whole archive instead; its
   // consumer's own 'error' listener reports it.
