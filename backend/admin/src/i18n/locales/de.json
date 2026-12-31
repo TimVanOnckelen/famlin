@@ -494,6 +494,8 @@
     "mcpDesc": "Lassen Sie Mitglieder einen KI-Assistenten wie Claude über MCP verbinden.",
     "mcpEnabled": "KI-Assistenten erlauben",
     "mcpEnabledHint": "Standardmäßig ausgeschaltet. Ein Mitglied verbindet sich mit seinem eigenen API-Token, und der Assistent kann die Beiträge, Kommentare und Fotos lesen, die das Mitglied sehen kann, aber keine Geschenklisten, Chats oder private Nachrichten. Dieser Inhalt geht dann an die Firma hinter dem Assistenten.",
+    "mcpWriteEnabled": "Assistenten posten und reagieren lassen",
+    "mcpWriteEnabledHint": "Standardmäßig aus und funktioniert nur, solange Assistenten erlaubt sind. Der Assistent eines Mitglieds kann dann im Namen dieses Mitglieds kommentieren, reagieren, in Umfragen abstimmen, auf Veranstaltungen antworten, Favoriten speichern sowie Textbeiträge, Umfragen und Veranstaltungen schreiben. Dafür ist ein API-Token nötig, das nicht schreibgeschützt ist, und die Beiträge und Kommentare, die ein Assistent schreibt, werden mit dem öffentlichen Namen dieses Tokens gekennzeichnet. Er kann keine Fotos hochladen und nichts bearbeiten oder löschen.",
     "mcpAddress": "Adresse für den Assistenten:",
     "push": "Push-Meldungen",
     "pushEnabled": "Push-Benachrichtigungen aktivieren",
