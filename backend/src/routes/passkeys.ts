@@ -98,7 +98,7 @@ export default async function passkeyRoutes(fastify: FastifyInstance) {
         at: enabled.at,
       })
       const result = {
-        token: createUserToken({
+        token: await createUserToken({
           id: user.id,
           email: user.email,
           name: user.name,

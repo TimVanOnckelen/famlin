@@ -85,14 +85,14 @@ beforeAll(async () => {
     },
   })
 
-  adminToken = createUserToken({
+  adminToken = await createUserToken({
     id: admin.id,
     email: admin.email,
     name: admin.name,
     isAdmin: true,
     tokenVersion: admin.tokenVersion,
   })
-  authorToken = createUserToken({
+  authorToken = await createUserToken({
     id: author.id,
     email: author.email,
     name: author.name,

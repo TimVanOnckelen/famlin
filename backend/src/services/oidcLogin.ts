@@ -79,7 +79,7 @@ export async function completeFederatedLogin(
     await consumeInvite(inviteToken, user.id)
   }
 
-  const token = createUserToken({
+  const token = await createUserToken({
     id: user.id,
     email: user.email,
     name: user.name,

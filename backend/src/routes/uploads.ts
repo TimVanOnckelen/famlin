@@ -277,6 +277,6 @@ export default async function uploadRoutes(fastify: FastifyInstance) {
       select: { tokenVersion: true },
     })
     const session = request.authMethod === 'session'
-    return { token: createMediaToken(request.user!.id, user!.tokenVersion, { session }) }
+    return { token: await createMediaToken(request.user!.id, user!.tokenVersion, { session }) }
   })
 }

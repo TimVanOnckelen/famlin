@@ -14,8 +14,8 @@ const groupId = `test-group-del-${runId}`
 
 let app: FastifyInstance
 
-function tokenFor(user: { id: string; email: string; name: string; isAdmin: boolean; tokenVersion: number }) {
-  return createUserToken(user)
+async function tokenFor(user: { id: string; email: string; name: string; isAdmin: boolean; tokenVersion: number }) {
+  return await createUserToken(user)
 }
 
 async function createMember(label: string, isAdmin = false) {
@@ -47,7 +47,7 @@ describe('DELETE /api/auth/me', () => {
   it('permanently deletes the account, its content, and its sessions', async () => {
     const user = await createMember('self-delete')
     const peer = await createMember('self-delete-peer')
-    const token = tokenFor(user)
+    const token = await tokenFor(user)
 
     const post = await prisma.post.create({
       data: { content: 'Goodbye', groupId, authorId: user.id },
@@ -107,7 +107,7 @@ describe('DELETE /api/auth/me', () => {
     const res = await app.inject({
       method: 'DELETE',
       url: '/api/auth/me',
-      headers: { authorization: `Bearer ${tokenFor(admin)}` },
+      headers: { authorization: `Bearer ${await tokenFor(admin)}` },
     })
     expect(res.statusCode).toBe(400)
     expect(await prisma.user.findUnique({ where: { id: admin.id } })).not.toBeNull()
@@ -122,7 +122,7 @@ describe('DELETE /api/auth/me', () => {
     const res = await app.inject({
       method: 'DELETE',
       url: '/api/auth/me',
-      headers: { authorization: `Bearer ${tokenFor(leaving)}` },
+      headers: { authorization: `Bearer ${await tokenFor(leaving)}` },
     })
     expect(res.statusCode).toBe(200)
     expect(await prisma.user.findUnique({ where: { id: leaving.id } })).toBeNull()

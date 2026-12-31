@@ -64,7 +64,7 @@ export default async function inviteRoutes(fastify: FastifyInstance) {
 
       await consumeInvite(token, user.id)
 
-      const authToken = createUserToken({
+      const authToken = await createUserToken({
         id: user.id,
         email: user.email,
         name: user.name,

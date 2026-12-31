@@ -1,7 +1,6 @@
 import fp from 'fastify-plugin'
 import type { FastifyInstance, FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify'
-import jwt from 'jsonwebtoken'
-import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { createRemoteJWKSet, jwtVerify, SignJWT, type JWTPayload } from 'jose'
 import { config } from '../config.js'
 import { prisma } from '../db.js'
 import { getOidcSettings, isEmailAllowed } from '../services/settings.js'
@@ -172,30 +171,47 @@ export async function verifyOidcToken(idToken: string, options?: { allowUnlisted
   }
 }
 
+// Session and media tokens are HS256 JWTs signed with JWT_SECRET (the same
+// format jsonwebtoken produced, so tokens issued before the switch to jose
+// stay valid).
+const sessionKey = new TextEncoder().encode(config.JWT_SECRET)
+
+function signSessionJwt(claims: JWTPayload, expiresIn: string): Promise<string> {
+  return new SignJWT(claims)
+    .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+    .setIssuedAt()
+    .setExpirationTime(expiresIn)
+    .sign(sessionKey)
+}
+
+async function verifySessionJwt(token: string): Promise<JWTPayload> {
+  const { payload } = await jwtVerify(token, sessionKey, { algorithms: ['HS256'] })
+  return payload
+}
+
 export function createUserToken(user: {
   id: string
   email: string
   name: string
   isAdmin: boolean
   tokenVersion: number
-}) {
-  return jwt.sign(
+}): Promise<string> {
+  return signSessionJwt(
     { id: user.id, email: user.email, name: user.name, isAdmin: user.isAdmin, tokenVersion: user.tokenVersion },
-    config.JWT_SECRET,
-    { expiresIn: '30d' }
+    '30d'
   )
 }
 
 // Session tokens carry no `scope` claim. Media tokens are signed with the same
 // secret, so without this check a 7-day media token lifted from any image URL
 // (copied link, proxy/access log) would pass as a full session credential.
-export function verifyToken(token: string) {
-  const decoded = jwt.verify(token, config.JWT_SECRET) as AuthenticatedRequest['user'] & {
+export async function verifyToken(token: string) {
+  const decoded = (await verifySessionJwt(token)) as unknown as AuthenticatedRequest['user'] & {
     tokenVersion: number
     scope?: unknown
   }
-  if (typeof decoded !== 'object' || decoded === null || decoded.scope !== undefined) {
-    throw new jwt.JsonWebTokenError('not a session token')
+  if (decoded.scope !== undefined) {
+    throw new Error('not a session token')
   }
   return decoded
 }
@@ -208,14 +224,20 @@ export function verifyToken(token: string) {
 // invalidates a session token (see isSessionCurrent).
 // `session: true` marks a token a signed-in session asked for (not an API
 // token); only those open a member's personal Immich library.
-export function createMediaToken(userId: string, tokenVersion: number, opts: { session?: boolean } = {}) {
+export function createMediaToken(
+  userId: string,
+  tokenVersion: number,
+  opts: { session?: boolean } = {}
+): Promise<string> {
   const claims = { id: userId, scope: 'media', tokenVersion, ...(opts.session ? { session: true } : {}) }
-  return jwt.sign(claims, config.JWT_SECRET, { expiresIn: '7d' })
+  return signSessionJwt(claims, '7d')
 }
 
-export function verifyMediaToken(token: string): { id: string; tokenVersion?: number; session: boolean } | null {
+export async function verifyMediaToken(
+  token: string
+): Promise<{ id: string; tokenVersion?: number; session: boolean } | null> {
   try {
-    const decoded = jwt.verify(token, config.JWT_SECRET) as {
+    const decoded = (await verifySessionJwt(token)) as {
       id?: string
       scope?: string
       tokenVersion?: number
@@ -293,7 +315,7 @@ export async function authenticateMediaRequest(request: FastifyRequest): Promise
       if (verified) return verified.user.id
     } else {
       try {
-        const decoded = verifyToken(bearer)
+        const decoded = await verifyToken(bearer)
         if (await isSessionCurrent(decoded)) return decoded.id
       } catch {
         // fall through to the media-token check below
@@ -303,7 +325,7 @@ export async function authenticateMediaRequest(request: FastifyRequest): Promise
 
   const queryToken = (request.query as { token?: string } | undefined)?.token
   if (queryToken) {
-    const decoded = verifyMediaToken(queryToken)
+    const decoded = await verifyMediaToken(queryToken)
     if (decoded && (await isSessionCurrent(decoded))) return decoded.id
   }
 
@@ -318,7 +340,7 @@ export async function authenticateSessionMediaRequest(request: FastifyRequest): 
     const bearer = authHeader.slice(7)
     if (bearer.startsWith(API_TOKEN_PREFIX)) return null
     try {
-      const decoded = verifyToken(bearer)
+      const decoded = await verifyToken(bearer)
       if (await isSessionCurrent(decoded)) return decoded.id
     } catch {
       // fall through to the media-token check below
@@ -327,7 +349,7 @@ export async function authenticateSessionMediaRequest(request: FastifyRequest): 
 
   const queryToken = (request.query as { token?: string } | undefined)?.token
   if (queryToken) {
-    const decoded = verifyMediaToken(queryToken)
+    const decoded = await verifyMediaToken(queryToken)
     if (decoded?.session && (await isSessionCurrent(decoded))) return decoded.id
   }
 
@@ -425,7 +447,7 @@ const authPlugin: FastifyPluginAsync = async (fastify: FastifyInstance) => {
         return
       }
 
-      const decoded = verifyToken(token)
+      const decoded = await verifyToken(token)
 
       const user = await prisma.user.findUnique({
         where: { id: decoded.id },

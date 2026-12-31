@@ -30,8 +30,14 @@ let tokenB: string
 let tokenC: string
 let adminToken: string
 
-function tokenFor(user: { id: string; email: string; name: string; tokenVersion: number }, isAdmin = false) {
-  return createUserToken({ id: user.id, email: user.email, name: user.name, isAdmin, tokenVersion: user.tokenVersion })
+async function tokenFor(user: { id: string; email: string; name: string; tokenVersion: number }, isAdmin = false) {
+  return await createUserToken({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    isAdmin,
+    tokenVersion: user.tokenVersion,
+  })
 }
 
 beforeAll(async () => {
@@ -73,10 +79,10 @@ beforeAll(async () => {
     ],
   })
 
-  tokenA = tokenFor(memberA)
-  tokenB = tokenFor(memberB)
-  tokenC = tokenFor(memberC)
-  adminToken = tokenFor(admin, true)
+  tokenA = await tokenFor(memberA)
+  tokenB = await tokenFor(memberB)
+  tokenC = await tokenFor(memberC)
+  adminToken = await tokenFor(admin, true)
 })
 
 afterAll(async () => {

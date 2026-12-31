@@ -24,7 +24,7 @@ beforeAll(async () => {
   })
   await prisma.groupMember.create({ data: { groupId, userId: member.id } })
 
-  token = createUserToken({
+  token = await createUserToken({
     id: member.id,
     email: member.email,
     name: member.name,

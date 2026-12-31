@@ -4,7 +4,8 @@ import type { FastifyInstance } from 'fastify'
 import bcrypt from 'bcryptjs'
 import { buildApp } from '../src/app.js'
 import { prisma } from '../src/db.js'
-import { createUserToken } from '../src/plugins/auth.js'
+import { createHmac } from 'node:crypto'
+import { config } from '../src/config.js'
 
 export async function buildTestApp() {
   const app = await buildApp()
@@ -35,7 +36,7 @@ export async function createUser(
 }
 
 export function authHeader(user: { id: string; email: string; name: string; isAdmin: boolean; tokenVersion?: number }) {
-  const token = createUserToken({
+  const token = signSessionTokenSync({
     id: user.id,
     email: user.email,
     name: user.name,
@@ -43,6 +44,16 @@ export function authHeader(user: { id: string; email: string; name: string; isAd
     tokenVersion: user.tokenVersion ?? 0,
   })
   return { authorization: `Bearer ${token}` }
+}
+
+// A session token in the format createUserToken() issues (HS256, 30 days),
+// signed here with node:crypto so authHeader() stays synchronous: the real
+// signer is async. The server still verifies it the normal way.
+function signSessionTokenSync(claims: Record<string, unknown>): string {
+  const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url')
+  const now = Math.floor(Date.now() / 1000)
+  const body = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ ...claims, iat: now, exp: now + 30 * 24 * 3600 })}`
+  return `${body}.${createHmac('sha256', config.JWT_SECRET).update(body).digest('base64url')}`
 }
 
 export async function createGroup(overrides: Partial<{ name: string; description: string }> = {}) {
