@@ -587,6 +587,15 @@
     "mapAttributionHint": "Affichée dans le coin de chaque carte, comme l'exige la licence de ton fournisseur de tuiles. Texte simple.",
     "mapGeocodingUrl": "Recherche de noms de lieux (facultatif)",
     "mapGeocodingUrlHint": "L'adresse https d'un serveur compatible Nominatim, pour proposer un nom quand un membre choisit un lieu. Laisse vide pour ne pas rechercher.",
+    "mapTileCoordinateSystem": "Système de coordonnées des tuiles",
+    "mapTileCoordinateSystemHint": "Le système de coordonnées attendu par votre serveur de tuiles. Les coordonnées ne sont converties que pour les cartes personnalisées et uniquement dans la région où ces fournisseurs décalent les coordonnées ; les positions sont toujours enregistrées en WGS-84.",
+    "mapGeocodingCoordinateSystem": "Système de coordonnées des noms de lieux",
+    "mapGeocodingCoordinateSystemHint": "Le système de coordonnées attendu par votre service de noms de lieux. Les coordonnées ne sont converties que pour les cartes personnalisées et uniquement dans la région où ces fournisseurs décalent les coordonnées ; les positions sont toujours enregistrées en WGS-84.",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (par défaut)",
+      "gcj02": "GCJ-02 (AMap/Tencent)",
+      "bd09": "BD-09 (Baidu)"
+    },
     "passkeys": "Clés d'accès",
     "passkeysDesc": "Permet aux membres de se connecter avec leur empreinte, leur visage, le verrouillage de l'écran ou une clé de sécurité au lieu d'un mot de passe. Désactivé par défaut.",
     "passkeysEnabled": "Autoriser les clés d'accès",

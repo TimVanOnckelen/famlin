@@ -438,6 +438,10 @@ describe('POST /api/auth/setup/restore', () => {
         // Theme choice (issue #542) is server config that restores.
         { key: 'themesOffered', value: 'famlin' },
         { key: 'themeDefault', value: 'famlin' },
+        // Map coordinate systems restore too.
+        { key: 'mapProvider', value: 'custom' },
+        { key: 'mapTileCoordinateSystem', value: 'gcj02' },
+        { key: 'mapGeocodingCoordinateSystem', value: 'bd09' },
       ],
     })
     fs.mkdirSync(path.join(uploadsDir, 'branding'), { recursive: true })
@@ -707,7 +711,7 @@ describe('POST /api/auth/setup/restore', () => {
       uploads: 7,
       highlights: 1,
       branding: 3,
-      settings: 4,
+      settings: 7,
       giftListGuests: 1,
       giftListItems: 2,
       giftDrawAssignments: 2,
@@ -725,6 +729,10 @@ describe('POST /api/auth/setup/restore', () => {
     expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'defaultLanguage' } })).value).toBe('nl')
     expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'themesOffered' } })).value).toBe('famlin')
     expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'themeDefault' } })).value).toBe('famlin')
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'mapTileCoordinateSystem' } })).value).toBe('gcj02')
+    expect((await prisma.setting.findUniqueOrThrow({ where: { key: 'mapGeocodingCoordinateSystem' } })).value).toBe(
+      'bd09'
+    )
     expect(await prisma.user.findUniqueOrThrow({ where: { id: member.id } })).toMatchObject({
       uiTheme: 'famlin',
       ntfyTopic: 'famlin-restore',

@@ -10,11 +10,24 @@ exports.DEFAULT_MAP_CONFIG = {
     tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '© OpenStreetMap contributors',
     geocodingUrl: 'https://nominatim.openstreetmap.org',
+    tileCoordinateSystem: 'wgs84',
+    geocodingCoordinateSystem: 'wgs84',
 };
+function normalizeCoordinateSystem(value) {
+    return value === 'gcj02' || value === 'bd09' ? value : 'wgs84';
+}
 async function fetchMapConfig() {
     // requires-feature: mapSettings
     const response = await client_1.api.get('/maps/config');
-    return response.data;
+    const data = response.data;
+    // Older servers omit the coordinate systems and a newer server may send one
+    // this client doesn't know: normalize anything unrecognized to WGS-84 so an
+    // unknown value never causes a silent coordinate shift.
+    return {
+        ...data,
+        tileCoordinateSystem: normalizeCoordinateSystem(data.tileCoordinateSystem),
+        geocodingCoordinateSystem: normalizeCoordinateSystem(data.geocodingCoordinateSystem),
+    };
 }
 // A link to the place on openstreetmap.org, only when the server uses
 // OpenStreetMap: with a custom server or maps off, opening it would send the

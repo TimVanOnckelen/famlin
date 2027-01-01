@@ -4,6 +4,8 @@ import { Image } from 'expo-image'
 
 import { colors } from '@/constants/colors'
 import { fonts } from '@/constants/fonts'
+import type { MapCoordinateSystem } from '@famlin/api-client'
+import { fromWgs84 } from '@/utils/coordinates'
 import { nominatimUserAgent as famlinUserAgent } from '@/utils/geocode'
 import { STATIC_MAP_ZOOM, TILE_SIZE, staticMapTiles } from '@/utils/staticMap'
 import { MARKER_ICON_2X } from '@/vendor/leaflet.generated'
@@ -15,6 +17,9 @@ interface StaticMapProps {
   attribution: string
   latitude: number
   longitude: number
+  // Coordinate system of the tile server (maps config). Latitude/longitude
+  // props stay WGS-84.
+  coordinateSystem?: MapCoordinateSystem
   style?: StyleProp<ViewStyle>
 }
 
@@ -31,9 +36,17 @@ const MARKER = { width: 25, height: 41, anchorX: 12, anchorY: 41 }
 // expo-image's memory/disk cache, so a feed of posts from the same area loads
 // each tile once. It renders straight from its props, so a recycled feed cell
 // can never keep showing the previous post's map.
-export function StaticMap({ tileUrl, attribution, latitude, longitude, style }: StaticMapProps) {
+export function StaticMap({
+  tileUrl,
+  attribution,
+  latitude,
+  longitude,
+  coordinateSystem = 'wgs84',
+  style,
+}: StaticMapProps) {
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const tiles = staticMapTiles(tileUrl, latitude, longitude, size.width, size.height, STATIC_MAP_ZOOM)
+  const center = fromWgs84(latitude, longitude, coordinateSystem)
+  const tiles = staticMapTiles(tileUrl, center.latitude, center.longitude, size.width, size.height, STATIC_MAP_ZOOM)
 
   function handleLayout(event: LayoutChangeEvent) {
     const { width, height } = event.nativeEvent.layout

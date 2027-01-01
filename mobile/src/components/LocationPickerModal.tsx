@@ -8,6 +8,7 @@ import { colors } from '@/constants/colors'
 import { Icon } from '@/components/Icon'
 import { LeafletMap } from '@/components/LeafletMap'
 import { reverseGeocode } from '@/utils/geocode'
+import { fromWgs84, toWgs84 } from '@/utils/coordinates'
 import { mapsEnabled, useMapConfig } from '@/hooks/useMapConfig'
 import { mapAttributionHtml } from '@/utils/mapConfig'
 import { radii } from '../constants/radii'
@@ -74,9 +75,23 @@ export function LocationPickerModal({ visible, initialLocation, onCancel, onConf
     const geocodingUrl = mapConfig?.geocodingUrl ?? null
     if (!geocodingUrl) return
     setGeocoding(true)
-    const name = await reverseGeocode(picked.latitude, picked.longitude, geocodingUrl)
+    const name = await reverseGeocode(
+      picked.latitude,
+      picked.longitude,
+      geocodingUrl,
+      mapConfig?.geocodingCoordinateSystem ?? 'wgs84'
+    )
     setGeocoding(false)
     if (name) setLocationName(name)
+  }
+
+  // LeafletMap draws in the tile server's coordinate space; state and saved
+  // locations stay WGS-84.
+  const tileCoordinateSystem = mapConfig?.tileCoordinateSystem ?? 'wgs84'
+  const mapCoords = fromWgs84(coords.latitude, coords.longitude, tileCoordinateSystem)
+
+  function handleMapPick(picked: { latitude: number; longitude: number }) {
+    void handlePick(toWgs84(picked.latitude, picked.longitude, tileCoordinateSystem))
   }
 
   return (
@@ -109,10 +124,10 @@ export function LocationPickerModal({ visible, initialLocation, onCancel, onConf
             <LeafletMap
               tileUrl={mapConfig.tileUrl}
               attributionHtml={mapAttributionHtml(mapConfig)}
-              latitude={coords.latitude}
-              longitude={coords.longitude}
+              latitude={mapCoords.latitude}
+              longitude={mapCoords.longitude}
               interactive
-              onPick={handlePick}
+              onPick={handleMapPick}
               style={styles.map}
             />
             <TouchableOpacity style={styles.locateButton} onPress={useCurrentLocation} disabled={locating}>

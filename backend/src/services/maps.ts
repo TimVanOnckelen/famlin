@@ -8,6 +8,17 @@ import type { ServerSettings } from './settings.js'
 export const MAP_PROVIDERS = ['openstreetmap', 'custom', 'off'] as const
 export type MapProvider = (typeof MAP_PROVIDERS)[number]
 
+// Coordinate system of a custom tile server or geocoder. Posts always store
+// WGS-84; clients convert only for custom maps and only in the region where
+// these providers shift coordinates. WGS-84 is the default, so OpenStreetMap
+// and servers without the new settings behave exactly as before.
+export const MAP_COORDINATE_SYSTEMS = ['wgs84', 'gcj02', 'bd09'] as const
+export type MapCoordinateSystem = (typeof MAP_COORDINATE_SYSTEMS)[number]
+
+export function normalizeCoordinateSystem(value: unknown): MapCoordinateSystem {
+  return MAP_COORDINATE_SYSTEMS.includes(value as MapCoordinateSystem) ? (value as MapCoordinateSystem) : 'wgs84'
+}
+
 export const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 export const OSM_ATTRIBUTION = '© OpenStreetMap contributors'
 export const OSM_GEOCODING_URL = 'https://nominatim.openstreetmap.org'
@@ -46,13 +57,27 @@ export interface MapConfig {
   attribution: string | null
   // A Nominatim-compatible base URL, or null: no place-name lookups.
   geocodingUrl: string | null
+  // Coordinate system the tile server expects; always 'wgs84' unless the
+  // provider is `custom`.
+  tileCoordinateSystem: MapCoordinateSystem
+  // Coordinate system the geocoder expects; always 'wgs84' unless the
+  // provider is `custom`.
+  geocodingCoordinateSystem: MapCoordinateSystem
 }
 
 // What clients should do. Fails closed: a `custom` provider without a valid
 // tile URL shows no map rather than falling back to OpenStreetMap, since
 // whoever chose custom didn't want traffic going there.
 export function resolveMapConfig(
-  settings: Pick<ServerSettings, 'mapProvider' | 'mapTileUrl' | 'mapAttribution' | 'mapGeocodingUrl'>
+  settings: Pick<
+    ServerSettings,
+    | 'mapProvider'
+    | 'mapTileUrl'
+    | 'mapAttribution'
+    | 'mapGeocodingUrl'
+    | 'mapTileCoordinateSystem'
+    | 'mapGeocodingCoordinateSystem'
+  >
 ): MapConfig {
   if (settings.mapProvider === 'openstreetmap') {
     return {
@@ -60,6 +85,8 @@ export function resolveMapConfig(
       tileUrl: OSM_TILE_URL,
       attribution: OSM_ATTRIBUTION,
       geocodingUrl: OSM_GEOCODING_URL,
+      tileCoordinateSystem: 'wgs84',
+      geocodingCoordinateSystem: 'wgs84',
     }
   }
   if (settings.mapProvider === 'custom' && isValidTileUrl(settings.mapTileUrl)) {
@@ -68,7 +95,16 @@ export function resolveMapConfig(
       tileUrl: settings.mapTileUrl,
       attribution: settings.mapAttribution.trim().slice(0, MAX_MAP_ATTRIBUTION_LENGTH) || null,
       geocodingUrl: isValidGeocodingUrl(settings.mapGeocodingUrl) ? settings.mapGeocodingUrl.replace(/\/+$/, '') : null,
+      tileCoordinateSystem: normalizeCoordinateSystem(settings.mapTileCoordinateSystem),
+      geocodingCoordinateSystem: normalizeCoordinateSystem(settings.mapGeocodingCoordinateSystem),
     }
   }
-  return { provider: 'off', tileUrl: null, attribution: null, geocodingUrl: null }
+  return {
+    provider: 'off',
+    tileUrl: null,
+    attribution: null,
+    geocodingUrl: null,
+    tileCoordinateSystem: 'wgs84',
+    geocodingCoordinateSystem: 'wgs84',
+  }
 }

@@ -60,6 +60,8 @@ describe('LeafletMap', () => {
           tileUrl: 'https://tiles.example.com/{z}/{x}/{y}.png?key=abc',
           attribution: '<img src=x onerror=alert(1)></script>',
           geocodingUrl: null,
+          tileCoordinateSystem: 'wgs84',
+          geocodingCoordinateSystem: 'wgs84',
         })}
         latitude={51.05}
         longitude={3.72}

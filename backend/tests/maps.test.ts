@@ -12,12 +12,21 @@ import {
   resolveMapConfig,
 } from '../src/services/maps.js'
 
-const MAP_KEYS = ['mapProvider', 'mapTileUrl', 'mapAttribution', 'mapGeocodingUrl']
+const MAP_KEYS = [
+  'mapProvider',
+  'mapTileUrl',
+  'mapAttribution',
+  'mapGeocodingUrl',
+  'mapTileCoordinateSystem',
+  'mapGeocodingCoordinateSystem',
+]
 const settings = (overrides: Partial<Parameters<typeof resolveMapConfig>[0]> = {}) => ({
   mapProvider: 'openstreetmap' as const,
   mapTileUrl: '',
   mapAttribution: '',
   mapGeocodingUrl: '',
+  mapTileCoordinateSystem: 'wgs84' as const,
+  mapGeocodingCoordinateSystem: 'wgs84' as const,
   ...overrides,
 })
 
@@ -43,12 +52,14 @@ describe('map URL validation', () => {
 })
 
 describe('resolveMapConfig', () => {
-  it('defaults to OpenStreetMap', () => {
+  it('defaults to OpenStreetMap with WGS-84 coordinates', () => {
     expect(resolveMapConfig(settings())).toEqual({
       provider: 'openstreetmap',
       tileUrl: OSM_TILE_URL,
       attribution: OSM_ATTRIBUTION,
       geocodingUrl: OSM_GEOCODING_URL,
+      tileCoordinateSystem: 'wgs84',
+      geocodingCoordinateSystem: 'wgs84',
     })
   })
 
@@ -59,6 +70,8 @@ describe('resolveMapConfig', () => {
       tileUrl,
       attribution: '© Us',
       geocodingUrl: null,
+      tileCoordinateSystem: 'wgs84',
+      geocodingCoordinateSystem: 'wgs84',
     })
     expect(
       resolveMapConfig(
@@ -67,12 +80,66 @@ describe('resolveMapConfig', () => {
     ).toBe('https://geo.example.com')
   })
 
+  it('returns the configured tile and geocoding coordinate systems for custom maps', () => {
+    const tileUrl = 'https://tiles.example.com/{z}/{x}/{y}.png'
+    expect(
+      resolveMapConfig(
+        settings({
+          mapProvider: 'custom',
+          mapTileUrl: tileUrl,
+          mapTileCoordinateSystem: 'gcj02',
+          mapGeocodingCoordinateSystem: 'bd09',
+        })
+      )
+    ).toMatchObject({
+      provider: 'custom',
+      tileCoordinateSystem: 'gcj02',
+      geocodingCoordinateSystem: 'bd09',
+    })
+  })
+
+  it('forces WGS-84 for OpenStreetMap and off no matter what is stored', () => {
+    expect(
+      resolveMapConfig(
+        settings({
+          mapProvider: 'openstreetmap',
+          mapTileCoordinateSystem: 'gcj02',
+          mapGeocodingCoordinateSystem: 'bd09',
+        })
+      )
+    ).toMatchObject({ tileCoordinateSystem: 'wgs84', geocodingCoordinateSystem: 'wgs84' })
+    expect(
+      resolveMapConfig(
+        settings({
+          mapProvider: 'off',
+          mapTileCoordinateSystem: 'gcj02',
+          mapGeocodingCoordinateSystem: 'bd09',
+        })
+      )
+    ).toMatchObject({ provider: 'off', tileCoordinateSystem: 'wgs84', geocodingCoordinateSystem: 'wgs84' })
+  })
+
+  it('falls back to WGS-84 for unknown stored coordinate systems', () => {
+    expect(
+      resolveMapConfig(
+        settings({
+          mapProvider: 'custom',
+          mapTileUrl: 'https://tiles.example.com/{z}/{x}/{y}.png',
+          mapTileCoordinateSystem: 'mars' as never,
+          mapGeocodingCoordinateSystem: 'gcj02',
+        })
+      )
+    ).toMatchObject({ tileCoordinateSystem: 'wgs84', geocodingCoordinateSystem: 'gcj02' })
+  })
+
   it('fails closed: custom without a valid tile URL shows no map instead of OpenStreetMap', () => {
     expect(resolveMapConfig(settings({ mapProvider: 'custom' }))).toEqual({
       provider: 'off',
       tileUrl: null,
       attribution: null,
       geocodingUrl: null,
+      tileCoordinateSystem: 'wgs84',
+      geocodingCoordinateSystem: 'wgs84',
     })
     expect(resolveMapConfig(settings({ mapProvider: 'off' })).provider).toBe('off')
   })
@@ -110,7 +177,12 @@ describe('map config API', () => {
   it('serves OpenStreetMap by default and is listed as a server feature', async () => {
     const res = await config()
     expect(res.statusCode).toBe(200)
-    expect(res.json()).toMatchObject({ provider: 'openstreetmap', tileUrl: OSM_TILE_URL })
+    expect(res.json()).toMatchObject({
+      provider: 'openstreetmap',
+      tileUrl: OSM_TILE_URL,
+      tileCoordinateSystem: 'wgs84',
+      geocodingCoordinateSystem: 'wgs84',
+    })
     const info = await app.inject({ method: 'GET', url: '/api/auth/server-info' })
     expect(info.json().features).toContain('mapSettings')
     expect(info.json()).not.toHaveProperty('maps')
@@ -126,16 +198,53 @@ describe('map config API', () => {
       tileUrl,
       attribution: '© Example Maps',
       geocodingUrl: null,
+      tileCoordinateSystem: 'wgs84',
+      geocodingCoordinateSystem: 'wgs84',
     })
 
     expect((await patch({ mapProvider: 'off' })).statusCode).toBe(200)
-    expect((await config()).json()).toEqual({ provider: 'off', tileUrl: null, attribution: null, geocodingUrl: null })
+    expect((await config()).json()).toEqual({
+      provider: 'off',
+      tileUrl: null,
+      attribution: null,
+      geocodingUrl: null,
+      tileCoordinateSystem: 'wgs84',
+      geocodingCoordinateSystem: 'wgs84',
+    })
   })
 
-  it('rejects invalid map URLs and providers', async () => {
+  it('stores and serves custom tile and geocoding coordinate systems, ignoring them for OpenStreetMap', async () => {
+    const tileUrl = 'https://tiles.example.com/{z}/{x}/{y}.png'
+    expect(
+      (
+        await patch({
+          mapProvider: 'custom',
+          mapTileUrl: tileUrl,
+          mapTileCoordinateSystem: 'gcj02',
+          mapGeocodingCoordinateSystem: 'bd09',
+        })
+      ).statusCode
+    ).toBe(200)
+    expect((await config()).json()).toMatchObject({
+      provider: 'custom',
+      tileCoordinateSystem: 'gcj02',
+      geocodingCoordinateSystem: 'bd09',
+    })
+
+    expect((await patch({ mapProvider: 'openstreetmap' })).statusCode).toBe(200)
+    expect((await config()).json()).toMatchObject({
+      provider: 'openstreetmap',
+      tileCoordinateSystem: 'wgs84',
+      geocodingCoordinateSystem: 'wgs84',
+    })
+  })
+
+  it('rejects invalid map URLs, providers and coordinate systems', async () => {
     expect((await patch({ mapTileUrl: 'http://tiles.example.com/{z}/{x}/{y}.png' })).statusCode).toBe(400)
     expect((await patch({ mapGeocodingUrl: 'https://geo.example.com/?x=1' })).statusCode).toBe(400)
     expect((await patch({ mapProvider: 'google' })).statusCode).toBe(400)
+    expect((await patch({ mapTileCoordinateSystem: 'mars' })).statusCode).toBe(400)
+    expect((await patch({ mapGeocodingCoordinateSystem: 'wgs' })).statusCode).toBe(400)
   })
 
   it('keeps members from changing the map settings', async () => {

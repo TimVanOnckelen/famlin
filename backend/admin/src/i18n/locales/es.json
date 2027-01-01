@@ -587,6 +587,15 @@
     "mapAttributionHint": "Se muestra en la esquina de cada mapa, como exige la licencia de tu proveedor de teselas. Texto sin formato.",
     "mapGeocodingUrl": "Búsqueda de nombres de lugares (opcional)",
     "mapGeocodingUrlHint": "La dirección https de un servidor compatible con Nominatim, para sugerir un nombre cuando un miembro elige un lugar. Déjalo vacío para no buscar.",
+    "mapTileCoordinateSystem": "Sistema de coordenadas de las teselas",
+    "mapTileCoordinateSystemHint": "El sistema de coordenadas que espera tu servidor de teselas. Las coordenadas solo se convierten para mapas personalizados y solo en la región donde estos proveedores desplazan las coordenadas; las ubicaciones siempre se guardan en WGS-84.",
+    "mapGeocodingCoordinateSystem": "Sistema de coordenadas de los nombres de lugares",
+    "mapGeocodingCoordinateSystemHint": "El sistema de coordenadas que espera tu servicio de nombres de lugares. Las coordenadas solo se convierten para mapas personalizados y solo en la región donde estos proveedores desplazan las coordenadas; las ubicaciones siempre se guardan en WGS-84.",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (predeterminado)",
+      "gcj02": "GCJ-02 (AMap/Tencent)",
+      "bd09": "BD-09 (Baidu)"
+    },
     "passkeys": "Llaves de acceso",
     "passkeysDesc": "Permite a los miembros iniciar sesión con huella, rostro, bloqueo de pantalla o una llave de seguridad en lugar de contraseña. Desactivado de forma predeterminada.",
     "passkeysEnabled": "Permitir llaves de acceso",

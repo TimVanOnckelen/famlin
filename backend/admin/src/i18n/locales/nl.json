@@ -587,6 +587,15 @@
     "mapAttributionHint": "Staat in de hoek van elke kaart, zoals de licentie van je tegelaanbieder vraagt. Gewone tekst.",
     "mapGeocodingUrl": "Plaatsnamen opzoeken (optioneel)",
     "mapGeocodingUrlHint": "Het https-adres van een Nominatim-compatibele server, om een naam voor te stellen wanneer een lid een plaats kiest. Laat leeg om niet op te zoeken.",
+    "mapTileCoordinateSystem": "Tegel-coördinatensysteem",
+    "mapTileCoordinateSystemHint": "Het coördinatensysteem dat je tegelserver verwacht. Coördinaten worden alleen omgezet voor aangepaste kaarten en alleen in de regio waar deze aanbieders coördinaten verschuiven; locaties worden altijd opgeslagen als WGS-84.",
+    "mapGeocodingCoordinateSystem": "Coördinatensysteem voor plaatsnamen",
+    "mapGeocodingCoordinateSystemHint": "Het coördinatensysteem dat je zoekdienst voor plaatsnamen verwacht. Coördinaten worden alleen omgezet voor aangepaste kaarten en alleen in de regio waar deze aanbieders coördinaten verschuiven; locaties worden altijd opgeslagen als WGS-84.",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (standaard)",
+      "gcj02": "GCJ-02 (AMap/Tencent)",
+      "bd09": "BD-09 (Baidu)"
+    },
     "passkeys": "Passkeys",
     "passkeysDesc": "Laat leden zich aanmelden met vingerafdruk, gezicht, schermvergrendeling of een beveiligingssleutel in plaats van een wachtwoord. Standaard uit.",
     "passkeysEnabled": "Passkeys toestaan",

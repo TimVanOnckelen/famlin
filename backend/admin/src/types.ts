@@ -106,6 +106,10 @@ export interface ServerSettings {
   mapTileUrl: string
   mapAttribution: string
   mapGeocodingUrl: string
+  // Coordinate system of a custom tile server / geocoder; only effective
+  // while mapProvider is 'custom'.
+  mapTileCoordinateSystem: 'wgs84' | 'gcj02' | 'bd09'
+  mapGeocodingCoordinateSystem: 'wgs84' | 'gcj02' | 'bd09'
   // Upload limits (issue #436), sent to the apps via /server-info.
   maxAttachments: number
   maxVideoDurationSeconds: number
