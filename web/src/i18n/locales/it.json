@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Metti in pausa la Live Photo",
     "playLivePhoto": "Riproduci Live Photo",
     "playVideo": "Riproduci video",
+    "expandVideo": "Espandi video",
+    "shrinkVideo": "Esci dal video a schermo intero",
     "processing": "Elaborazione dei contenuti multimediali…",
     "processingFailed": "Elaborazione dei contenuti multimediali non riuscita",
     "limits": {

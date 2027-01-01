@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Live Photo anhalten",
     "playLivePhoto": "Live Photo abspielen",
     "playVideo": "Video abspielen",
+    "expandVideo": "Video vergrößern",
+    "shrinkVideo": "Vollbildvideo beenden",
     "processing": "Medien werden verarbeitet…",
     "processingFailed": "Medienverarbeitung fehlgeschlagen",
     "limits": {

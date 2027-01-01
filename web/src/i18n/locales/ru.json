@@ -12,6 +12,8 @@
     "pauseLivePhoto": "Приостановить Live Photo",
     "playLivePhoto": "Воспроизвести Live Photo",
     "playVideo": "Воспроизвести видео",
+    "expandVideo": "Развернуть видео",
+    "shrinkVideo": "Выйти из полноэкранного видео",
     "processing": "Обработка медиа…",
     "processingFailed": "Не удалось обработать медиа",
     "limits": {
