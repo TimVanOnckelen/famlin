@@ -1,5 +1,6 @@
 import React from 'react'
-import { render } from '@testing-library/react-native'
+import type { Ref } from 'react'
+import { act, render } from '@testing-library/react-native'
 import { Linking } from 'react-native'
 import leafletPackage from 'leaflet/package.json'
 
@@ -14,17 +15,32 @@ const OSM = {
 }
 
 // Capture the props LeafletMap hands to the WebView instead of rendering one.
-let mockWebViewProps: Record<string, any> = {}
+interface MockWebViewProps {
+  source: { html: string; baseUrl: string }
+  onLoadEnd: () => void
+  onMessage: (event: { nativeEvent: { data: string } }) => void
+  onShouldStartLoadWithRequest: (request: { url: string }) => boolean
+}
+interface MockWebViewHandle {
+  injectJavaScript: (script: string) => void
+}
+let mockWebViewProps = {} as MockWebViewProps
+const mockInjectJavaScript = jest.fn()
 jest.mock('react-native-webview', () => {
   const ReactActual = jest.requireActual('react')
-  const WebView = ReactActual.forwardRef((props: Record<string, any>, _ref: unknown) => {
+  const WebView = ReactActual.forwardRef((props: MockWebViewProps, ref: Ref<MockWebViewHandle>) => {
     mockWebViewProps = props
+    ReactActual.useImperativeHandle(ref, () => ({ injectJavaScript: mockInjectJavaScript }))
     return null
   })
   return { WebView }
 })
 
 describe('LeafletMap', () => {
+  beforeEach(() => {
+    mockInjectJavaScript.mockClear()
+  })
+
   it('bundles Leaflet instead of loading it from a CDN', async () => {
     await render(<LeafletMap {...OSM} latitude={51.05} longitude={3.72} />)
     const html: string = mockWebViewProps.source.html
@@ -70,6 +86,30 @@ describe('LeafletMap', () => {
     expect(html).not.toContain('tile.openstreetmap.org')
     expect(html).not.toContain('<img src=x')
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;&lt;/script&gt;')
+  })
+
+  it('moves the marker in the loaded WebView when the coordinates change', async () => {
+    const { rerender } = await render(<LeafletMap {...OSM} latitude={51.05} longitude={3.72} />)
+    await act(async () => {
+      mockWebViewProps.onLoadEnd()
+    })
+    mockInjectJavaScript.mockClear()
+
+    await rerender(<LeafletMap {...OSM} latitude={50.8503} longitude={4.3517} />)
+    expect(mockInjectJavaScript).toHaveBeenCalledWith(expect.stringContaining('setMarker(50.8503, 4.3517)'))
+    // The HTML itself is not rebuilt.
+    expect(mockWebViewProps.source.html).toContain('setView([51.05, 3.72]')
+  })
+
+  it('sends coordinates changed before the WebView finished loading once it loads', async () => {
+    const { rerender } = await render(<LeafletMap {...OSM} latitude={51.05} longitude={3.72} />)
+    await rerender(<LeafletMap {...OSM} latitude={50.8503} longitude={4.3517} />)
+    expect(mockInjectJavaScript).not.toHaveBeenCalled()
+
+    await act(async () => {
+      mockWebViewProps.onLoadEnd()
+    })
+    expect(mockInjectJavaScript).toHaveBeenCalledWith(expect.stringContaining('setMarker(50.8503, 4.3517)'))
   })
 
   // CI also runs `node scripts/vendor-leaflet.mjs --check`, which compares the

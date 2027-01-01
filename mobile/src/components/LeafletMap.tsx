@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import { Linking, StyleProp, ViewStyle } from 'react-native'
 import { WebView as RNWebView, WebViewMessageEvent } from 'react-native-webview'
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes'
@@ -23,6 +23,10 @@ interface LeafletMapProps {
   interactive?: boolean
   style?: StyleProp<ViewStyle>
   onPick?: (coords: { latitude: number; longitude: number }) => void
+}
+
+function setMarkerScript(latitude: number, longitude: number): string {
+  return `window.setMarker && window.setMarker(${latitude}, ${longitude}); true;`
 }
 
 // Page origin for the inline HTML. Without one the WebView sends tile requests
@@ -116,6 +120,11 @@ export function LeafletMap({
   onPick,
 }: LeafletMapProps) {
   const webviewRef = useRef<InstanceType<typeof WebView>>(null)
+  // The map HTML is built once. Later coordinate changes are pushed into the
+  // WebView through window.setMarker; if the WebView hasn't finished loading
+  // yet, the latest coordinates are sent on onLoadEnd instead.
+  const loadedRef = useRef(false)
+  const latestRef = useRef({ latitude, longitude })
   const html = useMemo(
     () => buildHtml({ tileUrl, attributionHtml, latitude, longitude, zoom, interactive }),
     // Intentionally built once — subsequent marker moves happen imperatively via
@@ -123,6 +132,18 @@ export function LeafletMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
+
+  useEffect(() => {
+    latestRef.current = { latitude, longitude }
+    if (!loadedRef.current) return
+    webviewRef.current?.injectJavaScript(setMarkerScript(latitude, longitude))
+  }, [latitude, longitude])
+
+  function handleLoadEnd() {
+    loadedRef.current = true
+    const latest = latestRef.current
+    webviewRef.current?.injectJavaScript(setMarkerScript(latest.latitude, latest.longitude))
+  }
 
   // The map page itself is the only document the WebView may show. Anything
   // else (the attribution links) opens in the browser instead of replacing the
@@ -150,6 +171,7 @@ export function LeafletMap({
       source={{ html, baseUrl: MAP_BASE_URL }}
       style={style}
       onMessage={handleMessage}
+      onLoadEnd={handleLoadEnd}
       onShouldStartLoadWithRequest={handleNavigation}
       scrollEnabled={false}
       originWhitelist={['*']}
