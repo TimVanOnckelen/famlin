@@ -188,6 +188,7 @@ Thanks to everyone who has contributed to Famlin!
 <a href="https://github.com/adamgerges"><img src="https://avatars.githubusercontent.com/u/105960929?v=4&s=64" width="64" height="64" alt="adamgerges" title="adamgerges" /></a>
 <a href="https://github.com/raphaklaus"><img src="https://avatars.githubusercontent.com/u/901936?v=4&s=64" width="64" height="64" alt="raphaklaus" title="raphaklaus" /></a>
 <a href="https://github.com/pun4m-srestha"><img src="https://avatars.githubusercontent.com/u/221304877?v=4&s=64" width="64" height="64" alt="pun4m-srestha" title="pun4m-srestha" /></a>
+<a href="https://github.com/soladxy"><img src="https://avatars.githubusercontent.com/u/51918729?v=4&s=64" width="64" height="64" alt="soladxy" title="soladxy" /></a>
 <a href="https://github.com/TremorsCreed"><img src="https://avatars.githubusercontent.com/u/78454488?v=4&s=64" width="64" height="64" alt="TremorsCreed" title="TremorsCreed" /></a>
 <!-- CONTRIBUTORS:END -->
 
