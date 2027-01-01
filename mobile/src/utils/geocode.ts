@@ -1,5 +1,7 @@
 import Constants from 'expo-constants'
 
+import { fromWgs84 } from '@/utils/coordinates'
+
 const OSM_GEOCODING_URL = 'https://nominatim.openstreetmap.org'
 
 // Nominatim reverse geocoding — free, no API key, used sparingly (only when
@@ -14,12 +16,16 @@ export function nominatimUserAgent(): string {
 export async function reverseGeocode(
   latitude: number,
   longitude: number,
-  geocodingUrl: string | null = OSM_GEOCODING_URL
+  geocodingUrl: string | null = OSM_GEOCODING_URL,
+  coordinateSystem: string = 'wgs84'
 ): Promise<string | null> {
   if (!geocodingUrl) return null
   try {
+    // The geocoder may expect GCJ-02 / BD-09 for a custom map provider; the
+    // caller's coordinates stay WGS-84.
+    const query = fromWgs84(latitude, longitude, coordinateSystem)
     const response = await fetch(
-      `${geocodingUrl.replace(/\/+$/, '')}/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=16`,
+      `${geocodingUrl.replace(/\/+$/, '')}/reverse?format=jsonv2&lat=${query.latitude}&lon=${query.longitude}&zoom=16`,
       { headers: { 'User-Agent': nominatimUserAgent(), Referer: 'https://famlin.app/' } }
     )
     if (!response.ok) return null

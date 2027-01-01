@@ -5,6 +5,12 @@ import { api } from './client'
 // server, or turn maps off so no client contacts a map service at all.
 export type MapProvider = 'openstreetmap' | 'custom' | 'off'
 
+// Coordinate system expected by a custom tile server or geocoder. Posts are
+// always stored as WGS-84; clients convert only for custom maps and only in
+// the region where these providers shift coordinates. Missing or unrecognized
+// values are treated as 'wgs84'.
+export type MapCoordinateSystem = 'wgs84' | 'gcj02' | 'bd09'
+
 export interface MapConfig {
   provider: MapProvider
   // Leaflet URL template ({z}/{x}/{y}, optional {s}/{r}); null when off.
@@ -13,6 +19,10 @@ export interface MapConfig {
   attribution: string | null
   // Nominatim-compatible base URL for place names; null = no lookup.
   geocodingUrl: string | null
+  // Coordinate system for tile URLs; always 'wgs84' on OpenStreetMap/off.
+  tileCoordinateSystem: MapCoordinateSystem
+  // Coordinate system for geocoding lookups; always 'wgs84' on OpenStreetMap/off.
+  geocodingCoordinateSystem: MapCoordinateSystem
 }
 
 // What a server without `mapSettings` does: OpenStreetMap, as before.
@@ -21,12 +31,26 @@ export const DEFAULT_MAP_CONFIG: MapConfig = {
   tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   attribution: '© OpenStreetMap contributors',
   geocodingUrl: 'https://nominatim.openstreetmap.org',
+  tileCoordinateSystem: 'wgs84',
+  geocodingCoordinateSystem: 'wgs84',
+}
+
+function normalizeCoordinateSystem(value: unknown): MapCoordinateSystem {
+  return value === 'gcj02' || value === 'bd09' ? value : 'wgs84'
 }
 
 export async function fetchMapConfig(): Promise<MapConfig> {
   // requires-feature: mapSettings
   const response = await api.get<MapConfig>('/maps/config')
-  return response.data
+  const data = response.data
+  // Older servers omit the coordinate systems and a newer server may send one
+  // this client doesn't know: normalize anything unrecognized to WGS-84 so an
+  // unknown value never causes a silent coordinate shift.
+  return {
+    ...data,
+    tileCoordinateSystem: normalizeCoordinateSystem(data.tileCoordinateSystem),
+    geocodingCoordinateSystem: normalizeCoordinateSystem(data.geocodingCoordinateSystem),
+  }
 }
 
 // A link to the place on openstreetmap.org, only when the server uses

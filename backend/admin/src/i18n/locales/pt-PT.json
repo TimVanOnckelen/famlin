@@ -587,6 +587,15 @@
     "mapAttributionHint": "Aparece no canto de cada mapa, como exige a licença do teu fornecedor de mosaicos. Texto simples.",
     "mapGeocodingUrl": "Procura de nomes de locais (opcional)",
     "mapGeocodingUrlHint": "O endereço https de um servidor compatível com Nominatim, para sugerir um nome quando um membro escolhe um local. Deixa vazio para não procurar.",
+    "mapTileCoordinateSystem": "Sistema de coordenadas dos mosaicos",
+    "mapTileCoordinateSystemHint": "O sistema de coordenadas que o teu servidor de mosaicos espera. As coordenadas só são convertidas para mapas personalizados e apenas na região onde estes fornecedores deslocam as coordenadas; as localizações são sempre guardadas em WGS-84.",
+    "mapGeocodingCoordinateSystem": "Sistema de coordenadas dos nomes de locais",
+    "mapGeocodingCoordinateSystemHint": "O sistema de coordenadas que o serviço de nomes de locais espera. As coordenadas só são convertidas para mapas personalizados e apenas na região onde estes fornecedores deslocam as coordenadas; as localizações são sempre guardadas em WGS-84.",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (predefinido)",
+      "gcj02": "GCJ-02 (AMap/Tencent)",
+      "bd09": "BD-09 (Baidu)"
+    },
     "passkeys": "Chaves de acesso",
     "passkeysDesc": "Permite aos membros iniciar sessão com impressão digital, rosto, bloqueio de ecrã ou uma chave de segurança em vez de palavra-passe. Desativado por predefinição.",
     "passkeysEnabled": "Permitir chaves de acesso",

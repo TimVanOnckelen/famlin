@@ -36,6 +36,7 @@ export function PostLocationPreview({ latitude, longitude, locationName, mapHeig
             attribution={mapAttributionText(config)}
             latitude={latitude}
             longitude={longitude}
+            coordinateSystem={config.tileCoordinateSystem}
             style={[styles.map, { height: mapHeight }]}
           />
         </View>

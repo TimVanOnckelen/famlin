@@ -587,6 +587,15 @@
     "mapAttributionHint": "按照瓦片提供商的许可要求，显示在每张地图的角落。纯文本。",
     "mapGeocodingUrl": "地名查询（可选）",
     "mapGeocodingUrlHint": "兼容 Nominatim 的服务器的 https 地址，用于在成员选择地点时建议名称。留空则不查询。",
+    "mapTileCoordinateSystem": "瓦片坐标系",
+    "mapTileCoordinateSystemHint": "瓦片服务器使用的坐标系。仅对自定义地图且位于服务商坐标偏移范围内的坐标进行转换；位置始终以 WGS-84 保存。",
+    "mapGeocodingCoordinateSystem": "地名查询坐标系",
+    "mapGeocodingCoordinateSystemHint": "地名查询服务使用的坐标系。仅对自定义地图且位于服务商坐标偏移范围内的坐标进行转换；位置始终以 WGS-84 保存。",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (默认)",
+      "gcj02": "GCJ-02 (高德/腾讯)",
+      "bd09": "BD-09 (百度)"
+    },
     "passkeys": "通行密钥",
     "passkeysDesc": "允许成员使用指纹、面容、屏幕锁或安全密钥代替密码登录。默认关闭。",
     "passkeysEnabled": "允许使用通行密钥",

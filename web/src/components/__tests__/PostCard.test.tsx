@@ -64,6 +64,7 @@ describe('PostCard', () => {
   it('shows the place as plain text when the server turned maps off or uses its own tiles', async () => {
     for (const provider of ['off', 'custom'] as const) {
       vi.mocked(fetchMapConfig).mockResolvedValue({
+        ...DEFAULT_MAP_CONFIG,
         provider,
         tileUrl: provider === 'custom' ? 'https://t.example/{z}/{x}/{y}.png' : null,
         attribution: null,

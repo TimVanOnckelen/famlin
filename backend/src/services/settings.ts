@@ -1,7 +1,7 @@
 import { prisma } from '../db.js'
 import { parseNavLinks, type NavLink } from './navLinks.js'
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, SupportedLanguage } from '../i18n/index.js'
-import { MAP_PROVIDERS, type MapProvider } from './maps.js'
+import { MAP_COORDINATE_SYSTEMS, MAP_PROVIDERS, type MapCoordinateSystem, type MapProvider } from './maps.js'
 import { deletePersonalConnectionsForOtherServer } from './personalImmich/serverChange.js'
 
 // The official pre-built apps — used as the default `playStoreUrl`/`appStoreUrl`
@@ -117,6 +117,11 @@ export interface ServerSettings {
   mapTileUrl: string
   mapAttribution: string
   mapGeocodingUrl: string
+  // Coordinate system of a custom tile server / geocoder (only effective
+  // while mapProvider is 'custom'): 'wgs84' (default), 'gcj02' (GCJ-02, AMap/Tencent) or
+  // 'bd09' (BD-09, Baidu). Posts are always stored as WGS-84.
+  mapTileCoordinateSystem: MapCoordinateSystem
+  mapGeocodingCoordinateSystem: MapCoordinateSystem
 }
 
 // Allowed range and default of each upload limit. maxAttachments never goes
@@ -179,6 +184,8 @@ const SETTING_KEYS: (keyof ServerSettings)[] = [
   'mapTileUrl',
   'mapAttribution',
   'mapGeocodingUrl',
+  'mapTileCoordinateSystem',
+  'mapGeocodingCoordinateSystem',
 ]
 
 function serializeValue(key: keyof ServerSettings, value: unknown): string {
@@ -249,6 +256,9 @@ function parseValue(key: keyof ServerSettings, value: string): ServerSettings[ke
   }
   if (key === 'mapProvider') {
     return MAP_PROVIDERS.includes(value as MapProvider) ? value : 'openstreetmap'
+  }
+  if (key === 'mapTileCoordinateSystem' || key === 'mapGeocodingCoordinateSystem') {
+    return MAP_COORDINATE_SYSTEMS.includes(value as MapCoordinateSystem) ? value : 'wgs84'
   }
   if (key === 'mapTileUrl' || key === 'mapAttribution' || key === 'mapGeocodingUrl') {
     return value.trim()
@@ -328,6 +338,11 @@ async function loadAllSettings(): Promise<ServerSettings> {
     mapTileUrl: parseValue('mapTileUrl', map.get('mapTileUrl') || ''),
     mapAttribution: parseValue('mapAttribution', map.get('mapAttribution') || ''),
     mapGeocodingUrl: parseValue('mapGeocodingUrl', map.get('mapGeocodingUrl') || ''),
+    mapTileCoordinateSystem: parseValue('mapTileCoordinateSystem', map.get('mapTileCoordinateSystem') || 'wgs84'),
+    mapGeocodingCoordinateSystem: parseValue(
+      'mapGeocodingCoordinateSystem',
+      map.get('mapGeocodingCoordinateSystem') || 'wgs84'
+    ),
   }
 }
 

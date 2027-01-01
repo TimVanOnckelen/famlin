@@ -2,6 +2,7 @@ import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 
 import { StaticMap } from '@/components/StaticMap'
+import { staticMapTiles } from '@/utils/staticMap'
 
 jest.mock('expo-constants', () => ({ expoConfig: { version: '9.8.7' } }))
 
@@ -61,5 +62,17 @@ describe('StaticMap', () => {
     )
     const after = tileSources().map((s) => s.uri)
     expect(after.some((uri) => before.includes(uri))).toBe(false)
+  })
+
+  it('centers the tiles on the converted coordinate for custom map coordinate systems', async () => {
+    // Beijing in WGS-84, drawn on GCJ-02 tiles.
+    await render(
+      <StaticMap tileUrl={TEMPLATE} attribution="" latitude={39.9093} longitude={116.3974} coordinateSystem="gcj02" />
+    )
+    await fireEvent(screen.getByTestId('static-map'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 100 } },
+    })
+    const expected = staticMapTiles(TEMPLATE, 39.91070350316721, 116.403643629258, 390, 100, 15).map((tile) => tile.url)
+    expect(tileSources().map((s) => s.uri)).toEqual(expected)
   })
 })

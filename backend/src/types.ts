@@ -1,4 +1,10 @@
-import { MAP_PROVIDERS, MAX_MAP_ATTRIBUTION_LENGTH, isValidGeocodingUrl, isValidTileUrl } from './services/maps.js'
+import {
+  MAP_COORDINATE_SYSTEMS,
+  MAP_PROVIDERS,
+  MAX_MAP_ATTRIBUTION_LENGTH,
+  isValidGeocodingUrl,
+  isValidTileUrl,
+} from './services/maps.js'
 import { z } from 'zod'
 import { SUPPORTED_LANGUAGES, matchLanguage } from './i18n/index.js'
 import { MAX_NAV_LINKS, navLinkSchema } from './services/navLinks.js'
@@ -610,6 +616,10 @@ export const updateServerSettingsBodySchema = z.object({
   mapGeocodingUrl: z
     .union([z.literal(''), z.string().trim().refine(isValidGeocodingUrl, 'Must be an https URL without a query')])
     .optional(),
+  // Coordinates expected by a custom tile server / geocoder. Only effective
+  // while mapProvider is 'custom'; resolveMapConfig forces 'wgs84' otherwise.
+  mapTileCoordinateSystem: z.enum(MAP_COORDINATE_SYSTEMS).optional(),
+  mapGeocodingCoordinateSystem: z.enum(MAP_COORDINATE_SYSTEMS).optional(),
 })
 
 // Opt-in member themes (issue #542). Ids are checked against the registry

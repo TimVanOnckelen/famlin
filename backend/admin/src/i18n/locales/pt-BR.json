@@ -587,6 +587,15 @@
     "mapAttributionHint": "Exibida no canto de cada mapa, como exige a licença do seu provedor de blocos. Texto simples.",
     "mapGeocodingUrl": "Busca de nomes de lugares (opcional)",
     "mapGeocodingUrlHint": "O endereço https de um servidor compatível com Nominatim, para sugerir um nome quando um membro escolhe um lugar. Deixe vazio para não buscar.",
+    "mapTileCoordinateSystem": "Sistema de coordenadas dos blocos",
+    "mapTileCoordinateSystemHint": "O sistema de coordenadas que seu servidor de blocos espera. As coordenadas só são convertidas para mapas personalizados e apenas na região onde esses provedores deslocam as coordenadas; os locais são sempre salvos em WGS-84.",
+    "mapGeocodingCoordinateSystem": "Sistema de coordenadas dos nomes de lugares",
+    "mapGeocodingCoordinateSystemHint": "O sistema de coordenadas que o serviço de nomes de lugares espera. As coordenadas só são convertidas para mapas personalizados e apenas na região onde esses provedores deslocam as coordenadas; os locais são sempre salvos em WGS-84.",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (padrão)",
+      "gcj02": "GCJ-02 (AMap/Tencent)",
+      "bd09": "BD-09 (Baidu)"
+    },
     "passkeys": "Chaves de acesso",
     "passkeysDesc": "Permite que os membros entrem com digital, rosto, bloqueio de tela ou uma chave de segurança em vez de senha. Desativado por padrão.",
     "passkeysEnabled": "Permitir chaves de acesso",

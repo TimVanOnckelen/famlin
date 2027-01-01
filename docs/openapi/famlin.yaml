@@ -6473,8 +6473,16 @@ paths:
         `geocodingUrl`, and link to openstreetmap.org only when `provider` is
         `openstreetmap`. Authenticated rather than part of `server-info`,
         because a custom tile URL may carry an API key. A `custom` setting
-        without a valid tile URL is served as `off`. Server feature
-        `mapSettings`; clients of an older server keep using OpenStreetMap.
+        without a valid tile URL is served as `off`. For a custom map,
+        `tileCoordinateSystem` and `geocodingCoordinateSystem` name the
+        coordinate system the tile server and geocoder expect (`wgs84`,
+        `gcj02` or `bd09`); both are always `wgs84` for OpenStreetMap and
+        `off`. Posts always store WGS-84, and clients convert coordinates
+        locally, only for custom maps with an explicit `gcj02` or `bd09` and
+        only in the region where these providers shift coordinates (a plain
+        bounding-box approximation).
+        Server feature `mapSettings`; clients of an older server keep using
+        OpenStreetMap.
       responses:
         '200':
           description: The map configuration
@@ -7895,7 +7903,7 @@ components:
 
     MapConfig:
       type: object
-      required: [provider, tileUrl, attribution, geocodingUrl]
+      required: [provider, tileUrl, attribution, geocodingUrl, tileCoordinateSystem, geocodingCoordinateSystem]
       properties:
         provider:
           type: string
@@ -7920,6 +7928,26 @@ components:
             (`<geocodingUrl>/reverse?format=jsonv2&lat=…&lon=…`); `null` = look
             nothing up.
           example: https://nominatim.openstreetmap.org
+        tileCoordinateSystem:
+          type: string
+          enum: [wgs84, gcj02, bd09]
+          description: >-
+            Coordinate system the tile server expects. Admin-configured for
+            `custom` (`wgs84` default, `gcj02` GCJ-02 (AMap/Tencent), `bd09` BD-09 (Baidu)); always
+            `wgs84` for OpenStreetMap and `off`. Clients convert locally, only
+            for custom maps with an explicit `gcj02` or `bd09` and only in the
+            region where these providers shift coordinates.
+          example: wgs84
+        geocodingCoordinateSystem:
+          type: string
+          enum: [wgs84, gcj02, bd09]
+          description: >-
+            Coordinate system the place-name lookup expects. Admin-configured
+            for `custom` (`wgs84` default, `gcj02` GCJ-02 (AMap/Tencent), `bd09` BD-09 (Baidu)); always
+            `wgs84` for OpenStreetMap and `off`. Clients convert locally, only
+            for custom maps with an explicit `gcj02` or `bd09` and only in the
+            region where these providers shift coordinates.
+          example: wgs84
     NavLink:
       type: object
       required: [id, label, url, icon, openIn]

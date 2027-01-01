@@ -587,6 +587,15 @@
     "mapAttributionHint": "Testo semplice mostrato nell’angolo di ogni mappa, come richiesto dalla licenza del fornitore delle tessere.",
     "mapGeocodingUrl": "Ricerca dei nomi dei luoghi (facoltativa)",
     "mapGeocodingUrlHint": "Indirizzo HTTPS di un server compatibile con Nominatim che suggerisce il nome quando un membro sceglie un luogo. Lascia vuoto per disattivare la ricerca.",
+    "mapTileCoordinateSystem": "Sistema di coordinate delle tessere",
+    "mapTileCoordinateSystemHint": "Il sistema di coordinate atteso dal tuo server di tessere. Le coordinate vengono convertite solo per le mappe personalizzate e solo nella regione in cui questi fornitori spostano le coordinate; le posizioni vengono sempre salvate in WGS-84.",
+    "mapGeocodingCoordinateSystem": "Sistema di coordinate dei nomi dei luoghi",
+    "mapGeocodingCoordinateSystemHint": "Il sistema di coordinate atteso dal tuo servizio di nomi dei luoghi. Le coordinate vengono convertite solo per le mappe personalizzate e solo nella regione in cui questi fornitori spostano le coordinate; le posizioni vengono sempre salvate in WGS-84.",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (predefinito)",
+      "gcj02": "GCJ-02 (AMap/Tencent)",
+      "bd09": "BD-09 (Baidu)"
+    },
     "passkeys": "Passkey",
     "passkeysDesc": "Permette ai membri di accedere con impronta, volto, blocco schermo o una chiave di sicurezza invece della password. Disattivato per impostazione predefinita.",
     "passkeysEnabled": "Consenti le passkey",

@@ -587,6 +587,15 @@
     "mapAttributionHint": "Der Hinweis erscheint gemäß den Lizenzbedingungen des Kartenanbieters in der Ecke jeder Karte.",
     "mapGeocodingUrl": "Ortsnamensuche (optional)",
     "mapGeocodingUrlHint": "HTTPS-Adresse eines Nominatim-kompatiblen Servers für Ortsnamen. Leer lassen, um die Suche zu überspringen.",
+    "mapTileCoordinateSystem": "Kachel-Koordinatensystem",
+    "mapTileCoordinateSystemHint": "Das Koordinatensystem, das dein Kachelserver erwartet. Koordinaten werden nur für eigene Karten und nur in der Region umgerechnet, in der diese Anbieter Koordinaten verschieben; Orte werden immer als WGS-84 gespeichert.",
+    "mapGeocodingCoordinateSystem": "Koordinatensystem der Ortsnamensuche",
+    "mapGeocodingCoordinateSystemHint": "Das Koordinatensystem, das deine Ortsnamensuche erwartet. Koordinaten werden nur für eigene Karten und nur in der Region umgerechnet, in der diese Anbieter Koordinaten verschieben; Orte werden immer als WGS-84 gespeichert.",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (Standard)",
+      "gcj02": "GCJ-02 (AMap/Tencent)",
+      "bd09": "BD-09 (Baidu)"
+    },
     "passkeys": "Passkeys",
     "passkeysDesc": "Mitglieder können sich mit Fingerabdruck, Gesicht, Bildschirmsperre oder einem Sicherheitsschlüssel statt mit einem Passwort anmelden. Standardmäßig aus.",
     "passkeysEnabled": "Passkeys erlauben",

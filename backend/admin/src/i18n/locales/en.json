@@ -587,6 +587,15 @@
     "mapAttributionHint": "Shown in the corner of every map, as your tile provider's licence requires. Plain text.",
     "mapGeocodingUrl": "Place name lookup (optional)",
     "mapGeocodingUrlHint": "The https address of a Nominatim-compatible server, used to suggest a name when a member picks a place. Leave empty to skip the lookup.",
+    "mapTileCoordinateSystem": "Tile coordinate system",
+    "mapTileCoordinateSystemHint": "The coordinate system your tile server expects. Coordinates are converted only for custom maps and only in the region where these providers shift coordinates; locations are always stored as WGS-84.",
+    "mapGeocodingCoordinateSystem": "Place name coordinate system",
+    "mapGeocodingCoordinateSystemHint": "The coordinate system your place name lookup expects. Coordinates are converted only for custom maps and only in the region where these providers shift coordinates; locations are always stored as WGS-84.",
+    "mapCoordinateSystems": {
+      "wgs84": "WGS-84 (default)",
+      "gcj02": "GCJ-02 (AMap/Tencent)",
+      "bd09": "BD-09 (Baidu)"
+    },
     "passkeys": "Passkeys",
     "passkeysDesc": "Let members sign in with their fingerprint, face, screen lock or a security key instead of a password. Off by default.",
     "passkeysEnabled": "Allow passkeys",

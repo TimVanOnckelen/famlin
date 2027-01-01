@@ -27,6 +27,41 @@ describe('reverseGeocode', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('sends coordinates in the geocoder coordinate system', async () => {
+    // Beijing (WGS-84). GCJ-02 / BD-09 are the geocoder's systems; the app's
+    // stored coordinates stay WGS-84.
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ display_name: 'Beijing' }) })
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+
+    await reverseGeocode(39.9093, 116.3974, 'https://geo.example.com', 'gcj02')
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://geo.example.com/reverse?format=jsonv2&lat=39.91070350316721&lon=116.403643629258&zoom=16'
+    )
+
+    await reverseGeocode(39.9093, 116.3974, 'https://geo.example.com', 'bd09')
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      'https://geo.example.com/reverse?format=jsonv2&lat=39.91704293004639&lon=116.4100160125939&zoom=16'
+    )
+
+    await reverseGeocode(39.9093, 116.3974, 'https://geo.example.com', 'wgs84')
+    expect(fetchMock.mock.calls[2][0]).toBe(
+      'https://geo.example.com/reverse?format=jsonv2&lat=39.9093&lon=116.3974&zoom=16'
+    )
+  })
+
+  it('leaves points outside the offset region unchanged and ignores unknown coordinate systems', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ display_name: 'Brussels' }) })
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+    await reverseGeocode(50.8503, 4.3517, 'https://geo.example.com', 'gcj02')
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'https://geo.example.com/reverse?format=jsonv2&lat=50.8503&lon=4.3517&zoom=16'
+    )
+    await reverseGeocode(39.9093, 116.3974, 'https://geo.example.com', 'future-system')
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      'https://geo.example.com/reverse?format=jsonv2&lat=39.9093&lon=116.3974&zoom=16'
+    )
+  })
+
   it('returns null instead of throwing when Nominatim fails', async () => {
     globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch
     await expect(reverseGeocode(51.05, 3.72)).resolves.toBeNull()

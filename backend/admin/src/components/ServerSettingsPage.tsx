@@ -27,6 +27,7 @@ const LIMIT_FIELDS = [
 ] as const
 
 const MAP_PROVIDERS: ServerSettings['mapProvider'][] = ['openstreetmap', 'custom', 'off']
+const MAP_COORDINATE_SYSTEMS: ServerSettings['mapTileCoordinateSystem'][] = ['wgs84', 'gcj02', 'bd09']
 
 // The hostname passkeys can be bound to, or null: see passkeyOrigin() in
 // backend/src/services/passkeys.ts.
@@ -353,6 +354,20 @@ export function ServerSettingsPage() {
                     </label>
                     <p className="hint">{t('serverSettings.mapTileUrlHint')}</p>
                     <label>
+                      {t('serverSettings.mapTileCoordinateSystem')}
+                      <SelectField
+                        value={form.mapTileCoordinateSystem ?? 'wgs84'}
+                        onValueChange={(value) =>
+                          updateField('mapTileCoordinateSystem', value as ServerSettings['mapTileCoordinateSystem'])
+                        }
+                        items={MAP_COORDINATE_SYSTEMS.map((system) => ({
+                          value: system,
+                          label: <>{t(`serverSettings.mapCoordinateSystems.${system}`)}</>,
+                        }))}
+                      />
+                    </label>
+                    <p className="hint">{t('serverSettings.mapTileCoordinateSystemHint')}</p>
+                    <label>
                       {t('serverSettings.mapAttribution')}
                       <Input
                         type="text"
@@ -373,6 +388,23 @@ export function ServerSettingsPage() {
                       />
                     </label>
                     <p className="hint">{t('serverSettings.mapGeocodingUrlHint')}</p>
+                    <label>
+                      {t('serverSettings.mapGeocodingCoordinateSystem')}
+                      <SelectField
+                        value={form.mapGeocodingCoordinateSystem ?? 'wgs84'}
+                        onValueChange={(value) =>
+                          updateField(
+                            'mapGeocodingCoordinateSystem',
+                            value as ServerSettings['mapGeocodingCoordinateSystem']
+                          )
+                        }
+                        items={MAP_COORDINATE_SYSTEMS.map((system) => ({
+                          value: system,
+                          label: <>{t(`serverSettings.mapCoordinateSystems.${system}`)}</>,
+                        }))}
+                      />
+                    </label>
+                    <p className="hint">{t('serverSettings.mapGeocodingCoordinateSystemHint')}</p>
                   </>
                 )}
               </SettingsCard>
